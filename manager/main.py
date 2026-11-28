@@ -137,13 +137,16 @@ class Manager(QMainWindow):
             current = self.stack.currentIndex()
             if current in (2, 3, 4) and not self.pages[current][0].isVisible():
                 self.go(1)
+        label = "최고 관리자" if role == "super_admin" else "일반 관리자"
         if hasattr(self, "admin_role_status"):
             if info:
-                label = "최고 관리자" if role == "super_admin" else "일반 관리자"
                 self.admin_role_status.setText(f"권한: {label} · 메뉴는 부여된 권한에 따라 표시됩니다.")
-                self.global_role_status.setText(f"권한: {label} · 서버 검증")
             else:
                 self.admin_role_status.setText("권한: 로그인 필요")
+        if hasattr(self, "global_role_status"):
+            if info:
+                self.global_role_status.setText(f"권한: {label} · 서버 검증")
+            else:
                 self.global_role_status.setText("권한: 로그인 필요")
 
     def run_async(self, fn, callback):
