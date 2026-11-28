@@ -216,6 +216,8 @@ class AdminUsersService:
                              "operation":operation,"duration":duration})
     def list_data_page(self,page=1,per_page=500):
         data=self.request({"action":"list_data","page":int(page),"perPage":int(per_page)})
+        if data.get("page") != int(page) or "total" not in data:
+            raise RuntimeError("전체 데이터 페이지 조회를 사용하려면 Supabase admin-users Edge Function을 최신 GitHub 코드로 다시 배포해야 합니다.")
         return {"records":data.get("records",[]),"page":data.get("page",page),
                 "per_page":data.get("perPage",per_page),"total":data.get("total")}
     def list_all_data(self):
