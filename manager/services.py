@@ -214,11 +214,43 @@ class AdminUsersService:
     def batch_member_action(self,user_ids,operation,duration="24h"):
         return self.request({"action":"batch_member_action","user_ids":user_ids,
                              "operation":operation,"duration":duration})
+    def list_data_page(self,page=1,per_page=500):
+        data=self.request({"action":"list_data","page":int(page),"perPage":int(per_page)})
+        return {"records":data.get("records",[]),"page":data.get("page",page),
+                "per_page":data.get("perPage",per_page),"total":data.get("total")}
+    def list_all_data(self):
+        all_records=[]
+        page=1
+        while page<=1000:
+            result=self.list_data_page(page,500)
+            batch=result.get("records",[])
+            all_records.extend(batch)
+            total=result.get("total")
+            if total is not None and page*500>=int(total):
+                break
+            if len(batch)<500:
+                break
+            page+=1
+        return all_records
     def list_data(self):
-        data=self.request({"action":"list_data"})
-        return data.get("records",[])
+        return self.list_all_data()
     def restore_data(self,records):
-        return self.request({"action":"restore_data","records":records})
+        restored=0
+        chunk=[]
+        chunk_size=2
+        for record in records:
+            encoded=len(json.dumps(record,ensure_ascii=False,separators=(",",":")).encode("utf-8"))
+            if chunk and (len(chunk)>=500 or chunk_size+encoded>4_000_000):
+                result=self.request({"action":"restore_data","records":chunk})
+                restored+=int(result.get("restored",len(chunk)))
+                chunk=[]; chunk_size=2
+            chunk.append(record); chunk_size+=encoded+1
+        if chunk:
+            result=self.request({"action":"restore_data","records":chunk})
+            restored+=int(result.get("restored",len(chunk)))
+        return {"restored":restored}
+    def list_security_events(self):
+        return self.request({"action":"list_security_events"}).get("events",[])
     def list_announcements(self):
         return self.request({"action":"list_announcements"}).get("announcements",[])
     def save_announcement(self,announcement_id,title,body,is_published):
