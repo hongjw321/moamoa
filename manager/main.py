@@ -473,9 +473,19 @@ class Manager(QMainWindow):
             self.stat_owned.set_value(f"{totals['owned']:,}개","전체 회원 데이터 기준")
             self.stat_draws.set_value(f"{totals['history']:,}건","전체 회원 데이터 기준")
             self.stat_attendance.set_value(f"{totals['attendance']:,}건","전체 회원 데이터 기준")
-            cart_units=sum(max(0,int(item.get("qty",1) or 1)) for record in records
-                           for item in ((record.get("payload") or {}).get("cart") or [])
-                           if isinstance(item,dict))
+            cart_units=0
+            for record in records:
+                payload=record.get("payload") or {}
+                cart=payload.get("cart") or []
+                if not isinstance(cart,list):
+                    continue
+                for item in cart:
+                    if not isinstance(item,dict):
+                        continue
+                    try:
+                        cart_units+=max(0,min(99,int(item.get("qty",1) or 1)))
+                    except (TypeError,ValueError):
+                        continue
             self.stat_cart.set_value(f"{cart_units:,}개","장바구니 상품 수량 합계 · 전체 회원 기준")
             recent=sorted(users,key=lambda u:u.get("created_at") or "",reverse=True)[:5]
             self.recent_members.setRowCount(len(recent))
