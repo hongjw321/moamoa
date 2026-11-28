@@ -180,14 +180,14 @@ class Manager(QMainWindow):
             service_grid.addWidget(c,i//2,i%2)
         l.addLayout(service_grid)
         l.addWidget(self.title_block("서비스 통계","회원 및 서비스 데이터 기준 · 관리자 로그인 필요"))
-        self.stat_users=Card("전체 가입 회원","-","최대 100명 조회 기준")
+        self.stat_users=Card("전체 가입 회원","-","전체 페이지 조회 기준")
         self.stat_today=Card("오늘 신규 가입","-","조회된 회원 기준")
         self.stat_verified=Card("이메일 인증 완료","-","조회된 회원 기준")
         self.stat_banned=Card("현재 차단 회원","-","조회된 회원 기준")
-        self.stat_owned=Card("보유 캐릭터 합계","-","user_data 최대 500건 기준")
-        self.stat_draws=Card("뽑기 기록 합계","-","user_data 최대 500건 기준")
-        self.stat_attendance=Card("출석 기록 합계","-","user_data 최대 500건 기준")
-        self.stat_cart=Card("장바구니 항목 합계","-","user_data 최대 500건 기준")
+        self.stat_owned=Card("보유 캐릭터 합계","-","전체 회원 데이터 조회 기준")
+        self.stat_draws=Card("뽑기 기록 합계","-","전체 회원 데이터 조회 기준")
+        self.stat_attendance=Card("출석 기록 합계","-","전체 회원 데이터 조회 기준")
+        self.stat_cart=Card("장바구니 항목 합계","-","전체 회원 데이터 조회 기준")
         stats_grid=QGridLayout(); stats_grid.setSpacing(8)
         stat_cards=(self.stat_users,self.stat_today,self.stat_verified,self.stat_banned,
                     self.stat_owned,self.stat_draws,self.stat_attendance,self.stat_cart)
@@ -432,8 +432,10 @@ class Manager(QMainWindow):
             card.set_value("조회 중...")
         self.refresh_activity_analytics()
         def work():
-            users=self.admin_users.list_users("")
-            records=self.admin_users.list_data()
+            # Dashboard KPIs must represent the complete dataset, not only the
+            # first visible page in the member/data management tables.
+            users=self.admin_users.list_all_users()
+            records=self.admin_users.list_all_data()
             return users,records
         def done(result,error):
             if error:
@@ -458,27 +460,30 @@ class Manager(QMainWindow):
                     if expiry.tzinfo is None: expiry=expiry.replace(tzinfo=timezone.utc)
                     if expiry>datetime.now(timezone.utc): banned+=1
                 except Exception: pass
-            self.stat_users.set_value(f"{len(users):,}명","최대 100명 조회 기준")
-            self.stat_today.set_value(f"{today_count:,}명","오늘 가입 · 조회된 회원 기준")
-            self.stat_verified.set_value(f"{verified:,}명","조회된 회원 기준")
-            self.stat_banned.set_value(f"{banned:,}명","현재 차단 중 · 조회된 회원 기준")
+            self.stat_users.set_value(f"{len(users):,}명","전체 회원 페이지 조회 완료")
+            self.stat_today.set_value(f"{today_count:,}명","오늘 가입 · 전체 회원 기준")
+            self.stat_verified.set_value(f"{verified:,}명","전체 회원 기준")
+            self.stat_banned.set_value(f"{banned:,}명","현재 차단 중 · 전체 회원 기준")
             totals={"owned":0,"history":0,"attendance":0,"cart":0}
             for record in records:
                 payload=record.get("payload") or {}
                 for key in totals:
                     value=payload.get(key) or []
                     if isinstance(value,list): totals[key]+=len(value)
-            self.stat_owned.set_value(f"{totals['owned']:,}개","최대 500건 조회 기준")
-            self.stat_draws.set_value(f"{totals['history']:,}건","최대 500건 조회 기준")
-            self.stat_attendance.set_value(f"{totals['attendance']:,}건","최대 500건 조회 기준")
-            self.stat_cart.set_value(f"{totals['cart']:,}개","최대 500건 조회 기준")
+            self.stat_owned.set_value(f"{totals['owned']:,}개","전체 회원 데이터 기준")
+            self.stat_draws.set_value(f"{totals['history']:,}건","전체 회원 데이터 기준")
+            self.stat_attendance.set_value(f"{totals['attendance']:,}건","전체 회원 데이터 기준")
+            cart_units=sum(max(0,int(item.get("qty",1) or 1)) for record in records
+                           for item in ((record.get("payload") or {}).get("cart") or [])
+                           if isinstance(item,dict))
+            self.stat_cart.set_value(f"{cart_units:,}개","장바구니 상품 수량 합계 · 전체 회원 기준")
             recent=sorted(users,key=lambda u:u.get("created_at") or "",reverse=True)[:5]
             self.recent_members.setRowCount(len(recent))
             for i,u in enumerate(recent):
                 meta=u.get("user_metadata") or {}
                 vals=[u.get("email",""),meta.get("full_name",""),meta.get("nickname",""),(u.get("created_at") or "-")[:10]]
                 for j,value in enumerate(vals): self.recent_members.setItem(i,j,QTableWidgetItem(str(value)))
-            self.log_line(f"대시보드 통계 갱신 완료 · 회원 {len(users)}명 / 데이터 {len(records)}건")
+            self.log_line(f"대시보드 전체 통계 갱신 완료 · 회원 {len(users)}명 / 데이터 {len(records)}건")
         self.run_async(work,done)
     def members_page(self):
         w=QWidget(); l=QVBoxLayout(w)
