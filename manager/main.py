@@ -989,9 +989,11 @@ class Manager(QMainWindow):
         if not session.get("access_token"):
             self.data_status.setText("먼저 회원 관리 페이지에서 관리자 로그인을 해주세요."); return
         self.data_status.setText("회원 데이터를 불러오는 중...")
-        def done(records,error):
+        def done(result,error):
             if error:
                 self.data_status.setText("데이터 조회 실패: "+error); return
+            records=result.get("records",[])
+            total=result.get("total")
             self._data_records=records
             self.data_table.setRowCount(len(records))
             for i,record in enumerate(records):
@@ -1004,9 +1006,10 @@ class Manager(QMainWindow):
                     item=QTableWidgetItem(str(value))
                     if j==0: item.setData(Qt.UserRole,record.get("user_id"))
                     self.data_table.setItem(i,j,item)
-            self.data_status.setText(f"회원 데이터 전체 {len(records)}건 조회 완료.")
-            self.log_line(f"회원 데이터 {len(records)}건 조회")
-        self.run_async(self.admin_users.list_data,done)
+            total_label=f"전체 {total}건 중 최신 {len(records)}건 표시" if total is not None else f"{len(records)}건 표시"
+            self.data_status.setText(f"회원 데이터 조회 완료 · {total_label}. 전체 백업은 전체 데이터를 별도 수집합니다.")
+            self.log_line(f"회원 데이터 목록 조회 · {len(records)}건 표시 / 전체 {total if total is not None else '확인 불가'}건")
+        self.run_async(lambda:self.admin_users.list_data_page(1,500),done)
     def refresh_backup_history(self):
         if not hasattr(self,"backup_history_table"): return
         rows=self.store.load_backup_history()
@@ -1173,28 +1176,43 @@ class Manager(QMainWindow):
         self.run_async(self.admin_users.list_all_data,completed)
 
     def export_data(self,selected_only=False):
-        records=self._data_records
         if selected_only:
             row=self.data_table.currentRow()
             if row<0:
                 QMessageBox.information(self,"회원 선택","백업할 회원의 행을 먼저 선택해 주세요."); return
             user_id=self.data_table.item(row,0).data(Qt.UserRole)
-            records=[r for r in records if r.get("user_id")==user_id]
+            records=[r for r in self._data_records if r.get("user_id")==user_id]
+            self.finish_export_data(records,True)
+            return
+        self.data_status.setText("전체 회원 데이터를 페이지별로 수집하고 있습니다...")
+        def done(records,error):
+            if error:
+                self.data_status.setText("전체 데이터 백업 준비 실패: "+error)
+                QMessageBox.warning(self,"백업 준비 실패",error); return
+            self.finish_export_data(records,False)
+        self.run_async(self.admin_users.list_all_data,done)
+
+    def finish_export_data(self,records,selected_only=False):
         if not records:
-            QMessageBox.information(self,"백업할 데이터 없음","먼저 데이터 새로고침을 눌러 데이터를 불러와 주세요."); return
-        path,_=QFileDialog.getSaveFileName(self,"MOAMOA 데이터 백업 저장","moamoa-backup.json","JSON 파일 (*.json)")
+            QMessageBox.information(self,"백업할 데이터 없음","백업할 회원 데이터가 없습니다."); return
+        default_name="moamoa-selected-backup.json" if selected_only else "moamoa-full-backup.json"
+        path,_=QFileDialog.getSaveFileName(self,"MOAMOA 데이터 백업 저장",default_name,"JSON 파일 (*.json)")
         if not path: return
         canonical=json.dumps(records,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
         backup={"format":"MOAMOA_DATA_BACKUP","version":1,"created_at":datetime.now(timezone.utc).isoformat(),
                 "records":records,"sha256":hashlib.sha256(canonical).hexdigest()}
         try:
             with open(path,"w",encoding="utf-8") as f: json.dump(backup,f,ensure_ascii=False,indent=2)
-            self.store.record_backup(path,len(records),"선택 회원 백업" if selected_only else "파일 내보내기")
-            self.refresh_backup_history()
+            label="선택 회원 백업" if selected_only else "전체 데이터 파일 내보내기"
+            self.store.record_backup(path,len(records),label)
+            self.store.record_backup_event("내보내기 완료",f"{label} · {len(records)}건 · {path}")
+            self.refresh_backup_history(); self.refresh_backup_events()
             self.data_status.setText(f"백업 저장 완료: {len(records)}건")
             self.log_line(f"회원 데이터 백업 저장: {len(records)}건")
             QMessageBox.information(self,"백업 완료",f"{len(records)}건의 데이터를 백업했습니다.\n{path}")
         except Exception as exc:
+            self.store.record_backup_event("실패",f"파일 내보내기 실패: {exc}")
+            self.refresh_backup_events()
             QMessageBox.warning(self,"백업 실패",str(exc))
     def import_data(self):
         path,_=QFileDialog.getOpenFileName(self,"MOAMOA 백업 파일 선택","","JSON 파일 (*.json)")
