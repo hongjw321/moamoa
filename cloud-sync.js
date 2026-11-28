@@ -48,7 +48,9 @@
   }
   function queueSave(){if(!window.MOAMOA_CLOUD.user)return;saveQueued=true;setTimeout(()=>{if(!saving)saveCloud();},500);}
   async function loadUser(user){
-    window.MOAMOA_CLOUD.user=user;
+    // Do not allow writes until this account's remote data has been loaded successfully.
+    window.MOAMOA_CLOUD.user=null;
+    window.MOAMOA_CLOUD.ready=false;
     if(accountStatus)accountStatus.textContent="계정 연결됨 · 컬렉션과 기록을 동기화하고 있어요.";
     mergeInProgress=true;
     try{
@@ -60,14 +62,20 @@
       const merged=mergeData(local,row&&row.payload);
       localStorage.setItem(storageKey,JSON.stringify(merged));
       localStorage.setItem(ownerKey,user.id);
+      window.MOAMOA_CLOUD.user=user;
       if(typeof refresh==="function")refresh();
       if(typeof renderAttendance==="function")renderAttendance();
       window.MOAMOA_CLOUD.ready=true;
       if(accountStatus)accountStatus.textContent="클라우드 동기화 연결됨 · 다른 기기에서도 이어서 사용할 수 있어요.";
       document.dispatchEvent(new CustomEvent("moamoa:cloud-ready",{detail:{user}}));
       await saveCloud();
-    }catch(error){console.error("MOAMOA cloud load failed:",error);document.dispatchEvent(new CustomEvent("moamoa:cloud-error",{detail:error.message}));}
-    finally{mergeInProgress=false;}
+    }catch(error){
+      window.MOAMOA_CLOUD.user=null;
+      window.MOAMOA_CLOUD.ready=false;
+      if(accountStatus)accountStatus.textContent="클라우드 데이터를 불러오지 못했어요. 다른 계정 데이터가 저장되지 않도록 동기화를 일시 중지했어요.";
+      console.error("MOAMOA cloud load failed:",error);
+      document.dispatchEvent(new CustomEvent("moamoa:cloud-error",{detail:error.message}));
+    } finally{mergeInProgress=false;}
   }
   if(typeof persist==="function"){
     const originalPersist=persist;
