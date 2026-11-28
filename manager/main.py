@@ -1133,7 +1133,7 @@ class Manager(QMainWindow):
             rows=[]
             for item in draws:
                 rows.append({"kind":"무료 뽑기","user_id":item.get("user_id",""),
-                    "value":item.get("character_id",""),"time":item.get("drawn_at",""),"status":"서버 승인"})
+                    "value":item.get("character_id",""),"time":item.get("drawn_at",""),"status":"기존 기록 이관" if item.get("is_legacy") else "서버 승인"})
             for item in attendance:
                 rows.append({"kind":"출석체크","user_id":item.get("user_id",""),
                     "value":item.get("attendance_date",""),"time":item.get("checked_at",""),"status":"서버 승인"})
