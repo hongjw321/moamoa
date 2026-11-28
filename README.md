@@ -48,12 +48,14 @@ GitHub Pages와 Supabase를 사용하는 캐릭터 수집 서비스 및 Windows 
 - `supabase-admin-accounts.sql`: 관리자 계정 테이블
 - `supabase-admin-capabilities.sql`: 관리자 세부 권한
 - `supabase-admin-security-events.sql`: 중앙 보안 이벤트
+- `supabase-moamoa-server-validation.sql`: 회원 무료 뽑기·출석체크 서버 검증 및 기존 사용 기록 이관
 
 이미 실행한 운영 DB에 대해서는 같은 SQL을 중복 실행하기 전에 현재 스키마를 확인합니다.
 
 ### Edge Functions
 - `supabase/functions/admin-users/index.ts`: 관리자 API
 - `supabase/functions/delete-account/index.ts`: 본인 계정 삭제
+- `admin-users`: 서버 검증 뽑기/출석 기록의 관리자 조회 API
 
 저장소의 코드가 변경되어도 Supabase Edge Function은 자동 배포되지 않습니다. 변경 후 Supabase Dashboard에서 해당 함수 코드를 갱신하고 Deploy 해야 합니다.
 
@@ -75,7 +77,7 @@ GitHub Pages와 Supabase를 사용하는 캐릭터 수집 서비스 및 Windows 
 
 이 프로젝트는 현재 운영 가능한 MVP 단계이며, 결제/유료 서비스를 제공하는 상용 완성본은 아닙니다.
 
-- 무료 뽑기는 브라우저 JavaScript에서 실행됩니다. 브라우저 저장정보 삭제·조작으로 제한을 우회할 수 있으므로 유료 뽑기, 보상, 현금성 재화와 연결하면 안 됩니다.
+- Supabase에 로그인한 회원의 무료 뽑기와 출석체크는 `supabase-moamoa-server-validation.sql` 적용 및 최신 `admin-users` Edge Function 배포 후 서버에서 승인됩니다. 비회원 체험은 브라우저 로컬 데모이며 보안·공정성 검증 대상이 아닙니다. 서버 검증 뽑기는 계정당 1회, 출석은 한국 시간 기준 하루 1회로 제한됩니다.
 - 클라우드 동기화는 회원별 저장 데이터 MVP입니다. 계정 전환 시 다른 사용자의 로컬 데이터가 새 계정에 업로드되지 않도록 분리하고, 클라우드 데이터를 불러오지 못한 경우 동기화 쓰기를 중지합니다.
 - 샵은 상품 미리보기와 장바구니 데모입니다. 결제, 주문 생성, 재고, 배송, 환불 기능이 없습니다.
 - 자동 백업은 관리자 프로그램이 실행 중이고 `data_read` 권한이 있는 관리자가 로그인한 동안에만 작동합니다. PC가 꺼져 있거나 프로그램이 종료된 동안에는 실행되지 않습니다.
@@ -92,6 +94,7 @@ GitHub Pages와 Supabase를 사용하는 캐릭터 수집 서비스 및 Windows 
 5. 테스트 계정으로 탈퇴를 실행하고 Supabase Auth Users 및 `user_data`에서 계정과 연결 데이터 삭제를 확인합니다.
 
 ## 운영 전 최종 체크리스트
+- [ ] `supabase-moamoa-server-validation.sql` 적용 및 기존 뽑기/출석 기록 이관 확인
 - [ ] 최신 `admin-users` 및 `delete-account` Edge Function 배포
 - [ ] 최고 관리자 이메일과 일반 관리자 권한 확인
 - [ ] 회원가입·이메일 인증·로그인·비밀번호 재설정 테스트
