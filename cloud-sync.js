@@ -12,15 +12,28 @@
   let saving=false,saveQueued=false,mergeInProgress=false;
   const storageKey="moamoa_demo_v2";
   const ownerKey="moamoa_cloud_owner";
-  const readLocal=()=>{try{return JSON.parse(localStorage.getItem(storageKey))||{used:false,owned:[],history:[],attendance:[],cart:[]}}catch{return {used:false,owned:[],history:[],attendance:[],cart:[]}}};
+  const emptyPayload=()=>({used:false,owned:[],history:[],attendance:[],cart:[]});
+  function normalizePayload(value){
+    const source=value&&typeof value==="object"&&!Array.isArray(value)?value:{};
+    const validIds=["tori","mongi","paenggu","nabi","ppiyak","mochi"];
+    const validProducts=["case","keyring","grip","sticker"];
+    return {
+      used:!!source.used,
+      owned:[...new Set((Array.isArray(source.owned)?source.owned:[]).filter(x=>typeof x==="string"&&validIds.includes(x)))],
+      history:(Array.isArray(source.history)?source.history:[]).filter(x=>x&&typeof x==="object").slice(-500).map(x=>({id:String(x.id||"").slice(0,40),name:String(x.name||"친구").slice(0,40),date:String(x.date||"").slice(0,40)})),
+      attendance:[...new Set((Array.isArray(source.attendance)?source.attendance:[]).filter(x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)))].slice(-366),
+      cart:(Array.isArray(source.cart)?source.cart:[]).filter(x=>x&&typeof x.id==="string"&&validProducts.includes(x.id)).map(x=>({id:x.id,qty:Math.max(1,Math.min(99,Math.floor(Number(x.qty)||1)))}))
+    };
+  }
+  const readLocal=()=>{try{return normalizePayload(JSON.parse(localStorage.getItem(storageKey))||emptyPayload())}catch{return emptyPayload()}};
   function mergeData(local,remote){
-    const a=local||{},b=remote||{};
-    const history=[...(b.history||[]),...(a.history||[])];
+    const a=normalizePayload(local),b=normalizePayload(remote);
+    const history=[...b.history,...a.history];
     const seen=new Set();
     const mergedHistory=history.filter(x=>{const k=[x.id,x.date,x.name].join("|");if(seen.has(k))return false;seen.add(k);return true;});
     const cartMap=new Map();
     [...(b.cart||[]),...(a.cart||[])].forEach(x=>{const old=cartMap.get(x.id);cartMap.set(x.id,{id:x.id,qty:Math.max(Number(old&&old.qty)||0,Number(x.qty)||0)});});
-    return {used:!!(a.used||b.used),owned:[...new Set([...(b.owned||[]),...(a.owned||[])])],history:mergedHistory,attendance:[...new Set([...(b.attendance||[]),...(a.attendance||[])])].sort(),cart:[...cartMap.values()]};
+    return normalizePayload({used:a.used||b.used,owned:[...b.owned,...a.owned],history:mergedHistory,attendance:[...b.attendance,...a.attendance],cart:[...cartMap.values()]});
   }
   async function saveCloud(){
     if(!window.MOAMOA_CLOUD.user||saving)return;
