@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
     // Seed existing allowlist accounts once without overwriting accounts managed in the UI.
     const seedRows = allowlist.map((email) => ({
       email,
-      role: configuredSuperAdmins.includes(email) || configuredSuperAdmins.length === 0 ? "super_admin" : "admin",
+      role: configuredSuperAdmins.includes(email) ? "super_admin" : "admin",
       is_active: true,
     }));
     if (seedRows.length) {
@@ -74,6 +74,11 @@ Deno.serve(async (req) => {
       .select("email,role,is_active,capabilities").eq("email", normalizedEmail).maybeSingle();
     if (accountError) throw accountError;
     if (!adminAccount || adminAccount.is_active !== true) {
+      const { error: deniedLogError } = await admin.from("admin_security_events").insert({
+        email: actorEmail, event_type: "admin_access_denied", result: "denied",
+        details: { reason: !adminAccount ? "not_registered" : "inactive_account" },
+      });
+      if (deniedLogError) console.error("MOAMOA denied security event write failed:", deniedLogError.message);
       return reply({ error: "관리자 권한이 없거나 비활성화된 계정입니다." }, 403);
     }
     const isSuperAdmin = adminAccount.role === "super_admin" &&
