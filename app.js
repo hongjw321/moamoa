@@ -18,7 +18,39 @@ let selected=null;const $=id=>document.getElementById(id);
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(error){console.error('MOAMOA local save failed:',error);const notice=$('accountStatus');if(notice)notice.textContent='기기 저장 공간이 부족해 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.';}refresh()}
 function refresh(){const n=new Set(data.owned).size;if($('ticket')){$('ticket').textContent=data.used?'사용 완료':'1회 남음';$('draw').disabled=data.used;$('draw').textContent=data.used?'무료 체험 완료':'친구 뽑기 시작'}if($('count'))$('count').textContent=`${n} / 6 수집`;if($('stats'))$('stats').textContent=`수집한 친구 ${n}명 · 무료 뽑기 ${data.history.length}회`;if($('history'))$('history').innerHTML=data.history.length?data.history.slice().reverse().map(x=>`<li>${escapeHTML(x.date)} · ${escapeHTML(x.name)} 친구를 만났어요</li>`).join(''):'<li>아직 뽑기 기록이 없어요.</li>';if($('characters'))renderCollection();if($('productList'))renderShop()}
-if($('draw'))$('draw').addEventListener('click',()=>{if(data.used)return;selected=people[Math.floor(Math.random()*people.length)];data.used=true;data.owned.push(selected.id);data.history.push({id:selected.id,name:selected.name,date:new Date().toLocaleDateString('ko-KR')});persist();$('resultImage').innerHTML=`<img src="${selected.img}" alt="${selected.name}">`;$('resultName').textContent=selected.name;$('resultDesc').textContent=selected.desc;$('result').hidden=false});
+async function revealDrawResult(characterId){
+ selected=people.find(p=>p.id===characterId);
+ if(!selected)throw new Error('서버에서 올바르지 않은 캐릭터 결과를 받았어요.');
+ data.used=true;
+ if(!data.owned.includes(selected.id))data.owned.push(selected.id);
+ data.history.push({id:selected.id,name:selected.name,date:new Date().toLocaleDateString('ko-KR')});
+ persist();
+ $('resultImage').innerHTML=`<img src="${selected.img}" alt="${selected.name}">`;
+ $('resultName').textContent=selected.name;$('resultDesc').textContent=selected.desc;$('result').hidden=false;
+}
+if($('draw'))$('draw').addEventListener('click',async()=>{
+ if(data.used)return;
+ const button=$('draw');button.disabled=true;button.textContent='행운의 친구를 찾는 중...';
+ try{
+  if(window.MOAMOA_CLOUD?.user){
+   if(!window.MOAMOA_CLOUD.ready)throw new Error('계정 동기화가 끝날 때까지 잠시만 기다려 주세요.');
+   const result=await window.MOAMOA_CLOUD.drawFreeCharacter();
+   if(result.already_used){
+    data.used=true;
+    if(result.character_id&&!data.owned.includes(result.character_id))data.owned.push(result.character_id);
+    persist();
+    throw new Error('이 계정의 무료 체험 뽑기는 이미 사용했어요.');
+   }
+   await revealDrawResult(result.character_id);
+  }else{
+   selected=people[Math.floor(Math.random()*people.length)];
+   await revealDrawResult(selected.id);
+  }
+ }catch(error){
+  console.error('MOAMOA draw failed:',error);
+  const notice=$('accountStatus');if(notice)notice.textContent=error.message||'뽑기에 실패했어요. 잠시 후 다시 시도해 주세요.';
+ }finally{refresh()}
+});
 const hamburger=$('hamb');if(hamburger)hamburger.addEventListener('click',()=>$('nav').classList.toggle('open'));
 
 
@@ -60,7 +92,27 @@ function renderAttendance(){
  if($('attendanceTotal'))$('attendanceTotal').textContent=data.attendance.length+'일';
  if($('attendanceGrid')){$('attendanceGrid').innerHTML=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const key=localDateKey(d),marked=data.attendance.includes(key);return '<div class="attendance-day '+(marked?'marked':'')+'"><b>'+['일','월','화','수','목','금','토'][d.getDay()]+'</b><span>'+d.getDate()+'</span><small>'+(marked?'완료':'대기')+'</small></div>'}).join('')}
 }
-if($('attendanceBtn'))$('attendanceBtn').addEventListener('click',()=>{const today=localDateKey();if(data.attendance.includes(today))return;data.attendance.push(today);persist();renderAttendance()});
+if($('attendanceBtn'))$('attendanceBtn').addEventListener('click',async()=>{
+ const today=localDateKey();if(data.attendance.includes(today))return;
+ const button=$('attendanceBtn');button.disabled=true;button.textContent='출석 확인 중...';
+ try{
+  if(window.MOAMOA_CLOUD?.user){
+   if(!window.MOAMOA_CLOUD.ready)throw new Error('계정 동기화가 끝날 때까지 잠시만 기다려 주세요.');
+   const result=await window.MOAMOA_CLOUD.claimDailyAttendance();
+   const day=result.attendance_date||today;
+   if(!data.attendance.includes(day))data.attendance.push(day);
+   persist();
+   const status=$('attendanceStatus');
+   if(status)status.textContent=result.already_checked?'오늘은 이미 출석체크를 완료했어요!':'서버에서 오늘 출석을 확인했어요. 내일 또 만나요!';
+  }else{
+   data.attendance.push(today);persist();
+  }
+  renderAttendance();
+ }catch(error){
+  console.error('MOAMOA attendance failed:',error);
+  const status=$('attendanceStatus');if(status)status.textContent=error.message||'출석체크에 실패했어요. 잠시 후 다시 시도해 주세요.';
+ }finally{renderAttendance()}
+});
 
 refresh();
 renderAttendance();
