@@ -214,6 +214,10 @@ class AdminUsersService:
     def batch_member_action(self,user_ids,operation,duration="24h"):
         return self.request({"action":"batch_member_action","user_ids":user_ids,
                              "operation":operation,"duration":duration})
+    def list_server_gacha_draws(self):
+        return self.request({"action":"list_gacha_draws"}).get("draws",[])
+    def list_server_attendance(self):
+        return self.request({"action":"list_attendance"}).get("attendance",[])
     def list_data_page(self,page=1,per_page=500):
         data=self.request({"action":"list_data","page":int(page),"perPage":int(per_page)})
         if data.get("page") != int(page) or "total" not in data:
