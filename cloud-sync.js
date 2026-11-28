@@ -1,7 +1,7 @@
 (function(){
   const cfg=window.MOAMOA_SUPABASE_CONFIG||{};
   const configured=cfg.url&&cfg.anonKey&&!cfg.url.includes("YOUR_")&&!cfg.anonKey.includes("YOUR_");
-  window.MOAMOA_CLOUD={configured,user:null,client:null,ready:false};
+  window.MOAMOA_CLOUD={configured,user:null,client:null,ready:false,authReady:false,hasSession:false};
   const accountStatus=document.getElementById("accountStatus");
   if(!configured||!window.supabase){
     if(accountStatus)accountStatus.textContent="현재는 이 브라우저에만 저장 중이에요. Supabase 연결 후 계정 동기화를 사용할 수 있어요.";
@@ -114,6 +114,8 @@
   window.MOAMOA_CLOUD.drawFreeCharacter=drawFreeCharacter;
   window.MOAMOA_CLOUD.claimDailyAttendance=claimDailyAttendance;
   client.auth.onAuthStateChange((event,session)=>{
+    window.MOAMOA_CLOUD.authReady=true;
+    window.MOAMOA_CLOUD.hasSession=!!(session&&session.user);
     if(session&&session.user){setTimeout(()=>loadUser(session.user),0);}
     else{
       authGeneration++;
@@ -136,7 +138,9 @@
   });
   client.auth.getSession().then(({data,error})=>{
     if(error)console.error(error);
+    window.MOAMOA_CLOUD.authReady=true;
+    window.MOAMOA_CLOUD.hasSession=!!(data.session&&data.session.user);
     if(data.session&&data.session.user&&window.MOAMOA_CLOUD.user?.id!==data.session.user.id)loadUser(data.session.user);
-  });
+  }).catch(error=>{console.error(error);window.MOAMOA_CLOUD.authReady=true;});
   window.MOAMOA_CLOUD.signOut=()=>client.auth.signOut();
 })();
