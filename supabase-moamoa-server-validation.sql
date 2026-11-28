@@ -63,7 +63,10 @@ begin
   if v_user_id is null then
     raise exception '로그인이 필요합니다.' using errcode = '28000';
   end if;
-  v_character := v_characters[1 + floor(random() * array_length(v_characters,1))::integer];
+  select chars.character_id into v_character
+  from unnest(v_characters) as chars(character_id)
+  order by gen_random_uuid()
+  limit 1;
   insert into public.moamoa_gacha_draws(user_id, character_id)
   values (v_user_id, v_character)
   on conflict (user_id) do nothing
