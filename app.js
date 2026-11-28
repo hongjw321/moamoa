@@ -40,8 +40,14 @@ if($('draw'))$('draw').addEventListener('click',async()=>{
    if(result.already_used){
     data.used=true;
     if(result.character_id&&!data.owned.includes(result.character_id))data.owned.push(result.character_id);
+    if(result.character_id&&!data.history.some(item=>item.id===result.character_id)){
+     const oldCharacter=people.find(item=>item.id===result.character_id);
+     if(oldCharacter)data.history.push({id:oldCharacter.id,name:oldCharacter.name,
+      date:new Date(result.drawn_at||Date.now()).toLocaleDateString('ko-KR')});
+    }
     persist();
-    throw new Error('이 계정의 무료 체험 뽑기는 이미 사용했어요.');
+    const notice=$('accountStatus');if(notice)notice.textContent='이 계정의 무료 체험 뽑기는 이미 사용했어요.';
+    return;
    }
    await revealDrawResult(result.character_id);
   }else{
