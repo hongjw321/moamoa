@@ -103,7 +103,7 @@ class Manager(QMainWindow):
         if role == "super_admin":
             caps.update({"members_read", "members_edit", "members_ban", "members_delete",
                          "data_read", "data_restore", "announcements_manage",
-                         "activity_logs_read", "error_logs_read", "admins_manage"})
+                         "activity_logs_read", "error_logs_read", "security_logs_read", "admins_manage"})
         self.admin_capabilities = caps
         if hasattr(self, "pages"):
             # Page builders call this method while __init__ is still constructing pages.
@@ -125,7 +125,7 @@ class Manager(QMainWindow):
             widget = controls[name]
             widget.setVisible(capability in caps)
         if hasattr(self, "ops_tabs"):
-            tab_caps = ["announcements_manage", "activity_logs_read", "error_logs_read", None]
+            tab_caps = ["announcements_manage", "activity_logs_read", "error_logs_read", "security_logs_read"]
             for index, capability in enumerate(tab_caps):
                 if index < self.ops_tabs.count():
                     self.ops_tabs.setTabVisible(index, capability is None or capability in caps)
@@ -942,6 +942,7 @@ class Manager(QMainWindow):
         backup_tools.addWidget(self.button("현재 데이터 안전 백업",self.create_safety_backup,True))
         backup_tools.addWidget(self.button("백업 이력 새로고침",self.refresh_backup_history))
         backup_tools.addWidget(self.button("선택 백업 파일 열기",self.open_selected_backup))
+        backup_tools.addWidget(self.button("무결성 검사",self.verify_selected_backup))
         l.addLayout(backup_tools)
         self.backup_history_table=QTableWidget(0,4)
         self.backup_history_table.setHorizontalHeaderLabels(["백업 시각","백업 유형","데이터 건수","파일 경로"])
@@ -950,6 +951,13 @@ class Manager(QMainWindow):
         self.backup_history_table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.backup_history_table.setMaximumHeight(190)
         l.addWidget(self.backup_history_table)
+        l.addWidget(QLabel("백업 오류 및 처리 이력"))
+        self.backup_events_table=QTableWidget(0,3)
+        self.backup_events_table.setHorizontalHeaderLabels(["발생 시각","결과","상세 내용"])
+        self.backup_events_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.backup_events_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.backup_events_table.setMaximumHeight(150)
+        l.addWidget(self.backup_events_table)
         l.addWidget(self.button("Supabase Table Editor 열기",lambda: QDesktopServices.openUrl(QUrl("https://supabase.com/dashboard/project/gugyczralmtvowfhulqe/editor"))))
         self._data_records=[]
         auto_box=QGroupBox("자동 백업 설정")
@@ -974,6 +982,7 @@ class Manager(QMainWindow):
         auto_form.addRow(self.button("자동 백업 설정 저장",self.save_auto_backup_settings,True))
         l.addWidget(auto_box)
         self.refresh_backup_history()
+        self.refresh_backup_events()
         return w
     def load_data(self):
         session=self.store.admin_session()
@@ -995,7 +1004,7 @@ class Manager(QMainWindow):
                     item=QTableWidgetItem(str(value))
                     if j==0: item.setData(Qt.UserRole,record.get("user_id"))
                     self.data_table.setItem(i,j,item)
-            self.data_status.setText(f"회원 데이터 {len(records)}건 조회 완료 (한 번에 최대 500건).")
+            self.data_status.setText(f"회원 데이터 전체 {len(records)}건 조회 완료.")
             self.log_line(f"회원 데이터 {len(records)}건 조회")
         self.run_async(self.admin_users.list_data,done)
     def refresh_backup_history(self):
@@ -1011,6 +1020,54 @@ class Manager(QMainWindow):
                 self.backup_history_table.setItem(i,j,item)
         if hasattr(self,"data_status"):
             self.data_status.setToolTip(f"이 PC에 저장된 백업 이력 {len(rows)}건")
+
+    def refresh_backup_events(self):
+        if not hasattr(self,"backup_events_table"): return
+        rows=self.store.load_backup_events()
+        self.backup_events_table.setRowCount(min(len(rows),30))
+        for i,row in enumerate(rows[:30]):
+            vals=[str(row.get("created_at") or "-")[:19].replace("T"," "),
+                  row.get("result","-"),row.get("message","-")]
+            for j,value in enumerate(vals):
+                self.backup_events_table.setItem(i,j,QTableWidgetItem(str(value)))
+        self.backup_events_table.setToolTip(f"이 PC에 저장된 백업 처리 이력 {len(rows)}건")
+
+    def verify_selected_backup(self):
+        row=self.backup_history_table.currentRow()
+        if row<0:
+            QMessageBox.information(self,"백업 선택","검사할 백업 파일을 먼저 선택해 주세요."); return
+        item=self.backup_history_table.item(row,0)
+        path=item.data(Qt.UserRole) if item else ""
+        try:
+            if not path or not __import__("pathlib").Path(path).is_file():
+                raise ValueError("백업 파일을 찾을 수 없습니다.")
+            with open(path,"r",encoding="utf-8") as handle:
+                backup=json.load(handle)
+            if not isinstance(backup,dict) or backup.get("format")!="MOAMOA_DATA_BACKUP" or backup.get("version")!=1:
+                raise ValueError("MOAMOA 백업 형식 또는 버전이 올바르지 않습니다.")
+            records=backup.get("records")
+            if not isinstance(records,list):
+                raise ValueError("백업 records 항목이 목록 형식이 아닙니다.")
+            for record in records:
+                if not isinstance(record,dict) or not record.get("user_id") or not isinstance(record.get("payload"),dict):
+                    raise ValueError("백업 내부의 회원 ID 또는 payload 형식이 올바르지 않습니다.")
+            expected=backup.get("sha256")
+            if expected:
+                canonical=json.dumps(records,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
+                actual=hashlib.sha256(canonical).hexdigest()
+                if not isinstance(expected,str) or not hmac.compare_digest(expected,actual):
+                    raise ValueError("SHA-256 불일치: 파일이 손상되었거나 내용이 변경되었습니다.")
+                self.store.record_backup_event("검증 성공",f"{path} · {len(records)}건 · SHA-256 일치")
+                self.refresh_backup_events()
+                QMessageBox.information(self,"무결성 검사 완료",f"정상 백업 파일입니다.\n회원 데이터: {len(records)}건\nSHA-256 검증: 일치")
+            else:
+                self.store.record_backup_event("구버전 확인",f"{path} · 체크섬 없음 · 구조 검사만 통과")
+                self.refresh_backup_events()
+                QMessageBox.warning(self,"구버전 백업",f"파일 구조는 정상입니다. 다만 SHA-256 체크섬이 없어 내용 무결성은 확인할 수 없습니다.\n회원 데이터: {len(records)}건")
+        except Exception as exc:
+            self.store.record_backup_event("검증 실패",f"{path}: {exc}")
+            self.refresh_backup_events()
+            QMessageBox.warning(self,"무결성 검사 실패",str(exc))
 
     def open_selected_backup(self):
         row=self.backup_history_table.currentRow()
@@ -1032,6 +1089,8 @@ class Manager(QMainWindow):
             self.log_line(f"로컬 안전 백업 생성 · {len(self._data_records)}건")
             QMessageBox.information(self,"백업 완료",f"현재 조회된 {len(self._data_records)}건을 백업했습니다.\\n{path}")
         except Exception as exc:
+            self.store.record_backup_event("실패",f"수동 안전 백업 실패: {exc}")
+            self.refresh_backup_events()
             QMessageBox.warning(self,"백업 실패",str(exc))
 
     def save_auto_backup_settings(self):
@@ -1045,6 +1104,8 @@ class Manager(QMainWindow):
             self.data_status.setText(f"자동 백업 설정 저장 완료 · {cfg['auto_backup_interval_hours']}시간 간격 · {cfg['auto_backup_retention_days']}일 보관 · 만료 자동 백업 {removed}개 정리")
         else:
             self.data_status.setText(f"자동 백업을 사용하지 않도록 설정했습니다. · 만료 자동 백업 {removed}개 정리")
+        self.store.record_backup_event("설정 저장",f"주기 {cfg['auto_backup_interval_hours']}시간 · 보관 {cfg['auto_backup_retention_days']}일 · 만료 파일 {removed}개 정리")
+        self.refresh_backup_events()
         self.log_line("자동 백업 정책 저장")
 
     def auto_backup_tick(self):
@@ -1068,14 +1129,28 @@ class Manager(QMainWindow):
                     return
             except Exception:
                 pass
+        attempt_text=cfg.get("last_auto_backup_attempt_at")
+        if attempt_text:
+            try:
+                attempt=datetime.fromisoformat(str(attempt_text).replace("Z","+00:00"))
+                if attempt.tzinfo is None: attempt=attempt.replace(tzinfo=timezone.utc)
+                if (now-attempt).total_seconds() < 15*60:
+                    return
+            except Exception:
+                pass
+        cfg["last_auto_backup_attempt_at"]=now.isoformat()
+        self.store.save(cfg); self.cfg=cfg
         self._auto_backup_running=True
         if hasattr(self,"data_status"):
             self.data_status.setText("예약된 자동 백업을 위해 회원 데이터를 조회하고 있습니다...")
         def completed(records,error):
             self._auto_backup_running=False
             if error:
+                self.store.record_backup_event("실패","자동 백업 데이터 조회 실패: "+error)
+                self.refresh_backup_events()
                 self.log_line("자동 백업 실패: "+error)
                 if hasattr(self,"data_status"): self.data_status.setText("자동 백업 실패: "+error)
+                QMessageBox.warning(self,"자동 백업 실패","회원 데이터 조회 중 오류가 발생했습니다.\n"+error)
                 return
             try:
                 path=self.store.create_local_backup(records,"자동 백업")
@@ -1083,14 +1158,19 @@ class Manager(QMainWindow):
                 cfg["last_auto_backup_at"]=datetime.now(timezone.utc).isoformat()
                 self.store.save(cfg); self.cfg=cfg
                 removed=self.store.prune_auto_backups(int(cfg.get("auto_backup_retention_days",30) or 30))
+                self.store.record_backup_event("성공",f"자동 백업 완료 · {len(records)}건 · {path} · 만료 백업 {removed}개 정리")
                 self.refresh_backup_history()
+                self.refresh_backup_events()
                 self.log_line(f"자동 백업 완료 · {len(records)}건 · 만료 백업 {removed}개 정리")
                 if hasattr(self,"data_status"):
                     self.data_status.setText(f"자동 백업 완료: {len(records)}건 · {path}")
             except Exception as exc:
+                self.store.record_backup_event("실패","자동 백업 저장/정리 실패: "+str(exc))
+                self.refresh_backup_events()
                 self.log_line("자동 백업 저장 실패: "+str(exc))
                 if hasattr(self,"data_status"): self.data_status.setText("자동 백업 저장 실패: "+str(exc))
-        self.run_async(self.admin_users.list_data,completed)
+                QMessageBox.warning(self,"자동 백업 저장 실패",str(exc))
+        self.run_async(self.admin_users.list_all_data,completed)
 
     def export_data(self,selected_only=False):
         records=self._data_records
@@ -1125,7 +1205,7 @@ class Manager(QMainWindow):
             if not isinstance(backup,dict) or backup.get("format")!="MOAMOA_DATA_BACKUP" or backup.get("version")!=1 or not isinstance(backup.get("records"),list):
                 raise ValueError("MOAMOA 백업 파일 형식이 올바르지 않습니다.")
             records=backup["records"]
-            if not records or len(records)>500: raise ValueError("복구 가능한 데이터는 1~500건입니다.")
+            if not records or len(records)>50000: raise ValueError("복구 가능한 데이터는 1~50,000건입니다.")
             if "sha256" in backup:
                 expected_digest=backup.get("sha256")
                 canonical=json.dumps(records,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
@@ -1234,8 +1314,17 @@ class Manager(QMainWindow):
         self.security_table.setHorizontalHeaderLabels(["발생 시각","이메일","결과","사유"])
         self.security_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.security_table.setEditTriggers(QTableWidget.NoEditTriggers); self.security_table.setAlternatingRowColors(True)
+        sl.addWidget(QLabel("이 PC의 로그인 시도 기록"))
         sl.addWidget(self.security_table,1)
-        sl.addWidget(self.button("보안 기록 새로고침",self.load_security_events,True))
+        sl.addWidget(self.button("로컬 보안 기록 새로고침",self.load_security_events))
+        sl.addWidget(QLabel("서버 중앙 보안 기록 · 관리자 인증 성공 기록"))
+        self.central_security_table=QTableWidget(0,5)
+        self.central_security_table.setHorizontalHeaderLabels(["발생 시각","이메일","이벤트","결과","상세 정보"])
+        self.central_security_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.central_security_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.central_security_table.setMaximumHeight(220)
+        sl.addWidget(self.central_security_table)
+        sl.addWidget(self.button("서버 보안 기록 새로고침",self.load_central_security_events,True))
         self.ops_tabs.addTab(security,"보안 모니터링")
         outer.addWidget(self.ops_tabs,1)
         self.apply_admin_permissions(getattr(self, "admin_info", {}))
@@ -1255,6 +1344,26 @@ class Manager(QMainWindow):
                   row.get("email") or "-",row.get("result") or "-",row.get("reason") or "-"]
             for j,value in enumerate(vals): self.security_table.setItem(i,j,QTableWidgetItem(str(value)))
         self.security_status.setText(f"이 PC의 관리자 로그인 시도 {len(rows)}건 · 비밀번호 및 토큰은 기록하지 않습니다.")
+
+    def load_central_security_events(self):
+        if not self.require_ops_login(self.security_status): return
+        if "security_logs_read" not in getattr(self,"admin_capabilities",set()):
+            self.security_status.setText("서버 중앙 보안 기록 조회 권한이 없습니다.")
+            return
+        self.security_status.setText("서버 중앙 보안 기록을 불러오는 중...")
+        def done(rows,error):
+            if error:
+                self.security_status.setText("중앙 보안 기록 조회 실패: "+error); return
+            self.central_security_table.setRowCount(len(rows))
+            for i,row in enumerate(rows):
+                details=row.get("details") or {}
+                vals=[str(row.get("created_at") or "-")[:19].replace("T"," "),
+                      row.get("email") or "-",row.get("event_type") or "-",
+                      row.get("result") or "-",json.dumps(details,ensure_ascii=False)[:500]]
+                for j,value in enumerate(vals):
+                    self.central_security_table.setItem(i,j,QTableWidgetItem(str(value)))
+            self.security_status.setText(f"서버 중앙 보안 기록 {len(rows)}건 · 현재는 관리자 인증 성공 이벤트를 기록합니다.")
+        self.run_async(self.admin_users.list_security_events,done)
 
     def load_announcements(self):
         if not self.require_ops_login(self.announcement_status): return
