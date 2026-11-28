@@ -133,6 +133,7 @@ Deno.serve(async (req) => {
       list_announcements: "announcements_manage", save_announcement: "announcements_manage",
       delete_announcement: "announcements_manage", list_activity_logs: "activity_logs_read",
       list_error_logs: "error_logs_read", list_security_events: "security_logs_read",
+      list_gacha_draws: "data_read", list_attendance: "data_read",
     };
     const requiredCapability = actionCapability[action];
     if (!isSuperAdmin && requiredCapability && !adminCapabilities.includes(requiredCapability)) {
@@ -445,6 +446,22 @@ Deno.serve(async (req) => {
       if (error) throw error;
       await audit("회원 차단 해제", userId);
       return reply({ unbanned: true, user_id: data.user.id });
+    }
+
+    if (action === "list_gacha_draws") {
+      const { data, error } = await admin.from("moamoa_gacha_draws")
+        .select("user_id,character_id,drawn_at")
+        .order("drawn_at", { ascending: false }).limit(1000);
+      if (error) throw error;
+      return reply({ draws: data || [], limited: (data || []).length >= 1000 });
+    }
+
+    if (action === "list_attendance") {
+      const { data, error } = await admin.from("moamoa_attendance")
+        .select("user_id,attendance_date,checked_at")
+        .order("attendance_date", { ascending: false }).limit(2000);
+      if (error) throw error;
+      return reply({ attendance: data || [], limited: (data || []).length >= 2000 });
     }
 
     if (action === "list_data") {
