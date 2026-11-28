@@ -32,6 +32,8 @@ if($('draw'))$('draw').addEventListener('click',async()=>{
  if(data.used)return;
  const button=$('draw');button.disabled=true;button.textContent='행운의 친구를 찾는 중...';
  try{
+  if(window.MOAMOA_CLOUD?.configured&&(!window.MOAMOA_CLOUD.authReady||(window.MOAMOA_CLOUD.hasSession&&!window.MOAMOA_CLOUD.ready)))
+   throw new Error("로그인 상태와 계정 동기화를 확인하고 있어요. 잠시 후 다시 시도해 주세요.");
   if(window.MOAMOA_CLOUD?.user){
    if(!window.MOAMOA_CLOUD.ready)throw new Error('계정 동기화가 끝날 때까지 잠시만 기다려 주세요.');
    const result=await window.MOAMOA_CLOUD.drawFreeCharacter();
@@ -96,6 +98,8 @@ if($('attendanceBtn'))$('attendanceBtn').addEventListener('click',async()=>{
  const today=localDateKey();if(data.attendance.includes(today))return;
  const button=$('attendanceBtn');button.disabled=true;button.textContent='출석 확인 중...';
  try{
+  if(window.MOAMOA_CLOUD?.configured&&(!window.MOAMOA_CLOUD.authReady||(window.MOAMOA_CLOUD.hasSession&&!window.MOAMOA_CLOUD.ready)))
+   throw new Error("로그인 상태와 계정 동기화를 확인하고 있어요. 잠시 후 다시 시도해 주세요.");
   if(window.MOAMOA_CLOUD?.user){
    if(!window.MOAMOA_CLOUD.ready)throw new Error('계정 동기화가 끝날 때까지 잠시만 기다려 주세요.');
    const result=await window.MOAMOA_CLOUD.claimDailyAttendance();
