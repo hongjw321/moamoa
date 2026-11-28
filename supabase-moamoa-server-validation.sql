@@ -12,29 +12,33 @@ alter table public.moamoa_gacha_draws enable row level security;
 revoke all on public.moamoa_gacha_draws from anon, authenticated;
 grant select on public.moamoa_gacha_draws to service_role;
 
--- Preserve prior one-time draws from synced account data during the migration.
--- Historical client-side data is not proof of randomness; it is imported only
--- to avoid granting a second introductory draw to accounts already marked used.
+create table if not exists public.moamoa_attendance (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  attendance_date date not null,
+  checked_at timestamptz not null default now(),
+  primary key (user_id, attendance_date)
+);
+alter table public.moamoa_attendance enable row level security;
+revoke all on public.moamoa_attendance from anon, authenticated;
+grant select on public.moamoa_attendance to service_role;
+
+-- Preserve prior one-time draws from synced account data during migration.
+-- Imported history is explicitly marked as legacy; it is not proof of randomness.
 insert into public.moamoa_gacha_draws(user_id, character_id, is_legacy, drawn_at)
-select
-  d.user_id,
-  (
-    select h.item->>'id'
-    from jsonb_array_elements(
-      case when jsonb_typeof(d.payload->'history')='array'
-           then d.payload->'history' else '[]'::jsonb end
-    ) with ordinality as h(item, ord)
-    where h.item->>'id' in ('tori','mongi','paenggu','nabi','ppiyak','mochi')
-    order by h.ord desc limit 1
-  ),
-  true,
-  coalesce(d.updated_at, now())
+select d.user_id,
+  (select h.item->>'id'
+   from jsonb_array_elements(
+     case when jsonb_typeof(d.payload->'history')='array'
+          then d.payload->'history' else '[]'::jsonb end
+   ) with ordinality as h(item, ord)
+   where h.item->>'id' in ('tori','mongi','paenggu','nabi','ppiyak','mochi')
+   order by h.ord desc limit 1),
+  true, coalesce(d.updated_at, now())
 from public.user_data as d
 where d.payload->>'used'='true'
 on conflict (user_id) do nothing;
 
--- Preserve existing attendance dates so a migration does not permit a second
--- check-in on a date already recorded in the old account payload.
+-- Preserve attendance dates already stored in synced account data.
 insert into public.moamoa_attendance(user_id, attendance_date)
 select d.user_id, a.day_text::date
 from public.user_data as d
@@ -42,97 +46,9 @@ cross join lateral jsonb_array_elements_text(
   case when jsonb_typeof(d.payload->'attendance')='array'
        then d.payload->'attendance' else '[]'::jsonb end
 ) as a(day_text)
-where a.day_text ~ '^\\d{4}-\\d{2}-\\d{2}
-create table if not exists public.moamoa_attendance (
-  user_id uuid not null references auth.users(id) on delete cascade,
-  attendance_date date not null,
-  checked_at timestamptz not null default now(),
-  primary key (user_id, attendance_date)
-);
-alter table public.moamoa_attendance enable row level security;
-revoke all on public.moamoa_attendance from anon, authenticated;
-grant select on public.moamoa_attendance to service_role;
-
-create or replace function public.draw_free_character()
-returns jsonb
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  v_user_id uuid := auth.uid();
-  v_character text;
-  v_drawn_at timestamptz;
-  v_inserted integer;
-  v_characters text[] := array['tori','mongi','paenggu','nabi','ppiyak','mochi'];
-begin
-  if v_user_id is null then
-    raise exception '로그인이 필요합니다.' using errcode = '28000';
-  end if;
-  v_character := v_characters[1 + floor(random() * array_length(v_characters,1))::integer];
-  insert into public.moamoa_gacha_draws(user_id, character_id)
-  values (v_user_id, v_character)
-  on conflict (user_id) do nothing
-  returning character_id, drawn_at into v_character, v_drawn_at;
-  if found then
-    return jsonb_build_object('ok', true, 'already_used', false,
-      'character_id', v_character, 'drawn_at', v_drawn_at);
-  end if;
-  select character_id, drawn_at into v_character, v_drawn_at
-  from public.moamoa_gacha_draws where user_id = v_user_id;
-  return jsonb_build_object('ok', false, 'already_used', true,
-    'character_id', v_character, 'drawn_at', v_drawn_at);
-end;
-$$;
-revoke all on function public.draw_free_character() from public, anon;
-grant execute on function public.draw_free_character() to authenticated;
-
-create or replace function public.claim_daily_attendance()
-returns jsonb
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  v_user_id uuid := auth.uid();
-  v_date date := (now() at time zone 'Asia/Seoul')::date;
-  v_checked_at timestamptz;
-begin
-  if v_user_id is null then
-    raise exception '로그인이 필요합니다.' using errcode = '28000';
-  end if;
-  insert into public.moamoa_attendance(user_id, attendance_date)
-  values (v_user_id, v_date)
-  on conflict (user_id, attendance_date) do nothing
-  returning checked_at into v_checked_at;
-  if found then
-    return jsonb_build_object('ok', true, 'already_checked', false,
-      'attendance_date', v_date, 'checked_at', v_checked_at);
-  end if;
-  select checked_at into v_checked_at from public.moamoa_attendance
-  where user_id = v_user_id and attendance_date = v_date;
-  return jsonb_build_object('ok', false, 'already_checked', true,
-    'attendance_date', v_date, 'checked_at', v_checked_at);
-end;
-$$;
-revoke all on function public.claim_daily_attendance() from public, anon;
-grant execute on function public.claim_daily_attendance() to authenticated;
-
-create index if not exists moamoa_gacha_draws_drawn_at_idx on public.moamoa_gacha_draws(drawn_at desc);
-create index if not exists moamoa_attendance_date_idx on public.moamoa_attendance(attendance_date desc);
-
+where a.day_text ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
 on conflict (user_id, attendance_date) do nothing;
 
-create table if not exists public.moamoa_attendance (
-  user_id uuid not null references auth.users(id) on delete cascade,
-  attendance_date date not null,
-  checked_at timestamptz not null default now(),
-  primary key (user_id, attendance_date)
-);
-alter table public.moamoa_attendance enable row level security;
-revoke all on public.moamoa_attendance from anon, authenticated;
-grant select on public.moamoa_attendance to service_role;
-
 create or replace function public.draw_free_character()
 returns jsonb
 language plpgsql
@@ -143,7 +59,6 @@ declare
   v_user_id uuid := auth.uid();
   v_character text;
   v_drawn_at timestamptz;
-  v_inserted integer;
   v_characters text[] := array['tori','mongi','paenggu','nabi','ppiyak','mochi'];
 begin
   if v_user_id is null then
@@ -198,5 +113,7 @@ $$;
 revoke all on function public.claim_daily_attendance() from public, anon;
 grant execute on function public.claim_daily_attendance() to authenticated;
 
-create index if not exists moamoa_gacha_draws_drawn_at_idx on public.moamoa_gacha_draws(drawn_at desc);
-create index if not exists moamoa_attendance_date_idx on public.moamoa_attendance(attendance_date desc);
+create index if not exists moamoa_gacha_draws_drawn_at_idx
+  on public.moamoa_gacha_draws(drawn_at desc);
+create index if not exists moamoa_attendance_date_idx
+  on public.moamoa_attendance(attendance_date desc);
