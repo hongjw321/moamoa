@@ -443,13 +443,17 @@ Deno.serve(async (req) => {
     }
 
     if (action === "list_data") {
-      const { data, error } = await admin.from("user_data")
-        .select("user_id,payload,updated_at")
+      const page = Math.max(1, Math.floor(Number(body.page) || 1));
+      const perPage = Math.min(500, Math.max(1, Math.floor(Number(body.perPage) || 500)));
+      const start = (page - 1) * perPage;
+      const end = start + perPage - 1;
+      const { data, error, count } = await admin.from("user_data")
+        .select("user_id,payload,updated_at", { count: "exact" })
         .order("updated_at", { ascending: false })
-        .limit(500);
+        .range(start, end);
       if (error) throw error;
-      await audit("회원 데이터 조회", null, { count: (data || []).length });
-      return reply({ records: data || [] });
+      await audit("회원 데이터 조회", null, { count: (data || []).length, page, total: count ?? null });
+      return reply({ records: data || [], page, perPage, total: count ?? null });
     }
 
     if (action === "restore_data") {
