@@ -5,7 +5,7 @@ import hashlib
 import hmac
 import os
 from datetime import datetime, timezone, timedelta
-from PySide6.QtCore import Qt, QThread, Signal, QUrl
+from PySide6.QtCore import Qt, QThread, Signal, QUrl, QTimer
 from PySide6.QtGui import QDesktopServices, QFont
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
@@ -76,6 +76,11 @@ class Manager(QMainWindow):
         self.apply_admin_permissions({})
         self.go(0); self.refresh_dashboard()
         self.check_for_updates(silent=True)
+        self._auto_backup_running = False
+        self.auto_backup_timer = QTimer(self)
+        self.auto_backup_timer.setInterval(60 * 1000)
+        self.auto_backup_timer.timeout.connect(self.auto_backup_tick)
+        self.auto_backup_timer.start()
 
     def title_block(self, title, desc):
         w=QWidget(); l=QVBoxLayout(w); l.setContentsMargins(0,0,0,12)
@@ -575,6 +580,7 @@ class Manager(QMainWindow):
             self.log_line("관리자 인증 완료 · "+role_label)
             self.load_members()
             self.refresh_dashboard_stats()
+            self.auto_backup_tick()
         self.run_async(work,done)
         self.admin_password.clear()
     def admin_logout(self):
@@ -946,6 +952,27 @@ class Manager(QMainWindow):
         l.addWidget(self.backup_history_table)
         l.addWidget(self.button("Supabase Table Editor 열기",lambda: QDesktopServices.openUrl(QUrl("https://supabase.com/dashboard/project/gugyczralmtvowfhulqe/editor"))))
         self._data_records=[]
+        auto_box=QGroupBox("자동 백업 설정")
+        auto_form=QFormLayout(auto_box)
+        self.auto_backup_interval=QComboBox()
+        for label,hours in [("사용 안 함",0),("6시간마다",6),("12시간마다",12),("24시간마다",24),("48시간마다",48)]:
+            self.auto_backup_interval.addItem(label,hours)
+        current_interval=int(self.cfg.get("auto_backup_interval_hours",0) or 0)
+        interval_index=self.auto_backup_interval.findData(current_interval)
+        self.auto_backup_interval.setCurrentIndex(max(0,interval_index))
+        self.auto_backup_retention=QComboBox()
+        for label,days in [("7일 보관",7),("30일 보관",30),("90일 보관",90),("180일 보관",180)]:
+            self.auto_backup_retention.addItem(label,days)
+        current_retention=int(self.cfg.get("auto_backup_retention_days",30) or 30)
+        retention_index=self.auto_backup_retention.findData(current_retention)
+        self.auto_backup_retention.setCurrentIndex(max(0,retention_index))
+        auto_form.addRow("백업 주기",self.auto_backup_interval)
+        auto_form.addRow("자동 백업 보관 기간",self.auto_backup_retention)
+        auto_note=QLabel("프로그램이 실행 중이고 데이터 조회 권한이 있는 관리자가 로그인한 동안에만 자동 백업됩니다. 수동 백업은 자동 삭제되지 않습니다.")
+        auto_note.setObjectName("muted"); auto_note.setWordWrap(True)
+        auto_form.addRow(auto_note)
+        auto_form.addRow(self.button("자동 백업 설정 저장",self.save_auto_backup_settings,True))
+        l.addWidget(auto_box)
         self.refresh_backup_history()
         return w
     def load_data(self):
@@ -1006,6 +1033,64 @@ class Manager(QMainWindow):
             QMessageBox.information(self,"백업 완료",f"현재 조회된 {len(self._data_records)}건을 백업했습니다.\\n{path}")
         except Exception as exc:
             QMessageBox.warning(self,"백업 실패",str(exc))
+
+    def save_auto_backup_settings(self):
+        cfg=self.store.load()
+        cfg["auto_backup_interval_hours"]=int(self.auto_backup_interval.currentData() or 0)
+        cfg["auto_backup_retention_days"]=int(self.auto_backup_retention.currentData() or 30)
+        self.store.save(cfg); self.cfg=cfg
+        removed=self.store.prune_auto_backups(cfg["auto_backup_retention_days"])
+        self.refresh_backup_history()
+        if cfg["auto_backup_interval_hours"]:
+            self.data_status.setText(f"자동 백업 설정 저장 완료 · {cfg['auto_backup_interval_hours']}시간 간격 · {cfg['auto_backup_retention_days']}일 보관 · 만료 자동 백업 {removed}개 정리")
+        else:
+            self.data_status.setText(f"자동 백업을 사용하지 않도록 설정했습니다. · 만료 자동 백업 {removed}개 정리")
+        self.log_line("자동 백업 정책 저장")
+
+    def auto_backup_tick(self):
+        if self._auto_backup_running:
+            return
+        if not self.store.admin_session().get("access_token"):
+            return
+        if "data_read" not in getattr(self,"admin_capabilities",set()):
+            return
+        cfg=self.store.load()
+        interval=int(cfg.get("auto_backup_interval_hours",0) or 0)
+        if interval <= 0:
+            return
+        now=datetime.now(timezone.utc)
+        last_text=cfg.get("last_auto_backup_at")
+        if last_text:
+            try:
+                last=datetime.fromisoformat(str(last_text).replace("Z","+00:00"))
+                if last.tzinfo is None: last=last.replace(tzinfo=timezone.utc)
+                if (now-last).total_seconds() < interval*3600:
+                    return
+            except Exception:
+                pass
+        self._auto_backup_running=True
+        if hasattr(self,"data_status"):
+            self.data_status.setText("예약된 자동 백업을 위해 회원 데이터를 조회하고 있습니다...")
+        def completed(records,error):
+            self._auto_backup_running=False
+            if error:
+                self.log_line("자동 백업 실패: "+error)
+                if hasattr(self,"data_status"): self.data_status.setText("자동 백업 실패: "+error)
+                return
+            try:
+                path=self.store.create_local_backup(records,"자동 백업")
+                cfg=self.store.load()
+                cfg["last_auto_backup_at"]=datetime.now(timezone.utc).isoformat()
+                self.store.save(cfg); self.cfg=cfg
+                removed=self.store.prune_auto_backups(int(cfg.get("auto_backup_retention_days",30) or 30))
+                self.refresh_backup_history()
+                self.log_line(f"자동 백업 완료 · {len(records)}건 · 만료 백업 {removed}개 정리")
+                if hasattr(self,"data_status"):
+                    self.data_status.setText(f"자동 백업 완료: {len(records)}건 · {path}")
+            except Exception as exc:
+                self.log_line("자동 백업 저장 실패: "+str(exc))
+                if hasattr(self,"data_status"): self.data_status.setText("자동 백업 저장 실패: "+str(exc))
+        self.run_async(self.admin_users.list_data,completed)
 
     def export_data(self,selected_only=False):
         records=self._data_records
@@ -1624,7 +1709,8 @@ class Manager(QMainWindow):
         l.addWidget(self.button("설정 저장",self.save_settings,True)); l.addWidget(self.button("연결 테스트",self.test_settings))
         l.addStretch(); return w
     def save_settings(self):
-        cfg={"supabase_url":self.url.text().strip().rstrip("/"),"supabase_anon_key":self.anon.text().strip(),"github_repo":self.repo.text().strip()}
+        cfg=self.store.load()
+        cfg.update({"supabase_url":self.url.text().strip().rstrip("/"),"supabase_anon_key":self.anon.text().strip(),"github_repo":self.repo.text().strip()})
         self.store.save(cfg)
         if self.token.text().strip(): self.store.save_github_token(self.token.text().strip())
         self.token.clear(); self.cfg=cfg; self.supabase=SupabaseService(cfg); self.github=GitHubService(self.store)
