@@ -450,7 +450,7 @@ Deno.serve(async (req) => {
 
     if (action === "list_gacha_draws") {
       const { data, error } = await admin.from("moamoa_gacha_draws")
-        .select("user_id,character_id,drawn_at")
+        .select("user_id,character_id,is_legacy,drawn_at")
         .order("drawn_at", { ascending: false }).limit(1000);
       if (error) throw error;
       return reply({ draws: data || [], limited: (data || []).length >= 1000 });
