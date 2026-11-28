@@ -101,13 +101,20 @@ class Manager(QMainWindow):
                          "activity_logs_read", "error_logs_read", "admins_manage"})
         self.admin_capabilities = caps
         if hasattr(self, "pages"):
-            # Keep 회원 관리 visible so an administrator can always sign in/out.
-            self.pages[1][0].setVisible(True)
-            self.pages[2][0].setVisible(bool(caps.intersection({"data_read", "data_restore"})))
-            self.pages[3][0].setVisible(bool(caps.intersection({
-                "announcements_manage", "activity_logs_read", "error_logs_read"
-            })) or bool(info))
-            self.pages[4][0].setVisible("admins_manage" in caps)
+            # Page builders call this method while __init__ is still constructing pages.
+            # Guard every index so partially built navigation cannot raise IndexError.
+            visibility = {
+                1: True,
+                2: bool(caps.intersection({"data_read", "data_restore"})),
+                3: bool(caps.intersection({
+                    "announcements_manage", "activity_logs_read",
+                    "error_logs_read", "security_logs_read"
+                })) or bool(info),
+                4: "admins_manage" in caps,
+            }
+            for page_index, visible in visibility.items():
+                if page_index < len(self.pages):
+                    self.pages[page_index][0].setVisible(visible)
         controls = getattr(self, "_permission_controls", {})
         for name, capability in controls.items():
             widget = controls[name]
@@ -115,7 +122,8 @@ class Manager(QMainWindow):
         if hasattr(self, "ops_tabs"):
             tab_caps = ["announcements_manage", "activity_logs_read", "error_logs_read", None]
             for index, capability in enumerate(tab_caps):
-                self.ops_tabs.setTabVisible(index, capability is None or capability in caps)
+                if index < self.ops_tabs.count():
+                    self.ops_tabs.setTabVisible(index, capability is None or capability in caps)
         if hasattr(self, "data_tools"):
             self.data_tools.setVisible("data_read" in caps or "data_restore" in caps)
             for widget_name in ("data_refresh_button", "data_export_selected_button", "data_export_all_button"):
