@@ -9,7 +9,7 @@
   }
   const client=window.supabase.createClient(cfg.url,cfg.anonKey);
   window.MOAMOA_CLOUD.client=client;
-  let saving=false,saveQueued=false,mergeInProgress=false,authGeneration=0;
+  let saving=false,saveQueued=false,mergeInProgress=false,authGeneration=0,loadingUserId=null;
   const storageKey="moamoa_demo_v2";
   const ownerKey="moamoa_cloud_owner";
   const emptyPayload=()=>({used:false,owned:[],history:[],attendance:[],cart:[]});
@@ -48,7 +48,13 @@
   }
   function queueSave(){if(!window.MOAMOA_CLOUD.user)return;saveQueued=true;setTimeout(()=>{if(!saving)saveCloud();},500);}
   async function loadUser(user){
+    if(!user||!user.id)return;
+    // INITIAL_SESSION and getSession can report the same account almost simultaneously.
+    // TOKEN_REFRESHED also fires routinely; do not reload an already-ready account.
+    if(window.MOAMOA_CLOUD.ready&&window.MOAMOA_CLOUD.user?.id===user.id)return;
+    if(loadingUserId===user.id)return;
     const generation=++authGeneration;
+    loadingUserId=user.id;
     // Do not allow writes until this account's remote data has been loaded successfully.
     window.MOAMOA_CLOUD.user=null;
     window.MOAMOA_CLOUD.ready=false;
@@ -79,7 +85,13 @@
       if(accountStatus)accountStatus.textContent="클라우드 데이터를 불러오지 못했어요. 다른 계정 데이터가 저장되지 않도록 동기화를 일시 중지했어요.";
       console.error("MOAMOA cloud load failed:",error);
       document.dispatchEvent(new CustomEvent("moamoa:cloud-error",{detail:error.message}));
-    } finally{mergeInProgress=false;}
+    } finally{
+      // An older account load must not clear the lock belonging to a newer login.
+      if(generation===authGeneration){
+        mergeInProgress=false;
+        loadingUserId=null;
+      }
+    }
   }
   if(typeof persist==="function"){
     const originalPersist=persist;
@@ -87,7 +99,24 @@
   }
   client.auth.onAuthStateChange((event,session)=>{
     if(session&&session.user){setTimeout(()=>loadUser(session.user),0);}
-    else{authGeneration++;const hadUser=!!window.MOAMOA_CLOUD.user;window.MOAMOA_CLOUD.user=null;window.MOAMOA_CLOUD.ready=false;if(event==="SIGNED_OUT"&&hadUser){localStorage.removeItem(storageKey);localStorage.removeItem(ownerKey);if(typeof refresh==="function")refresh();if(typeof renderAttendance==="function")renderAttendance();}if(accountStatus)accountStatus.textContent="로그인하면 컬렉션과 출석 기록을 계정에 보관할 수 있어요.";document.dispatchEvent(new CustomEvent("moamoa:signed-out"));}
+    else{
+      authGeneration++;
+      loadingUserId=null;
+      const hadUser=!!window.MOAMOA_CLOUD.user;
+      const hadOwnedCache=!!localStorage.getItem(ownerKey);
+      window.MOAMOA_CLOUD.user=null;
+      window.MOAMOA_CLOUD.ready=false;
+      if(event==="SIGNED_OUT"&&(hadUser||hadOwnedCache)){
+        // Clear account-owned browser data even if sign-out happened while the
+        // initial cloud load was still pending and user was not yet assigned.
+        localStorage.removeItem(storageKey);
+        localStorage.removeItem(ownerKey);
+        if(typeof refresh==="function")refresh();
+        if(typeof renderAttendance==="function")renderAttendance();
+      }
+      if(accountStatus)accountStatus.textContent="로그인하면 컬렉션과 출석 기록을 계정에 보관할 수 있어요.";
+      document.dispatchEvent(new CustomEvent("moamoa:signed-out"));
+    }
   });
   client.auth.getSession().then(({data,error})=>{
     if(error)console.error(error);
