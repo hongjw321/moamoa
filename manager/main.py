@@ -695,6 +695,7 @@ class Manager(QMainWindow):
             self.log_line("관리자 인증 완료 · "+role_label)
             self.load_members()
             self.refresh_dashboard_stats()
+            self.load_admin_notifications()
             self.auto_backup_tick()
         self.run_async(work,done)
         self.admin_password.clear()
@@ -704,6 +705,9 @@ class Manager(QMainWindow):
         self.member_status.setText("로그아웃했습니다.")
         self.admin_role_status.setText("권한: 로그인 필요")
         self.global_role_status.setText("권한: 로그인 필요")
+        if hasattr(self,"notification_table"):
+            self.notification_table.setRowCount(0)
+            self.notification_status.setText("관리자 로그인 후 알림을 확인할 수 있습니다.")
         self.log_line("관리자 로그아웃")
     def previous_member_page(self):
         if self.member_page>1:
