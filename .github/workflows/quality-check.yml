@@ -32,7 +32,7 @@ jobs:
               source = page.read_text(encoding='utf-8')
               for attr in ('src', 'href'):
                   for value in re.findall(rf'{attr}=["\']([^"\']+)["\']', source):
-                      if value.startswith(('http://', 'https://', '#', 'mailto:', 'tel:', 'data:')):
+                      if value.startswith(('http://', 'https://', '#', 'mailto:', 'tel:', 'data:')) or "${" in value:
                           continue
                       target = value.split('?', 1)[0].split('#', 1)[0]
                       if not target or not (page.parent / target).exists():
