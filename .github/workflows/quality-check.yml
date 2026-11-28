@@ -1,0 +1,44 @@
+name: MOAMOA Quality Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check JavaScript syntax
+        run: |
+          for file in app.js cloud-sync.js auth-page.js mypage.js announcements.js supabase-config.js; do
+            node --check "$file"
+          done
+      - name: Check Python syntax
+        run: python -m compileall -q manager
+      - name: Validate local HTML assets
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re, sys
+          errors = []
+          for page in Path('.').glob('*.html'):
+              source = page.read_text(encoding='utf-8')
+              for attr in ('src', 'href'):
+                  for value in re.findall(rf'{attr}=["\']([^"\']+)["\']', source):
+                      if value.startswith(('http://', 'https://', '#', 'mailto:', 'tel:', 'data:')):
+                          continue
+                      target = value.split('?', 1)[0].split('#', 1)[0]
+                      if not target or not (page.parent / target).exists():
+                          errors.append(f'{page}: missing {attr}={value}')
+          if errors:
+              print('\n'.join(errors))
+              sys.exit(1)
+          print('All local HTML assets exist.')
+          PY
