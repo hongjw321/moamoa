@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService
 
-APP_VERSION = "1.5.0"
+APP_VERSION = "1.6.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -194,6 +194,14 @@ class Manager(QMainWindow):
         for i,c in enumerate(stat_cards):
             stats_grid.addWidget(c,i//2,i%2)
         l.addLayout(stats_grid)
+        l.addWidget(self.title_block("캐릭터 획득 현황","전체 회원 데이터의 보유 목록과 뽑기 기록 집계입니다. 브라우저 저장 데이터 기반이므로 공정성·확률 검증용 지표는 아닙니다."))
+        self.character_stats_table=QTableWidget(0,5)
+        self.character_stats_table.setHorizontalHeaderLabels(["캐릭터","등급","보유 회원 수","뽑기 기록 수","보유 비율"])
+        self.character_stats_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.character_stats_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.character_stats_table.setAlternatingRowColors(True)
+        self.character_stats_table.setMaximumHeight(280)
+        l.addWidget(self.character_stats_table)
         l.addWidget(self.button("회원·서비스 통계 새로고침",self.refresh_dashboard_stats,True))
         l.addWidget(self.title_block("기간별 운영 분석","최근 회원 활동 로그 기준 · 최대 200건 · 전체 기간 통계가 아닌 조회된 기록의 집계입니다."))
         analytics_tools=QHBoxLayout()
@@ -465,11 +473,35 @@ class Manager(QMainWindow):
             self.stat_verified.set_value(f"{verified:,}명","전체 회원 기준")
             self.stat_banned.set_value(f"{banned:,}명","현재 차단 중 · 전체 회원 기준")
             totals={"owned":0,"history":0,"attendance":0,"cart":0}
+            character_names={"tori":("토리","전설"),"mongi":("몽이","희귀"),
+                             "paenggu":("팽구","일반"),"nabi":("나비","희귀"),
+                             "ppiyak":("삐약","일반"),"mochi":("모찌","에픽")}
+            owners={key:set() for key in character_names}
+            draws={key:0 for key in character_names}
             for record in records:
                 payload=record.get("payload") or {}
                 for key in totals:
                     value=payload.get(key) or []
                     if isinstance(value,list): totals[key]+=len(value)
+                user_id=str(record.get("user_id") or "")
+                owned=payload.get("owned") or []
+                if isinstance(owned,list):
+                    for character_id in set(owned):
+                        if character_id in owners: owners[character_id].add(user_id)
+                history=payload.get("history") or []
+                if isinstance(history,list):
+                    for item in history:
+                        if isinstance(item,dict) and item.get("id") in draws:
+                            draws[item["id"]]+=1
+            self.character_stats_table.setRowCount(len(character_names))
+            denominator=max(1,len(records))
+            ranking=sorted(character_names,key=lambda key:(len(owners[key]),draws[key]),reverse=True)
+            for row,character_id in enumerate(ranking):
+                name,rarity=character_names[character_id]
+                values=[name,rarity,f"{len(owners[character_id]):,}명",
+                        f"{draws[character_id]:,}회",f"{len(owners[character_id])/denominator*100:.1f}%"]
+                for col,value in enumerate(values):
+                    self.character_stats_table.setItem(row,col,QTableWidgetItem(str(value)))
             self.stat_owned.set_value(f"{totals['owned']:,}개","전체 회원 데이터 기준")
             self.stat_draws.set_value(f"{totals['history']:,}건","전체 회원 데이터 기준")
             self.stat_attendance.set_value(f"{totals['attendance']:,}건","전체 회원 데이터 기준")
