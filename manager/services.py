@@ -73,6 +73,22 @@ class SettingsStore:
         (config_path().parent/"backup-history.json").write_text(
             json.dumps(kept[:100],ensure_ascii=False,indent=2),encoding="utf-8")
         return removed
+    def load_backup_events(self):
+        path=config_path().parent/"backup-events.json"
+        try:
+            data=json.loads(path.read_text(encoding="utf-8"))
+            return data if isinstance(data,list) else []
+        except Exception:
+            return []
+    def record_backup_event(self,result,message):
+        from datetime import datetime
+        rows=self.load_backup_events()
+        rows.insert(0,{"created_at":datetime.now().astimezone().isoformat(),
+                       "result":str(result)[:20],"message":str(message)[:1000]})
+        rows=rows[:100]
+        (config_path().parent/"backup-events.json").write_text(
+            json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+        return rows
     def load(self):
         p=config_path()
         if p.exists():
