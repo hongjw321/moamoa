@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService
 
-APP_VERSION = "1.6.0"
+APP_VERSION = "1.7.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -202,6 +202,19 @@ class Manager(QMainWindow):
         self.character_stats_table.setAlternatingRowColors(True)
         self.character_stats_table.setMaximumHeight(280)
         l.addWidget(self.character_stats_table)
+        l.addWidget(self.title_block("관리자 알림 센터","최근 회원 활동·시스템 오류·보안 이벤트를 권한 범위 안에서 모아 보여줍니다."))
+        self.notification_status=QLabel("관리자 로그인 후 알림을 불러올 수 있습니다.")
+        self.notification_status.setObjectName("muted")
+        self.notification_status.setWordWrap(True)
+        l.addWidget(self.notification_status)
+        self.notification_table=QTableWidget(0,4)
+        self.notification_table.setHorizontalHeaderLabels(["구분","발생 시각","내용","상세"])
+        self.notification_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.notification_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.notification_table.setAlternatingRowColors(True)
+        self.notification_table.setMaximumHeight(300)
+        l.addWidget(self.notification_table)
+        l.addWidget(self.button("알림 새로고침",self.load_admin_notifications))
         l.addWidget(self.button("회원·서비스 통계 새로고침",self.refresh_dashboard_stats,True))
         l.addWidget(self.title_block("기간별 운영 분석","최근 회원 활동 로그 기준 · 최대 200건 · 전체 기간 통계가 아닌 조회된 기록의 집계입니다."))
         analytics_tools=QHBoxLayout()
@@ -248,6 +261,61 @@ class Manager(QMainWindow):
         l.addStretch()
         scroll.setWidget(w)
         return scroll
+    def load_admin_notifications(self):
+        if not hasattr(self,"notification_table"): return
+        if not self.store.admin_session().get("access_token"):
+            self.notification_status.setText("관리자 로그인 후 알림을 확인할 수 있습니다.")
+            self.notification_table.setRowCount(0)
+            return
+        caps=getattr(self,"admin_capabilities",set())
+        tasks=[]
+        if "activity_logs_read" in caps: tasks.append(("활동",self.admin_users.list_activity_logs))
+        if "error_logs_read" in caps: tasks.append(("오류",self.admin_users.list_error_logs))
+        if "security_logs_read" in caps: tasks.append(("보안",self.admin_users.list_security_events))
+        if not tasks:
+            self.notification_status.setText("알림 조회 권한이 없습니다.")
+            self.notification_table.setRowCount(0)
+            return
+        self.notification_status.setText("최근 운영 알림을 불러오는 중...")
+        def work():
+            combined=[]
+            failures=[]
+            for category,fn in tasks:
+                try:
+                    rows=fn() or []
+                    for row in rows[:200]:
+                        if category=="활동":
+                            action=str(row.get("action") or "회원 활동")
+                            if not any(word in action for word in ("가입","로그인","탈퇴","차단","삭제","변경")):
+                                continue
+                            detail=row.get("email") or row.get("user_id") or "-"
+                        elif category=="오류":
+                            action=str(row.get("message") or "시스템 오류")
+                            detail=str(row.get("source") or "관리자 API")
+                        else:
+                            action=str(row.get("event_type") or "보안 이벤트")
+                            detail=str(row.get("result") or "-")+" · "+str(row.get("email") or "-")
+                        combined.append({"category":category,"created_at":row.get("created_at") or "",
+                                         "message":action,"detail":detail})
+                except Exception as exc:
+                    failures.append(category+": "+str(exc))
+            combined.sort(key=lambda row:row.get("created_at") or "",reverse=True)
+            return combined[:50],failures
+        def done(result,error):
+            if error:
+                self.notification_status.setText("알림 조회 실패: "+error)
+                return
+            rows,failures=result
+            self.notification_table.setRowCount(len(rows))
+            for i,row in enumerate(rows):
+                values=[row["category"],str(row["created_at"])[:19].replace("T"," "),
+                        row["message"],row["detail"]]
+                for j,value in enumerate(values):
+                    self.notification_table.setItem(i,j,QTableWidgetItem(str(value)[:500]))
+            suffix=(" · 일부 조회 실패: "+" / ".join(failures)) if failures else ""
+            self.notification_status.setText(f"최근 운영 알림 {len(rows)}건 표시 · 실시간 푸시가 아닌 새로고침 기반입니다."+suffix)
+        self.run_async(work,done)
+
     def refresh_dashboard(self):
         self.sup_card.set_value("확인 중...")
         self.gh_card.set_value("확인 중...")
