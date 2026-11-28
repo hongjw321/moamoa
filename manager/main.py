@@ -1056,6 +1056,19 @@ class Manager(QMainWindow):
         self.data_table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.data_table.setAlternatingRowColors(True)
         l.addWidget(self.data_table,1)
+        l.addWidget(self.title_block("서버 검증 기록","서버가 직접 승인한 회원 무료 뽑기와 출석 기록입니다. 브라우저 저장 데이터와 분리된 원본 기록입니다."))
+        self.server_records_status=QLabel("서버 검증 기록을 불러오려면 새로고침을 눌러 주세요.")
+        self.server_records_status.setObjectName("muted")
+        self.server_records_status.setWordWrap(True)
+        l.addWidget(self.server_records_status)
+        self.server_records_table=QTableWidget(0,5)
+        self.server_records_table.setHorizontalHeaderLabels(["기록 종류","회원 ID","캐릭터 / 날짜","서버 처리 시각","상태"])
+        self.server_records_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.server_records_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.server_records_table.setAlternatingRowColors(True)
+        self.server_records_table.setMaximumHeight(260)
+        l.addWidget(self.server_records_table)
+        l.addWidget(self.button("서버 검증 기록 새로고침",self.load_server_verified_records))
         l.addWidget(QLabel("로컬 백업 이력 · 이 PC의 MOAMOA Manager 폴더에 저장됩니다."))
         backup_tools=QHBoxLayout()
         backup_tools.addWidget(self.button("현재 데이터 안전 백업",self.create_safety_backup,True))
@@ -1103,6 +1116,44 @@ class Manager(QMainWindow):
         self.refresh_backup_history()
         self.refresh_backup_events()
         return w
+    def load_server_verified_records(self):
+        if not hasattr(self,"server_records_table"): return
+        if not self.store.admin_session().get("access_token"):
+            self.server_records_status.setText("관리자 로그인 후 확인할 수 있습니다.")
+            self.server_records_table.setRowCount(0)
+            return
+        if "data_read" not in getattr(self,"admin_capabilities",set()):
+            self.server_records_status.setText("서버 검증 기록 조회 권한이 없습니다.")
+            self.server_records_table.setRowCount(0)
+            return
+        self.server_records_status.setText("서버 검증 기록을 불러오는 중...")
+        def work():
+            draws=self.admin_users.list_server_gacha_draws()
+            attendance=self.admin_users.list_server_attendance()
+            rows=[]
+            for item in draws:
+                rows.append({"kind":"무료 뽑기","user_id":item.get("user_id",""),
+                    "value":item.get("character_id",""),"time":item.get("drawn_at",""),"status":"서버 승인"})
+            for item in attendance:
+                rows.append({"kind":"출석체크","user_id":item.get("user_id",""),
+                    "value":item.get("attendance_date",""),"time":item.get("checked_at",""),"status":"서버 승인"})
+            rows.sort(key=lambda x:x.get("time") or "",reverse=True)
+            return rows[:1500],len(draws),len(attendance)
+        def done(result,error):
+            if error:
+                self.server_records_status.setText("조회 실패: "+error+" · SQL 적용 및 Edge Function 재배포 여부를 확인해 주세요.")
+                return
+            rows,draw_count,attendance_count=result
+            self.server_records_table.setRowCount(len(rows))
+            for i,row in enumerate(rows):
+                values=[row["kind"],row["user_id"],row["value"],
+                    str(row["time"])[:19].replace("T"," "),row["status"]]
+                for j,value in enumerate(values):
+                    self.server_records_table.setItem(i,j,QTableWidgetItem(str(value)))
+            self.server_records_status.setText(
+                f"서버 검증 기록 · 무료 뽑기 {draw_count:,}건 · 출석 {attendance_count:,}건 · 최근 {len(rows):,}건 표시")
+        self.run_async(work,done)
+
     def load_data(self):
         session=self.store.admin_session()
         if not session.get("access_token"):
