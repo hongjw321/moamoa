@@ -41,6 +41,38 @@ class SettingsStore:
         path.write_text(json.dumps(backup,ensure_ascii=False,indent=2),encoding="utf-8")
         self.record_backup(path,len(records),label)
         return str(path)
+    def prune_auto_backups(self,retention_days):
+        """Delete only expired files explicitly recorded as automatic backups."""
+        from datetime import datetime, timedelta, timezone
+        import os
+        cutoff=datetime.now(timezone.utc)-timedelta(days=int(retention_days))
+        root=self.backup_dir().resolve()
+        history=self.load_backup_history()
+        kept=[]
+        removed=0
+        for row in history:
+            if not str(row.get("label","")).startswith("자동 백업"):
+                kept.append(row)
+                continue
+            try:
+                created=datetime.fromisoformat(str(row.get("created_at","")).replace("Z","+00:00"))
+                if created.tzinfo is None:
+                    created=created.replace(tzinfo=timezone.utc)
+                candidate=Path(str(row.get("path",""))).resolve()
+                if os.path.commonpath([str(root),str(candidate)]) != str(root) or candidate == root:
+                    kept.append(row)
+                    continue
+                if created < cutoff:
+                    if candidate.is_file():
+                        candidate.unlink()
+                    removed += 1
+                else:
+                    kept.append(row)
+            except Exception:
+                kept.append(row)
+        (config_path().parent/"backup-history.json").write_text(
+            json.dumps(kept[:100],ensure_ascii=False,indent=2),encoding="utf-8")
+        return removed
     def load(self):
         p=config_path()
         if p.exists():
