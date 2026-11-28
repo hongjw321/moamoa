@@ -97,6 +97,22 @@
     const originalPersist=persist;
     persist=function(){originalPersist();if(!mergeInProgress)queueSave();};
   }
+  async function drawFreeCharacter(){
+    if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
+      throw new Error("계정 동기화가 완료된 뒤 다시 시도해 주세요.");
+    const {data,error}=await client.rpc("draw_free_character");
+    if(error)throw error;
+    return data||{};
+  }
+  async function claimDailyAttendance(){
+    if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
+      throw new Error("계정 동기화가 완료된 뒤 다시 시도해 주세요.");
+    const {data,error}=await client.rpc("claim_daily_attendance");
+    if(error)throw error;
+    return data||{};
+  }
+  window.MOAMOA_CLOUD.drawFreeCharacter=drawFreeCharacter;
+  window.MOAMOA_CLOUD.claimDailyAttendance=claimDailyAttendance;
   client.auth.onAuthStateChange((event,session)=>{
     if(session&&session.user){setTimeout(()=>loadUser(session.user),0);}
     else{
