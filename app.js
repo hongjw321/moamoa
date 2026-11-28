@@ -5,9 +5,19 @@ const people=[
 {id:'nabi',name:'나비',animal:'고양이',desc:'새침해 보여도 사실은 애교쟁이랍니다.',personality:'새침한 매력의 애교쟁이',story:'처음에는 조금 도도해 보이지만 친해지면 누구보다 살갑게 다가와요. 햇살이 드는 창가에서 낮잠 자는 걸 좋아해요.',favorite:'참치 모양 쿠키',color:'라벤더',rarity:'희귀',img:'assets/nabi.svg'},
 {id:'ppiyak',name:'삐약',animal:'병아리',desc:'작은 날개로 매일 장난을 치는 개구쟁이!',personality:'장난꾸러기 분위기 메이커',story:'작은 날개로 여기저기 바쁘게 돌아다니며 친구들에게 웃음을 선물해요. 새로운 놀이를 생각해 내는 데 천재랍니다.',favorite:'폭신한 옥수수빵',color:'버터 옐로',rarity:'일반',img:'assets/ppiyak.svg'},
 {id:'mochi',name:'모찌',animal:'수달',desc:'간식을 좋아하고 물놀이를 사랑해요.',personality:'간식과 물놀이를 사랑하는 친구',story:'물가에서 조약돌을 모으고 맛있는 간식을 나누는 걸 좋아해요. 반짝이는 조약돌은 소중한 보물 상자에 보관해요.',favorite:'조개 모양 젤리',color:'민트 크림',rarity:'에픽',img:'assets/mochi.svg'}];
-const KEY='moamoa_demo_v2';let data;try{data=JSON.parse(localStorage.getItem(KEY))||{used:false,owned:[],history:[]}}catch{data={used:false,owned:[],history:[]}};data.attendance=Array.isArray(data.attendance)?data.attendance:[];data.cart=Array.isArray(data.cart)?data.cart:[];let selected=null;const $=id=>document.getElementById(id);
-function persist(){localStorage.setItem(KEY,JSON.stringify(data));refresh()}
-function refresh(){const n=new Set(data.owned).size;if($('ticket')){$('ticket').textContent=data.used?'사용 완료':'1회 남음';$('draw').disabled=data.used;$('draw').textContent=data.used?'무료 체험 완료':'친구 뽑기 시작'}if($('count'))$('count').textContent=`${n} / 6 수집`;if($('stats'))$('stats').textContent=`수집한 친구 ${n}명 · 무료 뽑기 ${data.history.length}회`;if($('history'))$('history').innerHTML=data.history.length?data.history.slice().reverse().map(x=>`<li>${x.date} · ${x.name} 친구를 만났어요</li>`).join(''):'<li>아직 뽑기 기록이 없어요.</li>';if($('characters'))renderCollection();if($('productList'))renderShop()}
+const KEY='moamoa_demo_v2';
+const EMPTY_DATA={used:false,owned:[],history:[],attendance:[],cart:[]};
+let data;
+try{const saved=JSON.parse(localStorage.getItem(KEY));data=saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{...EMPTY_DATA};}catch{data={...EMPTY_DATA};}
+data.used=!!data.used;
+data.owned=Array.isArray(data.owned)?[...new Set(data.owned.filter(x=>typeof x==='string'&&people.some(p=>p.id===x)))]:[];
+data.history=Array.isArray(data.history)?data.history.filter(x=>x&&typeof x==='object').slice(-500).map(x=>({id:String(x.id||'').slice(0,40),name:String(x.name||'친구').slice(0,40),date:String(x.date||'').slice(0,40)})):[];
+data.attendance=Array.isArray(data.attendance)?[...new Set(data.attendance.filter(x=>typeof x==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x)))].slice(-366):[];
+data.cart=Array.isArray(data.cart)?data.cart.filter(x=>x&&typeof x.id==='string'&&['case','keyring','grip','sticker'].includes(x.id)).map(x=>({id:x.id,qty:Math.max(1,Math.min(99,Math.floor(Number(x.qty)||1)))})):[];
+let selected=null;const $=id=>document.getElementById(id);
+function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(error){console.error('MOAMOA local save failed:',error);const notice=$('accountStatus');if(notice)notice.textContent='기기 저장 공간이 부족해 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.';}refresh()}
+function refresh(){const n=new Set(data.owned).size;if($('ticket')){$('ticket').textContent=data.used?'사용 완료':'1회 남음';$('draw').disabled=data.used;$('draw').textContent=data.used?'무료 체험 완료':'친구 뽑기 시작'}if($('count'))$('count').textContent=`${n} / 6 수집`;if($('stats'))$('stats').textContent=`수집한 친구 ${n}명 · 무료 뽑기 ${data.history.length}회`;if($('history'))$('history').innerHTML=data.history.length?data.history.slice().reverse().map(x=>`<li>${escapeHTML(x.date)} · ${escapeHTML(x.name)} 친구를 만났어요</li>`).join(''):'<li>아직 뽑기 기록이 없어요.</li>';if($('characters'))renderCollection();if($('productList'))renderShop()}
 if($('draw'))$('draw').addEventListener('click',()=>{if(data.used)return;selected=people[Math.floor(Math.random()*people.length)];data.used=true;data.owned.push(selected.id);data.history.push({id:selected.id,name:selected.name,date:new Date().toLocaleDateString('ko-KR')});persist();$('resultImage').innerHTML=`<img src="${selected.img}" alt="${selected.name}">`;$('resultName').textContent=selected.name;$('resultDesc').textContent=selected.desc;$('result').hidden=false});
 const hamburger=$('hamb');if(hamburger)hamburger.addEventListener('click',()=>$('nav').classList.toggle('open'));
 
