@@ -10,7 +10,7 @@ from PySide6.QtGui import QDesktopServices, QFont
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
-from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies
+from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs
 
 APP_VERSION = "1.19.0"
 PINK = "#E66D98"
@@ -1705,6 +1705,23 @@ class Manager(QMainWindow):
         el.addWidget(self.error_table,1)
         el.addWidget(self.button("오류 로그 새로고침",self.load_error_logs,True))
         self.ops_tabs.addTab(errors,"오류 로그")
+        unified=QWidget(); ul=QVBoxLayout(unified)
+        self.unified_log_status=QLabel("회원 활동·시스템 오류·보안·관리자 작업·백업 이력을 시간순으로 통합합니다. 권한이 없는 자료는 부분 결과로 표시됩니다.")
+        self.unified_log_status.setObjectName("muted"); self.unified_log_status.setWordWrap(True)
+        ul.addWidget(self.unified_log_status)
+        unified_tools=QHBoxLayout()
+        self.unified_log_search=QLineEdit(); self.unified_log_search.setPlaceholderText("유형 / 이메일 / 활동 / 상세 내용 검색")
+        self.unified_log_search.textChanged.connect(self.filter_unified_logs)
+        unified_tools.addWidget(self.unified_log_search,1)
+        unified_tools.addWidget(self.button("CSV 내보내기",self.export_unified_logs))
+        unified_tools.addWidget(self.button("통합 로그 새로고침",self.refresh_unified_logs,True))
+        ul.addLayout(unified_tools)
+        self.unified_log_table=QTableWidget(0,6)
+        self.unified_log_table.setHorizontalHeaderLabels(["발생 시각","유형","사용자 / 관리자","활동","상세 정보","출처"])
+        self.unified_log_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.unified_log_table.setEditTriggers(QTableWidget.NoEditTriggers); self.unified_log_table.setAlternatingRowColors(True)
+        ul.addWidget(self.unified_log_table,1)
+        self.ops_tabs.addTab(unified,"통합 타임라인")
         security=QWidget(); sl=QVBoxLayout(security)
         self.security_status=QLabel("이 PC에서 수행한 관리자 로그인 시도만 기록합니다. 비밀번호와 인증 토큰은 저장하지 않습니다.")
         self.security_status.setObjectName("muted"); self.security_status.setWordWrap(True); sl.addWidget(self.security_status)
@@ -1817,6 +1834,82 @@ class Manager(QMainWindow):
                 self.announcement_status.setText("삭제 실패: "+error); QMessageBox.warning(self,"삭제 실패",error); return
             self.new_announcement(); self.load_announcements()
         self.run_async(lambda:self.admin_users.delete_announcement(announcement_id),done)
+    def refresh_unified_logs(self):
+        if not self.require_ops_login(self.unified_log_status): return
+        self.unified_log_status.setText("통합 로그를 조회하는 중...")
+        def fetch_sources():
+            sources={}
+            errors=[]
+            tasks=[
+                ("member",self.admin_users.list_activity_logs),
+                ("error",self.admin_users.list_error_logs),
+                ("security",self.admin_users.list_security_events),
+                ("admin",self.admin_users.list_admin_activity_logs),
+            ]
+            for key,fn in tasks:
+                try:
+                    sources[key]=fn() or []
+                except Exception as exc:
+                    sources[key]=[]
+                    errors.append(f"{key}: {exc}")
+            try:
+                sources["local_security"]=self.store.load_security_events()
+            except Exception as exc:
+                sources["local_security"]=[]
+                errors.append(f"local_security: {exc}")
+            try:
+                sources["backup"]=[dict(row,created_at=row.get("created_at") or row.get("timestamp")) for row in self.store.load_backup_events()]
+            except Exception as exc:
+                sources["backup"]=[]
+                errors.append(f"backup: {exc}")
+            return {"sources":sources,"errors":errors}
+        def done(result,error):
+            if error:
+                self.unified_log_status.setText("통합 로그 조회 실패: "+str(error)); return
+            self._unified_log_rows=merge_operational_logs(result.get("sources") or {})
+            self._unified_log_errors=result.get("errors") or []
+            self.filter_unified_logs()
+            suffix=(" · 일부 자료 조회 제한: "+"; ".join(self._unified_log_errors)) if self._unified_log_errors else ""
+            self.unified_log_status.setText(f"통합 기록 {len(self._unified_log_rows):,}건 · 최신순 정렬 · 서버/로컬 기록 혼합"+suffix)
+        self.run_async(fetch_sources,done)
+
+    def filter_unified_logs(self):
+        rows=getattr(self,"_unified_log_rows",[])
+        query=self.unified_log_search.text().strip().lower() if hasattr(self,"unified_log_search") else ""
+        if query:
+            rows=[row for row in rows if query in " ".join([
+                str(row.get("created_at") or ""),str(row.get("category") or ""),
+                str(row.get("actor") or ""),str(row.get("action") or ""),
+                json.dumps(row.get("details") or {},ensure_ascii=False)
+            ]).lower()]
+        table=getattr(self,"unified_log_table",None)
+        if table is None: return
+        table.setRowCount(len(rows))
+        for i,row in enumerate(rows):
+            details=json.dumps(row.get("details") or {},ensure_ascii=False)
+            values=[str(row.get("created_at") or "-")[:19].replace("T"," "),
+                    row.get("category") or "-",row.get("actor") or "-",
+                    row.get("action") or "-",details[:700],
+                    "로컬" if row.get("category") in ("로컬 보안","백업·복구") else "서버"]
+            for j,value in enumerate(values):
+                table.setItem(i,j,QTableWidgetItem(str(value)))
+        if hasattr(self,"unified_log_status"):
+            self.unified_log_status.setText(f"검색 결과 {len(rows):,}건 / 통합 기록 {len(getattr(self,'_unified_log_rows',[])):,}건 · 최신순")
+
+    def export_unified_logs(self):
+        rows=getattr(self,"_unified_log_rows",[])
+        query=self.unified_log_search.text().strip().lower() if hasattr(self,"unified_log_search") else ""
+        if query:
+            rows=[row for row in rows if query in " ".join([
+                str(row.get("created_at") or ""),str(row.get("category") or ""),
+                str(row.get("actor") or ""),str(row.get("action") or ""),
+                json.dumps(row.get("details") or {},ensure_ascii=False)
+            ]).lower()]
+        self.export_log_csv(rows,"moamoa-unified-operations.csv","통합 운영 로그",
+            ["발생 시각","유형","사용자/관리자","활동","상세 정보"],
+            lambda row:[row.get("created_at") or "",row.get("category") or "",row.get("actor") or "",
+                        row.get("action") or "",json.dumps(row.get("details") or {},ensure_ascii=False)])
+
     def load_activity_logs(self):
         if not self.require_ops_login(self.activity_status): return
         self.activity_status.setText("회원 활동 이력을 불러오는 중...")
