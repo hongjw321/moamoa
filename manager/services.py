@@ -625,7 +625,10 @@ def summarize_error_trend(rows, days=14, now=None):
             counts[day]+=1
     return [{"date":(today-timedelta(days=offset)).isoformat(),
              "count":counts[today-timedelta(days=offset)]}
-            for offset in range(days-1,-1,-def inspect_backup_integrity(backup):
+            for offset in range(days-1,-1,-1)]
+
+
+def inspect_backup_integrity(backup):
     """Validate a parsed MOAMOA backup; legacy files are structure-only, not corrupt."""
     if not isinstance(backup,dict):
         return {"valid":False,"verified":False,"reason":"최상위 데이터가 JSON 객체가 아닙니다.","record_count":0}
