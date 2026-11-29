@@ -92,7 +92,7 @@ GitHub Pages와 Supabase를 사용하는 캐릭터 수집 서비스 및 Windows 
 `supabase-moamoa-server-validation.sql`은 테이블·인덱스·권한·함수 생성 및 기존 기록 이관을 중복 실행에 안전하도록 작성했습니다. 최신 파일 전체를 다시 실행해도 기존 서버 기록을 덮어쓰지 않습니다. 다른 SQL 스크립트는 각 파일의 설명과 현재 DB 스키마를 확인한 뒤 적용합니다.
 
 ### Edge Functions
-- `supabase/functions/admin-users/index.ts`: 관리자 API
+- `supabase/functions/admin-users/index.ts`: 관리자 API (v1.31.0 회원별 활동 이력 API 포함)
 - `supabase/functions/delete-account/index.ts`: 본인 계정 삭제
 - `admin-users`: 서버 검증 뽑기/출석 기록의 관리자 조회 API
 - 서버 뽑기·출석 조회는 최신 GitHub 코드 반영 후 Supabase Dashboard에서 Edge Function을 재배포해야 합니다.
