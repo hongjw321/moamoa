@@ -14,12 +14,15 @@ Windows desktop administration app for the MOAMOA GitHub Pages project.
 - Never enter Supabase service_role/secret keys in this app.
 
 ## Current working features
-- Supabase Auth health endpoint connectivity check.
-- GitHub repository metadata and latest Actions runs.
-- Open Supabase Auth users / Table Editor and GitHub repository / Actions pages.
+- Version 1.11.0.
+- Supabase Auth connectivity and GitHub repository / Actions deployment status.
+- Authenticated admin API health check, including server-validated administrator role.
+- Local backup freshness indicator, automatic-backup schedule status and stale-backup warning.
+- Dashboard refresh for connection and backup status.
+- Member management, permission-gated data export/restore, announcements, activity/error/security logs, operational analytics and reports.
+- Local automatic backups while the application is running and an administrator with `data_read` permission is signed in.
 
-## Not yet enabled
-Member listing, deletion, editing, database backup/restore, content editing and one-click deploy require authenticated server-side admin endpoints and additional implementation. They are intentionally not simulated in this first build.
+The local backup indicator reports files on this Windows PC only. It does not mean backups are uploaded to Supabase or GitHub. The admin API status requires an active administrator session.
 
 
 ## 회원 관리 API 설정 (필수)
