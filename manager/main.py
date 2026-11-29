@@ -511,9 +511,11 @@ class Manager(QMainWindow):
         caps = getattr(self, "admin_capabilities", set())
         if not {"members_read", "data_read"}.issubset(caps):
             for card in (self.stat_users,self.stat_today,self.stat_verified,self.stat_banned,
-                         self.stat_owned,self.stat_draws,self.stat_attendance,self.stat_cart):
+                         self.stat_owned,self.stat_draws,self.stat_attendance,self.stat_cart,
+                         self.stat_server_draws,self.stat_server_attendance):
                 card.set_value("권한 제한", "회원 조회 및 데이터 조회 권한이 모두 필요합니다.")
             self.recent_members.setRowCount(0)
+            self.server_character_stats_table.setRowCount(0)
             return
         for card in (self.stat_users,self.stat_today,self.stat_verified,self.stat_banned,
                      self.stat_owned,self.stat_draws,self.stat_attendance,self.stat_cart,
@@ -537,8 +539,10 @@ class Manager(QMainWindow):
         def done(result,error):
             if error:
                 for card in (self.stat_users,self.stat_today,self.stat_verified,self.stat_banned,
-                             self.stat_owned,self.stat_draws,self.stat_attendance,self.stat_cart):
+                             self.stat_owned,self.stat_draws,self.stat_attendance,self.stat_cart,
+                             self.stat_server_draws,self.stat_server_attendance):
                     card.set_value("조회 실패",error)
+                self.server_character_stats_table.setRowCount(0)
                 self.log_line("대시보드 통계 조회 실패: "+error)
                 return
             users,records,server_draws,server_attendance,server_error=result
