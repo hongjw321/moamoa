@@ -34,7 +34,7 @@ class SettingsStore:
         path.parent.mkdir(parents=True,exist_ok=True)
         temp_path=None
         try:
-            with tempfile.NamedTemporaryFile("w",encoding="utf-8",newline="\\n",
+            with tempfile.NamedTemporaryFile("w",encoding="utf-8",
                     dir=str(path.parent),prefix=path.name+".",suffix=".tmp",delete=False) as handle:
                 temp_path=Path(handle.name)
                 json.dump(data,handle,ensure_ascii=False,indent=2)
