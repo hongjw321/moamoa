@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts
 
-APP_VERSION = "1.30.0"
+APP_VERSION = "1.31.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -105,6 +105,8 @@ class Manager(QMainWindow):
                          "data_read", "data_restore", "announcements_manage",
                          "activity_logs_read", "error_logs_read", "security_logs_read", "admins_manage"})
         self.admin_capabilities = caps
+        if hasattr(self,"member_activity_button"):
+            self.member_activity_button.setVisible("activity_logs_read" in caps)
         if hasattr(self, "pages"):
             # Page builders call this method while __init__ is still constructing pages.
             # Guard every index so partially built navigation cannot raise IndexError.
@@ -765,6 +767,9 @@ class Manager(QMainWindow):
             self._permission_controls[label] = button
             tools.addWidget(button)
         l.addLayout(tools)
+        self.member_activity_button=self.button("선택 회원 활동 이력",self.show_member_activity)
+        self.member_activity_button.setVisible(False)
+        tools.addWidget(self.member_activity_button)
         member_actions=QHBoxLayout()
         batch_ban = self.button("선택 회원 일괄 차단",self.batch_ban_members)
         batch_unban = self.button("선택 회원 일괄 해제",self.batch_unban_members)
@@ -1027,6 +1032,54 @@ class Manager(QMainWindow):
             f"회원 ID: {user_id or '-'}",
         ]
         QMessageBox.information(self,"회원 상세 정보","\\n".join(details))
+
+    def show_member_activity(self):
+        row=self.members_table.currentRow()
+        if row<0:
+            selected=self.members_table.selectionModel().selectedRows()
+            row=selected[0].row() if selected else -1
+        if row<0:
+            QMessageBox.information(self,"회원 선택","활동 이력을 확인할 회원을 선택해 주세요.")
+            return
+        item=self.members_table.item(row,0)
+        user_id=item.data(Qt.UserRole) if item else None
+        email=item.text() if item else "선택 회원"
+        if not user_id:
+            QMessageBox.warning(self,"회원 정보","회원 ID를 확인할 수 없습니다.")
+            return
+        if "activity_logs_read" not in getattr(self,"admin_capabilities",set()):
+            QMessageBox.warning(self,"권한 없음","회원 활동 이력 조회 권한이 필요합니다.")
+            return
+        self.member_status.setText(email+" 회원의 활동 이력을 조회하는 중...")
+        def done(rows,error):
+            if error:
+                self.member_status.setText("활동 이력 조회 실패: "+str(error))
+                QMessageBox.warning(self,"활동 이력 조회 실패",str(error))
+                return
+            rows=rows or []
+            if not rows:
+                detail="조회된 활동 기록이 없습니다."
+            else:
+                lines=[]
+                for entry in rows[:100]:
+                    stamp=str(entry.get("created_at") or "-")[:19].replace("T"," ")
+                    action=str(entry.get("action") or "활동")[:120]
+                    details=entry.get("details") if isinstance(entry.get("details"),dict) else {}
+                    safe_details={key:value for key,value in details.items()
+                                  if key not in ("phone","address","password","access_token","refresh_token")}
+                    extra=json.dumps(safe_details,ensure_ascii=False)[:220]
+                    lines.append(f"{stamp} · {action}"+(f" · {extra}" if extra and extra!="{}" else ""))
+                detail="\\n".join(lines)
+            self.member_status.setText(f"{email} 활동 이력 {len(rows)}건 조회 완료 · 최근 최대 100건")
+            box=QMessageBox(self)
+            box.setWindowTitle("회원 활동 이력")
+            box.setIcon(QMessageBox.Information)
+            box.setText(f"{email} 회원의 최근 활동 기록")
+            box.setInformativeText(detail)
+            box.setStandardButtons(QMessageBox.Ok)
+            box.setMinimumWidth(720)
+            box.exec()
+        self.run_async(lambda:self.admin_users.list_member_activity_logs(user_id),done)
 
     def batch_ban_members(self):
         selected=self.selected_member_ids()
