@@ -7,13 +7,21 @@ const people=[
 {id:'mochi',name:'모찌',animal:'수달',desc:'간식을 좋아하고 물놀이를 사랑해요.',personality:'간식과 물놀이를 사랑하는 친구',story:'물가에서 조약돌을 모으고 맛있는 간식을 나누는 걸 좋아해요. 반짝이는 조약돌은 소중한 보물 상자에 보관해요.',favorite:'조개 모양 젤리',color:'민트 크림',rarity:'에픽',img:'assets/mochi.svg'}];
 const KEY='moamoa_demo_v2';
 const EMPTY_DATA={used:false,owned:[],history:[],attendance:[],cart:[]};
-let data;
-try{const saved=JSON.parse(localStorage.getItem(KEY));data=saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{...EMPTY_DATA};}catch{data={...EMPTY_DATA};}
-data.used=!!data.used;
-data.owned=Array.isArray(data.owned)?[...new Set(data.owned.filter(x=>typeof x==='string'&&people.some(p=>p.id===x)))]:[];
-data.history=Array.isArray(data.history)?data.history.filter(x=>x&&typeof x==='object').slice(-500).map(x=>({id:String(x.id||'').slice(0,40),name:String(x.name||'친구').slice(0,40),date:String(x.date||'').slice(0,40)})):[];
-data.attendance=Array.isArray(data.attendance)?[...new Set(data.attendance.filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)))].slice(-366):[];
-data.cart=Array.isArray(data.cart)?data.cart.filter(x=>x&&typeof x.id==='string'&&['case','keyring','grip','sticker'].includes(x.id)).map(x=>({id:x.id,qty:Math.max(1,Math.min(99,Math.floor(Number(x.qty)||1)))})):[];
+function normalizeLocalData(value){
+ const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+ return {
+  used:!!source.used,
+  owned:[...new Set((Array.isArray(source.owned)?source.owned:[]).filter(x=>typeof x==='string'&&people.some(p=>p.id===x)))],
+  history:(Array.isArray(source.history)?source.history:[]).filter(x=>x&&typeof x==='object').slice(-500).map(x=>({id:String(x.id||'').slice(0,40),name:String(x.name||'친구').slice(0,40),date:String(x.date||'').slice(0,40)})),
+  attendance:[...new Set((Array.isArray(source.attendance)?source.attendance:[]).filter(x=>typeof x==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x)))].slice(-366),
+  cart:(Array.isArray(source.cart)?source.cart:[]).filter(x=>x&&typeof x.id==='string'&&['case','keyring','grip','sticker'].includes(x.id)).map(x=>({id:x.id,qty:Math.max(1,Math.min(99,Math.floor(Number(x.qty)||1)))}))
+ };
+}
+function loadLocalData(){
+ try{return normalizeLocalData(JSON.parse(localStorage.getItem(KEY)));}
+ catch{return {...EMPTY_DATA};}
+}
+let data=loadLocalData();
 let selected=null;const $=id=>document.getElementById(id);
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(error){console.error('MOAMOA local save failed:',error);const notice=$('accountStatus');if(notice)notice.textContent='기기 저장 공간이 부족해 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.';}refresh()}
@@ -143,6 +151,17 @@ if($('attendanceBtn'))$('attendanceBtn').addEventListener('click',async()=>{
   console.error('MOAMOA attendance failed:',error);
   const status=$('attendanceStatus');if(status)status.textContent=error.message||'출석체크에 실패했어요. 잠시 후 다시 시도해 주세요.';
  }finally{renderAttendance()}
+});
+
+document.addEventListener('moamoa:cloud-ready',()=>{
+ data=loadLocalData();
+ refresh();
+ renderAttendance();
+});
+document.addEventListener('moamoa:signed-out',()=>{
+ data=loadLocalData();
+ refresh();
+ renderAttendance();
 });
 
 refresh();
