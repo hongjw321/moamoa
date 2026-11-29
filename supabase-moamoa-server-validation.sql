@@ -1,5 +1,5 @@
 -- MOAMOA server-authoritative free draw and daily attendance
--- Run once in Supabase SQL Editor.
+-- Safe to re-run: tables, indexes, grants, migrations and functions are idempotent.
 create extension if not exists pgcrypto;
 
 create table if not exists public.moamoa_gacha_draws (
@@ -22,8 +22,7 @@ alter table public.moamoa_attendance enable row level security;
 revoke all on public.moamoa_attendance from anon, authenticated;
 grant select on public.moamoa_attendance to service_role;
 
--- Preserve prior one-time draws from synced account data during migration.
--- Imported history is explicitly marked as legacy; it is not proof of randomness.
+-- Import existing synced draw state. Imported records are marked legacy.
 insert into public.moamoa_gacha_draws(user_id, character_id, is_legacy, drawn_at)
 select d.user_id,
   (select h.item->>'id'
@@ -38,89 +37,17 @@ from public.user_data as d
 where d.payload->>'used'='true'
 on conflict (user_id) do nothing;
 
--- Preserve attendance dates already stored in synced account data.
+-- Import valid attendance dates without allowing malformed values to abort migration.
 insert into public.moamoa_attendance(user_id, attendance_date)
-select d.user_id, a.day_text::date
+select d.user_id,
+  case when pg_input_is_valid(a.day_text, 'date')
+       then a.day_text::date else null end
 from public.user_data as d
 cross join lateral jsonb_array_elements_text(
   case when jsonb_typeof(d.payload->'attendance')='array'
        then d.payload->'attendance' else '[]'::jsonb end
 ) as a(day_text)
-where a.day_text ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2} (user_id, attendance_date) do nothing;
-
-create or replace function public.draw_free_character()
-returns jsonb
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  v_user_id uuid := auth.uid();
-  v_character text;
-  v_drawn_at timestamptz;
-  v_characters text[] := array['tori','mongi','paenggu','nabi','ppiyak','mochi'];
-begin
-  if v_user_id is null then
-    raise exception '로그인이 필요합니다.' using errcode = '28000';
-  end if;
-  select chars.character_id into v_character
-  from unnest(v_characters) as chars(character_id)
-  order by gen_random_uuid()
-  limit 1;
-  insert into public.moamoa_gacha_draws(user_id, character_id)
-  values (v_user_id, v_character)
-  on conflict (user_id) do nothing
-  returning character_id, drawn_at into v_character, v_drawn_at;
-  if found then
-    return jsonb_build_object('ok', true, 'already_used', false,
-      'character_id', v_character, 'drawn_at', v_drawn_at);
-  end if;
-  select character_id, drawn_at into v_character, v_drawn_at
-  from public.moamoa_gacha_draws where user_id = v_user_id;
-  return jsonb_build_object('ok', false, 'already_used', true,
-    'character_id', v_character, 'drawn_at', v_drawn_at);
-end;
-$$;
-revoke all on function public.draw_free_character() from public, anon;
-grant execute on function public.draw_free_character() to authenticated;
-
-create or replace function public.claim_daily_attendance()
-returns jsonb
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  v_user_id uuid := auth.uid();
-  v_date date := (now() at time zone 'Asia/Seoul')::date;
-  v_checked_at timestamptz;
-begin
-  if v_user_id is null then
-    raise exception '로그인이 필요합니다.' using errcode = '28000';
-  end if;
-  insert into public.moamoa_attendance(user_id, attendance_date)
-  values (v_user_id, v_date)
-  on conflict (user_id, attendance_date) do nothing
-  returning checked_at into v_checked_at;
-  if found then
-    return jsonb_build_object('ok', true, 'already_checked', false,
-      'attendance_date', v_date, 'checked_at', v_checked_at);
-  end if;
-  select checked_at into v_checked_at from public.moamoa_attendance
-  where user_id = v_user_id and attendance_date = v_date;
-  return jsonb_build_object('ok', false, 'already_checked', true,
-    'attendance_date', v_date, 'checked_at', v_checked_at);
-end;
-$$;
-revoke all on function public.claim_daily_attendance() from public, anon;
-grant execute on function public.claim_daily_attendance() to authenticated;
-
-create index if not exists moamoa_gacha_draws_drawn_at_idx
-  on public.moamoa_gacha_draws(drawn_at desc);
-create index if not exists moamoa_attendance_date_idx
-  on public.moamoa_attendance(attendance_date desc);
-
-  and pg_input_is_valid(a.day_text, 'date')
+where pg_input_is_valid(a.day_text, 'date')
 on conflict (user_id, attendance_date) do nothing;
 
 create or replace function public.draw_free_character()
