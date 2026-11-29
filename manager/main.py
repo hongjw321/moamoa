@@ -10,9 +10,9 @@ from PySide6.QtGui import QDesktopServices, QFont
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
-from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs
+from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records
 
-APP_VERSION = "1.22.0"
+APP_VERSION = "1.23.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -1612,10 +1612,29 @@ class Manager(QMainWindow):
         self.data_status.setText("복구 전 현재 데이터를 안전 백업하는 중...")
         def prepare_restore(current,error):
             if error:
-                self.data_status.setText("복구 전 안전 백업 실패: "+error)
-                QMessageBox.warning(self,"복구 중단","현재 데이터 안전 백업을 만들지 못해 복구를 중단했습니다.\\n"+error)
+                self.data_status.setText("복구 전 데이터 조회 실패: "+error)
+                QMessageBox.warning(self,"복구 중단","현재 데이터를 조회하지 못해 복구 영향도를 비교할 수 없습니다.\\n"+error)
                 return
             try:
+                impact=compare_restore_records(current,records)
+                preview=(
+                    f"복구 영향도 미리보기\\n\\n"
+                    f"현재 서버 데이터: {impact['current_count']:,}건\\n"
+                    f"백업 파일 데이터: {impact['incoming_count']:,}건\\n\\n"
+                    f"신규 추가 대상: {impact['added']:,}건\\n"
+                    f"기존 데이터 변경 대상: {impact['changed']:,}건\\n"
+                    f"내용이 동일한 대상: {impact['unchanged']:,}건\\n"
+                    f"백업에 없는 기존 데이터: {impact['current_only']:,}건\\n\\n"
+                    "주의: 백업에 없는 기존 데이터는 삭제하지 않습니다. 복구는 백업 파일에 포함된 회원 데이터만 추가하거나 덮어씁니다.\\n\\n"
+                    "이 영향도를 확인하고 복구를 계속할까요?"
+                )
+                proceed=QMessageBox.question(self,"복구 영향도 미리보기",preview,
+                    QMessageBox.Yes|QMessageBox.No,QMessageBox.No)
+                if proceed!=QMessageBox.Yes:
+                    self.data_status.setText("복구 취소 · 서버 데이터 변경 없음")
+                    self.store.record_backup_event("복구 취소",f"영향도 미리보기 후 취소 · 신규 {impact['added']}건 · 변경 {impact['changed']}건 · 동일 {impact['unchanged']}건")
+                    self.refresh_backup_events()
+                    return
                 backup_path=self.store.create_local_backup(current,"복구 직전 자동 백업")
                 self.refresh_backup_history()
             except Exception as exc:
