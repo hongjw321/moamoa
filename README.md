@@ -103,7 +103,7 @@ GitHub Pages와 Supabase를 사용하는 캐릭터 수집 서비스 및 Windows 
 일반 관리자에게는 필요한 최소 권한만 부여합니다. 최고 관리자 이메일은 `MOAMOA_SUPER_ADMIN_EMAILS`로 별도 지정해야 합니다.
 
 ## 자동 검증 및 배포
-- `MOAMOA Quality Checks`: JavaScript 구문, Python 구문, HTML의 정적 로컬 자산 경로 검사
+- `MOAMOA Quality Checks`: JavaScript/Python 구문, 관리자 데이터 안전성 테스트, HTML 로컬 자산, 공통 메뉴 일관성, PWA 매니페스트 바로가기 및 서비스 워커 오프라인 자산 검사
 - GitHub Pages: 홈페이지 배포
 - Build MOAMOA Manager (Windows): Windows 실행 파일 빌드
 
