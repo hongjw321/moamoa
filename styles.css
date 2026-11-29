@@ -213,3 +213,36 @@ footer{margin-top:8px;background:#fff8f9d9;border-color:#f4dce5}
 @media(max-width:1050px){.moamoa-top{padding:0 18px}.main-nav a{padding:11px 12px;font-size:12px}.welcome-card{right:15px;width:200px}.hero-showcase{grid-template-columns:.9fr 1.2fr}.hero-copy{padding-left:5px}.hero-art{height:390px}.hero-showcase h1{font-size:40px}.feature-new h2,.feature-event h2{font-size:25px}}
 @media(max-width:760px){.moamoa-top{height:68px;padding:0 13px}.moamoa-brand img{width:43px;height:43px}.moamoa-brand b{font-size:24px}.moamoa-brand small{font-size:8px}.top-actions{display:none}.main-nav{display:none;position:absolute;top:62px;left:10px;right:10px;padding:9px;border-radius:17px;flex-direction:column;align-items:stretch;background:#fff;box-shadow:0 12px 25px #9d6a8025}.main-nav.open{display:flex}.main-nav a{padding:12px 15px}.home-main{padding:0 11px 25px}.hero-showcase{min-height:0;display:flex;flex-direction:column;align-items:stretch;padding:24px 17px 12px;border-radius:0 0 24px 24px}.hero-copy{padding:8px 5px 0}.hero-showcase h1{font-size:clamp(32px,8vw,43px);margin:10px 0}.hero-showcase p{font-size:14px;margin:8px 0}.hero-cta{padding:13px 19px;font-size:14px}.hero-art{height:260px;margin-top:5px}.hero-art>img{object-fit:contain}.welcome-card{position:relative;top:auto;right:auto;width:auto;margin:4px 0 8px;padding:12px}.welcome-head{margin-bottom:8px}.welcome-avatar{width:40px;height:40px;font-size:26px}.welcome-head b{font-size:14px}.collection-progress{padding:9px}.welcome-card>a{padding:8px 3px}.showcase-tiles,.home-lower{grid-template-columns:1fr;gap:11px;margin-top:11px}.feature-new,.feature-rank,.feature-event{min-height:205px}.feature-new h2{font-size:25px}.feature-new>img{width:40%;height:82%}.feature-rank .rankitems img{width:82px;height:82px}.feature-rank .rankitems{height:130px}.feature-event h2{font-size:27px}.gift-visual{font-size:65px}.home-lower{margin-top:11px}.home-products .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-products .product-grid img{height:110px}.season-promo{min-height:210px}.season-promo>img{width:52%}footer{padding:22px 12px;gap:9px}}
 @media(max-width:390px){.moamoa-brand b{font-size:21px}.moamoa-brand img{width:38px;height:38px}.hero-showcase h1{font-size:30px}.hero-art{height:220px}.feature-new>img{width:37%}.home-products .product-grid img{height:90px}}
+
+
+/* MOAMOA unified illustrated shell + image-first homepage */
+.moamoa-top{height:82px;position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 max(calc((100vw - 1460px)/2),3vw);background:#ffffffd9;border:0;box-shadow:0 7px 25px #a77b9620;backdrop-filter:blur(14px)}
+.moamoa-brand{flex:0 0 auto;display:flex;align-items:center;gap:10px;color:#94516c!important}
+.moamoa-brand img{display:block;width:58px;height:58px;object-fit:contain}
+.moamoa-brand b{display:block;font:32px Jua;color:#94516c;letter-spacing:.3px}
+.moamoa-brand small{display:block;font-size:11px;font-weight:700;color:#ad8295}
+.moamoa-top .main-nav{display:flex;align-items:center;justify-content:center;gap:2px;margin:0;padding:7px 12px;border:1px solid #f4dbe8;border-radius:40px;background:#ffffffdf;box-shadow:0 5px 18px #c08aa51a}
+.moamoa-top .main-nav a{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 17px;border-radius:28px;color:#78485e!important;font-size:14px;font-weight:800;white-space:nowrap}
+.moamoa-top .main-nav a img{width:25px;height:25px;object-fit:contain}
+.moamoa-top .main-nav a.active,.moamoa-top .main-nav a:hover{background:linear-gradient(120deg,#ffe0eb,#f3eaff);color:#e65d8b!important}
+.moamoa-top .top-actions{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.moamoa-top .search-link,.moamoa-top .mypage-pill{height:52px;display:flex;align-items:center;justify-content:center;border:1px solid #f1d9e5;background:#ffffffdf;border-radius:30px;box-shadow:0 5px 15px #b9879d19;color:#824c66!important}
+.moamoa-top .search-link{width:52px;padding:12px}
+.moamoa-top .search-link img{width:100%;height:100%;object-fit:contain}
+.moamoa-top .mypage-pill{gap:9px;padding:5px 15px 5px 7px;font-size:13px;font-weight:700}
+.moamoa-top .mini-avatar{width:38px;height:38px;display:block;border-radius:50%;background:#ffe6ef;object-fit:cover;border:2px solid #fff}
+.moamoa-top .mypage-pill b{color:#cf8da6}
+.moamoa-top .hamb{display:none;border:1px solid #f1d9e5;border-radius:22px;background:#fff4f8;color:#8b526b;padding:10px 15px;font-size:11px;font-weight:800;letter-spacing:.5px}
+.inline-art-icon{display:inline-block;width:23px;height:23px;vertical-align:middle;object-fit:contain}
+.crown-icon{width:27px;height:27px}
+.welcome-avatar{overflow:hidden;padding:3px}
+.welcome-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.progress-title>img{width:34px;height:34px;object-fit:contain}
+.welcome-card>a img{width:19px;height:19px;object-fit:contain;vertical-align:middle;margin-right:7px}
+.gift-visual{position:absolute;right:5px;bottom:24px;width:112px;height:145px;object-fit:contain;filter:drop-shadow(0 8px 8px #b7798a33);animation:moaFloat 3.4s ease-in-out infinite}
+.home-products .product-grid img{object-fit:cover}
+.hero-art>img{object-fit:cover;mix-blend-mode:normal;border-radius:28px;mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 94%,transparent 100%);filter:drop-shadow(0 15px 22px #a96e8c2b)}
+.feature-new>img{object-fit:contain}
+@media(max-width:1050px){.moamoa-top{padding:0 18px;gap:10px}.moamoa-top .main-nav a{padding:10px 10px;font-size:12px}.moamoa-top .main-nav a img{width:21px;height:21px}.moamoa-brand b{font-size:27px}.moamoa-brand img{width:49px;height:49px}.moamoa-top .top-actions{gap:7px}.moamoa-top .mypage-pill{padding-right:10px}}
+@media(max-width:760px){.moamoa-top{height:68px;padding:0 13px}.moamoa-brand img{width:43px;height:43px}.moamoa-brand b{font-size:24px}.moamoa-brand small{font-size:8px}.moamoa-top .top-actions{display:none}.moamoa-top .hamb{display:block}.moamoa-top .main-nav{display:none;position:absolute;top:62px;left:10px;right:10px;padding:9px;border-radius:17px;flex-direction:column;align-items:stretch;background:#fff;box-shadow:0 12px 25px #9d6a8025}.moamoa-top .main-nav.open{display:flex}.moamoa-top .main-nav a{justify-content:flex-start;padding:12px 15px;font-size:13px}.moamoa-top .main-nav a img{width:24px;height:24px}.gift-visual{width:94px;height:120px;right:4px;bottom:24px}}
+@media(max-width:390px){.moamoa-brand b{font-size:21px}.moamoa-brand img{width:38px;height:38px}}
