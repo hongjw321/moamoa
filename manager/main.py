@@ -1417,6 +1417,7 @@ class Manager(QMainWindow):
         try:
             path=self.store.create_local_backup(self._data_records,"수동 안전 백업")
             self.refresh_backup_history()
+            self.refresh_operational_health()
             self.data_status.setText(f"안전 백업 완료 · {len(self._data_records)}건")
             self.log_line(f"로컬 안전 백업 생성 · {len(self._data_records)}건")
             QMessageBox.information(self,"백업 완료",f"현재 조회된 {len(self._data_records)}건을 백업했습니다.\\n{path}")
@@ -1432,6 +1433,7 @@ class Manager(QMainWindow):
         self.store.save(cfg); self.cfg=cfg
         removed=self.store.prune_auto_backups(cfg["auto_backup_retention_days"])
         self.refresh_backup_history()
+        self.refresh_operational_health()
         if cfg["auto_backup_interval_hours"]:
             self.data_status.setText(f"자동 백업 설정 저장 완료 · {cfg['auto_backup_interval_hours']}시간 간격 · {cfg['auto_backup_retention_days']}일 보관 · 만료 자동 백업 {removed}개 정리")
         else:
@@ -1493,6 +1495,7 @@ class Manager(QMainWindow):
                 self.store.record_backup_event("성공",f"자동 백업 완료 · {len(records)}건 · {path} · 만료 백업 {removed}개 정리")
                 self.refresh_backup_history()
                 self.refresh_backup_events()
+                self.refresh_operational_health()
                 self.log_line(f"자동 백업 완료 · {len(records)}건 · 만료 백업 {removed}개 정리")
                 if hasattr(self,"data_status"):
                     self.data_status.setText(f"자동 백업 완료: {len(records)}건 · {path}")
