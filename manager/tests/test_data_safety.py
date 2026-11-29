@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import services
-from services import AdminUsersService, SettingsStore, analyze_activity_anomalies
+from services import AdminUsersService, SettingsStore, analyze_activity_anomalies, merge_operational_logs
 
 
 class DummyStore:
@@ -15,6 +15,32 @@ class DummyStore:
 
 def record(user_id):
     return {"user_id": user_id, "payload": {"items": []}}
+
+
+class UnifiedOperationalLogTests(unittest.TestCase):
+    def test_merges_sources_newest_first_and_normalizes_fields(self):
+        sources = {
+            "member": [{"created_at": "2026-11-29T10:00:00+09:00",
+                        "email": "member@example.com", "action": "로그인"}],
+            "error": [{"created_at": "2026-11-29T02:00:00Z",
+                       "source": "manager", "message": "Timeout", "details": {"code": 500}}],
+            "admin": [{"created_at": "2026-11-29T11:00:00+09:00",
+                       "email": "admin@example.com", "action": "회원 차단",
+                       "details": {"admin_role": "super_admin"}}],
+            "local_security": [{"created_at": "2026-11-29T09:00:00+09:00",
+                                "email": "admin@example.com", "result": "실패",
+                                "reason": "인증 실패"}],
+        }
+        rows = merge_operational_logs(sources)
+        self.assertEqual([row["category"] for row in rows],
+                         ["관리자 작업", "회원 활동", "시스템 오류", "로컬 보안"])
+        self.assertEqual(rows[0]["actor"], "admin@example.com")
+        self.assertEqual(rows[2]["action"], "Timeout")
+
+    def test_ignores_malformed_source_rows(self):
+        rows = merge_operational_logs({"member": [None, "bad", {"action": "unknown"}]})
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["category"], "회원 활동")
 
 
 class ActivityAnomalyTests(unittest.TestCase):
