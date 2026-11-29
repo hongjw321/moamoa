@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity
 
-APP_VERSION = "1.24.0"
+APP_VERSION = "1.25.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -1431,6 +1431,7 @@ class Manager(QMainWindow):
             QMessageBox.information(self,"백업 검사","검사할 백업 파일이 없습니다.")
             return
         valid=0
+        legacy=0
         invalid=[]
         skipped=0
         for path in paths:
@@ -1444,20 +1445,22 @@ class Manager(QMainWindow):
                 with path.open("r",encoding="utf-8") as handle:
                     backup=json.load(handle)
                 result=inspect_backup_integrity(backup)
-                if result["valid"]:
+                if result["valid"] and result.get("verified"):
                     valid+=1
+                elif result["valid"]:
+                    legacy+=1
                 else:
                     invalid.append(f"{path.name}: {result['reason']}")
             except Exception as exc:
                 invalid.append(f"{path.name}: {str(exc)[:180]}")
-        self.store.record_backup_event("일괄 검사",f"전체 {len(paths)}개 · 정상 {valid}개 · 문제 {len(invalid)}개 · 건너뜀 {skipped}개")
+        self.store.record_backup_event("일괄 검사",f"전체 {len(paths)}개 · 체크섬 정상 {valid}개 · 구버전 구조 정상 {legacy}개 · 문제 {len(invalid)}개 · 건너뜀 {skipped}개")
         self.refresh_backup_events()
         self.refresh_backup_history()
-        detail="\n".join(invalid[:20]) if invalid else "모든 검사 대상 백업의 구조와 SHA-256 검증을 통과했습니다."
+        detail="\n".join(invalid[:20]) if invalid else "검사 대상 백업의 구조 검사가 모두 통과했습니다."
         if len(invalid)>20:
             detail+=f"\n그 외 {len(invalid)-20}개 문제는 생략했습니다."
         QMessageBox.information(self,"전체 백업 무결성 검사",
-            f"검사 대상: {len(paths)}개\n정상: {valid}개\n문제: {len(invalid)}개\n건너뜀: {skipped}개\n\n{detail}")
+            f"검사 대상: {len(paths)}개\nSHA-256 정상: {valid}개\n구버전(구조만 정상): {legacy}개\n문제: {len(invalid)}개\n건너뜀: {skipped}개\n\n{detail}")
 
     def open_selected_backup(self):
         row=self.backup_history_table.currentRow()
