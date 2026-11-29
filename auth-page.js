@@ -41,7 +41,8 @@
    const {data,error}=await api.functions.invoke("delete-account",{body:{confirmation:"DELETE_MY_ACCOUNT"}});
    if(error)throw error;
    if(!data||data.deleted!==true)throw new Error("서버에서 계정 삭제 완료를 확인하지 못했어요.");
-   await api.auth.signOut();
+   try{await api.auth.signOut({scope:"local"});}catch(signOutError){console.warn("Local session cleanup after account deletion:",signOutError);}
+   try{localStorage.removeItem("moamoa_demo_v2");localStorage.removeItem("moamoa_cloud_owner");}catch(storageError){console.warn("Local account cache cleanup:",storageError);}
    showMessage("회원 탈퇴가 완료됐어요. 이용해 주셔서 감사합니다.");
    setTimeout(()=>location.href="index.html",1200);
   }catch(err){
