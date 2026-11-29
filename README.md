@@ -17,11 +17,12 @@ GitHub Pages와 Supabase를 사용하는 캐릭터 수집 서비스 및 Windows 
 - 이용약관/개인정보 처리방침 안내 페이지
 
 ## Windows 관리자 프로그램
-- 버전: 1.10.0
+- 버전: 1.11.0
 - 회원 무료 뽑기·출석체크 서버 검증 및 기존 기록 이관
 - 서버 승인 무료 뽑기·출석 KPI와 캐릭터별 서버 승인/기존 기록 이관 통계
 - 회원별 서버 뽑기·출석 요약 및 서버 검증 기록 CSV 내보내기
 - 관리자 알림 센터: 회원 활동·시스템 오류·보안 이벤트 통합 조회(권한별 표시, 수동 새로고침)
+- 운영 상태 점검: Supabase Auth, GitHub 저장소/배포, 로그인된 관리자 API 및 로컬 자동 백업 최신 상태 확인
 - 대시보드 전체 회원·캐릭터·뽑기·출석·장바구니 통계(페이지 전체 수집)
 - 캐릭터별 보유 회원 수·뽑기 기록 순위 및 보유 비율 분석(브라우저 저장 데이터 집계)
 - Python / PySide6 기반 데스크톱 관리자
@@ -52,7 +53,7 @@ GitHub Pages와 Supabase를 사용하는 캐릭터 수집 서비스 및 Windows 
 - `supabase-admin-security-events.sql`: 중앙 보안 이벤트
 - `supabase-moamoa-server-validation.sql`: 회원 무료 뽑기·출석체크 서버 검증 및 기존 사용 기록 이관
 
-이미 실행한 운영 DB에 대해서는 같은 SQL을 중복 실행하기 전에 현재 스키마를 확인합니다.
+`supabase-moamoa-server-validation.sql`은 테이블·인덱스·권한·함수 생성 및 기존 기록 이관을 중복 실행에 안전하도록 작성했습니다. 최신 파일 전체를 다시 실행해도 기존 서버 기록을 덮어쓰지 않습니다. 다른 SQL 스크립트는 각 파일의 설명과 현재 DB 스키마를 확인한 뒤 적용합니다.
 
 ### Edge Functions
 - `supabase/functions/admin-users/index.ts`: 관리자 API
