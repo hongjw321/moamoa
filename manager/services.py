@@ -755,7 +755,7 @@ def build_operational_alerts(sources, now=None):
 
 
 def latest_workflow_run(runs, keyword):
-    """Select the newest successful-or-running workflow matching a name fragment."""
+    """Select the newest workflow run matching a name fragment."""
     needle=str(keyword or "").strip().lower()
     candidates=[row for row in runs if isinstance(row,dict)
                 and needle in str(row.get("name") or "").lower()]
