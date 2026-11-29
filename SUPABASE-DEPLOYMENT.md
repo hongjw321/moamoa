@@ -46,6 +46,7 @@ Supabase Dashboard > Edge Functions에서 다음 함수를 배포합니다.
 
 ### admin-users
 - 소스: `supabase/functions/admin-users/index.ts`
+- 관리자 프로그램 v1.31.0의 회원별 활동 이력 조회(`list_member_activity_logs`)를 사용하려면 이 Edge Function을 최신 저장소 코드로 다시 배포해야 합니다. 별도 SQL 변경은 없으며 `activity_logs_read` 권한을 서버에서 검사합니다.
 - JWT verification: 활성화
 - 필수 Secrets:
   - `MOAMOA_ADMIN_EMAILS`: 관리자 이메일 allowlist, 쉼표로 구분
