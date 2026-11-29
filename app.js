@@ -59,7 +59,7 @@ if($('draw'))$('draw').addEventListener('click',async()=>{
   const notice=$('accountStatus');if(notice)notice.textContent=error.message||'뽑기에 실패했어요. 잠시 후 다시 시도해 주세요.';
  }finally{refresh()}
 });
-const hamburger=$('hamb');if(hamburger)hamburger.addEventListener('click',()=>$('nav').classList.toggle('open'));
+const hamburger=$('hamb');if(hamburger)hamburger.addEventListener('click',()=>{const open=$('nav').classList.toggle('open');hamburger.setAttribute('aria-expanded',String(open));});
 
 
 function renderCollection(){
