@@ -164,6 +164,16 @@ class RestorePreflightTests(unittest.TestCase):
         self.assertEqual(self.calls, [])
 
 
+class MemberActivityHistoryServiceTests(unittest.TestCase):
+    def test_member_activity_history_uses_selected_member_id(self):
+        service=AdminUsersService({},DummyStore())
+        calls=[]
+        service.request=lambda payload: calls.append(payload) or {"logs":[{"action":"로그인"}]}
+        result=service.list_member_activity_logs("member-uuid")
+        self.assertEqual(result,[{"action":"로그인"}])
+        self.assertEqual(calls,[{"action":"list_member_activity_logs","user_id":"member-uuid"}])
+
+
 class AtomicWriteTests(unittest.TestCase):
     def test_atomic_json_write_creates_valid_json(self):
         store = SettingsStore()
