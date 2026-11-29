@@ -252,3 +252,21 @@ footer{margin-top:8px;background:#fff8f9d9;border-color:#f4dce5}
 .hero-cta .cta-gift{display:inline-flex;width:25px;height:25px;margin-left:10px;vertical-align:middle}
 .hero-cta .cta-gift img{width:100%;height:100%;object-fit:contain}
 .feature-new .eyebrow,.feature-rank h3,.home-products .section-title-row h3{display:flex;align-items:center;gap:7px}
+
+
+/* Final visual pass: remove embedded mock UI from hero and use clean product art */
+.hero-art>img{object-fit:contain!important;object-position:center center;border-radius:0!important;mask-image:none!important;mix-blend-mode:multiply;filter:drop-shadow(0 13px 18px #a96e8c24)}
+.hero-art{overflow:hidden}
+.progress-title>img{width:34px;height:34px;flex:0 0 34px}
+.welcome-head b .heart-icon{width:17px;height:17px;vertical-align:-3px}
+.feature-new p .heart-icon{width:15px;height:15px;vertical-align:-3px}
+.home-products .product-grid img{object-fit:contain!important;padding:8px;background:linear-gradient(140deg,#f7e7f8,#ffeaf0);border:1px solid #f5d8e5}
+.home-products .product-grid>div{overflow:hidden;border-radius:17px}
+.home-products .product-grid b,.home-products .product-grid small{display:block;padding-left:6px}
+.hero-showcase{background-image:radial-gradient(circle at 12% 22%,#fff8 0 3px,transparent 4px),radial-gradient(circle at 38% 12%,#fff9 0 4px,transparent 5px),radial-gradient(circle at 73% 18%,#fff8 0 3px,transparent 4px),radial-gradient(circle at 88% 68%,#fff8 0 4px,transparent 5px),radial-gradient(circle at 50% 90%,#fff8 0 3px,transparent 4px),radial-gradient(circle at 78% 35%,#ffe3ed 0,transparent 34%),linear-gradient(110deg,#e5e9ff 0%,#f8e8fa 48%,#ffe9e7 100%)}
+.hero-showcase .hero-copy{max-width:500px}
+.hero-showcase .hero-copy h1{letter-spacing:-1.4px;text-shadow:2px 3px 0 #fff,0 5px 12px #9d668044}
+.feature-event{overflow:hidden}
+.feature-event .gift-visual{right:2px;width:118px;height:145px}
+.season-promo>img{object-fit:cover;object-position:center 45%}
+@media(max-width:760px){.hero-art>img{object-fit:contain!important}.feature-event .gift-visual{width:96px;height:120px}.home-products .product-grid img{height:105px}}
