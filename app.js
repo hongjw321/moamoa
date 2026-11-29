@@ -12,7 +12,7 @@ try{const saved=JSON.parse(localStorage.getItem(KEY));data=saved&&typeof saved==
 data.used=!!data.used;
 data.owned=Array.isArray(data.owned)?[...new Set(data.owned.filter(x=>typeof x==='string'&&people.some(p=>p.id===x)))]:[];
 data.history=Array.isArray(data.history)?data.history.filter(x=>x&&typeof x==='object').slice(-500).map(x=>({id:String(x.id||'').slice(0,40),name:String(x.name||'친구').slice(0,40),date:String(x.date||'').slice(0,40)})):[];
-data.attendance=Array.isArray(data.attendance)?[...new Set(data.attendance.filter(x=>typeof x==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x)))].slice(-366):[];
+data.attendance=Array.isArray(data.attendance)?[...new Set(data.attendance.filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)))].slice(-366):[];
 data.cart=Array.isArray(data.cart)?data.cart.filter(x=>x&&typeof x.id==='string'&&['case','keyring','grip','sticker'].includes(x.id)).map(x=>({id:x.id,qty:Math.max(1,Math.min(99,Math.floor(Number(x.qty)||1)))})):[];
 let selected=null;const $=id=>document.getElementById(id);
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
@@ -90,16 +90,37 @@ function renderShop(){
 if($('productList'))$('productList').addEventListener('click',e=>{const add=e.target.closest('[data-add]');if(add){const id=add.dataset.add,entry=data.cart.find(x=>x.id===id);if(entry)entry.qty++;else data.cart.push({id,qty:1});persist();add.textContent='담았어요!';setTimeout(()=>{if(add.isConnected)add.textContent='장바구니 담기'},900)}});
 if($('cartItems'))$('cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-qty]');if(!b)return;const item=data.cart.find(x=>x.id===b.dataset.qty);if(!item)return;item.qty+=Number(b.dataset.delta);if(item.qty<=0)data.cart=data.cart.filter(x=>x.id!==item.id);persist()});
 
-function localDateKey(date=new Date()){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');return y+'-'+m+'-'+d}
-function attendanceStreak(){const days=new Set(data.attendance);let cursor=new Date();let key=localDateKey(cursor);if(!days.has(key)){cursor.setDate(cursor.getDate()-1);key=localDateKey(cursor);if(!days.has(key))return 0}let count=0;while(days.has(key)){count++;cursor.setDate(cursor.getDate()-1);key=localDateKey(cursor)}return count}
+function localDateKey(date=new Date()){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
+ const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));
+ return values.year+'-'+values.month+'-'+values.day;
+}
+function attendanceStreak(){
+ const days=new Set(data.attendance),parts=localDateKey().split('-').map(Number);
+ let cursor=new Date(Date.UTC(parts[0],parts[1]-1,parts[2]));
+ let key=cursor.toISOString().slice(0,10);
+ if(!days.has(key)){cursor.setUTCDate(cursor.getUTCDate()-1);key=cursor.toISOString().slice(0,10);if(!days.has(key))return 0}
+ let count=0;
+ while(days.has(key)){count++;cursor.setUTCDate(cursor.getUTCDate()-1);key=cursor.toISOString().slice(0,10)}
+ return count;
+}
 function renderAttendance(){
  const today=localDateKey(),done=data.attendance.includes(today),streak=attendanceStreak();
  if($('attendanceBtn')){$('attendanceBtn').disabled=done;$('attendanceBtn').textContent=done?'오늘 출석 완료':'오늘 출석 체크하기'}
  if($('attendanceStatus'))$('attendanceStatus').textContent=done?'오늘의 출석 도장을 찍었어요! 내일 또 만나요.':'오늘도 모아모아에 놀러와줘서 고마워요!';
  if($('attendanceStreak'))$('attendanceStreak').textContent=streak+'일';
  if($('attendanceTotal'))$('attendanceTotal').textContent=data.attendance.length+'일';
- if($('attendanceGrid')){$('attendanceGrid').innerHTML=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const key=localDateKey(d),marked=data.attendance.includes(key);return '<div class="attendance-day '+(marked?'marked':'')+'"><b>'+['일','월','화','수','목','금','토'][d.getDay()]+'</b><span>'+d.getDate()+'</span><small>'+(marked?'완료':'대기')+'</small></div>'}).join('')}
+ if($('attendanceGrid')){
+  const [year,month,day]=today.split('-').map(Number);
+  const todayUtc=new Date(Date.UTC(year,month-1,day));
+  $('attendanceGrid').innerHTML=Array.from({length:7},(_,i)=>{
+   const d=new Date(todayUtc);d.setUTCDate(d.getUTCDate()-(6-i));
+   const key=d.toISOString().slice(0,10),marked=data.attendance.includes(key);
+   return '<div class="attendance-day '+(marked?'marked':'')+'"><b>'+['일','월','화','수','목','금','토'][d.getUTCDay()]+'</b><span>'+d.getUTCDate()+'</span><small>'+(marked?'완료':'대기')+'</small></div>';
+  }).join('');
+ }
 }
+
 if($('attendanceBtn'))$('attendanceBtn').addEventListener('click',async()=>{
  const today=localDateKey();if(data.attendance.includes(today))return;
  const button=$('attendanceBtn');button.disabled=true;button.textContent='출석 확인 중...';
