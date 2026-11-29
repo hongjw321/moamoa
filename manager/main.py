@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts
 
-APP_VERSION = "1.29.0"
+APP_VERSION = "1.30.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -304,9 +304,13 @@ class Manager(QMainWindow):
         def work():
             combined=[]
             failures=[]
+            backup_summary=self.store.backup_storage_summary()
+            cfg=self.store.load()
+            interval=max(0,int(cfg.get("auto_backup_interval_hours",0) or 0))
+            backup_summary["stale_after_hours"]=max(24,interval*2) if interval else 168
             alert_sources={"member":[],"error":[],"security":[],"backup":[],
                            "local_security":self.store.load_security_events(),
-                           "backup_summary":self.store.backup_storage_summary()}
+                           "backup_summary":backup_summary}
             for category,fn in tasks:
                 try:
                     rows=fn() or []
