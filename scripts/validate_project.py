@@ -77,7 +77,7 @@ for shortcut in manifest.get("shortcuts", []):
 # Attendance persistence must accept YYYY-MM-DD values and use the same Seoul
 # calendar day as the server-side attendance RPC.
 app_js = (ROOT / "app.js").read_text(encoding="utf-8")
-if r"/^\\d{4}-\\d{2}-\\d{2}$/" not in app_js:
+if r"/^\d{4}-\d{2}-\d{2}$/" not in app_js:
     fail("app.js: attendance date validation regex must match YYYY-MM-DD")
 if "timeZone:'Asia/Seoul'" not in app_js:
     fail("app.js: attendance calendar must use Asia/Seoul to match the server")
