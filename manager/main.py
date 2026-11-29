@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService
 
-APP_VERSION = "1.15.0"
+APP_VERSION = "1.16.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -1542,7 +1542,7 @@ class Manager(QMainWindow):
         backup={"format":"MOAMOA_DATA_BACKUP","version":1,"created_at":datetime.now(timezone.utc).isoformat(),
                 "records":records,"sha256":hashlib.sha256(canonical).hexdigest()}
         try:
-            with open(path,"w",encoding="utf-8") as f: json.dump(backup,f,ensure_ascii=False,indent=2)
+            self.store.write_backup_file(path,backup)
             label="선택 회원 백업" if selected_only else "전체 데이터 파일 내보내기"
             self.store.record_backup(path,len(records),label)
             self.store.record_backup_event("내보내기 완료",f"{label} · {len(records)}건 · {path}")
@@ -1613,6 +1613,9 @@ class Manager(QMainWindow):
             def done(result,restore_error):
                 if restore_error:
                     self.data_status.setText("복구 실패: "+restore_error)
+                    self.store.record_backup_event("복구 실패",restore_error)
+                    self.refresh_backup_events()
+                    self.log_line("회원 데이터 복구 실패: "+restore_error)
                     QMessageBox.warning(self,"복구 실패",restore_error); return
                 self.data_status.setText(f"데이터 복구 완료: {result.get('restored',0)}건")
                 self.log_line(f"회원 데이터 복구 완료: {result.get('restored',0)}건 · 사전 백업 저장")
