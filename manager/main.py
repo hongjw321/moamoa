@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService
 
-APP_VERSION = "1.9.0"
+APP_VERSION = "1.10.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -1122,7 +1122,18 @@ class Manager(QMainWindow):
         self.server_records_table.setAlternatingRowColors(True)
         self.server_records_table.setMaximumHeight(260)
         l.addWidget(self.server_records_table)
-        l.addWidget(self.button("서버 검증 기록 새로고침",self.load_server_verified_records))
+        server_export_tools=QHBoxLayout()
+        server_export_tools.addWidget(self.button("서버 기록 새로고침",self.load_server_verified_records,True))
+        server_export_tools.addWidget(self.button("서버 기록 CSV 내보내기",self.export_server_verified_records_csv))
+        l.addLayout(server_export_tools)
+        l.addWidget(self.title_block("회원별 서버 활동 요약","서버 승인 무료 뽑기와 출석 기록을 회원 단위로 묶어 확인합니다. 기존 기록 이관 뽑기는 신규 서버 승인 횟수와 분리합니다."))
+        self.server_member_summary_table=QTableWidget(0,5)
+        self.server_member_summary_table.setHorizontalHeaderLabels(["회원 ID","신규 서버 뽑기","기존 기록 이관","출석 일수","최근 출석"])
+        self.server_member_summary_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.server_member_summary_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.server_member_summary_table.setAlternatingRowColors(True)
+        self.server_member_summary_table.setMaximumHeight(260)
+        l.addWidget(self.server_member_summary_table)
         l.addWidget(QLabel("로컬 백업 이력 · 이 PC의 MOAMOA Manager 폴더에 저장됩니다."))
         backup_tools=QHBoxLayout()
         backup_tools.addWidget(self.button("현재 데이터 안전 백업",self.create_safety_backup,True))
@@ -1192,12 +1203,29 @@ class Manager(QMainWindow):
                 rows.append({"kind":"출석체크","user_id":item.get("user_id",""),
                     "value":item.get("attendance_date",""),"time":item.get("checked_at",""),"status":"서버 승인"})
             rows.sort(key=lambda x:x.get("time") or "",reverse=True)
-            return rows[:1500],len(draws),len(attendance)
+            members={}
+            for item in draws:
+                uid=str(item.get("user_id") or "")
+                if not uid: continue
+                entry=members.setdefault(uid,{"draws":0,"legacy":0,"attendance":0,"latest":""})
+                if item.get("is_legacy"): entry["legacy"]+=1
+                else: entry["draws"]+=1
+            for item in attendance:
+                uid=str(item.get("user_id") or "")
+                if not uid: continue
+                entry=members.setdefault(uid,{"draws":0,"legacy":0,"attendance":0,"latest":""})
+                entry["attendance"]+=1
+                day=str(item.get("attendance_date") or "")
+                if day>entry["latest"]: entry["latest"]=day
+            summary=[{"user_id":uid,**values} for uid,values in members.items()]
+            summary.sort(key=lambda x:(x["draws"],x["attendance"],x["legacy"]),reverse=True)
+            return rows[:1500],len(draws),len(attendance),summary,rows
         def done(result,error):
             if error:
                 self.server_records_status.setText("조회 실패: "+error+" · SQL 적용 및 Edge Function 재배포 여부를 확인해 주세요.")
                 return
-            rows,draw_count,attendance_count=result
+            rows,draw_count,attendance_count,summary,all_rows=result
+            self._server_verified_rows=all_rows
             self.server_records_table.setRowCount(len(rows))
             for i,row in enumerate(rows):
                 values=[row["kind"],row["user_id"],row["value"],
@@ -1206,7 +1234,32 @@ class Manager(QMainWindow):
                     self.server_records_table.setItem(i,j,QTableWidgetItem(str(value)))
             self.server_records_status.setText(
                 f"서버 검증 기록 · 무료 뽑기 {draw_count:,}건 · 출석 {attendance_count:,}건 · 최근 {len(rows):,}건 표시")
+            self.server_member_summary_table.setRowCount(len(summary))
+            for i,item in enumerate(summary):
+                values=[item["user_id"],f'{item["draws"]:,}회',f'{item["legacy"]:,}건',
+                        f'{item["attendance"]:,}일',item["latest"] or "-"]
+                for j,value in enumerate(values):
+                    self.server_member_summary_table.setItem(i,j,QTableWidgetItem(str(value)))
         self.run_async(work,done)
+
+    def export_server_verified_records_csv(self):
+        rows=getattr(self,"_server_verified_rows",[])
+        if not rows:
+            QMessageBox.information(self,"내보내기","먼저 서버 검증 기록을 새로고침해 주세요."); return
+        path,_=QFileDialog.getSaveFileName(self,"서버 검증 기록 CSV 저장",
+            f"MOAMOA_서버검증기록_{datetime.now().strftime('%Y%m%d')}.csv","CSV 파일 (*.csv)")
+        if not path: return
+        try:
+            with open(path,"w",newline="",encoding="utf-8-sig") as file:
+                writer=csv.writer(file)
+                writer.writerow(["기록 종류","회원 ID","캐릭터 또는 출석일","서버 처리 시각","상태"])
+                for item in rows:
+                    writer.writerow([item.get("kind",""),item.get("user_id",""),
+                        item.get("value",""),item.get("time",""),item.get("status","")])
+            QMessageBox.information(self,"내보내기 완료",f"서버 검증 기록을 저장했습니다.\\n{path}")
+            self.log_line(f"서버 검증 기록 CSV 내보내기 완료 · {len(rows):,}건")
+        except Exception as exc:
+            QMessageBox.critical(self,"내보내기 실패",str(exc))
 
     def load_data(self):
         session=self.store.admin_session()
