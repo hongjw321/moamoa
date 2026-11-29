@@ -10,9 +10,9 @@ from PySide6.QtGui import QDesktopServices, QFont
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
-from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records
+from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity
 
-APP_VERSION = "1.23.0"
+APP_VERSION = "1.24.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -1736,6 +1736,13 @@ class Manager(QMainWindow):
         self.error_summary_status=QLabel("오류 유형별 빈도와 반복 발생을 분석합니다.")
         self.error_summary_status.setObjectName("muted"); self.error_summary_status.setWordWrap(True)
         el.addWidget(self.error_summary_status)
+        el.addWidget(QLabel("최근 14일 오류 발생 추이"))
+        self.error_trend_table=QTableWidget(0,2)
+        self.error_trend_table.setHorizontalHeaderLabels(["날짜","오류 발생"])
+        self.error_trend_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.error_trend_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.error_trend_table.setMaximumHeight(190)
+        el.addWidget(self.error_trend_table)
         el.addWidget(QLabel("반복 오류 유형 TOP 10 · 이메일·UUID·시간·숫자 값은 묶음 분석 시 일반화합니다."))
         self.error_fingerprint_table=QTableWidget(0,4)
         self.error_fingerprint_table.setHorizontalHeaderLabels(["발생 위치","반복 건수","최근 발생","오류 유형"])
@@ -2037,6 +2044,13 @@ class Manager(QMainWindow):
         for row in total_rows:
             severity_counts[self.classify_error_severity(row)]+=1
         fingerprints=summarize_error_logs(total_rows,10)
+        trend=summarize_error_trend(total_rows,14)
+        if hasattr(self,"error_trend_table"):
+            self.error_trend_table.setRowCount(len(trend))
+            for i,item in enumerate(trend):
+                values=[item["date"],f'{item["count"]:,}건']
+                for j,value in enumerate(values):
+                    self.error_trend_table.setItem(i,j,QTableWidgetItem(str(value)))
         if hasattr(self,"error_fingerprint_table"):
             self.error_fingerprint_table.setRowCount(len(fingerprints))
             for i,item in enumerate(fingerprints):
