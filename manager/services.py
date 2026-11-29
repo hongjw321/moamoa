@@ -54,6 +54,55 @@ def analyze_activity_anomalies(rows, login_threshold=8, signup_threshold=3, wind
             })
     return sorted(alerts,key=lambda item:(-item["count"],item["email"]))
 
+def merge_operational_logs(sources):
+    """Normalize heterogeneous local/server audit streams into a newest-first timeline."""
+    from datetime import datetime, timezone
+    definitions = [
+        ("member", "회원 활동", "action"),
+        ("error", "시스템 오류", "message"),
+        ("security", "서버 보안", "event_type"),
+        ("local_security", "로컬 보안", "result"),
+        ("admin", "관리자 작업", "action"),
+        ("backup", "백업·복구", "result"),
+    ]
+    merged=[]
+    for key,label,action_key in definitions:
+        rows=sources.get(key,[]) if isinstance(sources,dict) else []
+        if not isinstance(rows,list):
+            continue
+        for row in rows:
+            if not isinstance(row,dict):
+                continue
+            stamp=str(row.get("created_at") or row.get("timestamp") or "")
+            actor=str(row.get("email") or row.get("actor_email") or "")
+            details=row.get("details") if isinstance(row.get("details"),dict) else {}
+            action=str(row.get(action_key) or row.get("event") or row.get("reason") or label)
+            if key=="backup":
+                action=str(row.get("result") or row.get("label") or "백업 이벤트")
+                details={"message":str(row.get("message") or "")[:1000]}
+            elif key=="error":
+                details={"details":details,"message":str(row.get("message") or "")[:1000]}
+            elif key=="local_security":
+                details={"reason":str(row.get("reason") or "")[:500]}
+            elif key=="security":
+                actor=actor or str(details.get("actor_email") or "")
+                action=str(row.get("event_type") or row.get("event") or "보안 이벤트")
+            elif key=="admin":
+                actor=actor or str(details.get("actor_email") or "")
+            try:
+                parsed=datetime.fromisoformat(stamp.replace("Z","+00:00"))
+                if parsed.tzinfo is None:
+                    parsed=parsed.replace(tzinfo=timezone.utc)
+                sort_key=parsed.timestamp()
+            except Exception:
+                sort_key=0
+            merged.append({"created_at":stamp,"category":label,"actor":actor or "-",
+                           "action":action[:300],"details":details,"_sort":sort_key})
+    merged.sort(key=lambda item:item["_sort"],reverse=True)
+    for row in merged:
+        row.pop("_sort",None)
+    return merged
+
 def config_path():
     base=Path(os.getenv("APPDATA",Path.home()))/"MOAMOA Manager"
     base.mkdir(parents=True,exist_ok=True)
