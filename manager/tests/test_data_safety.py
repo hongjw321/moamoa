@@ -271,8 +271,10 @@ class ErrorTrendAndBackupIntegrityTests(unittest.TestCase):
         self.assertTrue(inspect_backup_integrity(backup)["valid"])
         backup["sha256"] = "0" * 64
         self.assertIn("체크섬", inspect_backup_integrity(backup)["reason"])
-        backup["sha256"] = hashlib.sha256(canonical).hexdigest()
         backup["records"].append(records[0])
+        duplicated = json.dumps(backup["records"], ensure_ascii=False, sort_keys=True,
+                                separators=(",", ":")).encode("utf-8")
+        backup["sha256"] = hashlib.sha256(duplicated).hexdigest()
         self.assertIn("중복 회원 ID", inspect_backup_integrity(backup)["reason"])
 
     def test_backup_integrity_rejects_invalid_record_shape(self):
