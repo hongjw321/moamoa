@@ -17,11 +17,27 @@ jobs:
           python-version: "3.11"
       - name: Check JavaScript syntax
         run: |
-          for file in app.js cloud-sync.js auth-page.js mypage.js announcements.js supabase-config.js; do
+          for file in app.js cloud-sync.js auth-page.js mypage.js announcements.js supabase-config.js pwa.js sw.js; do
             node --check "$file"
           done
       - name: Check Python syntax
         run: python -m compileall -q manager
+      - name: Validate web app manifest and offline shell
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("manifest.webmanifest").read_text(encoding="utf-8"))
+          assert manifest.get("start_url") and manifest.get("scope")
+          for icon in manifest.get("icons", []):
+              path = Path(icon["src"])
+              if not path.exists():
+                  raise SystemExit(f"Missing PWA icon: {path}")
+          for item in ("sw.js", "pwa.js", "offline.html", "manifest.webmanifest"):
+              if not Path(item).is_file():
+                  raise SystemExit(f"Missing offline app file: {item}")
+          print("PWA manifest and offline shell are valid.")
+          PY
       - name: Validate local HTML assets
         run: |
           python - <<'PY'
