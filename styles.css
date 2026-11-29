@@ -363,3 +363,7 @@ footer .footer-links{flex-basis:100%;margin-top:8px}
  .related-grid{grid-template-columns:1fr}
  footer{font-size:13px}
 }
+
+/* Polished focus visibility across all interactive controls */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #e99ab7;outline-offset:3px}
+button:disabled,.btn:disabled{cursor:not-allowed;filter:grayscale(.15);opacity:.62}
