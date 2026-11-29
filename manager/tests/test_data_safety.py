@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import services
-from services import AdminUsersService, SettingsStore, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts
+from services import AdminUsersService, SettingsStore, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run
 
 
 class DummyStore:
@@ -360,3 +360,15 @@ class OperationalAlertAndGuidanceTests(unittest.TestCase):
         alerts=build_operational_alerts({"error":[None,{"message":"","source":"-"}],
                                          "backup":[None],"security":"bad"})
         self.assertEqual(alerts,[])
+
+
+class WorkflowStatusSelectionTests(unittest.TestCase):
+    def test_pages_and_quality_workflows_are_selected_independently(self):
+        runs=[
+            {"name":"Build MOAMOA Manager (Windows)","created_at":"2026-11-30T12:00:00Z","status":"completed"},
+            {"name":"pages build and deployment","created_at":"2026-11-30T11:00:00Z","status":"completed"},
+            {"name":"MOAMOA Quality Checks","created_at":"2026-11-30T11:30:00Z","status":"completed"},
+        ]
+        self.assertEqual(latest_workflow_run(runs,"pages")["name"],"pages build and deployment")
+        self.assertEqual(latest_workflow_run(runs,"quality")["name"],"MOAMOA Quality Checks")
+        self.assertIsNone(latest_workflow_run(runs,"missing"))
