@@ -365,6 +365,26 @@ class OperationalAlertAndGuidanceTests(unittest.TestCase):
         self.assertTrue(any(item["category"]=="보안" for item in alerts))
         self.assertLessEqual(len(alerts),100)
 
+    def test_stale_backup_is_flagged_using_configured_freshness_window(self):
+        now=datetime(2026,11,30,12,0,tzinfo=timezone.utc)
+        stale_time=(now-timedelta(hours=50)).timestamp()
+        alerts=build_operational_alerts({
+            "backup_summary":{"file_count":2,"missing_history_files":0,
+                              "newest_mtime":stale_time,"stale_after_hours":48}
+        },now=now)
+        self.assertEqual(len(alerts),1)
+        self.assertEqual(alerts[0]["category"],"백업 최신성")
+        self.assertIn("약 50.0시간 경과",alerts[0]["detail"])
+
+    def test_recent_backup_does_not_create_freshness_alert(self):
+        now=datetime(2026,11,30,12,0,tzinfo=timezone.utc)
+        recent_time=(now-timedelta(hours=2)).timestamp()
+        alerts=build_operational_alerts({
+            "backup_summary":{"file_count":1,"missing_history_files":0,
+                              "newest_mtime":recent_time,"stale_after_hours":24}
+        },now=now)
+        self.assertEqual(alerts,[])
+
     def test_operational_alert_builder_ignores_malformed_rows(self):
         alerts=build_operational_alerts({"error":[None,{"message":"","source":"-"}],
                                          "backup":[None],"security":"bad"})
