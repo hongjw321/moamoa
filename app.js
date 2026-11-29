@@ -13,7 +13,7 @@ function normalizeLocalData(value){
   used:!!source.used,
   owned:[...new Set((Array.isArray(source.owned)?source.owned:[]).filter(x=>typeof x==='string'&&people.some(p=>p.id===x)))],
   history:(Array.isArray(source.history)?source.history:[]).filter(x=>x&&typeof x==='object').slice(-500).map(x=>({id:String(x.id||'').slice(0,40),name:String(x.name||'친구').slice(0,40),date:String(x.date||'').slice(0,40)})),
-  attendance:[...new Set((Array.isArray(source.attendance)?source.attendance:[]).filter(x=>typeof x==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x)))].slice(-366),
+  attendance:[...new Set((Array.isArray(source.attendance)?source.attendance:[]).filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)))].slice(-366),
   cart:(Array.isArray(source.cart)?source.cart:[]).filter(x=>x&&typeof x.id==='string'&&['case','keyring','grip','sticker'].includes(x.id)).map(x=>({id:x.id,qty:Math.max(1,Math.min(99,Math.floor(Number(x.qty)||1)))}))
  };
 }
