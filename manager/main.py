@@ -1187,6 +1187,10 @@ class Manager(QMainWindow):
         self.server_member_summary_table.setMaximumHeight(260)
         l.addWidget(self.server_member_summary_table)
         l.addWidget(QLabel("로컬 백업 이력 · 이 PC의 MOAMOA Manager 폴더에 저장됩니다."))
+        self.backup_storage_status=QLabel("백업 저장소 상태를 확인하는 중...")
+        self.backup_storage_status.setObjectName("muted")
+        self.backup_storage_status.setWordWrap(True)
+        l.addWidget(self.backup_storage_status)
         backup_tools=QHBoxLayout()
         backup_tools.addWidget(self.button("현재 데이터 안전 백업",self.create_safety_backup,True))
         backup_tools.addWidget(self.button("백업 이력 새로고침",self.refresh_backup_history))
@@ -1352,6 +1356,15 @@ class Manager(QMainWindow):
                 self.backup_history_table.setItem(i,j,item)
         if hasattr(self,"data_status"):
             self.data_status.setToolTip(f"이 PC에 저장된 백업 이력 {len(rows)}건")
+        if hasattr(self,"backup_storage_status"):
+            try:
+                summary=self.store.backup_storage_summary()
+                size_mb=summary["total_bytes"]/(1024*1024)
+                newest=datetime.fromtimestamp(summary["newest_mtime"]).astimezone().strftime("%Y-%m-%d %H:%M") if summary["newest_mtime"] else "없음"
+                self.backup_storage_status.setText(
+                    f"저장소 현황 · 백업 파일 {summary['file_count']:,}개 · 총 용량 {size_mb:.2f}MB · 최근 파일 {newest} · 파일이 없는 이력 {summary['missing_history_files']:,}건")
+            except Exception as exc:
+                self.backup_storage_status.setText("백업 저장소 현황을 읽지 못했습니다: "+str(exc))
 
     def refresh_backup_events(self):
         if not hasattr(self,"backup_events_table"): return
