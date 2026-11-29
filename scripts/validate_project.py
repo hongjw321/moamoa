@@ -88,6 +88,47 @@ if "timeZone:'Asia/Seoul'" not in app_js:
 if r"/^\\\\d{4}-\\\\d{2}-\\\\d{2}$/" in app_js:
     fail("app.js: attendance regex contains escaped backslashes and rejects valid dates")
 
+# Account deletion must be explicitly confirmed in the UI and authorized by the
+# caller's own verified Supabase session in the Edge Function.
+auth_html = (ROOT / "auth.html").read_text(encoding="utf-8")
+auth_js = (ROOT / "auth-page.js").read_text(encoding="utf-8")
+delete_fn_path = ROOT / "supabase" / "functions" / "delete-account" / "index.ts"
+if 'id="deleteAccount"' not in auth_html:
+    fail("auth.html: signed-in account panel must expose account deletion")
+if 'api.functions.invoke("delete-account"' not in auth_js:
+    fail("auth-page.js: account deletion must call the server function")
+if 'confirmation:"DELETE_MY_ACCOUNT"' not in auth_js:
+    fail("auth-page.js: account deletion must send the fixed confirmation token")
+if not delete_fn_path.is_file():
+    fail("delete-account Edge Function source is missing")
+else:
+    delete_fn = delete_fn_path.read_text(encoding="utf-8")
+    for required in ("auth.getUser(token)", 'confirmation !== "DELETE_MY_ACCOUNT"', "admin.deleteUser(user.id)"):
+        if required not in delete_fn:
+            fail(f"delete-account Edge Function missing security check: {required}")
+    if "SUPABASE_SERVICE_ROLE_KEY" not in delete_fn:
+        fail("delete-account Edge Function must use server-side service role secret")
+    if "SUPABASE_SERVICE_ROLE_KEY" in auth_js:
+        fail("auth-page.js must never contain the service role secret name")
+
+# Server-authoritative draw and attendance RPCs must be bound to auth.uid().
+server_sql_path = ROOT / "supabase-moamoa-server-validation.sql"
+if not server_sql_path.is_file():
+    fail("Server validation SQL migration is missing")
+else:
+    server_sql = server_sql_path.read_text(encoding="utf-8")
+    for function_name in ("draw_free_character", "claim_daily_attendance"):
+        function_start = server_sql.find(f"function public.{function_name}()")
+        if function_start < 0:
+            fail(f"Server RPC is missing: {function_name}")
+            continue
+        function_body = server_sql[function_start:server_sql.find("$;", function_start)+3]
+        for required in ("security definer", "auth.uid()", "v_user_id is null"):
+            if required not in function_body:
+                fail(f"{function_name}: missing server-side authorization guard {required}")
+    if "time zone 'Asia/Seoul'" not in server_sql.lower():
+        fail("Attendance RPC must use the Asia/Seoul calendar day")
+
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
 match = re.search(r"const APP_SHELL = \[([\s\S]*?)\];", sw)
 if not match:
