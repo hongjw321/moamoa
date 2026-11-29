@@ -752,3 +752,12 @@ def build_operational_alerts(sources, now=None):
     priority={"위험":0,"주의":1,"안내":2}
     alerts.sort(key=lambda row:(priority.get(row["level"],3),-sort_key(row)))
     return alerts[:100]
+
+
+def latest_workflow_run(runs, keyword):
+    """Select the newest successful-or-running workflow matching a name fragment."""
+    needle=str(keyword or "").strip().lower()
+    candidates=[row for row in runs if isinstance(row,dict)
+                and needle in str(row.get("name") or "").lower()]
+    candidates.sort(key=lambda row:str(row.get("created_at") or ""),reverse=True)
+    return candidates[0] if candidates else None
