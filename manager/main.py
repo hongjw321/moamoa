@@ -10,9 +10,9 @@ from PySide6.QtGui import QDesktopServices, QFont
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
-from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity
+from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload
 
-APP_VERSION = "1.25.0"
+APP_VERSION = "1.26.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -2174,8 +2174,8 @@ class Manager(QMainWindow):
         activity_tools.addWidget(self.button("CSV 내보내기",self.export_admin_activity_logs))
         l.addLayout(activity_tools)
         l.addWidget(QLabel("관리자별 작업량 요약"))
-        self.admin_workload_table=QTableWidget(0,4)
-        self.admin_workload_table.setHorizontalHeaderLabels(["관리자 이메일","권한","작업 건수","최근 활동"])
+        self.admin_workload_table=QTableWidget(0,5)
+        self.admin_workload_table.setHorizontalHeaderLabels(["관리자 이메일","권한","작업 건수","주의 작업","최근 활동"])
         self.admin_workload_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.admin_workload_table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.admin_workload_table.setMaximumHeight(160)
@@ -2230,22 +2230,16 @@ class Manager(QMainWindow):
                   detail_text[:500]]
             for j,value in enumerate(vals):
                 self.admin_activity_table.setItem(i,j,QTableWidgetItem(str(value)))
-        totals={}
-        for item in getattr(self,"_admin_activity_rows",[]):
-            details=item.get("details") or {}
-            email=item.get("email") or details.get("actor_email") or "이메일 없음"
-            entry=totals.setdefault(email,{"role":details.get("admin_role") or "-","count":0,"latest":item.get("created_at") or ""})
-            entry["count"]+=1
-            stamp=item.get("created_at") or ""
-            if stamp>entry["latest"]: entry["latest"]=stamp
-        ordered=sorted(totals.items(),key=lambda pair:pair[1]["count"],reverse=True)
+        summary=summarize_admin_workload(getattr(self,"_admin_activity_rows",[]))
+        ordered=summary["admins"]
         self.admin_workload_table.setRowCount(len(ordered))
-        for i,(email,entry) in enumerate(ordered):
-            values=[email,"최고 관리자" if entry["role"]=="super_admin" else "일반 관리자",
-                    f"{entry['count']:,}건",str(entry["latest"])[:19].replace("T"," ")]
-            for j,value in enumerate(values): self.admin_workload_table.setItem(i,j,QTableWidgetItem(str(value)))
-        total=len(getattr(self,"_admin_activity_rows",[]))
-        self.admin_activity_status.setText(f"검색 결과 {len(rows)}건 / 전체 {total}건 · 최근 최대 500건 · 관리자 {len(ordered)}명")
+        for i,entry in enumerate(ordered):
+            values=[entry["email"],"최고 관리자" if entry["role"]=="super_admin" else "일반 관리자",
+                    f'{entry["count"]:,}건',f'{entry["risky_count"]:,}건',
+                    str(entry["latest"])[:19].replace("T"," ")]
+            for j,value in enumerate(values):
+                self.admin_workload_table.setItem(i,j,QTableWidgetItem(str(value)))
+        self.admin_activity_status.setText(f"검색 결과 {len(rows)}건 / 전체 {total}건 · 최근 최대 500건 · 관리자 {len(ordered)}명 · 주의 작업 {summary['risky_count']:,}건 (삭제·차단·권한 변경·비활성화·데이터 복구 포함)")
 
     def export_admin_activity_logs(self):
         rows=self.filtered_admin_activity_rows()
