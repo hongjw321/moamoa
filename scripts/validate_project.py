@@ -139,6 +139,14 @@ else:
         if not (ROOT / target).is_file():
             fail(f"Service worker precache asset missing: {target}")
 
+manager_source = (ROOT / "manager/main.py").read_text(encoding="utf-8")
+if 'self._permission_controls[label] = (capability, button)' not in manager_source:
+    fail("Manager member controls must retain their capability mapping.")
+if 'widget.setVisible(capability in caps)' not in manager_source:
+    fail("Manager member controls must be visibility-gated by capability.")
+if 'APP_VERSION = "1.32.0"' not in manager_source:
+    fail("Manager version marker is out of date.")
+
 if ERRORS:
     print("\\n".join(ERRORS))
     sys.exit(1)
