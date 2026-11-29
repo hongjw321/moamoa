@@ -67,30 +67,43 @@ class SettingsStore:
         self.record_backup(path,len(records),label)
         return str(path)
     def prune_auto_backups(self,retention_days):
-        """Delete only expired files explicitly recorded as automatic backups."""
+        """Delete only expired, directly-contained automatic backup files."""
         from datetime import datetime, timedelta, timezone
-        import os
-        cutoff=datetime.now(timezone.utc)-timedelta(days=int(retention_days))
+        allowed_days={7,30,90,180}
+        try:
+            days=int(retention_days)
+        except (TypeError,ValueError):
+            raise ValueError("백업 보관 기간은 7, 30, 90, 180일 중 하나여야 합니다.")
+        if days not in allowed_days:
+            raise ValueError("백업 보관 기간은 7, 30, 90, 180일 중 하나여야 합니다.")
+        cutoff=datetime.now(timezone.utc)-timedelta(days=days)
         root=self.backup_dir().resolve()
         history=self.load_backup_history()
         kept=[]
         removed=0
         for row in history:
-            if not str(row.get("label","")).startswith("자동 백업"):
+            if not isinstance(row,dict) or not str(row.get("label","")).startswith("자동 백업"):
                 kept.append(row)
                 continue
             try:
                 created=datetime.fromisoformat(str(row.get("created_at","")).replace("Z","+00:00"))
                 if created.tzinfo is None:
                     created=created.replace(tzinfo=timezone.utc)
-                candidate=Path(str(row.get("path",""))).resolve()
-                if os.path.commonpath([str(root),str(candidate)]) != str(root) or candidate == root:
+                raw_path=Path(str(row.get("path","")))
+                if raw_path.is_symlink():
+                    kept.append(row)
+                    continue
+                candidate=raw_path.resolve()
+                if candidate.parent != root or candidate.name in ("","Backups") or not candidate.name.startswith("MOAMOA_backup_") or candidate.suffix.lower()!=".json":
                     kept.append(row)
                     continue
                 if created < cutoff:
                     if candidate.is_file():
                         candidate.unlink()
-                    removed += 1
+                        removed += 1
+                    else:
+                        # Preserve a history entry if the referenced file is already missing.
+                        kept.append(row)
                 else:
                     kept.append(row)
             except Exception:
