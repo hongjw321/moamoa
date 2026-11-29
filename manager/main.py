@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService
 
-APP_VERSION = "1.10.0"
+APP_VERSION = "1.11.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -176,8 +176,11 @@ class Manager(QMainWindow):
         l.addWidget(self.title_block("운영 현황","모아모아 홈페이지와 외부 서비스 연결 상태를 확인합니다."))
         service_grid=QGridLayout(); service_grid.setSpacing(8)
         self.sup_card=Card("SUPABASE 연결"); self.gh_card=Card("GITHUB 저장소"); self.pages_card=Card("최근 배포")
-        for i,c in enumerate((self.sup_card,self.gh_card,self.pages_card)):
+        self.admin_api_card=Card("관리자 API","로그인 필요","관리자 인증 및 서버 권한 확인")
+        self.backup_health_card=Card("로컬 백업 상태","확인 전","이 PC에 저장된 백업")
+        for i,c in enumerate((self.sup_card,self.gh_card,self.pages_card,self.admin_api_card,self.backup_health_card)):
             service_grid.addWidget(c,i//2,i%2)
+        l.addWidget(self.button("연결·백업 상태 새로고침",self.refresh_operational_health))
         l.addLayout(service_grid)
         l.addWidget(self.title_block("서비스 통계","회원 및 서비스 데이터 기준 · 관리자 로그인 필요"))
         self.stat_users=Card("전체 가입 회원","-","전체 페이지 조회 기준")
@@ -327,7 +330,54 @@ class Manager(QMainWindow):
             self.notification_status.setText(f"최근 운영 알림 {len(rows)}건 표시 · 실시간 푸시가 아닌 새로고침 기반입니다."+suffix)
         self.run_async(work,done)
 
+    def refresh_operational_health(self):
+        """Refresh authenticated API health and local backup freshness indicators."""
+        if hasattr(self, "admin_api_card"):
+            session = self.store.admin_session()
+            if not session.get("access_token"):
+                self.admin_api_card.set_value("로그인 필요", "회원 관리에서 관리자 로그인")
+            else:
+                self.admin_api_card.set_value("확인 중...", "관리자 인증 및 서버 권한 확인")
+                def api_done(info, error):
+                    if error:
+                        self.admin_api_card.set_value("점검 필요", str(error)[:180])
+                        return
+                    role = "최고 관리자" if info.get("role") == "super_admin" else "일반 관리자"
+                    email = info.get("email") or session.get("email") or "관리자"
+                    self.admin_api_card.set_value("정상", f"{role} · {email}")
+                self.run_async(self.admin_users.get_admin_info, api_done)
+
+        if hasattr(self, "backup_health_card"):
+            cfg = self.store.load()
+            interval = int(cfg.get("auto_backup_interval_hours", 0) or 0)
+            last_text = cfg.get("last_auto_backup_at")
+            if interval <= 0:
+                history = self.store.load_backup_history()
+                latest = history[0] if history else None
+                if latest:
+                    stamp = str(latest.get("created_at") or "-")[:19].replace("T", " ")
+                    self.backup_health_card.set_value("수동 백업 모드", f"최근 백업 {stamp} · 자동 백업 꺼짐")
+                else:
+                    self.backup_health_card.set_value("백업 기록 없음", "자동 백업을 설정하거나 수동 백업을 생성하세요.")
+            elif not last_text:
+                self.backup_health_card.set_value("첫 백업 대기", f"자동 백업 {interval}시간 간격 · 프로그램 실행 및 관리자 로그인 필요")
+            else:
+                try:
+                    last = datetime.fromisoformat(str(last_text).replace("Z", "+00:00"))
+                    if last.tzinfo is None:
+                        last = last.replace(tzinfo=timezone.utc)
+                    age_hours = max(0, (datetime.now(timezone.utc) - last.astimezone(timezone.utc)).total_seconds() / 3600)
+                    stamp = last.astimezone().strftime("%Y-%m-%d %H:%M")
+                    if age_hours > interval * 2:
+                        self.backup_health_card.set_value("백업 확인 필요", f"마지막 자동 백업 {stamp} · 약 {age_hours:.1f}시간 경과")
+                    else:
+                        self.backup_health_card.set_value("정상", f"마지막 자동 백업 {stamp} · 약 {age_hours:.1f}시간 전")
+                except Exception:
+                    self.backup_health_card.set_value("백업 시각 확인 필요", "저장된 자동 백업 시각을 읽을 수 없습니다.")
+            self.backup_health_card.setToolTip("백업 파일은 이 PC에만 저장됩니다. 관리자 프로그램이 실행 중이고 data_read 권한으로 로그인한 동안 자동 백업이 작동합니다.")
+
     def refresh_dashboard(self):
+        self.refresh_operational_health()
         self.sup_card.set_value("확인 중...")
         self.gh_card.set_value("확인 중...")
         self.run_async(self.supabase.health, lambda r,e: self.sup_card.set_value("연결 정상" if r else "연결 실패", "Supabase Auth API 응답" if r else (e or "주소와 공개 키를 확인하세요.")))
@@ -750,6 +800,7 @@ class Manager(QMainWindow):
             self.load_members()
             self.refresh_dashboard_stats()
             self.load_admin_notifications()
+            self.refresh_operational_health()
             self.auto_backup_tick()
         self.run_async(work,done)
         self.admin_password.clear()
@@ -762,6 +813,7 @@ class Manager(QMainWindow):
         if hasattr(self,"notification_table"):
             self.notification_table.setRowCount(0)
             self.notification_status.setText("관리자 로그인 후 알림을 확인할 수 있습니다.")
+        self.refresh_operational_health()
         self.log_line("관리자 로그아웃")
     def previous_member_page(self):
         if self.member_page>1:
