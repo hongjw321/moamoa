@@ -10,9 +10,9 @@ from PySide6.QtGui import QDesktopServices, QFont
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
-from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload
+from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts
 
-APP_VERSION = "1.26.0"
+APP_VERSION = "1.27.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -226,9 +226,19 @@ class Manager(QMainWindow):
         self.notification_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.notification_table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.notification_table.setAlternatingRowColors(True)
-        self.notification_table.setMaximumHeight(300)
+        self.notification_table.setMaximumHeight(240)
         l.addWidget(self.notification_table)
-        l.addWidget(self.button("알림 새로고침",self.load_admin_notifications))
+        self.operational_alert_status=QLabel("운영 로그를 기반으로 확인이 필요한 신호를 정리합니다. 자동 차단이나 자동 삭제는 수행하지 않습니다.")
+        self.operational_alert_status.setObjectName("muted")
+        self.operational_alert_status.setWordWrap(True)
+        l.addWidget(self.operational_alert_status)
+        self.operational_alert_table=QTableWidget(0,4)
+        self.operational_alert_table.setHorizontalHeaderLabels(["등급","유형","확인 항목","근거 / 상세"])
+        self.operational_alert_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.operational_alert_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.operational_alert_table.setMaximumHeight(230)
+        l.addWidget(self.operational_alert_table)
+        l.addWidget(self.button("알림·운영 위험 신호 새로고침",self.load_admin_notifications))
         l.addWidget(self.button("회원·서비스 통계 새로고침",self.refresh_dashboard_stats,True))
         l.addWidget(self.title_block("기간별 운영 분석","최근 회원 활동 로그 기준 · 최대 200건 · 전체 기간 통계가 아닌 조회된 기록의 집계입니다."))
         analytics_tools=QHBoxLayout()
@@ -294,9 +304,14 @@ class Manager(QMainWindow):
         def work():
             combined=[]
             failures=[]
+            alert_sources={"member":[],"error":[],"security":[],"backup":[],
+                           "local_security":self.store.load_security_events(),
+                           "backup_summary":self.store.backup_storage_summary()}
             for category,fn in tasks:
                 try:
                     rows=fn() or []
+                    source_key={"활동":"member","오류":"error","보안":"security"}.get(category)
+                    if source_key: alert_sources[source_key]=rows
                     for row in rows[:200]:
                         if category=="활동":
                             action=str(row.get("action") or "회원 활동")
@@ -314,12 +329,13 @@ class Manager(QMainWindow):
                 except Exception as exc:
                     failures.append(category+": "+str(exc))
             combined.sort(key=lambda row:row.get("created_at") or "",reverse=True)
-            return combined[:50],failures
+            alert_sources["backup"]=[dict(row) for row in self.store.load_backup_events()]
+            return combined[:50],failures,build_operational_alerts(alert_sources)
         def done(result,error):
             if error:
                 self.notification_status.setText("알림 조회 실패: "+error)
                 return
-            rows,failures=result
+            rows,failures,alerts=result
             self.notification_table.setRowCount(len(rows))
             for i,row in enumerate(rows):
                 values=[row["category"],str(row["created_at"])[:19].replace("T"," "),
@@ -328,6 +344,15 @@ class Manager(QMainWindow):
                     self.notification_table.setItem(i,j,QTableWidgetItem(str(value)[:500]))
             suffix=(" · 일부 조회 실패: "+" / ".join(failures)) if failures else ""
             self.notification_status.setText(f"최근 운영 알림 {len(rows)}건 표시 · 실시간 푸시가 아닌 새로고침 기반입니다."+suffix)
+            self.operational_alert_table.setRowCount(len(alerts))
+            for i,alert in enumerate(alerts):
+                values=[alert["level"],alert["category"],alert["title"],alert["detail"]]
+                for j,value in enumerate(values):
+                    self.operational_alert_table.setItem(i,j,QTableWidgetItem(str(value)[:500]))
+            risk_count=sum(1 for item in alerts if item["level"]=="위험")
+            self.operational_alert_status.setText(
+                f"운영 확인 신호 {len(alerts)}건 · 위험 {risk_count}건 · 기존 로그 기반 참고 정보이며 자동 조치는 실행하지 않습니다.")
+
         self.run_async(work,done)
 
     def refresh_operational_health(self):
@@ -1688,7 +1713,12 @@ class Manager(QMainWindow):
                     self.store.record_backup_event("복구 실패",f"복구 대상 {len(records)}건 · 기존 데이터 {len(current)}건 · 안전 백업 {backup_path} · {restore_error}")
                     self.refresh_backup_events()
                     self.log_line("회원 데이터 복구 실패: "+restore_error)
-                    QMessageBox.warning(self,"복구 실패",restore_error); return
+                    guidance=explain_admin_error(restore_error)
+                    guide_text=guidance["title"]+"\\n\\n"+"\\n".join("• "+step for step in guidance["steps"])
+                    QMessageBox.warning(self,"복구 실패 · "+guidance["category"],
+                        restore_error+"\\n\\n[확인 순서]\\n"+guide_text+
+                        "\\n\\n중요: 일부 요청 묶음이 이미 반영됐을 수 있습니다. 즉시 재실행하지 말고 서버 데이터와 복구 직전 안전 백업을 먼저 확인하세요.")
+                    return
                 restored_count=int(result.get("restored",0))
                 batch_count=int(result.get("batches",0))
                 self.store.record_backup_event("복구 완료",f"복구 요청 {restored_count}건 · 요청 묶음 {batch_count}개 · 복구 전 데이터 {len(current)}건 · 안전 백업 {backup_path}")
