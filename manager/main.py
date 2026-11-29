@@ -10,9 +10,9 @@ from PySide6.QtGui import QDesktopServices, QFont
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
-from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs
+from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs
 
-APP_VERSION = "1.21.0"
+APP_VERSION = "1.22.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -1717,6 +1717,13 @@ class Manager(QMainWindow):
         self.error_summary_status=QLabel("오류 유형별 빈도와 반복 발생을 분석합니다.")
         self.error_summary_status.setObjectName("muted"); self.error_summary_status.setWordWrap(True)
         el.addWidget(self.error_summary_status)
+        el.addWidget(QLabel("반복 오류 유형 TOP 10 · 이메일·UUID·시간·숫자 값은 묶음 분석 시 일반화합니다."))
+        self.error_fingerprint_table=QTableWidget(0,4)
+        self.error_fingerprint_table.setHorizontalHeaderLabels(["발생 위치","반복 건수","최근 발생","오류 유형"])
+        self.error_fingerprint_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.error_fingerprint_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.error_fingerprint_table.setMaximumHeight(220)
+        el.addWidget(self.error_fingerprint_table)
         self.error_table=QTableWidget(0,5)
         self.error_table.setHorizontalHeaderLabels(["중요도","발생 시각","발생 위치","오류 내용","상세 정보"])
         self.error_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
@@ -2008,13 +2015,16 @@ class Manager(QMainWindow):
                 self.error_table.setItem(i,j,item)
         total_rows=getattr(self,"_error_rows",[])
         severity_counts={"긴급":0,"높음":0,"주의":0,"정보":0}
-        signatures={}
         for row in total_rows:
             severity_counts[self.classify_error_severity(row)]+=1
-            signature=(str(row.get("source") or "-"),str(row.get("message") or "-"))
-            signatures[signature]=signatures.get(signature,0)+1
-        repeated=sorted(((count,source,message) for (source,message),count in signatures.items() if count>1),reverse=True)
-        repeat_text=(f" · 최다 반복: {repeated[0][1]} / {repeated[0][2][:70]} ({repeated[0][0]}회)" if repeated else " · 반복 오류 없음")
+        fingerprints=summarize_error_logs(total_rows,10)
+        if hasattr(self,"error_fingerprint_table"):
+            self.error_fingerprint_table.setRowCount(len(fingerprints))
+            for i,item in enumerate(fingerprints):
+                values=[item["source"],f"{item['count']:,}건",str(item["latest_at"] or "-")[:19].replace("T"," "),item["sample_message"]]
+                for j,value in enumerate(values):
+                    self.error_fingerprint_table.setItem(i,j,QTableWidgetItem(str(value)))
+        repeat_text=(f" · 최다 반복 유형: {fingerprints[0]['source']} ({fingerprints[0]['count']}회)" if fingerprints and fingerprints[0]["count"]>1 else " · 반복 오류 유형 없음")
         if hasattr(self,"error_summary_status"):
             self.error_summary_status.setText(
                 f"중요도 집계 · 긴급 {severity_counts['긴급']}건 / 높음 {severity_counts['높음']}건 / 주의 {severity_counts['주의']}건 / 정보 {severity_counts['정보']}건"+repeat_text)
