@@ -658,3 +658,95 @@ def inspect_backup_integrity(backup):
         return {"valid":False,"verified":False,"reason":"SHA-256 체크섬이 일치하지 않습니다.","record_count":len(records)}
     return {"valid":True,"verified":True,"reason":"구조 및 SHA-256 검증 통과","record_count":len(records)}
 
+
+
+def explain_admin_error(error):
+    """Translate common transport/API failures into safe, actionable recovery steps."""
+    message=str(error or "").strip()
+    import re
+    match=re.search(r"HTTP\\s*(\\d{3})",message,re.I)
+    code=int(match.group(1)) if match else None
+    lower=message.lower()
+    if code==401 or any(word in lower for word in ("세션이 만료","unauthorized","invalid jwt")):
+        return {"category":"인증","title":"관리자 로그인이 만료됐습니다.",
+                "steps":["회원 관리 화면에서 로그아웃 후 다시 로그인하세요.",
+                         "PC의 날짜와 시간이 자동 동기화 상태인지 확인하세요.",
+                         "반복되면 관리자 계정의 활성 상태와 서버 권한을 확인하세요."]}
+    if code==403 or any(word in lower for word in ("permission denied","권한이 없습니다","forbidden")):
+        return {"category":"권한","title":"현재 관리자에게 필요한 권한이 없습니다.",
+                "steps":["최고 관리자에게 해당 기능의 권한 부여 여부를 확인해 주세요.",
+                         "권한 변경 후 다시 로그인하고 작업을 재시도하세요.",
+                         "service_role 키를 프로그램 설정에 입력하지 마세요."]}
+    if code==404:
+        return {"category":"배포/API","title":"서버 API 주소 또는 배포 버전을 확인해야 합니다.",
+                "steps":["Supabase 프로젝트와 admin-users 함수 이름을 확인하세요.",
+                         "저장소의 최신 Edge Function을 Supabase에 배포했는지 확인하세요.",
+                         "프로그램의 Supabase URL 설정을 확인하세요."]}
+    if code==409:
+        return {"category":"충돌","title":"서버 데이터가 동시에 변경되어 충돌했습니다.",
+                "steps":["데이터를 새로고침해 현재 서버 상태를 다시 확인하세요.",
+                         "백업 복구라면 영향도 미리보기를 다시 확인한 뒤 재시도하세요."]}
+    if code==413 or "payload" in lower or "크기 제한" in message:
+        return {"category":"요청 크기","title":"요청 데이터가 서버 크기 제한을 초과했습니다.",
+                "steps":["한 번에 처리하는 데이터 건수를 줄이세요.",
+                         "대용량 복구는 여러 묶음으로 나누어 처리하고 각 묶음 결과를 확인하세요."]}
+    if code==429 or "rate limit" in lower:
+        return {"category":"호출 제한","title":"요청이 짧은 시간에 너무 많이 발생했습니다.",
+                "steps":["잠시 기다린 뒤 다시 시도하세요.",
+                         "반복 새로고침이나 중복 실행을 중단하고 한 번만 요청하세요."]}
+    if code and code>=500 or any(word in lower for word in ("timeout","timed out","connectionerror","연결 시간")):
+        return {"category":"서버/네트워크","title":"서버 또는 네트워크 응답이 불안정합니다.",
+                "steps":["인터넷 연결과 Supabase 서비스 상태를 확인하세요.",
+                         "잠시 후 다시 시도하고, 복구 작업이었다면 먼저 백업과 서버 데이터를 확인하세요.",
+                         "요청 실패가 표시돼도 이전 묶음이 반영됐을 수 있으니 중복 복구를 바로 실행하지 마세요."]}
+    return {"category":"기타","title":"작업이 완료되지 않았습니다.",
+            "steps":["오류 전문과 발생 시각을 운영 로그에 남겨 주세요.",
+                     "서버 상태와 관리자 권한을 확인한 뒤 재시도하세요.",
+                     "데이터 복구 오류라면 안전 백업 파일을 보존하세요."]}
+
+
+def build_operational_alerts(sources, now=None):
+    """Build advisory alerts from existing server/local logs; never trigger automatic actions."""
+    from datetime import datetime, timezone
+    sources=sources if isinstance(sources,dict) else {}
+    alerts=[]
+    def add(level,category,title,detail,stamp=""):
+        alerts.append({"level":level,"category":category,"title":title[:180],
+                       "detail":detail[:500],"created_at":str(stamp or "")})
+    for row in sources.get("error",[]) if isinstance(sources.get("error"),list) else []:
+        if not isinstance(row,dict): continue
+        message=str(row.get("message") or "시스템 오류")
+        add("주의","시스템 오류",message[:100],str(row.get("source") or "오류 로그"),row.get("created_at"))
+    for row in sources.get("backup",[]) if isinstance(sources.get("backup"),list) else []:
+        if not isinstance(row,dict): continue
+        result=str(row.get("result") or "")
+        if any(word in result for word in ("실패","오류","미완료")):
+            add("위험","백업·복구",result,str(row.get("message") or ""),row.get("created_at"))
+    for row in sources.get("security",[]) if isinstance(sources.get("security"),list) else []:
+        if not isinstance(row,dict): continue
+        result=str(row.get("result") or "").lower()
+        if any(word in result for word in ("fail","실패","denied","거부")):
+            add("주의","보안",str(row.get("event_type") or "보안 이벤트"),
+                str(row.get("email") or "계정 정보 없음"),row.get("created_at"))
+    for row in sources.get("local_security",[]) if isinstance(sources.get("local_security"),list) else []:
+        if not isinstance(row,dict): continue
+        result=str(row.get("result") or "").lower()
+        if any(word in result for word in ("fail","실패","거부","denied")):
+            add("주의","로컬 보안",result,str(row.get("reason") or ""),row.get("created_at"))
+    backup=sources.get("backup_summary") if isinstance(sources.get("backup_summary"),dict) else {}
+    missing=int(backup.get("missing_history_files") or 0)
+    if missing:
+        add("위험","백업 저장소", "백업 이력에 파일이 없습니다.",
+            f"이력에서 찾을 수 없는 백업 파일 {missing}개")
+    if backup.get("file_count",0)==0:
+        add("주의","백업 저장소","로컬 백업 파일이 없습니다.",
+            "현재 PC의 MOAMOA Manager 백업 폴더를 확인하세요.")
+    def sort_key(row):
+        try:
+            stamp=datetime.fromisoformat(row["created_at"].replace("Z","+00:00"))
+            if stamp.tzinfo is None: stamp=stamp.replace(tzinfo=timezone.utc)
+            return stamp.timestamp()
+        except Exception: return 0
+    priority={"위험":0,"주의":1,"안내":2}
+    alerts.sort(key=lambda row:(priority.get(row["level"],3),-sort_key(row)))
+    return alerts[:100]
