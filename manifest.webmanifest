@@ -16,5 +16,43 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "무료 뽑기",
+      "short_name": "가챠",
+      "url": "./gacha.html",
+      "icons": [
+        {
+          "src": "assets/nav-gacha.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "캐릭터 도감",
+      "short_name": "도감",
+      "url": "./collection.html",
+      "icons": [
+        {
+          "src": "assets/nav-book.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "이벤트 출석",
+      "short_name": "출석",
+      "url": "./event.html",
+      "icons": [
+        {
+          "src": "assets/nav-event.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
   ]
 }
