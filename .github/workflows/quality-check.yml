@@ -62,3 +62,5 @@ jobs:
               sys.exit(1)
           print('All local HTML assets exist.')
           PY
+      - name: Validate MOAMOA navigation, manifest shortcuts and offline assets
+        run: python scripts/validate_project.py
