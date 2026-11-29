@@ -1,4 +1,5 @@
 import json
+import hashlib
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -6,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import services
-from services import AdminUsersService, SettingsStore, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records
+from services import AdminUsersService, SettingsStore, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity
 
 
 class DummyStore:
@@ -247,3 +248,39 @@ class BackupRetentionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ErrorTrendAndBackupIntegrityTests(unittest.TestCase):
+    def test_error_trend_includes_zero_days_and_ignores_invalid_timestamps(self):
+        rows = [
+            {"created_at": "2026-11-29T10:00:00+09:00"},
+            {"created_at": "2026-11-27T10:00:00+09:00"},
+            {"created_at": "not-a-date"},
+        ]
+        trend = summarize_error_trend(rows, 4, datetime(2026, 11, 29))
+        self.assertEqual([item["date"] for item in trend],
+                         ["2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29"])
+        self.assertEqual([item["count"] for item in trend], [0, 1, 0, 1])
+
+    def test_backup_integrity_checks_hash_and_duplicate_ids(self):
+        records = [{"user_id": "member-1", "payload": {"coins": 10}}]
+        canonical = json.dumps(records, ensure_ascii=False, sort_keys=True,
+                               separators=(",", ":")).encode("utf-8")
+        backup = {"format": "MOAMOA_DATA_BACKUP", "version": 1,
+                  "records": records, "sha256": hashlib.sha256(canonical).hexdigest()}
+        self.assertTrue(inspect_backup_integrity(backup)["valid"])
+        backup["sha256"] = "0" * 64
+        self.assertIn("체크섬", inspect_backup_integrity(backup)["reason"])
+        backup["sha256"] = hashlib.sha256(canonical).hexdigest()
+        backup["records"].append(records[0])
+        self.assertIn("중복 회원 ID", inspect_backup_integrity(backup)["reason"])
+
+    def test_backup_integrity_rejects_invalid_record_shape(self):
+        records = [{"user_id": "", "payload": {}}]
+        canonical = json.dumps(records, ensure_ascii=False, sort_keys=True,
+                               separators=(",", ":")).encode("utf-8")
+        backup = {"format": "MOAMOA_DATA_BACKUP", "version": 1,
+                  "records": records, "sha256": hashlib.sha256(canonical).hexdigest()}
+        result = inspect_backup_integrity(backup)
+        self.assertFalse(result["valid"])
+        self.assertIn("회원 ID", result["reason"])
