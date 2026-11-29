@@ -23,7 +23,8 @@ GitHub Pages와 Supabase를 사용하는 캐릭터 수집 서비스 및 Windows 
 - 배포 후 첫 방문 시 서비스 워커가 설치되며, 새 버전은 브라우저가 새 캐시를 준비한 뒤 적용합니다.
 
 ## Windows 관리자 프로그램
-- 버전: 1.13.0
+- 버전: 1.14.0
+- 서버 분석 정확도 개선: 뽑기·출석 원장을 1,000건 단위 페이지네이션으로 전체 조회하여 과거의 1,000/2,000건 상한 제거
 - 백업 안정성: 임시 파일 작성 후 원자적 교체로 저장, 마이크로초 단위 파일명, 백업 무결성 검사 시 100MB 제한 및 중복 회원 ID 차단
 - 데이터 복구 사전 검사: 파일 크기 100MB 제한, 회원 ID·payload 구조 검사, 중복 회원 ID 차단, SHA-256 무결성 확인 및 복구 전 요약 표시
 - 회원 무료 뽑기·출석체크 서버 검증 및 기존 기록 이관
@@ -67,6 +68,7 @@ GitHub Pages와 Supabase를 사용하는 캐릭터 수집 서비스 및 Windows 
 - `supabase/functions/admin-users/index.ts`: 관리자 API
 - `supabase/functions/delete-account/index.ts`: 본인 계정 삭제
 - `admin-users`: 서버 검증 뽑기/출석 기록의 관리자 조회 API
+- 서버 뽑기·출석 조회는 최신 GitHub 코드 반영 후 Supabase Dashboard에서 Edge Function을 재배포해야 합니다.
 
 저장소의 코드가 변경되어도 Supabase Edge Function은 자동 배포되지 않습니다. 변경 후 Supabase Dashboard에서 해당 함수 코드를 갱신하고 Deploy 해야 합니다.
 
