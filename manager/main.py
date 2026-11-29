@@ -10,7 +10,7 @@ from PySide6.QtGui import QDesktopServices, QFont
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
-from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService
+from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies
 
 APP_VERSION = "1.18.0"
 PINK = "#E66D98"
@@ -1672,6 +1672,16 @@ class Manager(QMainWindow):
         activity_tools.addWidget(self.activity_search,1)
         activity_tools.addWidget(self.button("CSV 내보내기",self.export_activity_logs))
         vl.addLayout(activity_tools)
+        self.activity_anomaly_status=QLabel("반복 로그인·짧은 시간 내 반복 가입 등 이상 징후를 참고용으로 탐지합니다. 자동 차단은 수행하지 않습니다.")
+        self.activity_anomaly_status.setObjectName("muted")
+        self.activity_anomaly_status.setWordWrap(True)
+        vl.addWidget(self.activity_anomaly_status)
+        self.activity_anomaly_table=QTableWidget(0,4)
+        self.activity_anomaly_table.setHorizontalHeaderLabels(["탐지 유형","이메일","탐지 건수","최근 발생"])
+        self.activity_anomaly_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.activity_anomaly_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.activity_anomaly_table.setMaximumHeight(150)
+        vl.addWidget(self.activity_anomaly_table)
         self.activity_table=QTableWidget(0,5)
         self.activity_table.setHorizontalHeaderLabels(["발생 시각","이메일","활동","회원 ID","상세 정보"])
         self.activity_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
@@ -1818,7 +1828,19 @@ class Manager(QMainWindow):
         self.run_async(self.admin_users.list_activity_logs,done)
 
     def filter_activity_logs(self):
-        rows=getattr(self,"_activity_rows",[])
+        source_rows=getattr(self,"_activity_rows",[])
+        if hasattr(self,"activity_anomaly_table"):
+            alerts=analyze_activity_anomalies(source_rows)
+            self.activity_anomaly_table.setRowCount(len(alerts))
+            for i,alert in enumerate(alerts):
+                vals=[alert["kind"],alert["email"],f'{alert["count"]}건',str(alert["latest_at"])[:19].replace("T"," ")]
+                for j,value in enumerate(vals):
+                    self.activity_anomaly_table.setItem(i,j,QTableWidgetItem(str(value)))
+            if alerts:
+                self.activity_anomaly_status.setText(f"주의 신호 {len(alerts)}건 감지 · 최근 조회된 최대 200건 기준 · 실제 부정행위 확정이 아니며 관리자 확인이 필요합니다.")
+            else:
+                self.activity_anomaly_status.setText("현재 조회된 활동 로그에서 설정된 반복 패턴은 발견되지 않았습니다. 최근 최대 200건 기준이며 이상 활동이 없음을 보장하지 않습니다.")
+        rows=source_rows
         query=self.activity_search.text().strip().lower()
         if query:
             rows=[row for row in rows if query in " ".join([
