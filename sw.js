@@ -57,14 +57,13 @@ self.addEventListener("fetch", event => {
 
   if (["style", "script", "image", "font"].includes(request.destination)) {
     event.respondWith(
-      caches.match(request, { ignoreSearch: true }).then(cached => {
+      caches.open(CACHE_NAME).then(async cache => {
+        const cached = await cache.match(request, { ignoreSearch: true });
         const network = fetch(request).then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-          }
+          if (response.ok) cache.put(request, response.clone());
           return response;
         }).catch(() => cached);
+        event.waitUntil(network.then(() => undefined).catch(() => undefined));
         return cached || network;
       })
     );
