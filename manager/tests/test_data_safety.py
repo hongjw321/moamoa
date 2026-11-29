@@ -277,6 +277,14 @@ class ErrorTrendAndBackupIntegrityTests(unittest.TestCase):
         backup["sha256"] = hashlib.sha256(duplicated).hexdigest()
         self.assertIn("중복 회원 ID", inspect_backup_integrity(backup)["reason"])
 
+    def test_legacy_backup_passes_structure_only_without_checksum(self):
+        backup = {"format": "MOAMOA_DATA_BACKUP", "version": 1,
+                  "records": [{"user_id": "legacy-user", "payload": {"coins": 1}}]}
+        result = inspect_backup_integrity(backup)
+        self.assertTrue(result["valid"])
+        self.assertFalse(result["verified"])
+        self.assertIn("구버전", result["reason"])
+
     def test_backup_integrity_rejects_invalid_record_shape(self):
         records = [{"user_id": "", "payload": {}}]
         canonical = json.dumps(records, ensure_ascii=False, sort_keys=True,
