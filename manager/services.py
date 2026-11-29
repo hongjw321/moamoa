@@ -713,6 +713,11 @@ def build_operational_alerts(sources, now=None):
     def add(level,category,title,detail,stamp=""):
         alerts.append({"level":level,"category":category,"title":title[:180],
                        "detail":detail[:500],"created_at":str(stamp or "")})
+    for anomaly in analyze_activity_anomalies(sources.get("member",[])):
+        add("주의","회원 활동 이상 징후",
+            f"{anomaly['kind']} · {anomaly['email']}",
+            f"{anomaly['count']}회 / {anomaly['window_minutes']}분 이내 반복 활동",
+            anomaly.get("latest_at",""))
     for row in sources.get("error",[]) if isinstance(sources.get("error"),list) else []:
         if not isinstance(row,dict): continue
         message=str(row.get("message") or "").strip()
