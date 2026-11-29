@@ -299,8 +299,9 @@ class AdminUsersService:
         seen_ids=set()
         chunks=[]
         chunk=[]
-        chunk_size=2
         max_payload_bytes=4_000_000
+        request_overhead_bytes=256
+        chunk_size=request_overhead_bytes
         for index,record in enumerate(records,1):
             if not isinstance(record,dict) or not isinstance(record.get("user_id"),str) or not record["user_id"].strip() or not isinstance(record.get("payload"),dict):
                 raise RuntimeError(f"{index}번째 데이터의 회원 ID 또는 payload 형식이 올바르지 않습니다.")
@@ -309,11 +310,11 @@ class AdminUsersService:
                 raise RuntimeError(f"중복 회원 ID가 발견됐습니다: {user_id}. 서버 변경 전에 복구를 중단했습니다.")
             seen_ids.add(user_id)
             encoded=len(json.dumps(record,ensure_ascii=False,separators=(",",":")).encode("utf-8"))
-            if encoded+2>max_payload_bytes:
-                raise RuntimeError(f"{index}번째 데이터가 단일 요청 크기 제한(4MB)을 초과합니다. 서버 변경 전에 복구를 중단했습니다.")
+            if encoded+request_overhead_bytes>max_payload_bytes:
+                raise RuntimeError(f"{index}번째 데이터가 요청 안전 크기 제한(약 3.99MB)을 초과합니다. 서버 변경 전에 복구를 중단했습니다.")
             if chunk and (len(chunk)>=500 or chunk_size+encoded+1>max_payload_bytes):
                 chunks.append(chunk)
-                chunk=[]; chunk_size=2
+                chunk=[]; chunk_size=request_overhead_bytes
             chunk.append(record); chunk_size+=encoded+1
         if chunk:
             chunks.append(chunk)
