@@ -270,3 +270,52 @@ footer{margin-top:8px;background:#fff8f9d9;border-color:#f4dce5}
 .feature-event .gift-visual{right:2px;width:118px;height:145px}
 .season-promo>img{object-fit:cover;object-position:center 45%}
 @media(max-width:760px){.hero-art>img{object-fit:contain!important}.feature-event .gift-visual{width:96px;height:120px}.home-products .product-grid img{height:105px}}
+
+
+/* MOAMOA product-wide finishing pass */
+:root{scroll-behavior:smooth}
+body{background-color:#fff7fa;background-image:radial-gradient(circle at 4% 13%,#f6d9e755 0 2px,transparent 3px),radial-gradient(circle at 92% 24%,#e5dfff66 0 3px,transparent 4px)}
+main{min-height:calc(100vh - 190px)}
+.section{width:min(100% - 40px,1320px);margin-inline:auto}
+.heading{gap:18px}
+.heading h2{letter-spacing:-.7px}
+.tile,.attendance-panel,.gacha,.detail-card,.auth-card,.goods-card,.cart-panel{box-shadow:0 9px 28px #ad78951a}
+.tile,.goods-card,.character,.related-card,.cart-panel,.attendance-panel{transition:transform .22s ease,box-shadow .22s ease}
+.tile:hover,.goods-card:hover,.character:hover{transform:translateY(-3px);box-shadow:0 14px 30px #ad789529}
+.btn{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.btn:hover{transform:translateY(-2px);filter:saturate(1.06);box-shadow:0 8px 18px #db87a733}
+.btn:active{transform:translateY(0) scale(.98)}
+.machine{transform-origin:50% 80%}
+.machine.is-drawing{animation:moaMachineShake .62s ease-in-out infinite}
+.machine.is-drawing .balls i{animation:moaCapsuleDance .42s ease-in-out infinite alternate}
+.machine.is-drawing .balls i:nth-child(2n){animation-delay:.13s}
+.machine.is-drawing .balls i:nth-child(3n){animation-delay:.24s}
+@keyframes moaMachineShake{0%,100%{transform:rotate(0) translateY(0)}20%{transform:rotate(-1.5deg) translateY(-2px)}45%{transform:rotate(1.5deg) translateY(1px)}70%{transform:rotate(-1deg) translateY(-1px)}}
+@keyframes moaCapsuleDance{from{transform:translateY(-5px) rotate(-8deg)}to{transform:translateY(7px) rotate(8deg)}}
+.result-reveal{animation:moaResultReveal .65s cubic-bezier(.2,.8,.2,1) both}
+@keyframes moaResultReveal{0%{opacity:0;transform:translateY(18px) scale(.94)}65%{opacity:1;transform:translateY(-4px) scale(1.025)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.result img{filter:drop-shadow(0 12px 14px #b47c9830);animation:moaFriendFloat 3s ease-in-out infinite}
+@keyframes moaFriendFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.character img,.rankitems img,.related-card>img{object-fit:contain}
+.collection-tools input,.collection-tools select{min-height:46px;border-radius:14px;border:1px solid #f0d7e3;background:#fffafd;padding:0 14px;color:#795365}
+.collection-tools input:focus,.collection-tools select:focus{outline:3px solid #f9d9e5;border-color:#e88eaa}
+.attendance-day{border-radius:14px;transition:transform .18s ease,background .18s ease}
+.attendance-day.marked{background:linear-gradient(145deg,#ffe0eb,#f1e8ff);border:1px solid #f3c7da}
+.attendance-day.marked small{color:#c85d85;font-weight:800}
+.goods-card>img{background:radial-gradient(circle at 50% 45%,#fff 0,#fff2f7 75%)}
+.cart-panel{border:1px solid #f2dbe6;border-radius:22px;background:#fffafd}
+footer{background:linear-gradient(120deg,#fff0f6,#f2edff);border-top:1px solid #f4dce8}
+.footer-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:100;padding:10px 14px;border-radius:12px;background:#fff;color:#854b67;box-shadow:0 5px 20px #0002}
+.skip-link:focus{top:12px}
+@media(max-width:760px){
+ body{background-image:radial-gradient(circle at 5% 8%,#f6d9e755 0 2px,transparent 3px),linear-gradient(#fff8fb,#fff4f8)}
+ .section{width:min(100% - 26px,1320px)}
+ .heading{align-items:flex-start}
+ .tile:hover,.goods-card:hover,.character:hover{transform:none}
+ .machine.is-drawing{animation-duration:.72s}
+}
+@media(prefers-reduced-motion:reduce){
+ :root{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
