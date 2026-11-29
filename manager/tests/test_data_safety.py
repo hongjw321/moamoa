@@ -1,8 +1,11 @@
 import json
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
+import services
 from services import AdminUsersService, SettingsStore
 
 
@@ -61,6 +64,60 @@ class AtomicWriteTests(unittest.TestCase):
             self.assertEqual(json.loads(path.read_text(encoding="utf-8")),
                              {"safe": True, "count": 3})
             self.assertEqual(list(Path(folder).glob("*.tmp")), [])
+
+
+class BackupRetentionTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name) / "MOAMOA Manager"
+        self.root.mkdir()
+        self.store = SettingsStore()
+        self.patch_config = patch.object(services, "config_path", return_value=self.root / "settings.json")
+        self.patch_config.start()
+        self.addCleanup(self.patch_config.stop)
+
+    def test_retention_removes_only_expired_auto_backup_files(self):
+        backup_dir = self.root / "Backups"
+        backup_dir.mkdir()
+        expired = backup_dir / "MOAMOA_backup_expired.json"
+        recent = backup_dir / "MOAMOA_backup_recent.json"
+        manual = backup_dir / "MOAMOA_backup_manual.json"
+        outside = self.root / "MOAMOA_backup_outside.json"
+        for path in (expired, recent, manual, outside):
+            path.write_text("{}", encoding="utf-8")
+        old = (datetime.now(timezone.utc) - timedelta(days=40)).isoformat()
+        new = datetime.now(timezone.utc).isoformat()
+        history = [
+            {"path": str(expired), "label": "자동 백업", "created_at": old},
+            {"path": str(recent), "label": "자동 백업", "created_at": new},
+            {"path": str(manual), "label": "수동 백업", "created_at": old},
+            {"path": str(outside), "label": "자동 백업", "created_at": old},
+        ]
+        (self.root / "backup-history.json").write_text(json.dumps(history), encoding="utf-8")
+        self.assertEqual(self.store.prune_auto_backups(30), 1)
+        self.assertFalse(expired.exists())
+        self.assertTrue(recent.exists())
+        self.assertTrue(manual.exists())
+        self.assertTrue(outside.exists())
+        saved = json.loads((self.root / "backup-history.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(saved), 3)
+
+    def test_invalid_retention_period_is_rejected_without_deleting(self):
+        backup_dir = self.root / "Backups"
+        backup_dir.mkdir()
+        target = backup_dir / "MOAMOA_backup_keep.json"
+        target.write_text("{}", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "7, 30, 90, 180"):
+            self.store.prune_auto_backups(0)
+        self.assertTrue(target.exists())
+
+    def test_backup_event_history_is_capped(self):
+        for index in range(120):
+            self.store.record_backup_event("성공", f"event-{index}")
+        rows = self.store.load_backup_events()
+        self.assertEqual(len(rows), 100)
+        self.assertEqual(rows[0]["message"], "event-119")
 
 
 if __name__ == "__main__":
