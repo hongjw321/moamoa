@@ -119,6 +119,23 @@ class BackupRetentionTests(unittest.TestCase):
         self.assertEqual(len(rows), 100)
         self.assertEqual(rows[0]["message"], "event-119")
 
+    def test_storage_summary_counts_files_and_missing_history(self):
+        backup_dir = self.root / "Backups"
+        backup_dir.mkdir()
+        backup = backup_dir / "MOAMOA_backup_present.json"
+        backup.write_text('{"records":[]}', encoding="utf-8")
+        missing = backup_dir / "MOAMOA_backup_missing.json"
+        history = [
+            {"path": str(backup), "label": "수동 백업"},
+            {"path": str(missing), "label": "자동 백업"},
+        ]
+        (self.root / "backup-history.json").write_text(json.dumps(history), encoding="utf-8")
+        summary = self.store.backup_storage_summary()
+        self.assertEqual(summary["file_count"], 1)
+        self.assertEqual(summary["total_bytes"], backup.stat().st_size)
+        self.assertEqual(summary["missing_history_files"], 1)
+        self.assertIsNotNone(summary["newest_mtime"])
+
 
 if __name__ == "__main__":
     unittest.main()
