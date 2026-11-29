@@ -559,3 +559,66 @@ class GitHubService:
         return r.json()
     def repo_info(self): return self._get("")
     def latest_runs(self): return self._get("actions/runs?per_page=8").get("workflow_runs",[])
+
+
+def summarize_error_trend(rows, days=14, now=None):
+    """Return a complete day-by-day error count series, including zero days."""
+    from collections import Counter
+    from datetime import date, datetime, timedelta, timezone
+    try:
+        days=max(1,min(90,int(days)))
+    except Exception:
+        days=14
+    if now is None:
+        today=datetime.now().astimezone().date()
+    elif isinstance(now,datetime):
+        today=now.date()
+    elif isinstance(now,date):
+        today=now
+    else:
+        today=datetime.now().astimezone().date()
+    counts=Counter()
+    for row in rows if isinstance(rows,list) else []:
+        if not isinstance(row,dict):
+            continue
+        stamp=str(row.get("created_at") or "")
+        try:
+            parsed=datetime.fromisoformat(stamp.replace("Z","+00:00"))
+            if parsed.tzinfo is None:
+                parsed=parsed.replace(tzinfo=timezone.utc)
+            day=parsed.astimezone().date()
+        except Exception:
+            continue
+        if today-timedelta(days=days-1) <= day <= today:
+            counts[day]+=1
+    return [{"date":(today-timedelta(days=offset)).isoformat(),
+             "count":counts[today-timedelta(days=offset)]}
+            for offset in range(days-1,-1,-1)]
+
+
+def inspect_backup_integrity(backup):
+    """Validate a parsed MOAMOA backup without modifying it."""
+    if not isinstance(backup,dict):
+        return {"valid":False,"reason":"최상위 데이터가 JSON 객체가 아닙니다.","record_count":0}
+    if backup.get("format")!="MOAMOA_DATA_BACKUP" or backup.get("version")!=1:
+        return {"valid":False,"reason":"지원하지 않는 백업 형식 또는 버전입니다.","record_count":0}
+    records=backup.get("records")
+    if not isinstance(records,list):
+        return {"valid":False,"reason":"records가 목록 형식이 아닙니다.","record_count":0}
+    if not isinstance(backup.get("sha256"),str):
+        return {"valid":False,"reason":"SHA-256 체크섬이 없습니다.","record_count":len(records)}
+    canonical=json.dumps(records,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
+    actual=hashlib.sha256(canonical).hexdigest()
+    if actual.lower()!=backup["sha256"].strip().lower():
+        return {"valid":False,"reason":"SHA-256 체크섬이 일치하지 않습니다.","record_count":len(records)}
+    seen=set()
+    for index,row in enumerate(records,1):
+        if not isinstance(row,dict) or not isinstance(row.get("user_id"),str) or not row["user_id"].strip():
+            return {"valid":False,"reason":f"{index}번째 레코드의 회원 ID가 올바르지 않습니다.","record_count":len(records)}
+        if not isinstance(row.get("payload"),dict):
+            return {"valid":False,"reason":f"{index}번째 레코드의 payload가 객체가 아닙니다.","record_count":len(records)}
+        user_id=row["user_id"].strip()
+        if user_id in seen:
+            return {"valid":False,"reason":f"중복 회원 ID가 있습니다: {user_id[:80]}","record_count":len(records)}
+        seen.add(user_id)
+    return {"valid":True,"reason":"구조 및 SHA-256 검증 통과","record_count":len(records)}
