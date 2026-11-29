@@ -526,6 +526,8 @@ class AdminUsersService:
         return self.request({"action":"delete_announcement","id":announcement_id})
     def list_activity_logs(self):
         return self.request({"action":"list_activity_logs"}).get("logs",[])
+    def list_member_activity_logs(self,user_id):
+        return self.request({"action":"list_member_activity_logs","user_id":str(user_id)}).get("logs",[])
     def list_activity_analytics(self,days=365):
         data=self.request({"action":"list_activity_logs","days":int(days),"analytics":True})
         return data.get("logs",[])
