@@ -79,6 +79,10 @@ for shortcut in manifest.get("shortcuts", []):
 app_js = (ROOT / "app.js").read_text(encoding="utf-8")
 if r"/^\d{4}-\d{2}-\d{2}$/" not in app_js:
     fail("app.js: attendance date validation regex must match YYYY-MM-DD")
+if "document.addEventListener('moamoa:cloud-ready'" not in app_js:
+    fail("app.js: in-memory data must refresh after cloud account load")
+if "document.addEventListener('moamoa:signed-out'" not in app_js:
+    fail("app.js: in-memory account data must clear after sign-out")
 if "timeZone:'Asia/Seoul'" not in app_js:
     fail("app.js: attendance calendar must use Asia/Seoul to match the server")
 if r"/^\\\\d{4}-\\\\d{2}-\\\\d{2}$/" in app_js:
