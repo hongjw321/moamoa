@@ -45,6 +45,12 @@ class RestorePreflightTests(unittest.TestCase):
             self.service.restore_data([])
         self.assertEqual(self.calls, [])
 
+    def test_oversized_single_record_is_rejected_before_server_write(self):
+        oversized = {"user_id": "large", "payload": {"blob": "x" * 4_000_000}}
+        with self.assertRaisesRegex(RuntimeError, "요청 안전 크기 제한"):
+            self.service.restore_data([oversized])
+        self.assertEqual(self.calls, [])
+
 
 class AtomicWriteTests(unittest.TestCase):
     def test_atomic_json_write_creates_valid_json(self):
