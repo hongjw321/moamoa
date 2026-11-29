@@ -1,20 +1,18 @@
-const CACHE_NAME = "moamoa-shell-v1";
+const CACHE_NAME = "moamoa-shell-v2";
 const OFFLINE_URL = "./offline.html";
 const APP_SHELL = [
-  "./",
-  "./index.html",
-  "./offline.html",
-  "./manifest.webmanifest",
-  "./styles.css",
-  "./app.js",
-  "./pwa.js",
-  "./assets/moamoa-app-icon.svg",
-  "./assets/tori.svg",
-  "./assets/mongi.svg",
-  "./assets/paenggu.svg",
-  "./assets/nabi.svg",
-  "./assets/mochi.svg",
-  "./assets/ppiyak.svg"
+  "./","./index.html","./gacha.html","./collection.html","./character.html",
+  "./shop.html","./event.html","./mypage.html","./auth.html","./offline.html",
+  "./manifest.webmanifest","./styles.css","./app.js","./cloud-sync.js",
+  "./auth-page.js","./mypage.js","./announcements.js","./supabase-config.js","./pwa.js",
+  "./assets/moamoa-app-icon.svg","./assets/nav-home.svg","./assets/nav-gacha.svg",
+  "./assets/nav-book.svg","./assets/nav-shop.svg","./assets/nav-event.svg",
+  "./assets/nav-search.svg","./assets/icon-star.svg","./assets/icon-crown.svg",
+  "./assets/icon-heart.svg","./assets/gift-box.svg","./assets/hero-characters.svg",
+  "./assets/hero-world.jpg","./assets/event-art.jpg","./assets/tori.svg",
+  "./assets/mongi.svg","./assets/paenggu.svg","./assets/nabi.svg","./assets/mochi.svg",
+  "./assets/ppiyak.svg","./assets/goods-case.svg","./assets/goods-keyring.svg",
+  "./assets/goods-grip.svg","./assets/goods-sticker.svg"
 ];
 
 self.addEventListener("install", event => {
