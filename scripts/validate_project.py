@@ -126,7 +126,7 @@ else:
         for required in ("security definer", "auth.uid()", "v_user_id is null"):
             if required not in function_body:
                 fail(f"{function_name}: missing server-side authorization guard {required}")
-    if "time zone 'Asia/Seoul'" not in server_sql.lower():
+    if "time zone 'asia/seoul'" not in server_sql.lower():
         fail("Attendance RPC must use the Asia/Seoul calendar day")
 
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
