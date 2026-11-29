@@ -21,6 +21,27 @@ class SettingsStore:
             return data if isinstance(data,list) else []
         except Exception:
             return []
+    def backup_storage_summary(self):
+        """Return a read-only inventory of backup files and history references."""
+        root=self.backup_dir()
+        files=[]
+        total_bytes=0
+        newest_mtime=None
+        for path in root.glob("MOAMOA_backup_*.json"):
+            try:
+                if path.is_symlink() or not path.is_file():
+                    continue
+                stat=path.stat()
+                files.append(path.resolve())
+                total_bytes+=stat.st_size
+                newest_mtime=max(newest_mtime or stat.st_mtime,stat.st_mtime)
+            except OSError:
+                continue
+        history=self.load_backup_history()
+        known={str(Path(str(row.get("path",""))).resolve()) for row in history if isinstance(row,dict) and row.get("path")}
+        missing=sum(1 for item in known if not Path(item).is_file())
+        return {"file_count":len(files),"total_bytes":total_bytes,
+                "newest_mtime":newest_mtime,"missing_history_files":missing}
     def record_backup(self,path,record_count,label="수동 백업"):
         from datetime import datetime
         history=self.load_backup_history()
