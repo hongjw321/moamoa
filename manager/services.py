@@ -561,6 +561,38 @@ class GitHubService:
     def latest_runs(self): return self._get("actions/runs?per_page=8").get("workflow_runs",[])
 
 
+
+def summarize_admin_workload(rows):
+    """Summarize the latest admin audit window and count sensitive operations."""
+    from collections import defaultdict
+    risky_terms=("삭제","차단","권한 변경","비활성화","데이터 복구")
+    totals=defaultdict(lambda:{"role":"-","count":0,"risky_count":0,"latest":""})
+    risky_events=[]
+    for row in rows if isinstance(rows,list) else []:
+        if not isinstance(row,dict):
+            continue
+        details=row.get("details") if isinstance(row.get("details"),dict) else {}
+        email=str(row.get("email") or details.get("actor_email") or "이메일 없음").strip().lower()
+        action=str(row.get("action") or "")
+        role=str(details.get("admin_role") or "-")
+        stamp=str(row.get("created_at") or "")
+        entry=totals[email]
+        entry["role"]=role if role!="-" else entry["role"]
+        entry["count"]+=1
+        if stamp>entry["latest"]:
+            entry["latest"]=stamp
+        is_risky=any(term in action for term in risky_terms)
+        if is_risky:
+            entry["risky_count"]+=1
+            risky_events.append({"email":email,"action":action[:160],"created_at":stamp})
+    workload=[{"email":email,**values} for email,values in totals.items()]
+    workload.sort(key=lambda item:(-item["risky_count"],-item["count"],item["email"]))
+    risky_events.sort(key=lambda item:item["created_at"],reverse=True)
+    return {"admins":workload,"risky_events":risky_events,
+            "total_events":sum(item["count"] for item in workload),
+            "risky_count":len(risky_events)}
+
+
 def summarize_error_trend(rows, days=14, now=None):
     """Return a complete day-by-day error count series, including zero days."""
     from collections import Counter
