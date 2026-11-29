@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService
 
-APP_VERSION = "1.11.0"
+APP_VERSION = "1.12.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -1551,6 +1551,9 @@ class Manager(QMainWindow):
         if not path: return
         try:
             legacy_backup=False
+            file_size=os.path.getsize(path)
+            if file_size > 100 * 1024 * 1024:
+                raise ValueError("백업 파일은 100MB 이하만 복구할 수 있습니다.")
             with open(path,"r",encoding="utf-8") as f: backup=json.load(f)
             if not isinstance(backup,dict) or backup.get("format")!="MOAMOA_DATA_BACKUP" or backup.get("version")!=1 or not isinstance(backup.get("records"),list):
                 raise ValueError("MOAMOA 백업 파일 형식이 올바르지 않습니다.")
@@ -1564,14 +1567,25 @@ class Manager(QMainWindow):
                     raise ValueError("백업 파일 무결성 검사에 실패했습니다. 파일이 손상되었거나 내용이 변경되었을 수 있어 복구를 중단합니다.")
             else:
                 legacy_backup=True
+            seen_user_ids=set()
+            duplicate_user_ids=set()
+            total_payload_bytes=0
             for item in records:
-                if not isinstance(item,dict) or not item.get("user_id") or not isinstance(item.get("payload"),dict):
+                if not isinstance(item,dict) or not isinstance(item.get("user_id"),str) or not item.get("user_id").strip() or not isinstance(item.get("payload"),dict):
                     raise ValueError("백업 파일의 회원 ID 또는 payload 형식이 올바르지 않습니다.")
+                user_id=item["user_id"].strip()
+                if user_id in seen_user_ids:
+                    duplicate_user_ids.add(user_id)
+                seen_user_ids.add(user_id)
+                total_payload_bytes += len(json.dumps(item["payload"],ensure_ascii=False,separators=(",",":")).encode("utf-8"))
+            if duplicate_user_ids:
+                raise ValueError(f"중복 회원 ID {len(duplicate_user_ids)}개가 발견되어 복구를 중단했습니다. 백업 파일을 정리한 뒤 다시 시도해 주세요.")
+            payload_mb=total_payload_bytes/(1024*1024)
         except Exception as exc:
-            QMessageBox.warning(self,"백업 파일 확인",str(exc)); return
-        legacy_note="\\n\\n이 백업은 체크섬이 없는 구버전 파일입니다. 구조 검증만 수행했습니다." if legacy_backup else ""
-        answer=QMessageBox.question(self,"데이터 복구 확인",
-            f"{len(records)}건의 회원 데이터를 복구할까요?\\n같은 회원의 기존 데이터는 백업 파일 내용으로 덮어씁니다.\\n복구 전에 현재 데이터는 자동으로 안전 백업됩니다.{legacy_note}",
+            QMessageBox.warning(self,"백업 파일 사전 검사",str(exc)); return
+        legacy_note="\\n\\n이 백업은 체크섬이 없는 구버전 파일입니다. 구조 검사만 수행했습니다." if legacy_backup else ""
+        answer=QMessageBox.question(self,"데이터 복구 사전 검사 완료",
+            f"백업 사전 검사를 통과했습니다.\\n\\n회원 데이터: {len(records):,}건\\n파일 크기: {file_size/(1024*1024):.2f}MB\\n회원 payload 합계: {payload_mb:.2f}MB\\n중복 회원 ID: 0건\\n무결성 검사: {'구조 검사만 통과' if legacy_backup else 'SHA-256 일치'}\\n\\n복구를 진행할까요?\\n같은 회원의 기존 데이터는 백업 파일 내용으로 덮어씁니다.\\n복구 전에 현재 데이터는 자동으로 안전 백업됩니다.{legacy_note}",
             QMessageBox.Yes|QMessageBox.No,QMessageBox.No)
         if answer!=QMessageBox.Yes: return
         self.data_status.setText("복구 전 현재 데이터를 안전 백업하는 중...")
