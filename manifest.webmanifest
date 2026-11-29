@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "모아모아 | MOAMOA",
+  "short_name": "모아모아",
+  "description": "작은 행운을 모으는 캐릭터 수집 공간",
+  "lang": "ko-KR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8fb",
+  "theme_color": "#fff0f6",
+  "icons": [
+    {
+      "src": "assets/moamoa-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
