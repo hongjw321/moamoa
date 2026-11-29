@@ -126,3 +126,53 @@ if($('attendanceBtn'))$('attendanceBtn').addEventListener('click',async()=>{
 
 refresh();
 renderAttendance();
+
+/* Interaction polish: accessible mobile navigation and gacha feedback */
+(function(){
+ const nav=document.getElementById('nav');
+ const toggle=document.getElementById('hamb');
+ if(nav){
+  nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{
+   nav.classList.remove('open');
+   if(toggle){toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','메뉴 열기');}
+  }));
+ }
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&nav?.classList.contains('open')){
+   nav.classList.remove('open');
+   if(toggle){toggle.setAttribute('aria-expanded','false');toggle.focus();}
+  }
+ });
+ const machine=document.querySelector('.machine');
+ const drawButton=document.getElementById('draw');
+ const result=document.getElementById('result');
+ if(drawButton&&machine){
+  drawButton.addEventListener('click',()=>{
+   machine.classList.remove('is-drawing');
+   void machine.offsetWidth;
+   machine.classList.add('is-drawing');
+   drawButton.setAttribute('aria-busy','true');
+  });
+  const clearBusy=()=>drawButton.removeAttribute('aria-busy');
+  document.addEventListener('moamoa:cloud-error',clearBusy);
+  const observer=result?new MutationObserver(()=>{
+   if(!result.hidden){
+    result.classList.remove('result-reveal');
+    void result.offsetWidth;
+    result.classList.add('result-reveal');
+    machine.classList.remove('is-drawing');
+    clearBusy();
+   }
+  }):null;
+  if(observer)observer.observe(result,{attributes:true,attributeFilter:['hidden']});
+  drawButton.addEventListener('click',()=>setTimeout(()=>{
+   if(!drawButton.disabled)clearBusy();
+  },1200));
+ }
+ document.querySelectorAll('.main-nav a').forEach(link=>{
+  const current=link.getAttribute('href');
+  if(current===location.pathname.split('/').pop()){
+   link.setAttribute('aria-current','page');
+  }
+ });
+})();
