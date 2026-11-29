@@ -31,6 +31,24 @@
   const api=client(),email=$("email").value.trim();if(!api)return showMessage("Supabase 설정이 필요해요.",true);if(!email)return showMessage("비밀번호 재설정 메일을 받을 이메일을 입력해주세요.",true);
   try{const {error}=await api.auth.resetPasswordForEmail(email,{redirectTo:"https://hongjw321.github.io/moamoa/auth.html"});if(error)throw error;showMessage("비밀번호 재설정 메일을 보냈어요.");}catch(err){showMessage(err.message,true);}
  });
+ $("deleteAccount").addEventListener("click",async()=>{
+  const api=client();
+  if(!api)return showMessage("클라우드 연결을 확인할 수 없어요.",true);
+  if(!window.confirm("회원 탈퇴를 진행할까요? 탈퇴하면 계정과 서버에 저장된 컬렉션·출석 기록이 삭제되며 되돌릴 수 없습니다."))return;
+  if(prompt("정말 탈퇴하려면 탈퇴 라고 입력해 주세요.")!=="탈퇴")return showMessage("회원 탈퇴가 취소됐어요.");
+  const button=$("deleteAccount");button.disabled=true;showMessage("회원 탈퇴를 처리하고 있어요...");
+  try{
+   const {data,error}=await api.functions.invoke("delete-account",{body:{confirmation:"DELETE_MY_ACCOUNT"}});
+   if(error)throw error;
+   if(!data||data.deleted!==true)throw new Error("서버에서 계정 삭제 완료를 확인하지 못했어요.");
+   await api.auth.signOut();
+   showMessage("회원 탈퇴가 완료됐어요. 이용해 주셔서 감사합니다.");
+   setTimeout(()=>location.href="index.html",1200);
+  }catch(err){
+   showMessage(err.message||"회원 탈퇴에 실패했어요. 잠시 후 다시 시도해 주세요.",true);
+   button.disabled=false;
+  }
+ });
  $("signOut").addEventListener("click",async()=>{const api=client();if(api){const {error}=await api.auth.signOut();if(error)showMessage(error.message,true);else location.reload();}});
  document.addEventListener("moamoa:cloud-ready",e=>{$("authForms").hidden=true;$("signedInPanel").hidden=false;$("signedInEmail").textContent=e.detail.user.email||"로그인 완료";notice.textContent="클라우드 동기화 연결됨";notice.classList.add("connected");});
  document.addEventListener("moamoa:signed-out",()=>{$("authForms").hidden=false;$("signedInPanel").hidden=true;});
