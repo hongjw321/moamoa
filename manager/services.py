@@ -748,6 +748,17 @@ def build_operational_alerts(sources, now=None):
         if backup.get("file_count",0)==0:
             add("주의","백업 저장소","로컬 백업 파일이 없습니다.",
                 "현재 PC의 MOAMOA Manager 백업 폴더를 확인하세요.")
+        else:
+            try:
+                newest=float(backup.get("newest_mtime"))
+                current=(now.timestamp() if hasattr(now,"timestamp") else float(now)) if now is not None else datetime.now(timezone.utc).timestamp()
+                age_hours=max(0.0,(current-newest)/3600)
+                stale_after=max(1.0,min(8760.0,float(backup.get("stale_after_hours",168) or 168)))
+                if age_hours>stale_after:
+                    add("주의","백업 최신성","최근 백업이 권장 확인 기간보다 오래됐습니다.",
+                        f"마지막 백업 이후 약 {age_hours:.1f}시간 경과 · 기준 {stale_after:.0f}시간")
+            except (TypeError,ValueError,OverflowError):
+                pass
     def sort_key(row):
         try:
             stamp=datetime.fromisoformat(row["created_at"].replace("Z","+00:00"))
