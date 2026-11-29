@@ -1,4 +1,4 @@
-import json, os, hashlib
+import json, os, hashlib, tempfile
 from pathlib import Path
 import requests
 import keyring
@@ -27,18 +27,33 @@ class SettingsStore:
         history.insert(0,{"path":str(path),"record_count":int(record_count),
                           "label":str(label),"created_at":datetime.now().astimezone().isoformat()})
         history=history[:100]
-        (config_path().parent/"backup-history.json").write_text(
-            json.dumps(history,ensure_ascii=False,indent=2),encoding="utf-8")
+        self._atomic_write_json(config_path().parent/"backup-history.json",history)
         return history
+    def _atomic_write_json(self,path,data):
+        path=Path(path)
+        path.parent.mkdir(parents=True,exist_ok=True)
+        temp_path=None
+        try:
+            with tempfile.NamedTemporaryFile("w",encoding="utf-8",newline="\\n",
+                    dir=str(path.parent),prefix=path.name+".",suffix=".tmp",delete=False) as handle:
+                temp_path=Path(handle.name)
+                json.dump(data,handle,ensure_ascii=False,indent=2)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(str(temp_path),str(path))
+        finally:
+            if temp_path and temp_path.exists():
+                try: temp_path.unlink()
+                except OSError: pass
     def create_local_backup(self,records,label="자동 안전 백업"):
         from datetime import datetime, timezone
-        stamp=datetime.now().strftime("%Y%m%d_%H%M%S")
+        stamp=datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         path=self.backup_dir()/f"MOAMOA_backup_{stamp}.json"
         canonical=json.dumps(records,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
         backup={"format":"MOAMOA_DATA_BACKUP","version":1,
                 "created_at":datetime.now(timezone.utc).isoformat(),"records":records,
                 "sha256":hashlib.sha256(canonical).hexdigest()}
-        path.write_text(json.dumps(backup,ensure_ascii=False,indent=2),encoding="utf-8")
+        self._atomic_write_json(path,backup)
         self.record_backup(path,len(records),label)
         return str(path)
     def prune_auto_backups(self,retention_days):
@@ -70,8 +85,7 @@ class SettingsStore:
                     kept.append(row)
             except Exception:
                 kept.append(row)
-        (config_path().parent/"backup-history.json").write_text(
-            json.dumps(kept[:100],ensure_ascii=False,indent=2),encoding="utf-8")
+        self._atomic_write_json(config_path().parent/"backup-history.json",kept[:100])
         return removed
     def load_backup_events(self):
         path=config_path().parent/"backup-events.json"
@@ -86,8 +100,7 @@ class SettingsStore:
         rows.insert(0,{"created_at":datetime.now().astimezone().isoformat(),
                        "result":str(result)[:20],"message":str(message)[:1000]})
         rows=rows[:100]
-        (config_path().parent/"backup-events.json").write_text(
-            json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+        self._atomic_write_json(config_path().parent/"backup-events.json",rows)
         return rows
     def load(self):
         p=config_path()
