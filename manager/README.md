@@ -14,7 +14,7 @@ Windows desktop administration app for the MOAMOA GitHub Pages project.
 - Never enter Supabase service_role/secret keys in this app.
 
 ## Current working features
-- Current version: 1.24.0.
+- Current version: 1.25.0.
 - Supabase Auth connectivity and GitHub repository / Actions deployment status.
 - Authenticated admin API health check, including server-validated administrator role.
 - Local backup freshness indicator, automatic-backup schedule status and stale-backup warning.
@@ -61,3 +61,10 @@ The local backup indicator reports files on this Windows PC only. It does not me
 - 일괄 검사는 백업 형식·레코드 구조·중복 회원 ID·SHA-256 체크섬을 확인하며, 파일을 수정하거나 삭제하지 않습니다.
 - 100MB 초과 파일과 심볼릭 링크는 검사 대상에서 제외하거나 건너뜁니다.
 - 오류 추이 및 백업 무결성 검증 회귀 테스트를 추가했습니다.
+
+
+### v1.25.0
+- 백업 일괄 검사에서 체크섬이 없는 구버전 백업을 손상 파일로 오인하지 않도록 구조 검사 통과와 SHA-256 검증 통과를 분리합니다.
+- 검사 결과에 SHA-256 정상, 구버전 구조 정상, 문제, 건너뜀 건수를 각각 표시합니다.
+- 단일 백업 검사와 동일하게 구버전 파일은 구조만 확인하고 체크섬 미검증 상태임을 명확히 안내합니다.
+- 구버전 백업 검증 회귀 테스트를 추가했습니다.
