@@ -133,6 +133,7 @@ Deno.serve(async (req) => {
       list_announcements: "announcements_manage", save_announcement: "announcements_manage",
       delete_announcement: "announcements_manage", list_activity_logs: "activity_logs_read",
       list_error_logs: "error_logs_read", list_security_events: "security_logs_read",
+      list_member_activity_logs: "activity_logs_read",
       list_gacha_draws: "data_read", list_attendance: "data_read",
     };
     const requiredCapability = actionCapability[action];
@@ -283,6 +284,20 @@ Deno.serve(async (req) => {
       }
       await audit("운영 분석 조회", null, { days, count: logs.length, capped: logs.length >= 10000 });
       return reply({ logs, limited: logs.length >= 10000, days });
+    }
+
+    if (action === "list_member_activity_logs") {
+      const userId = String(body.user_id || "").trim();
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
+        return reply({ error: "올바른 회원 ID가 필요합니다." }, 400);
+      }
+      const { data, error } = await admin.from("member_activity_logs")
+        .select("id,user_id,email,action,details,created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return reply({ logs: data || [], user_id: userId, limited: true });
     }
 
     if (action === "report_error") {
