@@ -75,7 +75,7 @@ for shortcut in manifest.get("shortcuts", []):
         fail(f"Manifest shortcut target missing: {target}")
 
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-match = re.search(r"const APP_SHELL = \\[([\s\S]*?)\\];", sw)
+match = re.search(r"const APP_SHELL = \[([\s\S]*?)\];", sw)
 if not match:
     fail("Service worker APP_SHELL array not found")
 else:
