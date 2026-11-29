@@ -109,7 +109,7 @@ class SettingsStore:
             except Exception: pass
         return {"supabase_url":"https://gugyczralmtvowfhulqe.supabase.co","supabase_anon_key":"","github_repo":"hongjw321/moamoa"}
     def save(self,cfg):
-        config_path().write_text(json.dumps(cfg,ensure_ascii=False,indent=2),encoding="utf-8")
+        self._atomic_write_json(config_path(),cfg)
     def save_github_token(self,token):
         keyring.set_password(APP_NAME,"github_token",token)
     def github_token(self):
@@ -136,7 +136,7 @@ class SettingsStore:
                        "email":str(email or "")[:254],"result":str(result)[:20],
                        "reason":str(reason or "")[:300]})
         path=config_path().parent/"security-events.json"
-        path.write_text(json.dumps(rows[:300],ensure_ascii=False,indent=2),encoding="utf-8")
+        self._atomic_write_json(path,rows[:300])
         return rows[:300]
     def clear_admin_session(self):
         for key in ("admin_access_token","admin_email"):
@@ -205,17 +205,22 @@ class AdminUsersService:
     def list_all_users(self):
         all_users=[]
         page=1
-        while page<=10000:
+        max_pages=10000
+        while page<=max_pages:
             result=self.list_users_page(page,100,"")
             users=result.get("users",[])
+            if not isinstance(users,list):
+                raise RuntimeError("회원 목록 응답 형식이 올바르지 않습니다.")
             all_users.extend(users)
             total=result.get("total")
-            if total is not None and page*100>=int(total):
-                break
+            if total is not None:
+                total=int(total)
+                if len(all_users)>=total:
+                    return all_users[:total]
             if len(users)<100:
-                break
+                return all_users
             page+=1
-        return all_users
+        raise RuntimeError("전체 회원 조회 한도(1,000,000명)에 도달했습니다. 일부 데이터만 내보내지 않도록 작업을 중단했습니다.")
     def update_profile(self,user_id,profile):
         return self.request({"action":"update_profile","user_id":user_id,"profile":profile})
     def delete_user(self,user_id):
@@ -257,26 +262,38 @@ class AdminUsersService:
     def list_all_data(self):
         all_records=[]
         page=1
-        while page<=1000:
+        max_pages=1000
+        while page<=max_pages:
             result=self.list_data_page(page,500)
             batch=result.get("records",[])
+            if not isinstance(batch,list):
+                raise RuntimeError("회원 데이터 응답 형식이 올바르지 않습니다.")
             all_records.extend(batch)
             total=result.get("total")
-            if total is not None and page*500>=int(total):
-                break
+            if total is not None:
+                total=int(total)
+                if len(all_records)>=total:
+                    return all_records[:total]
             if len(batch)<500:
-                break
+                return all_records
             page+=1
-        return all_records
+        raise RuntimeError("전체 데이터 조회 한도(500,000건)에 도달했습니다. 일부 데이터만 백업하지 않도록 작업을 중단했습니다.")
     def list_data(self):
         return self.list_all_data()
     def restore_data(self,records):
+        if not isinstance(records,list):
+            raise RuntimeError("복구 데이터는 목록 형식이어야 합니다.")
+        if len(records)>50000:
+            raise RuntimeError("한 번의 복구 작업은 최대 50,000건까지 가능합니다.")
         restored=0
         chunk=[]
         chunk_size=2
-        for record in records:
+        max_payload_bytes=4_000_000
+        for index,record in enumerate(records,1):
             encoded=len(json.dumps(record,ensure_ascii=False,separators=(",",":")).encode("utf-8"))
-            if chunk and (len(chunk)>=500 or chunk_size+encoded>4_000_000):
+            if encoded+2>max_payload_bytes:
+                raise RuntimeError(f"{index}번째 데이터가 단일 요청 크기 제한(4MB)을 초과합니다. 해당 레코드를 별도로 정리한 뒤 다시 시도하세요.")
+            if chunk and (len(chunk)>=500 or chunk_size+encoded+1>max_payload_bytes):
                 result=self.request({"action":"restore_data","records":chunk})
                 restored+=int(result.get("restored",len(chunk)))
                 chunk=[]; chunk_size=2
