@@ -664,7 +664,7 @@ def explain_admin_error(error):
     """Translate common transport/API failures into safe, actionable recovery steps."""
     message=str(error or "").strip()
     import re
-    match=re.search(r"HTTP\\s*(\\d{3})",message,re.I)
+    match=re.search(r"HTTP\s*(\d{3})",message,re.I)
     code=int(match.group(1)) if match else None
     lower=message.lower()
     if code==401 or any(word in lower for word in ("세션이 만료","unauthorized","invalid jwt")):
@@ -715,8 +715,9 @@ def build_operational_alerts(sources, now=None):
                        "detail":detail[:500],"created_at":str(stamp or "")})
     for row in sources.get("error",[]) if isinstance(sources.get("error"),list) else []:
         if not isinstance(row,dict): continue
-        message=str(row.get("message") or "시스템 오류")
-        add("주의","시스템 오류",message[:100],str(row.get("source") or "오류 로그"),row.get("created_at"))
+        message=str(row.get("message") or "").strip()
+        if message:
+            add("주의","시스템 오류",message[:100],str(row.get("source") or "오류 로그"),row.get("created_at"))
     for row in sources.get("backup",[]) if isinstance(sources.get("backup"),list) else []:
         if not isinstance(row,dict): continue
         result=str(row.get("result") or "")
@@ -733,14 +734,15 @@ def build_operational_alerts(sources, now=None):
         result=str(row.get("result") or "").lower()
         if any(word in result for word in ("fail","실패","거부","denied")):
             add("주의","로컬 보안",result,str(row.get("reason") or ""),row.get("created_at"))
-    backup=sources.get("backup_summary") if isinstance(sources.get("backup_summary"),dict) else {}
-    missing=int(backup.get("missing_history_files") or 0)
-    if missing:
-        add("위험","백업 저장소", "백업 이력에 파일이 없습니다.",
-            f"이력에서 찾을 수 없는 백업 파일 {missing}개")
-    if backup.get("file_count",0)==0:
-        add("주의","백업 저장소","로컬 백업 파일이 없습니다.",
-            "현재 PC의 MOAMOA Manager 백업 폴더를 확인하세요.")
+    backup=sources.get("backup_summary")
+    if isinstance(backup,dict):
+        missing=int(backup.get("missing_history_files") or 0)
+        if missing:
+            add("위험","백업 저장소", "백업 이력에 파일이 없습니다.",
+                f"이력에서 찾을 수 없는 백업 파일 {missing}개")
+        if backup.get("file_count",0)==0:
+            add("주의","백업 저장소","로컬 백업 파일이 없습니다.",
+                "현재 PC의 MOAMOA Manager 백업 폴더를 확인하세요.")
     def sort_key(row):
         try:
             stamp=datetime.fromisoformat(row["created_at"].replace("Z","+00:00"))
