@@ -55,6 +55,28 @@ def analyze_activity_anomalies(rows, login_threshold=8, signup_threshold=3, wind
     return sorted(alerts,key=lambda item:(-item["count"],item["email"]))
 
 
+def compare_restore_records(current_records, incoming_records):
+    """Preview upsert impact; rows absent from backup are preserved."""
+    def index_rows(rows):
+        result={}
+        for row in rows if isinstance(rows,list) else []:
+            if isinstance(row,dict) and isinstance(row.get("user_id"),str) and row["user_id"].strip():
+                result[row["user_id"].strip()]=row.get("payload") if isinstance(row.get("payload"),dict) else {}
+        return result
+    current=index_rows(current_records)
+    incoming=index_rows(incoming_records)
+    added=changed=unchanged=0
+    for user_id,payload in incoming.items():
+        if user_id not in current:
+            added+=1
+        elif json.dumps(current[user_id],ensure_ascii=False,sort_keys=True,separators=(",",":")) != json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")):
+            changed+=1
+        else:
+            unchanged+=1
+    return {"added":added,"changed":changed,"unchanged":unchanged,
+            "current_only":len(set(current)-set(incoming)),
+            "current_count":len(current),"incoming_count":len(incoming)}
+
 def summarize_error_logs(rows, limit=10):
     """Group noisy error messages into stable fingerprints without retaining extra data."""
     import re
