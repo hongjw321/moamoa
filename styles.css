@@ -246,3 +246,9 @@ footer{margin-top:8px;background:#fff8f9d9;border-color:#f4dce5}
 @media(max-width:1050px){.moamoa-top{padding:0 18px;gap:10px}.moamoa-top .main-nav a{padding:10px 10px;font-size:12px}.moamoa-top .main-nav a img{width:21px;height:21px}.moamoa-brand b{font-size:27px}.moamoa-brand img{width:49px;height:49px}.moamoa-top .top-actions{gap:7px}.moamoa-top .mypage-pill{padding-right:10px}}
 @media(max-width:760px){.moamoa-top{height:68px;padding:0 13px}.moamoa-brand img{width:43px;height:43px}.moamoa-brand b{font-size:24px}.moamoa-brand small{font-size:8px}.moamoa-top .top-actions{display:none}.moamoa-top .hamb{display:block}.moamoa-top .main-nav{display:none;position:absolute;top:62px;left:10px;right:10px;padding:9px;border-radius:17px;flex-direction:column;align-items:stretch;background:#fff;box-shadow:0 12px 25px #9d6a8025}.moamoa-top .main-nav.open{display:flex}.moamoa-top .main-nav a{justify-content:flex-start;padding:12px 15px;font-size:13px}.moamoa-top .main-nav a img{width:24px;height:24px}.gift-visual{width:94px;height:120px;right:4px;bottom:24px}}
 @media(max-width:390px){.moamoa-brand b{font-size:21px}.moamoa-brand img{width:38px;height:38px}}
+
+.moamoa-top .welcome-card>a span{display:flex;align-items:center;gap:7px}
+.moamoa-top .welcome-card>a span img{width:19px;height:19px;object-fit:contain}
+.hero-cta .cta-gift{display:inline-flex;width:25px;height:25px;margin-left:10px;vertical-align:middle}
+.hero-cta .cta-gift img{width:100%;height:100%;object-fit:contain}
+.feature-new .eyebrow,.feature-rank h3,.home-products .section-title-row h3{display:flex;align-items:center;gap:7px}
