@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import services
-from services import AdminUsersService, SettingsStore, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload
+from services import AdminUsersService, SettingsStore, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts
 
 
 class DummyStore:
@@ -326,3 +326,37 @@ class ErrorTrendAndBackupIntegrityTests(unittest.TestCase):
         result = inspect_backup_integrity(backup)
         self.assertFalse(result["valid"])
         self.assertIn("회원 ID", result["reason"])
+
+
+class OperationalAlertAndGuidanceTests(unittest.TestCase):
+    def test_error_guidance_handles_auth_permission_and_rate_limit(self):
+        auth=explain_admin_error("관리자 API 오류 HTTP 401")
+        forbidden=explain_admin_error("HTTP 403 permission denied")
+        limited=explain_admin_error("HTTP 429 rate limit")
+        self.assertEqual(auth["category"],"인증")
+        self.assertEqual(forbidden["category"],"권한")
+        self.assertEqual(limited["category"],"호출 제한")
+        self.assertTrue(all(auth["steps"]))
+
+    def test_restore_partial_failure_warns_to_verify_before_retry(self):
+        guidance=explain_admin_error("복구 요청 2/3에서 오류 · 앞선 요청으로 500건이 이미 반영됐을 수 있습니다.")
+        self.assertIn("기타",guidance["category"])
+        self.assertTrue(any("백업" in step for step in guidance["steps"]))
+
+    def test_operational_alerts_include_backup_missing_and_failed_security(self):
+        alerts=build_operational_alerts({
+            "error":[{"message":"API timeout","source":"admin-users","created_at":"2026-11-30T10:00:00Z"}],
+            "security":[{"event_type":"관리자 인증","result":"failed","email":"admin@example.com",
+                         "created_at":"2026-11-30T10:01:00Z"}],
+            "backup":[{"result":"복구 실패","message":"HTTP 503","created_at":"2026-11-30T10:02:00Z"}],
+            "backup_summary":{"file_count":2,"missing_history_files":1}
+        })
+        self.assertTrue(any(item["category"]=="백업·복구" and item["level"]=="위험" for item in alerts))
+        self.assertTrue(any(item["category"]=="백업 저장소" for item in alerts))
+        self.assertTrue(any(item["category"]=="보안" for item in alerts))
+        self.assertLessEqual(len(alerts),100)
+
+    def test_operational_alert_builder_ignores_malformed_rows(self):
+        alerts=build_operational_alerts({"error":[None,{"message":"","source":"-"}],
+                                         "backup":[None],"security":"bad"})
+        self.assertEqual(alerts,[])
