@@ -1,4 +1,4 @@
-import json, os, hashlib, tempfile
+import json, os, hashlib, tempfile, hmac
 from pathlib import Path
 import requests
 import keyring
@@ -593,32 +593,33 @@ def summarize_error_trend(rows, days=14, now=None):
             counts[day]+=1
     return [{"date":(today-timedelta(days=offset)).isoformat(),
              "count":counts[today-timedelta(days=offset)]}
-            for offset in range(days-1,-1,-1)]
-
-
-def inspect_backup_integrity(backup):
-    """Validate a parsed MOAMOA backup without modifying it."""
+            for offset in range(days-1,-1,-def inspect_backup_integrity(backup):
+    """Validate a parsed MOAMOA backup; legacy files are structure-only, not corrupt."""
     if not isinstance(backup,dict):
-        return {"valid":False,"reason":"최상위 데이터가 JSON 객체가 아닙니다.","record_count":0}
+        return {"valid":False,"verified":False,"reason":"최상위 데이터가 JSON 객체가 아닙니다.","record_count":0}
     if backup.get("format")!="MOAMOA_DATA_BACKUP" or backup.get("version")!=1:
-        return {"valid":False,"reason":"지원하지 않는 백업 형식 또는 버전입니다.","record_count":0}
+        return {"valid":False,"verified":False,"reason":"지원하지 않는 백업 형식 또는 버전입니다.","record_count":0}
     records=backup.get("records")
     if not isinstance(records,list):
-        return {"valid":False,"reason":"records가 목록 형식이 아닙니다.","record_count":0}
-    if not isinstance(backup.get("sha256"),str):
-        return {"valid":False,"reason":"SHA-256 체크섬이 없습니다.","record_count":len(records)}
-    canonical=json.dumps(records,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
-    actual=hashlib.sha256(canonical).hexdigest()
-    if actual.lower()!=backup["sha256"].strip().lower():
-        return {"valid":False,"reason":"SHA-256 체크섬이 일치하지 않습니다.","record_count":len(records)}
+        return {"valid":False,"verified":False,"reason":"records가 목록 형식이 아닙니다.","record_count":0}
     seen=set()
     for index,row in enumerate(records,1):
         if not isinstance(row,dict) or not isinstance(row.get("user_id"),str) or not row["user_id"].strip():
-            return {"valid":False,"reason":f"{index}번째 레코드의 회원 ID가 올바르지 않습니다.","record_count":len(records)}
+            return {"valid":False,"verified":False,"reason":f"{index}번째 레코드의 회원 ID가 올바르지 않습니다.","record_count":len(records)}
         if not isinstance(row.get("payload"),dict):
-            return {"valid":False,"reason":f"{index}번째 레코드의 payload가 객체가 아닙니다.","record_count":len(records)}
+            return {"valid":False,"verified":False,"reason":f"{index}번째 레코드의 payload가 객체가 아닙니다.","record_count":len(records)}
         user_id=row["user_id"].strip()
         if user_id in seen:
-            return {"valid":False,"reason":f"중복 회원 ID가 있습니다: {user_id[:80]}","record_count":len(records)}
+            return {"valid":False,"verified":False,"reason":f"중복 회원 ID가 있습니다: {user_id[:80]}","record_count":len(records)}
         seen.add(user_id)
-    return {"valid":True,"reason":"구조 및 SHA-256 검증 통과","record_count":len(records)}
+    expected=backup.get("sha256")
+    if expected is None:
+        return {"valid":True,"verified":False,"reason":"구버전 백업 · 구조 검사 통과 · SHA-256 체크섬 없음","record_count":len(records)}
+    if not isinstance(expected,str):
+        return {"valid":False,"verified":False,"reason":"SHA-256 체크섬 형식이 올바르지 않습니다.","record_count":len(records)}
+    canonical=json.dumps(records,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
+    actual=hashlib.sha256(canonical).hexdigest()
+    if not hmac.compare_digest(actual,expected.strip().lower()):
+        return {"valid":False,"verified":False,"reason":"SHA-256 체크섬이 일치하지 않습니다.","record_count":len(records)}
+    return {"valid":True,"verified":True,"reason":"구조 및 SHA-256 검증 통과","record_count":len(records)}
+
