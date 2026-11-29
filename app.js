@@ -19,7 +19,7 @@ function normalizeLocalData(value){
 }
 function loadLocalData(){
  try{return normalizeLocalData(JSON.parse(localStorage.getItem(KEY)));}
- catch{return {...EMPTY_DATA};}
+ catch{return normalizeLocalData(null);}
 }
 let data=loadLocalData();
 let selected=null;const $=id=>document.getElementById(id);
