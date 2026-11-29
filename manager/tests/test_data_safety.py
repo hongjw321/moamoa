@@ -329,6 +329,15 @@ class ErrorTrendAndBackupIntegrityTests(unittest.TestCase):
 
 
 class OperationalAlertAndGuidanceTests(unittest.TestCase):
+    def test_repeated_member_activity_is_included_as_advisory_alert(self):
+        rows=[{"email":"repeat@example.com","action":"로그인",
+               "created_at":f"2026-11-30T10:{minute:02d}:00+00:00"}
+              for minute in range(8)]
+        alerts=build_operational_alerts({"member":rows})
+        self.assertEqual(len(alerts),1)
+        self.assertEqual(alerts[0]["category"],"회원 활동 이상 징후")
+        self.assertEqual(alerts[0]["level"],"주의")
+
     def test_error_guidance_handles_auth_permission_and_rate_limit(self):
         auth=explain_admin_error("관리자 API 오류 HTTP 401")
         forbidden=explain_admin_error("HTTP 403 permission denied")
