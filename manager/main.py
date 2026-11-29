@@ -191,8 +191,8 @@ class Manager(QMainWindow):
         self.stat_draws=Card("뽑기 기록 합계","-","전체 회원 데이터 조회 기준")
         self.stat_attendance=Card("출석 기록 합계","-","전체 회원 데이터 조회 기준")
         self.stat_cart=Card("장바구니 항목 합계","-","전체 회원 데이터 조회 기준")
-        self.stat_server_draws=Card("서버 승인 무료 뽑기","-","서버 조회 최대 1,000건 · 기존 이관 기록 제외")
-        self.stat_server_attendance=Card("서버 승인 출석","-","서버 조회 최대 2,000건 · 중복 승인 없음")
+        self.stat_server_draws=Card("서버 승인 무료 뽑기","-","서버 전체 페이지 조회 · 기존 이관 기록 제외")
+        self.stat_server_attendance=Card("서버 승인 출석","-","서버 전체 페이지 조회 · 서버 승인 출석 원장 기준")
         stats_grid=QGridLayout(); stats_grid.setSpacing(8)
         stat_cards=(self.stat_users,self.stat_today,self.stat_verified,self.stat_banned,
                     self.stat_owned,self.stat_draws,self.stat_attendance,self.stat_cart,
@@ -666,9 +666,9 @@ class Manager(QMainWindow):
             legacy_draws=[item for item in server_draws if item.get("is_legacy")]
             self.stat_server_draws.set_value(
                 f"{len(verified_draws):,}회",
-                f"조회 최대 1,000건 · 기존 기록 이관 {len(legacy_draws):,}건 제외")
+                f"전체 페이지 조회 · 기존 기록 이관 {len(legacy_draws):,}건 제외")
             self.stat_server_attendance.set_value(
-                f"{len(server_attendance):,}건","조회 최대 2,000건 · 서버 승인 출석 원장 기준")
+                f"{len(server_attendance):,}건","전체 페이지 조회 · 서버 승인 출석 원장 기준")
             if server_error:
                 self.stat_server_draws.set_value("조회 실패",server_error)
                 self.stat_server_attendance.set_value("조회 실패",server_error)
