@@ -7,6 +7,10 @@ Windows desktop administration app for the MOAMOA GitHub Pages project.
 2. Open this folder and double-click `build_windows.bat`.
 3. The executable is created under `dist\MOAMOA-Manager\MOAMOA-Manager.exe`.
 
+## Production deployment
+- Supabase SQL migrations, Edge Function deployment, Auth URL configuration and production verification: see the repository root [SUPABASE-DEPLOYMENT.md](../SUPABASE-DEPLOYMENT.md).
+- The desktop manager does not deploy Supabase SQL or Edge Functions. Never store service_role/secret keys in the manager.
+
 ## First launch
 - Supabase URL and browser-safe publishable/anon key are saved in `%APPDATA%\MOAMOA Manager\settings.json`.
 - GitHub Fine-grained Personal Access Token is stored with Windows Credential Manager through Python keyring.
