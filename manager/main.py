@@ -1196,6 +1196,7 @@ class Manager(QMainWindow):
         backup_tools.addWidget(self.button("백업 이력 새로고침",self.refresh_backup_history))
         backup_tools.addWidget(self.button("선택 백업 파일 열기",self.open_selected_backup))
         backup_tools.addWidget(self.button("무결성 검사",self.verify_selected_backup))
+        backup_tools.addWidget(self.button("전체 백업 일괄 검사",self.verify_all_backups))
         l.addLayout(backup_tools)
         self.backup_history_table=QTableWidget(0,4)
         self.backup_history_table.setHorizontalHeaderLabels(["백업 시각","백업 유형","데이터 건수","파일 경로"])
@@ -1421,6 +1422,42 @@ class Manager(QMainWindow):
             self.store.record_backup_event("검증 실패",f"{path}: {exc}")
             self.refresh_backup_events()
             QMessageBox.warning(self,"무결성 검사 실패",str(exc))
+
+
+    def verify_all_backups(self):
+        root=self.store.backup_dir()
+        paths=sorted(root.glob("MOAMOA_backup_*.json"))
+        if not paths:
+            QMessageBox.information(self,"백업 검사","검사할 백업 파일이 없습니다.")
+            return
+        valid=0
+        invalid=[]
+        skipped=0
+        for path in paths:
+            try:
+                if path.is_symlink() or not path.is_file():
+                    skipped+=1
+                    continue
+                if path.stat().st_size>100*1024*1024:
+                    invalid.append(f"{path.name}: 100MB 검사 제한 초과")
+                    continue
+                with path.open("r",encoding="utf-8") as handle:
+                    backup=json.load(handle)
+                result=inspect_backup_integrity(backup)
+                if result["valid"]:
+                    valid+=1
+                else:
+                    invalid.append(f"{path.name}: {result['reason']}")
+            except Exception as exc:
+                invalid.append(f"{path.name}: {str(exc)[:180]}")
+        self.store.record_backup_event("일괄 검사",f"전체 {len(paths)}개 · 정상 {valid}개 · 문제 {len(invalid)}개 · 건너뜀 {skipped}개")
+        self.refresh_backup_events()
+        self.refresh_backup_history()
+        detail="\n".join(invalid[:20]) if invalid else "모든 검사 대상 백업의 구조와 SHA-256 검증을 통과했습니다."
+        if len(invalid)>20:
+            detail+=f"\n그 외 {len(invalid)-20}개 문제는 생략했습니다."
+        QMessageBox.information(self,"전체 백업 무결성 검사",
+            f"검사 대상: {len(paths)}개\n정상: {valid}개\n문제: {len(invalid)}개\n건너뜀: {skipped}개\n\n{detail}")
 
     def open_selected_backup(self):
         row=self.backup_history_table.currentRow()
