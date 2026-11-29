@@ -69,6 +69,9 @@ GitHub Pages와 Supabase를 사용하는 캐릭터 수집 서비스 및 Windows 
 - CSV 및 PDF 운영 보고서
 - Windows 빌드: [GitHub Actions](https://github.com/hongjw321/moamoa/actions/workflows/build-manager-windows.yml)
 
+## Supabase 배포 가이드
+- SQL 마이그레이션, Edge Function 배포, Auth 리디렉션, 보안 검증 및 실제 판매 오픈 전 필수 작업은 [SUPABASE-DEPLOYMENT.md](SUPABASE-DEPLOYMENT.md)를 참조하세요.
+
 ## Supabase 구성
 
 ### 브라우저 설정
