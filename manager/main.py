@@ -1714,6 +1714,9 @@ class Manager(QMainWindow):
         error_tools.addWidget(self.error_search,1)
         error_tools.addWidget(self.button("CSV 내보내기",self.export_error_logs))
         el.addLayout(error_tools)
+        self.error_summary_status=QLabel("오류 유형별 빈도와 반복 발생을 분석합니다.")
+        self.error_summary_status.setObjectName("muted"); self.error_summary_status.setWordWrap(True)
+        el.addWidget(self.error_summary_status)
         self.error_table=QTableWidget(0,5)
         self.error_table.setHorizontalHeaderLabels(["중요도","발생 시각","발생 위치","오류 내용","상세 정보"])
         self.error_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
@@ -2003,7 +2006,19 @@ class Manager(QMainWindow):
                 item=QTableWidgetItem(str(value))
                 if j==0: item.setData(Qt.UserRole,severity)
                 self.error_table.setItem(i,j,item)
-        self.error_status.setText(f"검색 결과 {len(rows)}건 / 전체 {len(getattr(self,'_error_rows',[]))}건 · 최근 최대 200건 · 중요도 자동 분류")
+        total_rows=getattr(self,"_error_rows",[])
+        severity_counts={"긴급":0,"높음":0,"주의":0,"정보":0}
+        signatures={}
+        for row in total_rows:
+            severity_counts[self.classify_error_severity(row)]+=1
+            signature=(str(row.get("source") or "-"),str(row.get("message") or "-"))
+            signatures[signature]=signatures.get(signature,0)+1
+        repeated=sorted(((count,source,message) for (source,message),count in signatures.items() if count>1),reverse=True)
+        repeat_text=(f" · 최다 반복: {repeated[0][1]} / {repeated[0][2][:70]} ({repeated[0][0]}회)" if repeated else " · 반복 오류 없음")
+        if hasattr(self,"error_summary_status"):
+            self.error_summary_status.setText(
+                f"중요도 집계 · 긴급 {severity_counts['긴급']}건 / 높음 {severity_counts['높음']}건 / 주의 {severity_counts['주의']}건 / 정보 {severity_counts['정보']}건"+repeat_text)
+        self.error_status.setText(f"검색 결과 {len(rows)}건 / 전체 {len(total_rows)}건 · 최근 최대 200건 · 중요도 자동 분류")
 
     def classify_error_severity(self,row):
         message=(str(row.get("message") or "")+" "+str(row.get("source") or "")).lower()
