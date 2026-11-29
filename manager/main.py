@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService
 
-APP_VERSION = "1.12.0"
+APP_VERSION = "1.13.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -1373,6 +1373,9 @@ class Manager(QMainWindow):
         try:
             if not path or not __import__("pathlib").Path(path).is_file():
                 raise ValueError("백업 파일을 찾을 수 없습니다.")
+            file_size=os.path.getsize(path)
+            if file_size > 100 * 1024 * 1024:
+                raise ValueError("백업 파일은 100MB 이하만 검사할 수 있습니다.")
             with open(path,"r",encoding="utf-8") as handle:
                 backup=json.load(handle)
             if not isinstance(backup,dict) or backup.get("format")!="MOAMOA_DATA_BACKUP" or backup.get("version")!=1:
@@ -1380,11 +1383,16 @@ class Manager(QMainWindow):
             records=backup.get("records")
             if not isinstance(records,list):
                 raise ValueError("백업 records 항목이 목록 형식이 아닙니다.")
+            seen_ids=set()
             for record in records:
-                if not isinstance(record,dict) or not record.get("user_id") or not isinstance(record.get("payload"),dict):
+                if not isinstance(record,dict) or not isinstance(record.get("user_id"),str) or not record.get("user_id").strip() or not isinstance(record.get("payload"),dict):
                     raise ValueError("백업 내부의 회원 ID 또는 payload 형식이 올바르지 않습니다.")
+                user_id=record["user_id"].strip()
+                if user_id in seen_ids:
+                    raise ValueError("중복 회원 ID가 포함된 백업 파일입니다.")
+                seen_ids.add(user_id)
             expected=backup.get("sha256")
-            if expected:
+            if expected is not None:
                 canonical=json.dumps(records,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
                 actual=hashlib.sha256(canonical).hexdigest()
                 if not isinstance(expected,str) or not hmac.compare_digest(expected,actual):
