@@ -227,10 +227,27 @@ class AdminUsersService:
     def batch_member_action(self,user_ids,operation,duration="24h"):
         return self.request({"action":"batch_member_action","user_ids":user_ids,
                              "operation":operation,"duration":duration})
+    def _list_all_server_rows(self, action, key):
+        rows=[]
+        page=1
+        per_page=1000
+        while page<=10000:
+            data=self.request({"action":action,"page":page,"perPage":per_page})
+            batch=data.get(key,[])
+            rows.extend(batch)
+            total=data.get("total")
+            if total is not None and page*per_page>=int(total):
+                break
+            if len(batch)<per_page:
+                break
+            page+=1
+        else:
+            raise RuntimeError("서버 기록 페이지 조회 한도(10,000페이지)에 도달했습니다.")
+        return rows
     def list_server_gacha_draws(self):
-        return self.request({"action":"list_gacha_draws"}).get("draws",[])
+        return self._list_all_server_rows("list_gacha_draws","draws")
     def list_server_attendance(self):
-        return self.request({"action":"list_attendance"}).get("attendance",[])
+        return self._list_all_server_rows("list_attendance","attendance")
     def list_data_page(self,page=1,per_page=500):
         data=self.request({"action":"list_data","page":int(page),"perPage":int(per_page)})
         if data.get("page") != int(page) or "total" not in data:
