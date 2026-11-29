@@ -22,7 +22,7 @@ class UnifiedOperationalLogTests(unittest.TestCase):
         sources = {
             "member": [{"created_at": "2026-11-29T10:00:00+09:00",
                         "email": "member@example.com", "action": "로그인"}],
-            "error": [{"created_at": "2026-11-29T02:00:00Z",
+            "error": [{"created_at": "2026-11-29T01:30:00Z",
                        "source": "manager", "message": "Timeout", "details": {"code": 500}}],
             "admin": [{"created_at": "2026-11-29T11:00:00+09:00",
                        "email": "admin@example.com", "action": "회원 차단",
