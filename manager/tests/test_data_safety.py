@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import services
-from services import AdminUsersService, SettingsStore
+from services import AdminUsersService, SettingsStore, analyze_activity_anomalies
 
 
 class DummyStore:
@@ -15,6 +15,38 @@ class DummyStore:
 
 def record(user_id):
     return {"user_id": user_id, "payload": {"items": []}}
+
+
+class ActivityAnomalyTests(unittest.TestCase):
+    def test_repeated_logins_within_window_are_flagged(self):
+        rows = [
+            {"email": "member@example.com", "action": "로그인 성공",
+             "created_at": f"2026-11-29T10:{minute:02d}:00+09:00"}
+            for minute in range(8)
+        ]
+        alerts = analyze_activity_anomalies(rows)
+        self.assertEqual(len(alerts), 1)
+        self.assertEqual(alerts[0]["kind"], "반복 로그인")
+        self.assertEqual(alerts[0]["count"], 8)
+
+    def test_normal_activity_and_invalid_timestamps_are_not_flagged(self):
+        rows = [
+            {"email": "member@example.com", "action": "로그인 성공",
+             "created_at": f"2026-11-29T10:{minute * 5:02d}:00+09:00"}
+            for minute in range(5)
+        ]
+        rows.append({"email": "bad@example.com", "action": "로그인", "created_at": "invalid"})
+        self.assertEqual(analyze_activity_anomalies(rows), [])
+
+    def test_repeated_signups_are_flagged_as_advisory(self):
+        rows = [
+            {"email": "repeat@example.com", "action": "회원가입",
+             "created_at": f"2026-11-29T10:0{minute}:00+09:00"}
+            for minute in range(3)
+        ]
+        alerts = analyze_activity_anomalies(rows)
+        self.assertEqual(alerts[0]["kind"], "짧은 시간 내 반복 가입")
+        self.assertEqual(alerts[0]["count"], 3)
 
 
 class RestorePreflightTests(unittest.TestCase):
