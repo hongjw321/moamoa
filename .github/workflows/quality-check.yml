@@ -22,6 +22,10 @@ jobs:
           done
       - name: Check Python syntax
         run: python -m compileall -q manager
+      - name: Test manager data safety
+        run: |
+          python -m pip install requests keyring
+          PYTHONPATH=manager python -m unittest discover -s manager/tests -v
       - name: Validate web app manifest and offline shell
         run: |
           python - <<'PY'
