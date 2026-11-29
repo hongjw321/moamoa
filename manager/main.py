@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs
 
-APP_VERSION = "1.19.0"
+APP_VERSION = "1.20.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -1626,14 +1626,30 @@ class Manager(QMainWindow):
             def done(result,restore_error):
                 if restore_error:
                     self.data_status.setText("복구 실패: "+restore_error)
-                    self.store.record_backup_event("복구 실패",restore_error)
+                    self.store.record_backup_event("복구 실패",f"복구 대상 {len(records)}건 · 기존 데이터 {len(current)}건 · 안전 백업 {backup_path} · {restore_error}")
                     self.refresh_backup_events()
                     self.log_line("회원 데이터 복구 실패: "+restore_error)
                     QMessageBox.warning(self,"복구 실패",restore_error); return
-                self.data_status.setText(f"데이터 복구 완료: {result.get('restored',0)}건")
-                self.log_line(f"회원 데이터 복구 완료: {result.get('restored',0)}건 · 사전 백업 저장")
+                restored_count=int(result.get("restored",0))
+                batch_count=int(result.get("batches",0))
+                self.store.record_backup_event("복구 완료",f"복구 요청 {restored_count}건 · 요청 묶음 {batch_count}개 · 복구 전 데이터 {len(current)}건 · 안전 백업 {backup_path}")
+                self.refresh_backup_events()
+                self.data_status.setText(f"데이터 복구 완료: {restored_count}건 · 복구 후 건수 확인 중...")
+                self.log_line(f"회원 데이터 복구 완료: {restored_count}건 · {batch_count}개 묶음 · 사전 백업 저장")
                 self.load_data()
-                QMessageBox.information(self,"복구 완료",f"{result.get('restored',0)}건의 데이터를 복구했습니다.\\n복구 직전 백업: {backup_path}")
+                def compare_after_restore(after,error):
+                    if error:
+                        self.store.record_backup_event("복구 비교 미완료",f"복구 요청 {restored_count}건 · 복구 전 {len(current)}건 · 복구 후 조회 실패: {error}")
+                        self.refresh_backup_events()
+                        self.data_status.setText(f"복구는 완료됐지만 전후 건수 비교는 실패했습니다. 복구 {restored_count}건")
+                        return
+                    after_count=len(after or [])
+                    delta=after_count-len(current)
+                    self.store.record_backup_event("복구 전후 비교",f"복구 요청 {restored_count}건 · 실제 회원 데이터 {len(current)}건 → {after_count}건 · 증감 {delta:+,}건 · 안전 백업 {backup_path}")
+                    self.refresh_backup_events()
+                    self.data_status.setText(f"복구 완료 · 복구 요청 {restored_count}건 · 실제 데이터 {len(current)}건 → {after_count}건 ({delta:+,})")
+                self.run_async(self.admin_users.list_data,compare_after_restore)
+                QMessageBox.information(self,"복구 완료",f"{restored_count}건의 데이터를 복구했습니다.\\n복구 전 데이터: {len(current)}건\\n복구 직전 백업: {backup_path}")
             self.run_async(lambda:self.admin_users.restore_data(records),done)
         self.run_async(self.admin_users.list_data,prepare_restore)
     def operations_page(self):
