@@ -14,7 +14,7 @@ Windows desktop administration app for the MOAMOA GitHub Pages project.
 - Never enter Supabase service_role/secret keys in this app.
 
 ## Current working features
-- Version 1.11.0.
+- Current version: 1.24.0.
 - Supabase Auth connectivity and GitHub repository / Actions deployment status.
 - Authenticated admin API health check, including server-validated administrator role.
 - Local backup freshness indicator, automatic-backup schedule status and stale-backup warning.
