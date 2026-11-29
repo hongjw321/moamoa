@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts
 
-APP_VERSION = "1.31.0"
+APP_VERSION = "1.32.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -123,8 +123,11 @@ class Manager(QMainWindow):
                 if page_index < len(self.pages):
                     self.pages[page_index][0].setVisible(visible)
         controls = getattr(self, "_permission_controls", {})
-        for name, capability in controls.items():
-            widget = controls[name]
+        for name, entry in controls.items():
+            if isinstance(entry, tuple) and len(entry) == 2:
+                capability, widget = entry
+            else:
+                widget, capability = entry, "members_read"
             widget.setVisible(capability in caps)
         if hasattr(self, "ops_tabs"):
             tab_caps = ["announcements_manage", "activity_logs_read", "error_logs_read", "activity_logs_read", "security_logs_read"]
@@ -764,7 +767,7 @@ class Manager(QMainWindow):
             ("members_ban","차단 해제",self.unban_member,False)]
         for capability, label, callback, primary in member_buttons:
             button = self.button(label, callback, primary)
-            self._permission_controls[label] = button
+            self._permission_controls[label] = (capability, button)
             tools.addWidget(button)
         l.addLayout(tools)
         self.member_activity_button=self.button("선택 회원 활동 이력",self.show_member_activity)
@@ -774,9 +777,9 @@ class Manager(QMainWindow):
         batch_ban = self.button("선택 회원 일괄 차단",self.batch_ban_members)
         batch_unban = self.button("선택 회원 일괄 해제",self.batch_unban_members)
         detail_button = self.button("회원 상세 보기",self.show_member_detail)
-        self._permission_controls["선택 회원 일괄 차단"] = batch_ban
-        self._permission_controls["선택 회원 일괄 해제"] = batch_unban
-        self._permission_controls["회원 상세 보기"] = detail_button
+        self._permission_controls["선택 회원 일괄 차단"] = ("members_ban", batch_ban)
+        self._permission_controls["선택 회원 일괄 해제"] = ("members_ban", batch_unban)
+        self._permission_controls["회원 상세 보기"] = ("members_read", detail_button)
         member_actions.addWidget(batch_ban)
         member_actions.addWidget(batch_unban)
         member_actions.addWidget(detail_button)
