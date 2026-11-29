@@ -125,7 +125,7 @@ class Manager(QMainWindow):
             widget = controls[name]
             widget.setVisible(capability in caps)
         if hasattr(self, "ops_tabs"):
-            tab_caps = ["announcements_manage", "activity_logs_read", "error_logs_read", "security_logs_read"]
+            tab_caps = ["announcements_manage", "activity_logs_read", "error_logs_read", "activity_logs_read", "security_logs_read"]
             for index, capability in enumerate(tab_caps):
                 if index < self.ops_tabs.count():
                     self.ops_tabs.setTabVisible(index, capability is None or capability in caps)
