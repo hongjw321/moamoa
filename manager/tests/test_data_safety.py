@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import services
-from services import AdminUsersService, SettingsStore, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs
+from services import AdminUsersService, SettingsStore, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records
 
 
 class DummyStore:
@@ -102,6 +102,28 @@ class ActivityAnomalyTests(unittest.TestCase):
         self.assertEqual(alerts[0]["kind"], "짧은 시간 내 반복 가입")
         self.assertEqual(alerts[0]["count"], 3)
 
+
+class RestoreImpactPreviewTests(unittest.TestCase):
+    def test_classifies_new_changed_unchanged_and_current_only(self):
+        current = [{"user_id": "same", "payload": {"value": 1}},
+                   {"user_id": "change", "payload": {"value": 1}},
+                   {"user_id": "keep", "payload": {"value": 9}}]
+        incoming = [{"user_id": "same", "payload": {"value": 1}},
+                    {"user_id": "change", "payload": {"value": 2}},
+                    {"user_id": "new", "payload": {"value": 3}}]
+        result = compare_restore_records(current, incoming)
+        self.assertEqual(result, {"added": 1, "changed": 1, "unchanged": 1,
+                                  "current_only": 1, "current_count": 3,
+                                  "incoming_count": 3})
+
+    def test_preview_does_not_mutate_source_records(self):
+        current = [record("member-1")]
+        incoming = [record("member-2")]
+        before_current = json.loads(json.dumps(current))
+        before_incoming = json.loads(json.dumps(incoming))
+        compare_restore_records(current, incoming)
+        self.assertEqual(current, before_current)
+        self.assertEqual(incoming, before_incoming)
 
 class RestorePreflightTests(unittest.TestCase):
     def setUp(self):
