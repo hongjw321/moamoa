@@ -176,3 +176,26 @@ renderAttendance();
   }
  });
 })();
+
+(function(){
+ const topLabel=document.querySelector('.mypage-pill span');
+ const welcomeLabel=document.querySelector('.welcome-head b');
+ const updateAccount=user=>{
+  const meta=user?.user_metadata||{};
+  const nickname=String(meta.nickname||meta.name||meta.full_name||'').trim().slice(0,20);
+  const display=nickname||'모아러버님';
+  if(topLabel)topLabel.textContent=user?display:'마이페이지';
+  if(welcomeLabel){
+   welcomeLabel.textContent='';
+   welcomeLabel.append(document.createTextNode(user?display:'모아러버님 '));
+   if(!user){
+    const heart=document.createElement('img');
+    heart.className='inline-art-icon heart-icon';heart.src='assets/icon-heart.svg';heart.alt='';
+    welcomeLabel.append(heart);
+   }
+  }
+ };
+ document.addEventListener('moamoa:cloud-ready',event=>updateAccount(event.detail?.user));
+ document.addEventListener('moamoa:signed-out',()=>updateAccount(null));
+ if(window.MOAMOA_CLOUD?.user)updateAccount(window.MOAMOA_CLOUD.user);
+})();
