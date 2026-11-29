@@ -449,19 +449,27 @@ Deno.serve(async (req) => {
     }
 
     if (action === "list_gacha_draws") {
-      const { data, error } = await admin.from("moamoa_gacha_draws")
-        .select("user_id,character_id,is_legacy,drawn_at")
-        .order("drawn_at", { ascending: false }).limit(1000);
+      const page = Math.max(1, Math.floor(Number(body.page) || 1));
+      const perPage = Math.min(1000, Math.max(1, Math.floor(Number(body.perPage) || 1000)));
+      const start = (page - 1) * perPage;
+      const end = start + perPage - 1;
+      const { data, error, count } = await admin.from("moamoa_gacha_draws")
+        .select("user_id,character_id,is_legacy,drawn_at", { count: "exact" })
+        .order("drawn_at", { ascending: false }).range(start, end);
       if (error) throw error;
-      return reply({ draws: data || [], limited: (data || []).length >= 1000 });
+      return reply({ draws: data || [], page, perPage, total: count ?? null });
     }
 
     if (action === "list_attendance") {
-      const { data, error } = await admin.from("moamoa_attendance")
-        .select("user_id,attendance_date,checked_at")
-        .order("attendance_date", { ascending: false }).limit(2000);
+      const page = Math.max(1, Math.floor(Number(body.page) || 1));
+      const perPage = Math.min(1000, Math.max(1, Math.floor(Number(body.perPage) || 1000)));
+      const start = (page - 1) * perPage;
+      const end = start + perPage - 1;
+      const { data, error, count } = await admin.from("moamoa_attendance")
+        .select("user_id,attendance_date,checked_at", { count: "exact" })
+        .order("attendance_date", { ascending: false }).range(start, end);
       if (error) throw error;
-      return reply({ attendance: data || [], limited: (data || []).length >= 2000 });
+      return reply({ attendance: data || [], page, perPage, total: count ?? null });
     }
 
     if (action === "list_data") {
