@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import services
-from services import AdminUsersService, SettingsStore, analyze_activity_anomalies, merge_operational_logs
+from services import AdminUsersService, SettingsStore, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs
 
 
 class DummyStore:
@@ -15,6 +15,34 @@ class DummyStore:
 
 def record(user_id):
     return {"user_id": user_id, "payload": {"items": []}}
+
+
+
+class ErrorFingerprintTests(unittest.TestCase):
+    def test_groups_dynamic_email_and_numeric_values(self):
+        rows = [
+            {"source": "admin-api", "message": "User a@example.com failed with code 401 for id 12345",
+             "created_at": "2026-11-29T10:00:00+09:00"},
+            {"source": "admin-api", "message": "User b@example.com failed with code 401 for id 67890",
+             "created_at": "2026-11-29T11:00:00+09:00"},
+        ]
+        summaries = summarize_error_logs(rows)
+        self.assertEqual(len(summaries), 1)
+        self.assertEqual(summaries[0]["count"], 2)
+        self.assertIn("<email>", summaries[0]["fingerprint"])
+        self.assertIn("<n>", summaries[0]["fingerprint"])
+
+    def test_keeps_different_sources_separate_and_ignores_bad_rows(self):
+        rows = [None, {"source": "api-a", "message": "request failed"},
+                {"source": "api-b", "message": "request failed"},
+                {"source": "api-a", "message": ""}]
+        summaries = summarize_error_logs(rows)
+        self.assertEqual(len(summaries), 2)
+        self.assertEqual({item["source"] for item in summaries}, {"api-a", "api-b"})
+
+    def test_summary_limit_is_bounded(self):
+        rows = [{"source": f"source-{i}", "message": f"error-{i}"} for i in range(120)]
+        self.assertEqual(len(summarize_error_logs(rows, 500)), 100)
 
 
 class UnifiedOperationalLogTests(unittest.TestCase):
