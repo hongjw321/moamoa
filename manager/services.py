@@ -45,15 +45,25 @@ class SettingsStore:
             if temp_path and temp_path.exists():
                 try: temp_path.unlink()
                 except OSError: pass
+    def write_backup_file(self,path,backup):
+        if not isinstance(backup,dict) or backup.get("format")!="MOAMOA_DATA_BACKUP" or backup.get("version")!=1:
+            raise ValueError("올바른 MOAMOA 백업 형식이 아닙니다.")
+        records=backup.get("records")
+        if not isinstance(records,list):
+            raise ValueError("백업 records는 목록이어야 합니다.")
+        self._atomic_write_json(path,backup)
+        return str(path)
     def create_local_backup(self,records,label="자동 안전 백업"):
         from datetime import datetime, timezone
+        if not isinstance(records,list):
+            raise ValueError("백업 데이터는 목록 형식이어야 합니다.")
         stamp=datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         path=self.backup_dir()/f"MOAMOA_backup_{stamp}.json"
         canonical=json.dumps(records,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
         backup={"format":"MOAMOA_DATA_BACKUP","version":1,
                 "created_at":datetime.now(timezone.utc).isoformat(),"records":records,
                 "sha256":hashlib.sha256(canonical).hexdigest()}
-        self._atomic_write_json(path,backup)
+        self.write_backup_file(path,backup)
         self.record_backup(path,len(records),label)
         return str(path)
     def prune_auto_backups(self,retention_days):
@@ -283,25 +293,38 @@ class AdminUsersService:
     def restore_data(self,records):
         if not isinstance(records,list):
             raise RuntimeError("복구 데이터는 목록 형식이어야 합니다.")
-        if len(records)>50000:
-            raise RuntimeError("한 번의 복구 작업은 최대 50,000건까지 가능합니다.")
-        restored=0
+        if not records or len(records)>50000:
+            raise RuntimeError("한 번의 복구 작업은 1~50,000건까지 가능합니다.")
+        # Validate every record and prepare every request before changing server data.
+        seen_ids=set()
+        chunks=[]
         chunk=[]
         chunk_size=2
         max_payload_bytes=4_000_000
         for index,record in enumerate(records,1):
+            if not isinstance(record,dict) or not isinstance(record.get("user_id"),str) or not record["user_id"].strip() or not isinstance(record.get("payload"),dict):
+                raise RuntimeError(f"{index}번째 데이터의 회원 ID 또는 payload 형식이 올바르지 않습니다.")
+            user_id=record["user_id"].strip()
+            if user_id in seen_ids:
+                raise RuntimeError(f"중복 회원 ID가 발견됐습니다: {user_id}. 서버 변경 전에 복구를 중단했습니다.")
+            seen_ids.add(user_id)
             encoded=len(json.dumps(record,ensure_ascii=False,separators=(",",":")).encode("utf-8"))
             if encoded+2>max_payload_bytes:
-                raise RuntimeError(f"{index}번째 데이터가 단일 요청 크기 제한(4MB)을 초과합니다. 해당 레코드를 별도로 정리한 뒤 다시 시도하세요.")
+                raise RuntimeError(f"{index}번째 데이터가 단일 요청 크기 제한(4MB)을 초과합니다. 서버 변경 전에 복구를 중단했습니다.")
             if chunk and (len(chunk)>=500 or chunk_size+encoded+1>max_payload_bytes):
-                result=self.request({"action":"restore_data","records":chunk})
-                restored+=int(result.get("restored",len(chunk)))
+                chunks.append(chunk)
                 chunk=[]; chunk_size=2
             chunk.append(record); chunk_size+=encoded+1
         if chunk:
-            result=self.request({"action":"restore_data","records":chunk})
-            restored+=int(result.get("restored",len(chunk)))
-        return {"restored":restored}
+            chunks.append(chunk)
+        restored=0
+        for chunk_index,batch in enumerate(chunks,1):
+            try:
+                result=self.request({"action":"restore_data","records":batch})
+                restored+=int(result.get("restored",len(batch)))
+            except Exception as exc:
+                raise RuntimeError(f"복구 요청 {chunk_index}/{len(chunks)}에서 오류가 발생했습니다. 앞선 요청으로 {restored}건이 이미 반영됐을 수 있습니다. 복구 직전 안전 백업을 이용해 상태를 확인하세요. 원인: {exc}") from exc
+        return {"restored":restored,"batches":len(chunks)}
     def list_security_events(self):
         return self.request({"action":"list_security_events"}).get("events",[])
     def list_announcements(self):
