@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService
 
-APP_VERSION = "1.8.0"
+APP_VERSION = "1.9.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -188,9 +188,12 @@ class Manager(QMainWindow):
         self.stat_draws=Card("뽑기 기록 합계","-","전체 회원 데이터 조회 기준")
         self.stat_attendance=Card("출석 기록 합계","-","전체 회원 데이터 조회 기준")
         self.stat_cart=Card("장바구니 항목 합계","-","전체 회원 데이터 조회 기준")
+        self.stat_server_draws=Card("서버 승인 무료 뽑기","-","서버 원장 기준 · 기존 이관 기록 제외")
+        self.stat_server_attendance=Card("서버 승인 출석","-","서버 원장 기준 · 중복 승인 없음")
         stats_grid=QGridLayout(); stats_grid.setSpacing(8)
         stat_cards=(self.stat_users,self.stat_today,self.stat_verified,self.stat_banned,
-                    self.stat_owned,self.stat_draws,self.stat_attendance,self.stat_cart)
+                    self.stat_owned,self.stat_draws,self.stat_attendance,self.stat_cart,
+                    self.stat_server_draws,self.stat_server_attendance)
         for i,c in enumerate(stat_cards):
             stats_grid.addWidget(c,i//2,i%2)
         l.addLayout(stats_grid)
@@ -202,6 +205,14 @@ class Manager(QMainWindow):
         self.character_stats_table.setAlternatingRowColors(True)
         self.character_stats_table.setMaximumHeight(280)
         l.addWidget(self.character_stats_table)
+        l.addWidget(self.title_block("서버 검증 캐릭터 통계","서버에서 승인된 무료 뽑기만 집계합니다. 기존 브라우저 기록 이관분은 별도로 표시하며 신규 서버 뽑기와 섞지 않습니다."))
+        self.server_character_stats_table=QTableWidget(0,3)
+        self.server_character_stats_table.setHorizontalHeaderLabels(["캐릭터","신규 서버 승인","기존 기록 이관"])
+        self.server_character_stats_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.server_character_stats_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.server_character_stats_table.setAlternatingRowColors(True)
+        self.server_character_stats_table.setMaximumHeight(220)
+        l.addWidget(self.server_character_stats_table)
         l.addWidget(self.title_block("관리자 알림 센터","최근 회원 활동·시스템 오류·보안 이벤트를 권한 범위 안에서 모아 보여줍니다."))
         self.notification_status=QLabel("관리자 로그인 후 알림을 불러올 수 있습니다.")
         self.notification_status.setObjectName("muted")
@@ -492,7 +503,8 @@ class Manager(QMainWindow):
         session=self.store.admin_session()
         if not session.get("access_token"):
             for card in (self.stat_users,self.stat_today,self.stat_verified,self.stat_banned,
-                         self.stat_owned,self.stat_draws,self.stat_attendance,self.stat_cart):
+                         self.stat_owned,self.stat_draws,self.stat_attendance,self.stat_cart,
+                         self.stat_server_draws,self.stat_server_attendance):
                 card.set_value("로그인 필요","회원 관리에서 관리자 로그인")
             self.recent_members.setRowCount(0)
             return
@@ -504,7 +516,8 @@ class Manager(QMainWindow):
             self.recent_members.setRowCount(0)
             return
         for card in (self.stat_users,self.stat_today,self.stat_verified,self.stat_banned,
-                     self.stat_owned,self.stat_draws,self.stat_attendance,self.stat_cart):
+                     self.stat_owned,self.stat_draws,self.stat_attendance,self.stat_cart,
+                     self.stat_server_draws,self.stat_server_attendance):
             card.set_value("조회 중...")
         self.refresh_activity_analytics()
         def work():
@@ -512,7 +525,15 @@ class Manager(QMainWindow):
             # first visible page in the member/data management tables.
             users=self.admin_users.list_all_users()
             records=self.admin_users.list_all_data()
-            return users,records
+            server_draws=[]
+            server_attendance=[]
+            server_error=""
+            try:
+                server_draws=self.admin_users.list_server_gacha_draws()
+                server_attendance=self.admin_users.list_server_attendance()
+            except Exception as exc:
+                server_error=str(exc)
+            return users,records,server_draws,server_attendance,server_error
         def done(result,error):
             if error:
                 for card in (self.stat_users,self.stat_today,self.stat_verified,self.stat_banned,
@@ -520,7 +541,7 @@ class Manager(QMainWindow):
                     card.set_value("조회 실패",error)
                 self.log_line("대시보드 통계 조회 실패: "+error)
                 return
-            users,records=result
+            users,records,server_draws,server_attendance,server_error=result
             today=datetime.now().date()
             today_count=0; verified=0; banned=0
             for u in users:
@@ -587,6 +608,35 @@ class Manager(QMainWindow):
                     except (TypeError,ValueError):
                         continue
             self.stat_cart.set_value(f"{cart_units:,}개","장바구니 상품 수량 합계 · 전체 회원 기준")
+            verified_draws=[item for item in server_draws if not item.get("is_legacy")]
+            legacy_draws=[item for item in server_draws if item.get("is_legacy")]
+            self.stat_server_draws.set_value(
+                f"{len(verified_draws):,}회",
+                f"기존 기록 이관 {len(legacy_draws):,}건 제외")
+            self.stat_server_attendance.set_value(
+                f"{len(server_attendance):,}건","서버 승인 출석 원장 기준")
+            if server_error:
+                self.stat_server_draws.set_value("조회 실패",server_error)
+                self.stat_server_attendance.set_value("조회 실패",server_error)
+                self.server_character_stats_table.setRowCount(0)
+            else:
+                server_names={"tori":"토리","mongi":"몽이","paenggu":"팽구",
+                              "nabi":"나비","ppiyak":"삐약","mochi":"모찌"}
+                verified_counts={key:0 for key in server_names}
+                legacy_counts={key:0 for key in server_names}
+                for item in server_draws:
+                    character_id=item.get("character_id")
+                    if character_id not in server_names:
+                        continue
+                    target=legacy_counts if item.get("is_legacy") else verified_counts
+                    target[character_id]+=1
+                self.server_character_stats_table.setRowCount(len(server_names))
+                order=sorted(server_names,key=lambda key:(verified_counts[key],legacy_counts[key]),reverse=True)
+                for row,character_id in enumerate(order):
+                    values=[server_names[character_id],f"{verified_counts[character_id]:,}회",
+                            f"{legacy_counts[character_id]:,}건"]
+                    for col,value in enumerate(values):
+                        self.server_character_stats_table.setItem(row,col,QTableWidgetItem(value))
             recent=sorted(users,key=lambda u:u.get("created_at") or "",reverse=True)[:5]
             self.recent_members.setRowCount(len(recent))
             for i,u in enumerate(recent):
