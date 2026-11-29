@@ -4,6 +4,56 @@ import requests
 import keyring
 
 APP_NAME="MOAMOA_MANAGER"
+
+def analyze_activity_anomalies(rows, login_threshold=8, signup_threshold=3, window_minutes=10):
+    """Flag unusually dense account activity; advisory only, never blocks users."""
+    from collections import defaultdict
+    from datetime import datetime, timedelta, timezone
+    grouped=defaultdict(list)
+    for row in rows if isinstance(rows,list) else []:
+        if not isinstance(row,dict):
+            continue
+        email=str(row.get("email") or "").strip().lower()
+        action=str(row.get("action") or "")
+        stamp=str(row.get("created_at") or "")
+        if not email or not stamp:
+            continue
+        kind="login" if "로그인" in action else ("signup" if "회원가입" in action else "")
+        if not kind:
+            continue
+        try:
+            when=datetime.fromisoformat(stamp.replace("Z","+00:00"))
+            if when.tzinfo is None:
+                when=when.replace(tzinfo=timezone.utc)
+            when=when.astimezone(timezone.utc)
+        except Exception:
+            continue
+        grouped[(email,kind)].append(when)
+    alerts=[]
+    for (email,kind),stamps in grouped.items():
+        stamps.sort()
+        window=timedelta(minutes=window_minutes if kind=="login" else 60)
+        threshold=login_threshold if kind=="login" else signup_threshold
+        left=0
+        peak=0
+        peak_end=None
+        for right,stamp in enumerate(stamps):
+            while stamp-stamps[left]>window:
+                left+=1
+            count=right-left+1
+            if count>peak:
+                peak=count
+                peak_end=stamp
+        if peak>=threshold:
+            alerts.append({
+                "email":email,
+                "kind":"반복 로그인" if kind=="login" else "짧은 시간 내 반복 가입",
+                "count":peak,
+                "window_minutes":window_minutes if kind=="login" else 60,
+                "latest_at":peak_end.isoformat() if peak_end else ""
+            })
+    return sorted(alerts,key=lambda item:(-item["count"],item["email"]))
+
 def config_path():
     base=Path(os.getenv("APPDATA",Path.home()))/"MOAMOA Manager"
     base.mkdir(parents=True,exist_ok=True)
