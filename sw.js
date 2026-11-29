@@ -1,8 +1,8 @@
-const CACHE_NAME = "moamoa-shell-v2";
+const CACHE_NAME = "moamoa-shell-v3";
 const OFFLINE_URL = "./offline.html";
 const APP_SHELL = [
   "./","./index.html","./gacha.html","./collection.html","./character.html",
-  "./shop.html","./event.html","./mypage.html","./auth.html","./offline.html",
+  "./shop.html","./event.html","./mypage.html","./auth.html","./terms.html","./privacy.html","./offline.html",
   "./manifest.webmanifest","./styles.css","./app.js","./cloud-sync.js",
   "./auth-page.js","./mypage.js","./announcements.js","./supabase-config.js","./pwa.js",
   "./assets/moamoa-app-icon.svg","./assets/nav-home.svg","./assets/nav-gacha.svg",
