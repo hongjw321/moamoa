@@ -14,7 +14,7 @@ Windows desktop administration app for the MOAMOA GitHub Pages project.
 - Never enter Supabase service_role/secret keys in this app.
 
 ## Current working features
-- Current version: 1.26.0.
+- Current version: 1.27.0.
 - Supabase Auth connectivity and GitHub repository / Actions deployment status.
 - Authenticated admin API health check, including server-validated administrator role.
 - Local backup freshness indicator, automatic-backup schedule status and stale-backup warning.
@@ -76,3 +76,11 @@ The local backup indicator reports files on this Windows PC only. It does not me
 - 주의 작업 건수가 많은 관리자부터 정렬하고 최근 활동 시각을 함께 표시합니다.
 - 최근 최대 500건의 감사 로그 범위 내 집계임을 상태 문구에 명시합니다.
 - 관리자별 집계, actor_email 대체 필드 및 비정상 행 처리 회귀 테스트를 추가했습니다.
+
+
+### v1.27.0
+- 대시보드에 운영 위험 신호를 추가해 기존 시스템 오류·보안 실패·백업/복구 실패·백업 파일 누락을 한 곳에서 확인합니다.
+- 알림은 기존 서버 및 로컬 로그를 분석하는 참고 정보이며 자동 차단·자동 삭제를 실행하지 않습니다.
+- 데이터 복구 실패 시 HTTP 인증/권한/요청 크기/호출 제한/서버 장애 유형별 확인 순서와 재시도 전 안전 점검을 안내합니다.
+- 일부 복구 묶음이 이미 반영됐을 수 있는 경우 즉시 재실행하지 않도록 경고합니다.
+- 운영 알림 분류 및 오류 안내 회귀 테스트를 추가했습니다.
