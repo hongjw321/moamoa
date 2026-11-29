@@ -20,7 +20,7 @@ def record(user_id):
 class UnifiedOperationalLogTests(unittest.TestCase):
     def test_merges_sources_newest_first_and_normalizes_fields(self):
         sources = {
-            "member": [{"created_at": "2026-11-29T10:00:00+09:00",
+            "member": [{"created_at": "2026-11-29T10:45:00+09:00",
                         "email": "member@example.com", "action": "로그인"}],
             "error": [{"created_at": "2026-11-29T01:30:00Z",
                        "source": "manager", "message": "Timeout", "details": {"code": 500}}],
