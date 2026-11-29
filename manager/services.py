@@ -54,6 +54,40 @@ def analyze_activity_anomalies(rows, login_threshold=8, signup_threshold=3, wind
             })
     return sorted(alerts,key=lambda item:(-item["count"],item["email"]))
 
+
+def summarize_error_logs(rows, limit=10):
+    """Group noisy error messages into stable fingerprints without retaining extra data."""
+    import re
+    from collections import defaultdict
+    grouped=defaultdict(list)
+    for row in rows if isinstance(rows,list) else []:
+        if not isinstance(row,dict):
+            continue
+        source=str(row.get("source") or "-").strip()[:120]
+        message=str(row.get("message") or "").strip()
+        if not message:
+            continue
+        normalized=message.lower()
+        normalized=re.sub(r"[\w.+-]+@[\w.-]+\.[a-z]{2,}", "<email>", normalized)
+        normalized=re.sub(r"\b[0-9a-f]{8}-[0-9a-f-]{27,}\b", "<uuid>", normalized)
+        normalized=re.sub(r"\bhttps?://\S+", "<url>", normalized)
+        normalized=re.sub(r"\b\d{4}-\d{2}-\d{2}[t ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:z|[+-]\d{2}:?\d{2})?\b", "<timestamp>", normalized)
+        normalized=re.sub(r"\b\d{2,}\b", "<n>", normalized)
+        normalized=re.sub(r"\s+", " ", normalized).strip()
+        grouped[(source,normalized)].append(row)
+    summaries=[]
+    for (source,fingerprint),items in grouped.items():
+        latest=max((str(item.get("created_at") or "") for item in items),default="")
+        summaries.append({"source":source,"fingerprint":fingerprint[:300],
+                          "count":len(items),"latest_at":latest,
+                          "sample_message":str(items[0].get("message") or "")[:240]})
+    summaries.sort(key=lambda item:(-item["count"],item["source"],item["fingerprint"]))
+    try:
+        limit=max(1,min(100,int(limit)))
+    except Exception:
+        limit=10
+    return summaries[:limit]
+
 def merge_operational_logs(sources):
     """Normalize heterogeneous local/server audit streams into a newest-first timeline."""
     from datetime import datetime, timezone
