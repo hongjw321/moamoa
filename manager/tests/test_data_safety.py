@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import services
-from services import AdminUsersService, SettingsStore, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity
+from services import AdminUsersService, SettingsStore, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload
 
 
 class DummyStore:
@@ -248,6 +248,38 @@ class BackupRetentionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class AdminWorkloadSummaryTests(unittest.TestCase):
+    def test_counts_sensitive_actions_by_admin_and_sorts_risk_first(self):
+        rows = [
+            {"email": "one@example.com", "action": "회원 목록 조회",
+             "created_at": "2026-11-30T09:00:00+09:00",
+             "details": {"admin_role": "admin"}},
+            {"email": "one@example.com", "action": "회원 계정 삭제",
+             "created_at": "2026-11-30T09:10:00+09:00",
+             "details": {"admin_role": "admin"}},
+            {"email": "two@example.com", "action": "공지사항 등록",
+             "created_at": "2026-11-30T09:20:00+09:00",
+             "details": {"admin_role": "super_admin"}},
+            {"email": "two@example.com", "action": "관리자 권한 변경",
+             "created_at": "2026-11-30T09:30:00+09:00",
+             "details": {"admin_role": "super_admin"}},
+        ]
+        result = summarize_admin_workload(rows)
+        self.assertEqual(result["total_events"], 4)
+        self.assertEqual(result["risky_count"], 2)
+        self.assertEqual(result["admins"][0]["email"], "one@example.com")
+        self.assertEqual(result["admins"][0]["risky_count"], 1)
+        self.assertEqual(result["admins"][1]["email"], "two@example.com")
+
+    def test_uses_actor_email_fallback_and_ignores_malformed_rows(self):
+        rows = [None, {"action": "회원 차단", "details": {"actor_email": "boss@example.com"},
+                       "created_at": "2026-11-30T09:00:00+09:00"}]
+        result = summarize_admin_workload(rows)
+        self.assertEqual(result["admins"][0]["email"], "boss@example.com")
+        self.assertEqual(result["risky_count"], 1)
 
 
 class ErrorTrendAndBackupIntegrityTests(unittest.TestCase):
