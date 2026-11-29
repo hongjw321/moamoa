@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts
 
-APP_VERSION = "1.27.0"
+APP_VERSION = "1.28.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -178,7 +178,7 @@ class Manager(QMainWindow):
         self.sup_card=Card("SUPABASE 연결"); self.gh_card=Card("GITHUB 저장소"); self.pages_card=Card("최근 배포")
         self.admin_api_card=Card("관리자 API","로그인 필요","관리자 인증 및 서버 권한 확인")
         self.backup_health_card=Card("로컬 백업 상태","확인 전","이 PC에 저장된 백업")
-        for i,c in enumerate((self.sup_card,self.gh_card,self.pages_card,self.admin_api_card,self.backup_health_card)):
+        for i,c in enumerate((self.sup_card,self.gh_card,self.pages_card,self.quality_card,self.admin_api_card,self.backup_health_card)):
             service_grid.addWidget(c,i//2,i%2)
         l.addWidget(self.button("연결·백업 상태 새로고침",self.refresh_operational_health))
         l.addLayout(service_grid)
@@ -409,15 +409,20 @@ class Manager(QMainWindow):
         def gh():
             info=self.github.repo_info()
             runs=self.github.latest_runs()
-            return info,runs
+            return info,latest_workflow_run(runs,"pages build and deployment"),latest_workflow_run(runs,"quality checks")
         def done(result,error):
             if error:
                 self.gh_card.set_value("연결 실패",error); self.pages_card.set_value("확인 불가"); self.log_line("GitHub: "+error); return
-            info,runs=result
+            info,pages_run,quality_run=result
             self.gh_card.set_value(info.get("full_name","연결됨"),"기본 브랜치: "+info.get("default_branch","-"))
-            if runs:
-                run=runs[0]; self.pages_card.set_value(run.get("conclusion") or run.get("status"),run.get("name","GitHub Actions"))
-            else: self.pages_card.set_value("기록 없음","Actions 실행 내역 없음")
+            if pages_run:
+                self.pages_card.set_value(pages_run.get("conclusion") or pages_run.get("status"),
+                    str(pages_run.get("created_at") or "")[:19].replace("T"," "))
+            else: self.pages_card.set_value("기록 없음","Pages 배포 실행 내역 없음")
+            if quality_run:
+                self.quality_card.set_value(quality_run.get("conclusion") or quality_run.get("status"),
+                    str(quality_run.get("created_at") or "")[:19].replace("T"," "))
+            else: self.quality_card.set_value("기록 없음","품질 검사 실행 내역 없음")
             self.log_line("GitHub 저장소 연결 확인 완료")
         self.run_async(gh,done)
         self.refresh_dashboard_stats()
