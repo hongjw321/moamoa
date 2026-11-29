@@ -558,7 +558,7 @@ class GitHubService:
         if r.status_code>=400: raise RuntimeError(f"GitHub API 오류 HTTP {r.status_code}: {r.text[:240]}")
         return r.json()
     def repo_info(self): return self._get("")
-    def latest_runs(self): return self._get("actions/runs?per_page=8").get("workflow_runs",[])
+    def latest_runs(self): return self._get("actions/runs?per_page=30").get("workflow_runs",[])
 
 
 
