@@ -195,7 +195,7 @@ if "sales_monthly_table" not in manager_source or "monthly_rows=result.get(\"mon
     fail("Manager must show monthly settlement and export monthly expense details.")
 if "sales_orders_table" not in manager_source or "edit_selected_order_expenses" not in manager_source or "save_order_expenses" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
     fail("Manager must support per-order actual expense entry and reporting.")
-if 'job.status==="issue"&&!!job.submitted_at' not in commerce_fn or 'job.get("status")=="issue" and job.get("submitted_at")' not in manager_source:
+if 'job.status==="issue"&&!!job.submitted_at' not in (ROOT / "supabase" / "functions" / "admin-users" / "index.ts").read_text(encoding="utf-8") or 'job.get("status")=="issue" and job.get("submitted_at")' not in manager_source:
     fail("Submitted supplier jobs in issue status must remain visible for settlement.")
 if "supplier_settlement_table" not in manager_source or "record_selected_supplier_payment" not in manager_source or "export_supplier_settlement_csv" not in manager_source:
     fail("Manager must provide supplier-level payable, paid and outstanding settlement management.")
