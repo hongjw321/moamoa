@@ -617,7 +617,7 @@ class Manager(QMainWindow):
             self.sales_expense_label.setText(
                 f"등록된 배송비 {int(result.get('recorded_shipping_cost',0)):,}원 · 결제 수수료 {int(result.get('recorded_payment_fees',0)):,}원 · 기타 비용 {int(result.get('recorded_other_costs',0)):,}원\n"
                 f"등록 비용 차감 후 잠정 잔여액 {remaining:,}원 · 잠정 잔여율 {remaining_margin_text} · 비용 미등록 주문 {int(result.get('orders_without_expenses',0)):,}건\n"
-                "※ 실제 등록된 비용만 차감한 값이며, 미등록 비용은 0원으로 확정한 것이 아닙니다."
+                "※ 실제 등록된 비용만 차감한 값이며, 미등록 비용은 0원으로 확정한 것이 아닙니다. 주문별 상세 표시는 최대 500건입니다."
             )
             expense_orders=result.get("orders",[])
             self.sales_orders_table.setRowCount(len(expense_orders))
