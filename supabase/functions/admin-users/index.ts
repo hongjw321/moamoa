@@ -218,8 +218,8 @@ Deno.serve(async (req) => {
       if (currentError) throw currentError;
       if (!current) return reply({ error: "주문을 찾을 수 없습니다." }, 404);
       const transitions: Record<string, string[]> = {
-        pending_payment: ["cancelled"], paid: ["preparing", "cancelled"],
-        preparing: ["shipped", "cancelled"], shipped: ["delivered"],
+        pending_payment: ["cancelled"], paid: ["preparing"],
+        preparing: ["shipped"], shipped: ["delivered"],
         delivered: [], cancelled: [], refunded: [],
       };
       if (!(transitions[current.status] || []).includes(nextStatus)) {
