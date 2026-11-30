@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, calculate_member_tier
 
-APP_VERSION = "1.44.0"
+APP_VERSION = "1.45.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -303,6 +303,7 @@ class Manager(QMainWindow):
         charts.addWidget(self.sales_daily_chart); charts.addWidget(self.sales_product_chart); st.addLayout(charts)
         stats_actions=QHBoxLayout()
         stats_actions.addWidget(self.button("매출 통계 CSV 내보내기",self.export_sales_summary))
+        stats_actions.addWidget(self.button("재구매 분석",self.show_repeat_purchase_summary))
         stats_actions.addWidget(self.button("최근 30일",self.set_sales_last_30_days)); st.addLayout(stats_actions)
         st.addWidget(QLabel("상품별 판매 현황"))
         self.sales_product_table=QTableWidget(0,4); self.sales_product_table.setHorizontalHeaderLabels(["상품명","상품 코드","판매 수량","상품 매출"])
@@ -2541,7 +2542,7 @@ class Manager(QMainWindow):
         self.marketing_tabs=QTabWidget(); root.addWidget(self.marketing_tabs,1)
         coupon=QWidget(); cv=QVBoxLayout(coupon); tools=QHBoxLayout()
         tools.addWidget(self.button("쿠폰 등록",self.create_coupon,True)); tools.addWidget(self.button("선택 쿠폰 수정",self.edit_coupon))
-        tools.addWidget(self.button("선택 쿠폰 활성 / 중지",self.toggle_coupon)); tools.addWidget(self.button("선택 쿠폰 사용 내역",self.show_coupon_redemptions)); tools.addWidget(self.button("새로고침",self.load_coupons))
+        tools.addWidget(self.button("선택 쿠폰 활성 / 중지",self.toggle_coupon)); tools.addWidget(self.button("선택 쿠폰 사용 내역",self.show_coupon_redemptions)); tools.addWidget(self.button("쿠폰 성과 분석",self.show_coupon_performance)); tools.addWidget(self.button("새로고침",self.load_coupons))
         cv.addLayout(tools); self.coupon_table=QTableWidget(0,8)
         self.coupon_table.setHorizontalHeaderLabels(["쿠폰 코드","할인","최소 주문","사용량","대상 등급","시작","종료","상태"])
         self.coupon_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
@@ -2563,6 +2564,37 @@ class Manager(QMainWindow):
             QMessageBox.information(self,"항목 선택","먼저 목록에서 항목을 선택해 주세요."); return None
         item=table.item(row,0); item_id=item.data(Qt.UserRole) if item else None
         return next((x for x in rows if x.get("id")==item_id),None)
+
+    def show_coupon_performance(self):
+        if not self.require_ops_login(self.marketing_status): return
+        def done(result,error):
+            if error:
+                self.marketing_status.setText("쿠폰 성과 분석 실패: "+str(error)); return
+            lines=[]
+            for item in (result.get("coupons") or [])[:15]:
+                lines.append(f'{item.get("coupon_code","쿠폰")} · {int(item.get("redemptions",0)):,}회 · 할인 {int(item.get("discount_krw",0)):,}원')
+            summary=f'결제 완료 사용 {int(result.get("redemptions",0)):,}회\n총 할인 금액 {int(result.get("total_discount_krw",0)):,}원'
+            if result.get("truncated"): summary+="\n조회 상한 20,000건에 도달했습니다."
+            QMessageBox.information(self,"쿠폰 성과 분석",summary+("\n\n"+ "\n".join(lines) if lines else "\n\n아직 결제 완료된 쿠폰 사용이 없습니다."))
+            self.marketing_status.setText(f'쿠폰 사용 {int(result.get("redemptions",0)):,}회 · 총 할인 {int(result.get("total_discount_krw",0)):,}원')
+        self.run_async(self.admin_users.get_coupon_performance,done)
+
+    def show_repeat_purchase_summary(self):
+        if not self.require_ops_login(self.sales_summary_status): return
+        from_date=self.sales_from_date.text().strip(); to_date=self.sales_to_date.text().strip()
+        self.sales_summary_status.setText("재구매 데이터를 분석하는 중...")
+        def done(result,error):
+            if error:
+                self.sales_summary_status.setText("재구매 분석 실패: "+str(error)); return
+            message=(f'구매 회원 {int(result.get("unique_customers",0)):,}명\n'
+                f'재구매 회원 {int(result.get("repeat_customers",0)):,}명 · 재구매율 {float(result.get("repeat_rate",0)):.1f}%\n'
+                f'재구매 회원 주문 {int(result.get("repeat_order_count",0)):,}건\n'
+                f'재구매 매출 {int(result.get("repeat_sales_krw",0)):,}원\n'
+                f'전체 확정 매출 {int(result.get("total_sales_krw",0)):,}원')
+            if result.get("truncated"): message+="\n조회 상한 20,000건에 도달했습니다."
+            QMessageBox.information(self,"재구매 분석",message)
+            self.sales_summary_status.setText(f'재구매율 {float(result.get("repeat_rate",0)):.1f}% · 재구매 회원 {int(result.get("repeat_customers",0)):,}명')
+        self.run_async(lambda:self.admin_users.get_repeat_purchase_summary(from_date,to_date),done)
 
     def show_coupon_redemptions(self):
         coupon=self.selected_marketing_row(self.coupon_table,getattr(self,"_coupons",[]))
