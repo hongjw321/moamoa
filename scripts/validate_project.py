@@ -199,6 +199,7 @@ if '"is_active":bool(product.get("is_active",True))' not in manager_source:
     fail("Editing an archived product must preserve its inactive status.")
 if "build_inventory_alerts" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8") or "inventory_alert_status" not in manager_source or "inventory_filter" not in manager_source or "def render_products(self):" not in manager_source:
     fail("Manager must display tested active-product inventory alerts.")
+commerce_fn = (ROOT / "supabase" / "functions" / "admin-users" / "index.ts").read_text(encoding="utf-8")
 if "상품 이미지 미리보기" not in manager_source or "QPixmap(file_path)" not in manager_source:
     fail("Manager must preview local product images before uploading.")
 if "def list_order_history(self,order_id):" not in settings_service_source:
