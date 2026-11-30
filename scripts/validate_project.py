@@ -182,8 +182,13 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.47.0"' not in manager_source:
+if 'APP_VERSION = "1.48.0"' not in manager_source:
     fail("Manager version marker is out of date.")
+for marker in ("def load_suppliers(self):", "def load_fulfillment_jobs(self):",
+               "def update_selected_fulfillment(self):", "def export_selected_fulfillment(self):",
+               '"fulfillment_mode":fulfillment_mode', '"supplier_cost_krw":supplier_cost'):
+    if marker not in manager_source:
+        fail(f"Manager supplier-fulfillment feature missing: {marker}")
 if "ensure_public_supabase_key(saved_key)" not in manager_source or 'self.store.save(self.cfg)' not in manager_source:
     fail("Manager must clear previously saved server-only Supabase keys at startup.")
 if "safe_key=ensure_public_supabase_key(raw_key) if raw_key else" not in manager_source or "설정은 저장되지 않았습니다." not in manager_source:
