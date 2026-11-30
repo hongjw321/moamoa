@@ -242,8 +242,14 @@ Deno.serve(async (req) => {
         row.overpaid_krw=Math.max(0,row.paid_krw-row.payable_krw);
         return row;
       }).sort((a:any,b:any)=>b.unpaid_krw-a.unpaid_krw);
-      await audit("제작업체별 정산 현황 조회",null,{supplier_count:suppliers.length,job_count:jobs.length,payment_count:(paymentResult.data||[]).length});
-      return reply({suppliers,jobs,payments:paymentResult.data||[],
+      const jobsById=new Map(jobs.map((job:any)=>[job.id,job]));
+      const payments=(paymentResult.data||[]).map((payment:any)=>{
+        const job=jobsById.get(payment.fulfillment_job_id) as any;
+        return {...payment,supplier_name:suppliers.find((supplier:any)=>supplier.id===payment.supplier_id)?.name||"업체",
+          order_number:job?.order_number||"",product_name:job?.product_name||""};
+      });
+      await audit("제작업체별 정산 현황 조회",null,{supplier_count:suppliers.length,job_count:jobs.length,payment_count:payments.length});
+      return reply({suppliers,jobs,payments,
         jobs_limited:(jobResult.data||[]).length>=1000,payments_limited:(paymentResult.data||[]).length>=2000});
     }
 
