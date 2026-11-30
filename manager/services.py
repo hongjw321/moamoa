@@ -1,4 +1,4 @@
-import json, os, hashlib, tempfile, hmac
+import json, os, hashlib, tempfile, hmac, base64, mimetypes
 from pathlib import Path
 import requests
 import keyring
@@ -530,6 +530,23 @@ class AdminUsersService:
         if not isinstance(product,dict):
             raise RuntimeError("상품 정보 형식이 올바르지 않습니다.")
         return self.request({"action":"save_product",**product})
+    def upload_product_image(self,file_path):
+        path=Path(file_path)
+        if not path.is_file():
+            raise RuntimeError("선택한 이미지 파일을 찾을 수 없습니다.")
+        size=path.stat().st_size
+        if size<=0 or size>3*1024*1024:
+            raise RuntimeError("상품 이미지는 3MB 이하의 파일만 업로드할 수 있습니다.")
+        mime=mimetypes.guess_type(path.name)[0]
+        if mime not in ("image/jpeg","image/png","image/webp"):
+            raise RuntimeError("JPG, PNG 또는 WebP 이미지 파일만 업로드할 수 있습니다.")
+        encoded=base64.b64encode(path.read_bytes()).decode("ascii")
+        result=self.request({"action":"upload_product_image","file_name":path.name,
+                             "content_type":mime,"file_base64":encoded})
+        url=str(result.get("image_url") or "").strip()
+        if not result.get("uploaded") or not url.startswith("https://"):
+            raise RuntimeError("이미지 업로드 응답을 확인할 수 없습니다.")
+        return url
     def archive_product(self,product_id):
         return self.request({"action":"archive_product","id":str(product_id)})
     def list_orders_page(self,page=1,per_page=100,status=""):
