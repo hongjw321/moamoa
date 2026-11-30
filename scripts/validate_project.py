@@ -189,8 +189,10 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.50.2"' not in manager_source:
+if 'APP_VERSION = "1.50.3"' not in manager_source:
     fail("Manager version marker is out of date.")
+if "sales_orders_table" not in manager_source or "edit_selected_order_expenses" not in manager_source or "save_order_expenses" not in settings_service_source:
+    fail("Manager must support per-order actual expense entry and reporting.")
 if 'self.fulfillment_table=QTableWidget(0,10)' not in manager_source or '예상 제작 원가 합계' not in manager_source or '일정 지연 {late}건' not in manager_source:
     fail("Manager fulfillment dashboard must show estimated supplier costs and genuinely overdue jobs.")
 if "self.sales_profit_label" not in manager_source or "잠정 매출총이익" not in manager_source or "orders_without_fulfillment" not in (ROOT / "supabase" / "functions" / "admin-users" / "index.ts").read_text(encoding="utf-8"):
@@ -254,7 +256,7 @@ if "def marketing_page(self):" not in manager_source or "def coupon_form(self," 
     fail("Manager must provide coupon and promotion administration.")
 for action in ("list_coupons","save_coupon","set_coupon_active","list_coupon_redemptions","coupon_performance_summary","list_promotions","save_promotion","set_promotion_active","repeat_purchase_summary"):
     if f'action === "{action}"' not in commerce_fn: fail(f"Marketing API action missing: {action}")
-if 'sales_summary: "orders_read"' not in commerce_fn or 'list_member_orders: "orders_read"' not in commerce_fn or 'list_product_history: "products_manage"' not in commerce_fn:
+if 'sales_summary: "orders_read"' not in commerce_fn or 'save_order_expenses: "orders_manage"' not in commerce_fn or 'list_member_orders: "orders_read"' not in commerce_fn or 'list_product_history: "products_manage"' not in commerce_fn:
     fail("Admin API must protect sales, member order, and product history actions with capabilities.")
 if "self.order_search_input" not in manager_source or "clear_order_filters" not in manager_source:
     fail("Manager must provide order search and filter reset controls.")
