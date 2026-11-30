@@ -38,6 +38,82 @@ Deno.serve(async (req) => {
     });
     const body = await req.json();
     const action = String(body.action || "");
+    if (action === "get_payment_config") {
+      const clientKey = Deno.env.get("TOSS_CLIENT_KEY") || "";
+      // Keep this rollout test-only. A live key is deliberately rejected here.
+      if (!clientKey.startsWith("test_")) {
+        return reply({ configured: false, error: "테스트용 토스페이먼츠 클라이언트 키가 아직 설정되지 않았습니다." }, 503);
+      }
+      return reply({ configured: true, client_key: clientKey, mode: "test" });
+    }
+    if (action === "confirm_payment") {
+      const paymentKey = String(body.paymentKey || "").trim();
+      const orderId = String(body.orderId || "").trim();
+      const amount = Number(body.amount);
+      if (!paymentKey || paymentKey.length > 200 || !orderId || orderId.length > 80 ||
+          !Number.isSafeInteger(amount) || amount <= 0) {
+        return reply({ error: "결제 승인 정보가 올바르지 않습니다." }, 400);
+      }
+      const { data: order, error: orderError } = await admin.from("moamoa_orders")
+        .select("id,order_number,user_id,status,payment_status,total_amount_krw,reservation_expires_at,payment_transaction_id")
+        .eq("order_number", orderId).eq("user_id", user.id).maybeSingle();
+      if (orderError) throw orderError;
+      if (!order) return reply({ error: "회원님의 주문을 찾을 수 없습니다." }, 404);
+      if (order.status === "paid" && order.payment_status === "paid" &&
+          order.payment_transaction_id === paymentKey) {
+        return reply({ confirmed: true, already_confirmed: true, order_number: order.order_number });
+      }
+      if (order.status !== "pending_payment" || !["unverified", "pending"].includes(order.payment_status)) {
+        return reply({ error: "결제 가능한 주문 상태가 아닙니다." }, 409);
+      }
+      if (Number(order.total_amount_krw) !== amount) {
+        return reply({ error: "주문 금액이 서버에 저장된 금액과 일치하지 않습니다." }, 409);
+      }
+      if (!order.reservation_expires_at || Date.parse(order.reservation_expires_at) <= Date.now()) {
+        return reply({ error: "재고 예약 시간이 만료되었습니다. 주문을 다시 진행해 주세요." }, 409);
+      }
+      const secretKey = Deno.env.get("TOSS_SECRET_KEY") || "";
+      if (!secretKey.startsWith("test_")) {
+        return reply({ error: "테스트용 토스페이먼츠 시크릿 키가 서버에 설정되지 않았습니다." }, 503);
+      }
+      const tossResponse = await fetch("https://api.tosspayments.com/v1/payments/confirm", {
+        method: "POST",
+        headers: {
+          "Authorization": "Basic " + btoa(secretKey + ":"),
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ paymentKey, orderId, amount }),
+      });
+      const tossResult = await tossResponse.json().catch(() => ({}));
+      if (!tossResponse.ok) {
+        console.error("MOAMOA Toss test confirmation failed:", tossResponse.status, tossResult.code || "unknown");
+        return reply({ error: "토스페이먼츠 테스트 결제 승인을 확인하지 못했습니다. 결제 정보를 확인한 뒤 다시 시도해 주세요." },
+          tossResponse.status >= 500 ? 502 : 409);
+      }
+      if (tossResult.status !== "DONE" || tossResult.orderId !== orderId ||
+          Number(tossResult.totalAmount) !== amount || tossResult.paymentKey !== paymentKey) {
+        return reply({ error: "PG 승인 결과와 주문 정보가 일치하지 않습니다." }, 409);
+      }
+      const { data: changed, error: updateError } = await admin.from("moamoa_orders")
+        .update({
+          status: "paid", payment_status: "paid", payment_provider: "tosspayments",
+          payment_transaction_id: paymentKey, updated_at: new Date().toISOString(),
+        })
+        .eq("id", order.id).eq("status", "pending_payment")
+        .in("payment_status", ["unverified", "pending"]).select("id").maybeSingle();
+      if (updateError) throw updateError;
+      if (!changed) {
+        const { data: latest } = await admin.from("moamoa_orders")
+          .select("status,payment_status,payment_transaction_id")
+          .eq("id", order.id).maybeSingle();
+        if (latest?.status === "paid" && latest?.payment_status === "paid" &&
+            latest?.payment_transaction_id === paymentKey) {
+          return reply({ confirmed: true, already_confirmed: true, order_number: order.order_number });
+        }
+        return reply({ error: "주문 상태가 변경되어 결제 결과를 자동 반영하지 못했습니다. 고객센터에 문의해 주세요." }, 409);
+      }
+      return reply({ confirmed: true, order_number: order.order_number, amount });
+    }
     if (action === "create_order") {
       const idempotencyKey = String(body.idempotency_key || "");
       if (!/^[A-Za-z0-9-]{16,120}$/.test(idempotencyKey)) {
