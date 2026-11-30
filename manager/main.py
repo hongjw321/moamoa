@@ -55,14 +55,14 @@ class MiniBarChart(QWidget):
         painter.setFont(QFont("Malgun Gothic",8))
         for step in range(5):
             y=bottom-int(chart_h*step/4); painter.setPen(QPen(QColor("#EADFE5"),1)); painter.drawLine(left,y,right,y)
-            painter.setPen(QColor("#8C7885")); painter.drawText(2,y+4,42,14,f"{max_value*step/4:,.0f}")
+            painter.setPen(QColor("#8C7885")); painter.drawText(2,y+4,42,14,Qt.AlignRight|Qt.AlignVCenter,f"{max_value*step/4:,.0f}")
         if not self.values:
             painter.setPen(QColor("#8C7885")); painter.drawText(left,top+chart_h//2,chart_w,22,Qt.AlignCenter,"조회 후 차트가 표시됩니다."); return
         slot=chart_w/len(self.values); bar_w=max(5,min(34,slot*0.58))
         for index,(label,value) in enumerate(self.values):
             x=left+slot*index+(slot-bar_w)/2; height=chart_h*value/max_value; y=bottom-height
             painter.setPen(Qt.NoPen); painter.setBrush(QBrush(QColor("#E66D98"))); painter.drawRoundedRect(int(x),int(y),max(1,int(bar_w)),max(1,int(height)),4,4)
-            painter.setPen(QColor("#493443")); painter.drawText(int(x-slot*.4),max(top-1,int(y)-5),int(slot*1.8),16,f"{value:,.0f}",Qt.AlignHCenter)
+            painter.setPen(QColor("#493443")); painter.drawText(int(x-slot*.4),max(top-1,int(y)-5),int(slot*1.8),16,Qt.AlignHCenter,f"{value:,.0f}")
             painter.setPen(QColor("#8C7885")); short=label[-5:] if len(label)>5 else label
             painter.drawText(int(left+slot*index),bottom+5,int(slot),24,Qt.AlignHCenter|Qt.AlignTop,short)
 
