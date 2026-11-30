@@ -508,6 +508,26 @@ class WorkflowStatusSelectionTests(unittest.TestCase):
         self.assertIsNone(latest_workflow_run(runs,"missing"))
 
 
+class SupplierFulfillmentServiceTests(unittest.TestCase):
+    def test_supplier_listing_and_save_use_separate_admin_actions(self):
+        service=AdminUsersService({},DummyStore())
+        calls=[]
+        service.request=lambda payload: calls.append(payload) or {"suppliers":[{"id":"supplier-1"}],"saved":True}
+        self.assertEqual(service.list_suppliers(),[{"id":"supplier-1"}])
+        service.save_supplier({"name":"제작 파트너","order_method":"manual"})
+        self.assertEqual(calls[0],{"action":"list_suppliers"})
+        self.assertEqual(calls[1],{"action":"save_supplier","name":"제작 파트너","order_method":"manual"})
+
+    def test_fulfillment_status_update_sends_tracking_and_reference(self):
+        service=AdminUsersService({},DummyStore())
+        calls=[]
+        service.request=lambda payload: calls.append(payload) or {"updated":True}
+        result=service.update_fulfillment_job("job-1","shipped","SUP-100","CJ대한통운","123456789012","출고 완료")
+        self.assertTrue(result["updated"])
+        self.assertEqual(calls,[{"action":"update_fulfillment_job","id":"job-1","status":"shipped",
+                                 "supplier_order_reference":"SUP-100","tracking_company":"CJ대한통운",
+                                 "tracking_number":"123456789012","message":"출고 완료"}])
+
 class CommerceAdminServiceTests(unittest.TestCase):
     def test_product_save_payload_is_forwarded_to_admin_api(self):
         service=AdminUsersService({},DummyStore())
