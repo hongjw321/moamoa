@@ -32,6 +32,8 @@ alter table public.moamoa_coupon_redemptions add constraint moamoa_coupon_redemp
 create unique index if not exists moamoa_coupon_one_use_per_member_idx
   on public.moamoa_coupon_redemptions(coupon_id,user_id)
   where status in ('reserved','redeemed');
+create index if not exists moamoa_coupon_redemptions_user_id_idx
+  on public.moamoa_coupon_redemptions(user_id);
 create index if not exists moamoa_coupon_redemptions_coupon_status_idx
   on public.moamoa_coupon_redemptions(coupon_id,status,reserved_until);
 create index if not exists moamoa_orders_coupon_created_idx
