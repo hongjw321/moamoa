@@ -192,14 +192,25 @@ for required in ('checkoutDialog', 'productDetailDialog', 'orderSuccess', 'start
     if required not in (ROOT / "shop.html").read_text(encoding="utf-8"):
         fail(f"Shop page missing order/detail UI: {required}")
 
-if ERRORS:
-    print("\\n".join(ERRORS))
-    sys.exit(1)
-print(f"MOAMOA release validation passed: {len(pages)} HTML pages, {len(nav_signatures)} core navigation layouts, manifest and offline shell.")
-
 if not (ROOT / "orders.html").exists() or not (ROOT / "orders.js").exists():
     fail("Customer order history page and script must be present.")
 
 manager_source = (ROOT / "manager" / "main.py").read_text(encoding="utf-8")
 if 'def view_selected_order(self):' not in manager_source or 'dialog.setTextFormat(Qt.PlainText)' not in manager_source:
     fail("Manager order detail view must render customer data as plain text.")
+
+# Successful payment return must restore the signed-in session and confirm the
+# PG result through the authenticated server function; browser state is not proof.
+payment_result = (ROOT / "payment-result.js").read_text(encoding="utf-8")
+payment_success = (ROOT / "payment-success.html").read_text(encoding="utf-8")
+for required in ("authReady", "confirmTossPayment", "paymentKey", "orderId", "amount"):
+    if required not in payment_result:
+        fail(f"Payment result handler missing server confirmation flow: {required}")
+for required in ("cloud-sync.js", "payment-result.js", "supabase-config.js"):
+    if required not in payment_success:
+        fail(f"Payment success page missing required session/confirmation script: {required}")
+
+if ERRORS:
+    print("\\n".join(ERRORS))
+    sys.exit(1)
+print(f"MOAMOA release validation passed: {len(pages)} HTML pages, {len(nav_signatures)} core navigation layouts, manifest and offline shell.")
