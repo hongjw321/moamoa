@@ -146,7 +146,7 @@ if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
 if 'APP_VERSION = "1.33.0"' not in manager_source:
     fail("Manager version marker is out of date.")
-if "def export_member_activity_csv(self):" not in manager_source or "QDialog(len(safe_rows)" in manager_source:
+if "table=QTableWidget(len(safe_rows),3)" not in manager_source or "def export_member_activity_csv(self):" not in manager_source:
     fail("Member activity history table and CSV export must be available.")
 
 if ERRORS:
