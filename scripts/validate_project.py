@@ -150,6 +150,19 @@ if "table=QTableWidget(len(safe_rows),3)" not in manager_source or "def export_m
     fail("Member activity history table and CSV export must be available.")
 if "def sales_page(self):" not in manager_source or "def load_products(self):" not in manager_source or "def load_orders(self):" not in manager_source:
     fail("Manager product and order administration screens must be available.")
+commerce_sql_path = ROOT / "supabase-moamoa-commerce.sql"
+commerce_fn = (ROOT / "supabase" / "functions" / "admin-users" / "index.ts").read_text(encoding="utf-8")
+if not commerce_sql_path.is_file():
+    fail("Commerce schema migration is missing.")
+else:
+    commerce_sql = commerce_sql_path.read_text(encoding="utf-8")
+    for required in ("moamoa_products", "moamoa_orders", "enable row level security", "revoke all on public.moamoa_orders from anon, authenticated"):
+        if required not in commerce_sql.lower():
+            fail(f"Commerce schema missing security/table definition: {required}")
+for required in ('list_products: "products_manage"', 'save_product: "products_manage"', 'list_orders: "orders_read"', 'update_order: "orders_manage"', 'paid: ["preparing"]', 'nextStatus'):
+    if required not in commerce_fn:
+        fail(f"Commerce Edge Function missing server-side rule: {required}")
+
 if "products_manage" not in manager_source or "orders_manage" not in manager_source:
     fail("Manager sales screens must be capability-gated.")
 
