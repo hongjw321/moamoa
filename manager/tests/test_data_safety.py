@@ -90,6 +90,15 @@ class SalesAndInventoryExportTests(unittest.TestCase):
         self.assertEqual(payment_rows[0][6], "'+TXN")
         self.assertEqual(payment_rows[0][7], "'@memo")
 
+    def test_supplier_settlement_csv_includes_due_date_and_overdue_age(self):
+        rows=build_supplier_settlement_export_rows({"jobs":[{"supplier_name":"Vendor","order_number":"MOA-1",
+            "product_name":"Case","quantity":1,"status":"delivered","payable_krw":1000,"paid_krw":0,
+            "unpaid_krw":1000,"due_date":"2026-11-20","days_overdue":11}]})
+        header=next(row for row in rows if row and row[0]=="작업별 정산")
+        self.assertIn("지급 기한",header)
+        job=next(row for row in rows if row and row[0]=="작업")
+        self.assertEqual(job[-2:],[ "2026-11-20","11"])
+
 class OrderExportSafetyTests(unittest.TestCase):
     def test_builds_export_and_neutralizes_spreadsheet_formulas(self):
         rows=build_order_export_rows([{
