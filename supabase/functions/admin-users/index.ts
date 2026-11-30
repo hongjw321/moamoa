@@ -149,7 +149,7 @@ Deno.serve(async (req) => {
     };
     const requiredCapability = actionCapability[action];
     const hasRequiredCapability = !!requiredCapability && adminCapabilities.includes(requiredCapability);
-    const canManageOrdersAndRead = action === "list_orders" && adminCapabilities.includes("orders_manage");
+    const canManageOrdersAndRead = ["list_orders","list_order_history","list_fulfillment_jobs","list_fulfillment_events","sales_summary","supplier_settlement_summary"].includes(action) && adminCapabilities.includes("orders_manage");
     if (!isSuperAdmin && requiredCapability && !hasRequiredCapability && !canManageOrdersAndRead) {
       return reply({ error: "이 작업에 필요한 관리자 권한이 부여되지 않았습니다." }, 403);
     }
