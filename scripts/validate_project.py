@@ -144,7 +144,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.34.0"' not in manager_source:
+if 'APP_VERSION = "1.35.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "table=QTableWidget(len(safe_rows),3)" not in manager_source or "def export_member_activity_csv(self):" not in manager_source:
     fail("Member activity history table and CSV export must be available.")
@@ -165,6 +165,10 @@ for required in ('list_products: "products_manage"', 'save_product: "products_ma
 
 if "products_manage" not in manager_source or "orders_manage" not in manager_source:
     fail("Manager sales screens must be capability-gated.")
+if 'upload_product_image' not in commerce_fn or 'moamoa-product-images' not in commerce_sql_path.read_text(encoding="utf-8"):
+    fail("Product image upload must use the protected storage bucket and admin Edge Function.")
+if 'def upload_product_image(self,file_path)' not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
+    fail("Manager must provide validated product image upload.")
 
 shop_source = (ROOT / "app.js").read_text(encoding="utf-8")
 shop_page = (ROOT / "shop.html").read_text(encoding="utf-8")
