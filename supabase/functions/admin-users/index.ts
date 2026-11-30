@@ -302,7 +302,7 @@ Deno.serve(async (req) => {
 
     if (action === "list_fulfillment_jobs") {
       const { data, error } = await admin.from("moamoa_fulfillment_jobs")
-        .select("id,order_id,product_id,supplier_id,product_name,supplier_sku,quantity,supplier_unit_cost_krw,status,supplier_order_reference,tracking_company,tracking_number,submitted_at,shipped_at,delivered_at,last_error,created_at,updated_at,moamoa_suppliers(name),moamoa_orders(order_number,customer_name,customer_email,customer_phone,shipping_postcode,shipping_address,shipping_address_detail)")
+        .select("id,order_id,product_id,supplier_id,product_name,supplier_sku,quantity,supplier_unit_cost_krw,status,supplier_order_reference,tracking_company,tracking_number,submitted_at,shipped_at,delivered_at,last_error,created_at,updated_at,moamoa_suppliers(name,production_lead_days,shipping_lead_days),moamoa_orders(order_number,customer_name,customer_email,customer_phone,shipping_postcode,shipping_address,shipping_address_detail)")
         .order("created_at", { ascending: false }).limit(500);
       if (error) throw error;
       return reply({ jobs: data || [] });
