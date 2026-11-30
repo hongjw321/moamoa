@@ -25,8 +25,10 @@ Deno.serve(async (req) => {
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const publishableKeys = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+    const secretKeys = Deno.env.get("SUPABASE_SECRET_KEYS");
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || (publishableKeys ? JSON.parse(publishableKeys).default : null);
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || (secretKeys ? JSON.parse(secretKeys).default : null);
     if (!supabaseUrl || !anonKey || !serviceRoleKey) {
       throw new Error("서버 환경 변수가 설정되지 않았습니다.");
     }
@@ -44,6 +46,10 @@ Deno.serve(async (req) => {
     const admin = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+    // Keep operational event history without retaining the deleted member email.
+    const { error: activityError } = await admin.from("member_activity_logs").update({ email: null }).eq("user_id", user.id);
+    if (activityError) throw activityError;
+
     const { error: deleteError } = await admin.auth.admin.deleteUser(user.id);
     if (deleteError) throw deleteError;
 
