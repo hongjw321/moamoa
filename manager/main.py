@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts
 
-APP_VERSION = "1.37.7"
+APP_VERSION = "1.37.8"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -197,6 +197,9 @@ class Manager(QMainWindow):
         products=QWidget(); pl=QVBoxLayout(products)
         self.products_status=QLabel("상품 목록을 불러오세요."); pl.addWidget(self.products_status)
         self.inventory_alert_status=QLabel("재고 알림: 확인 전"); self.inventory_alert_status.setWordWrap(True); pl.addWidget(self.inventory_alert_status)
+        self.inventory_filter=QCheckBox("품절·재고 부족 상품만 보기")
+        self.inventory_filter.stateChanged.connect(self.render_products)
+        pl.addWidget(self.inventory_filter)
         self.product_table=QTableWidget(0,7)
         self.product_table.setHorizontalHeaderLabels(["상품 코드","상품명","판매가","재고","판매 상태","재고 상태","상품 ID"])
         self.product_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
@@ -245,27 +248,39 @@ class Manager(QMainWindow):
         self.apply_admin_permissions(getattr(self,"admin_info",{}))
         return root
 
+    def render_products(self):
+        products=self._products if isinstance(self._products,list) else []
+        alerts=build_inventory_alerts(products,5)
+        out_count=sum(1 for item in alerts if item["level"]=="품절")
+        low_count=len(alerts)-out_count
+        self.inventory_alert_status.setText(f"재고 알림 · 품절 {out_count}개 / 재고 부족 {low_count}개 (재고 1~5개)")
+        visible=products
+        if hasattr(self,"inventory_filter") and self.inventory_filter.isChecked():
+            alert_ids={item["id"] for item in alerts}
+            visible=[item for item in products if str(item.get("id") or "") in alert_ids]
+        self._visible_products=visible
+        self.product_table.setRowCount(len(visible))
+        for i,row in enumerate(visible):
+            try: stock=int(row.get("stock_quantity",0) or 0)
+            except (TypeError,ValueError): stock=0
+            stock_label=("품절" if stock<=0 else ("재고 부족" if stock<=5 else "정상")) if row.get("is_active") else "판매 중지"
+            vals=[row.get("sku",""),row.get("name",""),str(row.get("price_krw",0)),str(stock),
+                  "판매 중" if row.get("is_active") else "중지",stock_label,row.get("id","")]
+            for j,value in enumerate(vals): self.product_table.setItem(i,j,QTableWidgetItem(str(value)))
+        self.products_status.setText(f"상품 {len(visible)}개 표시 · 전체 {len(products)}개")
+
     def load_products(self):
         if not self.require_ops_login(self.products_status): return
         def done(rows,error):
             if error: self.products_status.setText(str(error)); return
-            self._products=rows or []; self.product_table.setRowCount(len(self._products))
-            for i,row in enumerate(self._products):
-                stock=int(row.get("stock_quantity",0) or 0)
-                stock_label=("품절" if stock<=0 else ("재고 부족" if stock<=5 else "정상")) if row.get("is_active") else "판매 중지"
-                vals=[row.get("sku",""),row.get("name",""),str(row.get("price_krw",0)),str(stock),
-                      "판매 중" if row.get("is_active") else "중지",stock_label,row.get("id","")]
-                for j,value in enumerate(vals): self.product_table.setItem(i,j,QTableWidgetItem(str(value)))
-            alerts=build_inventory_alerts(self._products,5)
-            out_count=sum(1 for item in alerts if item["level"]=="품절")
-            low_count=len(alerts)-out_count
-            self.inventory_alert_status.setText(f"재고 알림 · 품절 {out_count}개 / 재고 부족 {low_count}개 (재고 1~5개)")
-            self.products_status.setText("상품 "+str(len(self._products))+"개")
+            self._products=rows or []
+            self.render_products()
         self.run_async(self.admin_users.list_products,done)
 
     def selected_product(self):
         row=self.product_table.currentRow()
-        return self._products[row] if 0<=row<len(self._products) else None
+        visible=getattr(self,"_visible_products",self._products)
+        return visible[row] if 0<=row<len(visible) else None
 
     def product_prompt(self,product=None):
         product=product or {}
