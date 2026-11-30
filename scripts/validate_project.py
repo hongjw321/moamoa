@@ -92,6 +92,7 @@ if r"/^\\\\d{4}-\\\\d{2}-\\\\d{2}$/" in app_js:
 # caller's own verified Supabase session in the Edge Function.
 auth_html = (ROOT / "auth.html").read_text(encoding="utf-8")
 auth_js = (ROOT / "auth-page.js").read_text(encoding="utf-8")
+cloud_sync = (ROOT / "cloud-sync.js").read_text(encoding="utf-8")
 if 'setMode("login")' not in auth_js:
     fail("auth-page.js: login mode must initialize on first page load so legacy passwords remain usable.")
 if 'resetPasswordForEmail(email' not in auth_js or 'PASSWORD_RECOVERY' not in auth_js:
