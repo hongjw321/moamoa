@@ -18,13 +18,13 @@ Windows desktop administration app for the MOAMOA GitHub Pages project.
 - Never enter Supabase service_role/secret keys in this app.
 
 ## Current working features
-- Current version: 1.29.0.
+- Current version: 1.35.0.
 - Latest Windows build must be produced from the same commit as the website/manager source; check the workflow run SHA before distributing an executable.
 - Supabase Auth connectivity and GitHub repository / Actions deployment status.
 - Authenticated admin API health check, including server-validated administrator role.
 - Local backup freshness indicator, automatic-backup schedule status and stale-backup warning.
 - Dashboard refresh for connection and backup status.
-- Member management, permission-gated data export/restore, announcements, activity/error/security logs, operational analytics and reports.
+- Member management, permission-gated data export/restore, announcements, activity/error/security logs, operational analytics and reports.\n- Product and stock administration, plus direct JPG/PNG/WebP product image uploads (maximum 3MB) through the protected admin Edge Function.\n- Order and shipping status management; payment approval and capture remain disabled until a payment provider is integrated.
 - Local automatic backups while the application is running and an administrator with `data_read` permission is signed in.
 
 The local backup indicator reports files on this Windows PC only. It does not mean backups are uploaded to Supabase or GitHub. The admin API status requires an active administrator session.
