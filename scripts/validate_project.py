@@ -191,7 +191,7 @@ if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
 if 'APP_VERSION = "1.50.3"' not in manager_source:
     fail("Manager version marker is out of date.")
-if "sales_orders_table" not in manager_source or "edit_selected_order_expenses" not in manager_source or "save_order_expenses" not in settings_service_source:
+if "sales_orders_table" not in manager_source or "edit_selected_order_expenses" not in manager_source or "save_order_expenses" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
     fail("Manager must support per-order actual expense entry and reporting.")
 if 'self.fulfillment_table=QTableWidget(0,10)' not in manager_source or '예상 제작 원가 합계' not in manager_source or '일정 지연 {late}건' not in manager_source:
     fail("Manager fulfillment dashboard must show estimated supplier costs and genuinely overdue jobs.")
