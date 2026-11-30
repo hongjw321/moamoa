@@ -320,6 +320,135 @@ class Manager(QMainWindow):
         self.apply_admin_permissions(getattr(self,"admin_info",{}))
         return root
 
+
+    def load_suppliers(self):
+        if not self.require_ops_login(self.suppliers_status): return
+        def done(rows,error):
+            if error: self.suppliers_status.setText("제작업체 조회 실패: "+str(error)); return
+            self._suppliers=rows or []
+            self.suppliers_table.setRowCount(len(self._suppliers))
+            for i,item in enumerate(self._suppliers):
+                values=[item.get("name",""),item.get("contact_name",""),item.get("email",""),item.get("phone",""),
+                        item.get("order_method","manual"),f"{int(item.get('production_lead_days',0))}일",
+                        f"{int(item.get('shipping_lead_days',0))}일"]
+                for j,value in enumerate(values): self.suppliers_table.setItem(i,j,QTableWidgetItem(str(value)))
+            self.suppliers_status.setText(f"등록 제작업체 {len(self._suppliers)}개 · 상품 편집에서 업체를 연결할 수 있습니다.")
+            self.render_products()
+        self.run_async(self.admin_users.list_suppliers,done)
+
+    def selected_supplier(self):
+        row=self.suppliers_table.currentRow()
+        return self._suppliers[row] if 0<=row<len(self._suppliers) else None
+
+    def supplier_prompt(self,supplier=None):
+        supplier=supplier or {}
+        name,ok=QInputDialog.getText(self,"제작업체 정보","업체명",text=str(supplier.get("name","")))
+        if not ok or not name.strip(): return
+        contact,ok=QInputDialog.getText(self,"제작업체 정보","담당자명",text=str(supplier.get("contact_name","")))
+        if not ok: return
+        email,ok=QInputDialog.getText(self,"제작업체 정보","이메일",text=str(supplier.get("email","")))
+        if not ok: return
+        phone,ok=QInputDialog.getText(self,"제작업체 정보","연락처",text=str(supplier.get("phone","")))
+        if not ok: return
+        website,ok=QInputDialog.getText(self,"제작업체 정보","업체 웹사이트 (https://)",text=str(supplier.get("website","")))
+        if not ok: return
+        methods=["manual","email","portal","api"]
+        labels=["수동 발주","이메일 발주","업체 주문 페이지","API 자동 연동"]
+        current=methods.index(supplier.get("order_method","manual")) if supplier.get("order_method","manual") in methods else 0
+        method_label,ok=QInputDialog.getItem(self,"발주 방식","현재 연결 수준에 맞게 선택하세요. API는 실제 연동 개발 후 사용합니다.",labels,current,False)
+        if not ok: return
+        production,ok=QInputDialog.getInt(self,"제작업체 정보","평균 제작 기간 (일)",int(supplier.get("production_lead_days",5)),0,365)
+        if not ok: return
+        shipping,ok=QInputDialog.getInt(self,"제작업체 정보","평균 배송 기간 (일)",int(supplier.get("shipping_lead_days",3)),0,90)
+        if not ok: return
+        notes,ok=QInputDialog.getMultiLineText(self,"제작업체 정보","메모 / API 연결 관련 참고",str(supplier.get("notes","")))
+        if not ok: return
+        payload={"name":name.strip(),"contact_name":contact.strip(),"email":email.strip(),"phone":phone.strip(),
+                 "website":website.strip(),"order_method":methods[labels.index(method_label)],
+                 "production_lead_days":production,"shipping_lead_days":shipping,"notes":notes,
+                 "is_active":bool(supplier.get("is_active",True))}
+        if supplier.get("id"): payload["id"]=supplier["id"]
+        self.run_async(lambda:self.admin_users.save_supplier(payload),
+                       lambda result,error: QMessageBox.warning(self,"업체 저장 실패",str(error)) if error else self.load_suppliers())
+
+    def new_supplier(self): self.supplier_prompt()
+    def edit_supplier(self):
+        supplier=self.selected_supplier()
+        if not supplier: QMessageBox.information(self,"업체 선택","수정할 제작업체를 선택해 주세요."); return
+        self.supplier_prompt(supplier)
+
+    def load_fulfillment_jobs(self):
+        if not self.require_ops_login(self.fulfillment_status): return
+        def done(rows,error):
+            if error: self.fulfillment_status.setText("제작 작업 조회 실패: "+str(error)); return
+            self._fulfillment_jobs=rows or []
+            self.fulfillment_table.setRowCount(len(self._fulfillment_jobs))
+            labels={"needs_supplier":"업체 미지정","awaiting_supplier":"발주 대기","submitted":"업체 발주 완료","accepted":"업체 접수","producing":"제작 중","ready_to_ship":"출고 준비","shipped":"업체 출고","delivered":"배송 완료","issue":"문제 발생","cancelled":"취소"}
+            for i,item in enumerate(self._fulfillment_jobs):
+                supplier=item.get("moamoa_suppliers") or {}
+                order=item.get("moamoa_orders") or {}
+                values=[order.get("order_number","-"),item.get("product_name",""),f"{int(item.get('quantity',0))}개",
+                        supplier.get("name","업체 미지정"),labels.get(item.get("status"),item.get("status","")),
+                        item.get("supplier_order_reference",""),item.get("tracking_company",""),item.get("tracking_number","")]
+                for j,value in enumerate(values): self.fulfillment_table.setItem(i,j,QTableWidgetItem(str(value)))
+            waiting=sum(1 for item in self._fulfillment_jobs if item.get("status") in ("needs_supplier","awaiting_supplier"))
+            self.fulfillment_status.setText(f"제작 작업 {len(self._fulfillment_jobs)}건 · 업체 발주 대기 {waiting}건 · 주문 결제 후 업체별 작업이 자동 생성됩니다.")
+        self.run_async(self.admin_users.list_fulfillment_jobs,done)
+
+    def selected_fulfillment_job(self):
+        row=self.fulfillment_table.currentRow()
+        return self._fulfillment_jobs[row] if 0<=row<len(self._fulfillment_jobs) else None
+
+    def update_selected_fulfillment(self):
+        job=self.selected_fulfillment_job()
+        if not job: QMessageBox.information(self,"작업 선택","상태를 변경할 제작 작업을 선택해 주세요."); return
+        transitions={"needs_supplier":["awaiting_supplier","cancelled"],"awaiting_supplier":["submitted","issue","cancelled"],
+                     "submitted":["accepted","issue","cancelled"],"accepted":["producing","issue","cancelled"],
+                     "producing":["ready_to_ship","issue"],"ready_to_ship":["shipped","issue"],"shipped":["delivered","issue"],
+                     "issue":["awaiting_supplier","submitted","accepted","producing","ready_to_ship","shipped","cancelled"]}
+        choices=transitions.get(job.get("status"),[])
+        if not choices: QMessageBox.information(self,"상태 변경","현재 상태에서 변경 가능한 작업이 없습니다."); return
+        labels={"awaiting_supplier":"업체 발주 대기","submitted":"업체 발주 완료 (직접 발주 후 기록)","accepted":"업체 접수","producing":"제작 중","ready_to_ship":"출고 준비","shipped":"업체 출고","delivered":"배송 완료","issue":"문제 발생","cancelled":"취소"}
+        selected,ok=QInputDialog.getItem(self,"제작·직배송 상태","변경할 상태",choices,0,False)
+        if not ok: return
+        reference,ok=QInputDialog.getText(self,"업체 주문 정보","업체 주문번호 (없으면 비워두기)",text=str(job.get("supplier_order_reference","")))
+        if not ok: return
+        carrier=str(job.get("tracking_company","")); tracking=str(job.get("tracking_number",""))
+        if selected=="shipped":
+            carrier,ok=QInputDialog.getText(self,"업체 출고 정보","택배사",text=carrier or "CJ대한통운")
+            if not ok: return
+            tracking,ok=QInputDialog.getText(self,"업체 출고 정보","운송장 번호",text=tracking)
+            if not ok: return
+            normalized="".join(ch for ch in tracking if ch.isalnum())
+            if not carrier.strip() or not 6<=len(normalized)<=40:
+                QMessageBox.warning(self,"배송 정보 확인","택배사와 6~40자리 운송장 번호를 확인해 주세요."); return
+        note,ok=QInputDialog.getText(self,"작업 메모","업체 전달 / 상태 변경 메모")
+        if not ok: return
+        self.run_async(lambda:self.admin_users.update_fulfillment_job(job["id"],selected,reference,carrier,tracking,note),
+                       lambda result,error: self.load_fulfillment_jobs() if not error else QMessageBox.warning(self,"작업 변경 실패",str(error)))
+
+    def export_selected_fulfillment(self):
+        job=self.selected_fulfillment_job()
+        if not job: QMessageBox.information(self,"작업 선택","업체 발주서를 만들 작업을 선택해 주세요."); return
+        order=job.get("moamoa_orders") or {}
+        supplier=job.get("moamoa_suppliers") or {}
+        if not order:
+            QMessageBox.warning(self,"발주서 생성","주문 배송 정보를 확인할 수 없어 발주서를 만들 수 없습니다."); return
+        if QMessageBox.question(self,"외부 업체 발주서","선택한 주문의 고객 이름·연락처·배송 주소가 포함된 CSV를 저장합니다.\\n해당 제작업체에만 안전하게 전달해 주세요. 계속할까요?")!=QMessageBox.Yes: return
+        path,_=QFileDialog.getSaveFileName(self,"제작업체 발주서 저장",f"MOAMOA_supplier_order_{order.get('order_number','')}.csv","CSV 파일 (*.csv)")
+        if not path: return
+        address=" ".join(str(order.get(key) or "").strip() for key in ("shipping_postcode","shipping_address","shipping_address_detail")).strip()
+        rows=[
+            ["항목","내용"],["제작업체",supplier.get("name","")],["주문번호",order.get("order_number","")],
+            ["상품명",job.get("product_name","")],["업체 상품 코드",job.get("supplier_sku","")],
+            ["수량",job.get("quantity",1)],["수령인",order.get("customer_name","")],
+            ["연락처",order.get("customer_phone","")],["배송 주소",address],["요청 메모",""],
+        ]
+        try:
+            with open(path,"w",encoding="utf-8-sig",newline="") as file: csv.writer(file).writerows(rows)
+            QMessageBox.information(self,"발주서 저장 완료","제작업체 전달용 CSV를 저장했습니다. 실제 발주 전 고객 주소와 수량을 확인해 주세요.")
+        except Exception as exc: QMessageBox.warning(self,"발주서 저장 실패",str(exc))
+
     def load_sales_summary(self):
         if not self.require_ops_login(self.sales_summary_status): return
         from_date=self.sales_from_date.text().strip(); to_date=self.sales_to_date.text().strip()
@@ -404,7 +533,7 @@ class Manager(QMainWindow):
         for i,row in enumerate(visible):
             try: stock=int(row.get("stock_quantity",0) or 0)
             except (TypeError,ValueError): stock=0
-            stock_label=("품절" if stock<=0 else ("재고 부족" if stock<=5 else "정상")) if row.get("is_active") else "판매 중지"
+            stock_label=("주문제작" if row.get("fulfillment_mode","made_to_order")=="made_to_order" else ("품절" if stock<=0 else ("재고 부족" if stock<=5 else "정상"))) if row.get("is_active") else "판매 중지"
             vals=[row.get("sku",""),row.get("name",""),str(row.get("price_krw",0)),str(stock),
                   "판매 중" if row.get("is_active") else "중지",stock_label,row.get("id","")]
             for j,value in enumerate(vals): self.product_table.setItem(i,j,QTableWidgetItem(str(value)))
@@ -431,14 +560,32 @@ class Manager(QMainWindow):
         if not ok: return
         price,ok=QInputDialog.getInt(self,"상품 정보","판매가 (원)",int(product.get("price_krw",0)),0,2000000000)
         if not ok: return
-        stock,ok=QInputDialog.getInt(self,"상품 정보","재고 수량",int(product.get("stock_quantity",0)),0,10000000)
+        mode_items=["주문 후 제작 · 외부업체 직배송","직접 재고 보유 (선택)"]
+        current_mode=0 if product.get("fulfillment_mode","made_to_order")=="made_to_order" else 1
+        mode,ok=QInputDialog.getItem(self,"상품 판매 방식","재고를 직접 보유하지 않는 주문제작 방식을 권장합니다.",mode_items,current_mode,False)
+        if not ok: return
+        fulfillment_mode="made_to_order" if mode_items.index(mode)==0 else "stocked"
+        stock=0
+        if fulfillment_mode=="stocked":
+            stock,ok=QInputDialog.getInt(self,"상품 정보","보유 재고 수량",int(product.get("stock_quantity",0)),0,10000000)
+            if not ok: return
+        supplier_choices=["업체 미지정"]+[str(s.get("name","업체")) for s in getattr(self,"_suppliers",[]) if s.get("is_active",True)]
+        supplier,ok=QInputDialog.getItem(self,"제작업체 연결","이 상품을 제작할 외부 업체",supplier_choices,0,False)
+        if not ok: return
+        supplier_id=None
+        if supplier!="업체 미지정":
+            supplier_id=next((s.get("id") for s in self._suppliers if s.get("name")==supplier and s.get("is_active",True)),None)
+        supplier_sku,ok=QInputDialog.getText(self,"업체 상품 정보","제작업체 상품 코드 (선택)",text=str(product.get("supplier_sku","")))
+        if not ok: return
+        supplier_cost,ok=QInputDialog.getInt(self,"업체 상품 정보","업체 제작 원가 (개당 원)",int(product.get("supplier_cost_krw",0)),0,2000000000)
         if not ok: return
         description,ok=QInputDialog.getMultiLineText(self,"상품 정보","상품 설명",str(product.get("description","")))
         if not ok: return
         image_url,ok=QInputDialog.getText(self,"상품 정보","이미지 URL (선택)",text=str(product.get("image_url","")))
         if not ok: return
         payload={"sku":sku,"name":name,"price_krw":price,"stock_quantity":stock,"description":description,
-                 "image_url":image_url.strip(),"is_active":bool(product.get("is_active",True))}
+                 "fulfillment_mode":fulfillment_mode,"supplier_id":supplier_id,"supplier_sku":supplier_sku.strip(),
+                 "supplier_cost_krw":supplier_cost,"image_url":image_url.strip(),"is_active":bool(product.get("is_active",True))}
         if product.get("id"): payload["id"]=product["id"]
         def save_payload():
             def saved(result,error):
