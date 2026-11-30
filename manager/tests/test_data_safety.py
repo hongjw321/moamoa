@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import services
-from services import AdminUsersService, SettingsStore, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows
+from services import AdminUsersService, SettingsStore, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts
 
 
 class DummyStore:
@@ -18,6 +18,25 @@ def record(user_id):
     return {"user_id": user_id, "payload": {"items": []}}
 
 
+
+
+class InventoryAlertTests(unittest.TestCase):
+    def test_flags_active_zero_and_low_stock_products(self):
+        alerts=build_inventory_alerts([
+            {"id":"1","name":"품절","stock_quantity":0,"is_active":True},
+            {"id":"2","name":"부족","stock_quantity":5,"is_active":True},
+            {"id":"3","name":"정상","stock_quantity":6,"is_active":True},
+            {"id":"4","name":"판매중지","stock_quantity":0,"is_active":False},
+        ])
+        self.assertEqual([row["name"] for row in alerts],["품절","부족"])
+        self.assertEqual([row["level"] for row in alerts],["품절","재고 부족"])
+
+    def test_ignores_malformed_stock_and_clamps_threshold(self):
+        alerts=build_inventory_alerts([
+            {"name":"잘못된 재고","stock_quantity":"bad","is_active":True},
+            {"name":"재고 있음","stock_quantity":1,"is_active":True},
+        ],-10)
+        self.assertEqual(alerts,[])
 
 
 class OrderExportSafetyTests(unittest.TestCase):
