@@ -90,7 +90,7 @@ create or replace function public.handle_moamoa_coupon_redemption()
 returns trigger language plpgsql set search_path=pg_catalog,public as $$
 declare v_coupon_id uuid;
 begin
-  if old.status is distinct from new.status and new.status='paid' then
+  if old.status is distinct from new.status and new.status='paid' and new.payment_status='paid' then
     update public.moamoa_coupon_redemptions set status='redeemed',redeemed_at=now(),updated_at=now()
       where order_id=new.id and status='reserved' returning coupon_id into v_coupon_id;
     if v_coupon_id is not null then
