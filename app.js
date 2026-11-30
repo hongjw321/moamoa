@@ -86,9 +86,11 @@ let products=[
 {id:'sticker',name:'모아모아 스티커 팩',price:6900,img:'assets/goods-sticker.svg',desc:'다이어리와 소지품을 꾸미는 스티커',tag:'SMALL GIFT'}
 ];
 const money=n=>'₩ '+Number(n).toLocaleString('ko-KR');
+let shopSearchTerm='',shopSortMode='latest',shopStockMode='all',shopHasLiveCatalogue=false;
 document.addEventListener('moamoa:products-ready',event=>{
  const rows=event.detail&&Array.isArray(event.detail.products)?event.detail.products:[];
  if(!rows.length)return;
+ shopHasLiveCatalogue=true;
  products=rows.map(row=>({
   id:String(row.id),name:String(row.name||'MOAMOA 상품'),price:Number(row.price_krw)||0,
   img:row.image_url||'assets/moamoa-app-icon.svg',desc:String(row.description||'모아모아 공식 굿즈'),
@@ -97,17 +99,56 @@ document.addEventListener('moamoa:products-ready',event=>{
  data.cart=data.cart.filter(item=>products.some(product=>product.id===item.id));
  renderShop();
 });
+function visibleShopProducts(){
+ const term=shopSearchTerm.trim().toLocaleLowerCase('ko-KR');
+ let rows=products.filter(p=>{
+  const matches=!term||[p.name,p.desc,p.tag].some(value=>String(value||'').toLocaleLowerCase('ko-KR').includes(term));
+  const available=!Number.isFinite(p.stock)||p.stock>0;
+  return matches&&(shopStockMode==='all'||(shopStockMode==='available'&&available)||(shopStockMode==='soldout'&&!available));
+ });
+ if(shopSortMode==='price-low')rows.sort((a,b)=>a.price-b.price);
+ else if(shopSortMode==='price-high')rows.sort((a,b)=>b.price-a.price);
+ else if(shopSortMode==='name')rows.sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+ return rows;
+}
 function renderShop(){
- $('productList').innerHTML=products.map(p=>`<article class="goods-card"><img src="${escapeHTML(p.img)}" alt="${escapeHTML(p.name)}"><div class="goods-info"><span class="goods-tag">${escapeHTML(p.tag)}</span><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.desc)}</p><b>${money(p.price)}</b><button class="btn pink" data-add="${escapeHTML(p.id)}" ${p.stock===0?"disabled":""}>${p.stock===0?"품절":"장바구니 담기"}</button></div></article>`).join('');
+ const shown=visibleShopProducts();
+ $('productList').innerHTML=shown.length?shown.map(p=>{
+  const hasStock=Number.isFinite(p.stock),soldOut=hasStock&&p.stock<=0;
+  const stockLabel=soldOut?'품절':hasStock?(p.stock<=5?'잔여 '+p.stock+'개':'재고 있음'):'구매 가능';
+  return `<article class="goods-card"><img src="${escapeHTML(p.img)}" alt="${escapeHTML(p.name)}" loading="lazy"><div class="goods-info"><span class="goods-tag">${escapeHTML(p.tag)}</span><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.desc)}</p><b>${money(p.price)}</b><small class="goods-stock ${soldOut?'is-soldout':''}">${stockLabel}</small><button class="btn pink" data-add="${escapeHTML(p.id)}" ${soldOut?"disabled":""}>${soldOut?"품절":"장바구니 담기"}</button></div></article>`;
+ }).join(''):'<p class="empty-state shop-empty">조건에 맞는 상품이 없어요. 검색어나 필터를 바꿔보세요.</p>';
  const entries=data.cart.map(x=>({...x,product:products.find(p=>p.id===x.id)})).filter(x=>x.product);
  const count=entries.reduce((n,x)=>n+x.qty,0),total=entries.reduce((n,x)=>n+x.qty*x.product.price,0);
  if($('cartCount'))$('cartCount').textContent=count;
- if($('cartItems'))$('cartItems').innerHTML=entries.length?entries.map(x=>`<div class="cart-line"><div><b>${escapeHTML(x.product.name)}</b><small>${money(x.product.price)} × ${x.qty}</small></div><div class="qty-control"><button data-qty="${x.id}" data-delta="-1" aria-label="수량 줄이기">−</button><span>${x.qty}</span><button data-qty="${x.id}" data-delta="1" aria-label="수량 늘리기">+</button></div></div>`).join(''):'<p class="empty-cart">아직 담긴 상품이 없어요.</p>';
+ if($('cartItems'))$('cartItems').innerHTML=entries.length?entries.map(x=>`<div class="cart-line"><div><b>${escapeHTML(x.product.name)}</b><small>${money(x.product.price)} × ${x.qty}</small></div><div class="qty-control"><button data-qty="${escapeHTML(x.id)}" data-delta="-1" aria-label="수량 줄이기">−</button><span>${x.qty}</span><button data-qty="${escapeHTML(x.id)}" data-delta="1" aria-label="수량 늘리기" ${Number.isFinite(x.product.stock)&&x.qty>=x.product.stock?'disabled':''}>+</button></div></div>`).join(''):'<p class="empty-cart">아직 담긴 상품이 없어요.</p>';
  if($('cartTotal'))$('cartTotal').textContent=money(total);
  if($('cartCheckout'))$('cartCheckout').disabled=true;
+ if($('shopResultCount'))$('shopResultCount').textContent='상품 '+shown.length+'개';
+ if($('shopModeNote'))$('shopModeNote').textContent=shopHasLiveCatalogue?'실시간 상품 정보와 재고를 불러왔어요.':'현재는 샘플 상품을 표시하고 있어요.';
 }
-if($('productList'))$('productList').addEventListener('click',e=>{const add=e.target.closest('[data-add]');if(add){const id=add.dataset.add,entry=data.cart.find(x=>x.id===id);const product=products.find(p=>p.id===id);if(product&&Number.isFinite(product.stock)&&product.stock>=0&&entry&&entry.qty>=product.stock){add.textContent='재고 부족';return;}if(entry)entry.qty++;else data.cart.push({id,qty:1});persist();add.textContent='담았어요!';setTimeout(()=>{if(add.isConnected)add.textContent='장바구니 담기'},900)}});
-if($('cartItems'))$('cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-qty]');if(!b)return;const item=data.cart.find(x=>x.id===b.dataset.qty);if(!item)return;const product=products.find(p=>p.id===item.id);const next=item.qty+Number(b.dataset.delta);if(next>item.qty&&product&&Number.isFinite(product.stock)&&next>product.stock)return;item.qty=next;if(item.qty<=0)data.cart=data.cart.filter(x=>x.id!==item.id);persist()});
+if($('shopSearch'))$('shopSearch').addEventListener('input',e=>{shopSearchTerm=e.target.value;renderShop()});
+if($('shopSort'))$('shopSort').addEventListener('change',e=>{shopSortMode=e.target.value;renderShop()});
+if($('shopStock'))$('shopStock').addEventListener('change',e=>{shopStockMode=e.target.value;renderShop()});
+if($('productList'))$('productList').addEventListener('click',e=>{
+ const add=e.target.closest('[data-add]');if(!add)return;
+ const id=add.dataset.add,entry=data.cart.find(x=>x.id===id),product=products.find(p=>p.id===id);
+ if(!product)return;
+ if(Number.isFinite(product.stock)&&(!product.stock||entry&&entry.qty>=product.stock)){add.textContent=product.stock?'재고 부족':'품절';return;}
+ if(entry)entry.qty++;else data.cart.push({id,qty:1});
+ persist();renderShop();
+ const updated=$('productList').querySelector('[data-add="'+CSS.escape(id)+'"]');
+ if(updated){updated.textContent='담았어요!';setTimeout(()=>{if(updated.isConnected)updated.textContent='장바구니 담기'},900)}
+});
+if($('cartItems'))$('cartItems').addEventListener('click',e=>{
+ const b=e.target.closest('[data-qty]');if(!b)return;
+ const item=data.cart.find(x=>x.id===b.dataset.qty);if(!item)return;
+ const product=products.find(p=>p.id===item.id),next=item.qty+Number(b.dataset.delta);
+ if(next<1){data.cart=data.cart.filter(x=>x.id!==item.id);persist();return;}
+ if(next>item.qty&&product&&Number.isFinite(product.stock)&&next>product.stock)return;
+ item.qty=next;persist();
+});
+renderShop();
 
 function localDateKey(date=new Date()){
  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
