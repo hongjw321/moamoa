@@ -344,6 +344,9 @@ class Manager(QMainWindow):
         self.sales_orders_table=QTableWidget(0,7); self.sales_orders_table.setHorizontalHeaderLabels(["주문번호","주문일","주문자","실제 배송비","결제 수수료","기타 비용","비용 등록 상태"])
         self.sales_orders_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch); self.sales_orders_table.setSelectionBehavior(QTableWidget.SelectRows); self.sales_orders_table.setEditTriggers(QTableWidget.NoEditTriggers); st.addWidget(self.sales_orders_table)
         st.addWidget(self.button("선택 주문 비용 등록·수정",self.edit_selected_order_expenses,True))
+        st.addWidget(QLabel("월별 정산 요약"))
+        self.sales_monthly_table=QTableWidget(0,10); self.sales_monthly_table.setHorizontalHeaderLabels(["월","주문","매출","제작원가 등록분","배송비","결제 수수료","기타 비용","잠정 잔여액","비용 미등록","원가 미확인"])
+        self.sales_monthly_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents); self.sales_monthly_table.setEditTriggers(QTableWidget.NoEditTriggers); st.addWidget(self.sales_monthly_table)
         charts=QHBoxLayout()
         self.sales_daily_chart=MiniBarChart("일자별 매출 추이")
         self.sales_product_chart=MiniBarChart("상품별 판매 수량 TOP 12")
@@ -626,6 +629,15 @@ class Manager(QMainWindow):
                     cell=QTableWidgetItem(str(value))
                     if col==0: cell.setData(Qt.UserRole,order)
                     self.sales_orders_table.setItem(row,col,cell)
+            monthly_rows=result.get("monthly",[])
+            self.sales_monthly_table.setRowCount(len(monthly_rows))
+            for row,month in enumerate(monthly_rows):
+                values=[month.get("month",""),f"{int(month.get('order_count',0)):,}건",f"{int(month.get('sales',0)):,}원",
+                        f"{int(month.get('supplier_cost_known',0)):,}원",f"{int(month.get('shipping_cost',0)):,}원",
+                        f"{int(month.get('payment_fees',0)):,}원",f"{int(month.get('other_costs',0)):,}원",
+                        f"{int(month.get('provisional_remaining',0)):,}원",f"{int(month.get('orders_without_expenses',0)):,}건",
+                        f"{int(month.get('missing_supplier_cost_jobs',0))+int(month.get('orders_without_fulfillment',0)):,}건"]
+                for col,value in enumerate(values): self.sales_monthly_table.setItem(row,col,QTableWidgetItem(str(value)))
             products=result.get("products",[]); self.sales_product_table.setRowCount(len(products))
             self.sales_daily_chart.set_data([(str(item.get("date",""))[-5:],item.get("sales",0)) for item in result.get("daily",[])])
             self.sales_product_chart.set_data([(str(item.get("name","상품"))[:8],item.get("quantity",0)) for item in products[:12]])
