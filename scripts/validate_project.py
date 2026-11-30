@@ -197,6 +197,10 @@ if "def sales_page(self):" not in manager_source or "def load_products(self):" n
     fail("Manager product and order administration screens must be available.")
 if '"is_active":bool(product.get("is_active",True))' not in manager_source:
     fail("Editing an archived product must preserve its inactive status.")
+if "def export_orders_page_csv(self):" not in manager_source or "현재 페이지 CSV 내보내기" not in manager_source:
+    fail("Manager must provide a permission-gated current-page order CSV export.")
+if "build_order_export_rows" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
+    fail("Order CSV export must use the tested formula-safe row builder.")
 if "def activate_product(self):" not in manager_source or "def next_order_page(self):" not in manager_source or "list_orders_page(requested_page,200,status)" not in manager_source:
     fail("Manager must provide explicit product reactivation and paginated order browsing.")
 commerce_sql_path = ROOT / "supabase-moamoa-commerce.sql"
