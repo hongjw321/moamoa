@@ -302,8 +302,8 @@ class Manager(QMainWindow):
         self.sales_tabs.addTab(orders,"주문·배송")
         suppliers=QWidget(); spl=QVBoxLayout(suppliers)
         self.suppliers_status=QLabel("외부 제작업체를 등록하고 상품에 연결하세요."); spl.addWidget(self.suppliers_status)
-        self.suppliers_table=QTableWidget(0,7)
-        self.suppliers_table.setHorizontalHeaderLabels(["업체명","담당자","이메일","연락처","주문 방식","제작 기간","배송 기간"])
+        self.suppliers_table=QTableWidget(0,8)
+        self.suppliers_table.setHorizontalHeaderLabels(["업체명","담당자","이메일","연락처","주문 방식","제작 기간","배송 기간","정산 조건"])
         self.suppliers_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.suppliers_table.setSelectionBehavior(QTableWidget.SelectRows)
         self.suppliers_table.setEditTriggers(QTableWidget.NoEditTriggers)
@@ -317,15 +317,15 @@ class Manager(QMainWindow):
         settlement=QWidget(); sl=QVBoxLayout(settlement)
         self.supplier_settlement_status=QLabel("제작업체별 지급 예정·실제 지급·미지급 내역을 조회하세요."); self.supplier_settlement_status.setWordWrap(True); sl.addWidget(self.supplier_settlement_status)
         sl.addWidget(QLabel("업체별 정산 현황"))
-        self.supplier_settlement_table=QTableWidget(0,7)
-        self.supplier_settlement_table.setHorizontalHeaderLabels(["제작업체","작업 수","주문 수","지급 예정","지급 완료","미지급 잔액","원가 미등록"])
+        self.supplier_settlement_table=QTableWidget(0,9)
+        self.supplier_settlement_table.setHorizontalHeaderLabels(["제작업체","작업 수","주문 수","지급 예정","지급 완료","미지급 잔액","원가 미등록","연체 작업","연체 잔액"])
         self.supplier_settlement_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.supplier_settlement_table.setSelectionBehavior(QTableWidget.SelectRows); self.supplier_settlement_table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.supplier_settlement_table.itemSelectionChanged.connect(self.filter_supplier_settlement_jobs)
         sl.addWidget(self.supplier_settlement_table)
         sl.addWidget(QLabel("선택 업체 제작 작업별 정산"))
-        self.supplier_settlement_jobs_table=QTableWidget(0,9)
-        self.supplier_settlement_jobs_table.setHorizontalHeaderLabels(["주문번호","상품","수량","상태","개당 원가","지급 예정","지급 완료","미지급","발주일"])
+        self.supplier_settlement_jobs_table=QTableWidget(0,11)
+        self.supplier_settlement_jobs_table.setHorizontalHeaderLabels(["주문번호","상품","수량","상태","개당 원가","지급 예정","지급 완료","미지급","발주일","지급 기한","연체 일수"])
         self.supplier_settlement_jobs_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.supplier_settlement_jobs_table.setSelectionBehavior(QTableWidget.SelectRows); self.supplier_settlement_jobs_table.setEditTriggers(QTableWidget.NoEditTriggers)
         sl.addWidget(self.supplier_settlement_jobs_table)
@@ -403,7 +403,7 @@ class Manager(QMainWindow):
             for i,item in enumerate(self._suppliers):
                 values=[item.get("name",""),item.get("contact_name",""),item.get("email",""),item.get("phone",""),
                         item.get("order_method","manual"),f"{int(item.get('production_lead_days',0))}일",
-                        f"{int(item.get('shipping_lead_days',0))}일"]
+                        f"{int(item.get('shipping_lead_days',0))}일",f"{int(item.get('settlement_terms_days',0))}일" if int(item.get("settlement_terms_days",0))>0 else "미설정"]
                 for j,value in enumerate(values): self.suppliers_table.setItem(i,j,QTableWidgetItem(str(value)))
             self.suppliers_status.setText(f"등록 제작업체 {len(self._suppliers)}개 · 상품 편집에서 업체를 연결할 수 있습니다.")
             self.render_products()
@@ -434,11 +434,13 @@ class Manager(QMainWindow):
         if not ok: return
         shipping,ok=QInputDialog.getInt(self,"제작업체 정보","평균 배송 기간 (일)",int(supplier.get("shipping_lead_days",3)),0,90)
         if not ok: return
+        settlement_terms,ok=QInputDialog.getInt(self,"제작업체 정산 조건","업체 발주 접수일 기준 지급 기한 (일) · 0은 미설정",int(supplier.get("settlement_terms_days",0)),0,365)
+        if not ok: return
         notes,ok=QInputDialog.getMultiLineText(self,"제작업체 정보","메모 / API 연결 관련 참고",str(supplier.get("notes","")))
         if not ok: return
         payload={"name":name.strip(),"contact_name":contact.strip(),"email":email.strip(),"phone":phone.strip(),
                  "website":website.strip(),"order_method":methods[labels.index(method_label)],
-                 "production_lead_days":production,"shipping_lead_days":shipping,"notes":notes,
+                 "production_lead_days":production,"shipping_lead_days":shipping,"settlement_terms_days":settlement_terms,"notes":notes,
                  "is_active":bool(supplier.get("is_active",True))}
         if supplier.get("id"): payload["id"]=supplier["id"]
         self.run_async(lambda:self.admin_users.save_supplier(payload),
@@ -462,7 +464,7 @@ class Manager(QMainWindow):
             for row,item in enumerate(suppliers):
                 values=[item.get("supplier_name",""),f"{int(item.get('job_count',0)):,}건",f"{int(item.get('order_count',0)):,}건",
                     f"{int(item.get('payable_krw',0)):,}원",f"{int(item.get('paid_krw',0)):,}원",
-                    f"{int(item.get('unpaid_krw',0)):,}원",f"{int(item.get('missing_cost_jobs',0)):,}건"]
+                    f"{int(item.get('unpaid_krw',0)):,}원",f"{int(item.get('missing_cost_jobs',0)):,}건",f"{int(item.get('overdue_jobs',0)):,}건",f"{int(item.get('overdue_krw',0)):,}원"]
                 for col,value in enumerate(values):
                     cell=QTableWidgetItem(str(value))
                     if col==0: cell.setData(Qt.UserRole,item)
@@ -470,12 +472,13 @@ class Manager(QMainWindow):
             payable=sum(int(x.get("payable_krw",0) or 0) for x in suppliers)
             paid=sum(int(x.get("paid_krw",0) or 0) for x in suppliers)
             unpaid=sum(int(x.get("unpaid_krw",0) or 0) for x in suppliers)
+            overdue=sum(int(x.get("overdue_krw",0) or 0) for x in suppliers)
             warnings=[]
             if self._supplier_settlement_data.get("jobs_limited"): warnings.append("제작 작업 최근 1,000건 제한")
             if self._supplier_settlement_data.get("payments_limited"): warnings.append("지급 이력 최근 2,000건 제한")
             suffix=(" · "+" / ".join(warnings)) if warnings else ""
             self.supplier_settlement_status.setText(
-                f"업체 {len(suppliers)}개 · 지급 예정 {payable:,}원 · 실제 지급 기록 {paid:,}원 · 미지급 잔액 {unpaid:,}원\n"
+                f"업체 {len(suppliers)}개 · 지급 예정 {payable:,}원 · 실제 지급 기록 {paid:,}원 · 미지급 잔액 {unpaid:,}원 · 연체 잔액 {overdue:,}원\n"
                 "※ 실제 송금 후 기록하는 장부이며 자동 송금하지 않습니다. 원가 미등록 작업은 지급 예정액에서 제외됩니다."+suffix)
             if suppliers: self.supplier_settlement_table.selectRow(0)
             else: self.filter_supplier_settlement_jobs()
@@ -493,7 +496,7 @@ class Manager(QMainWindow):
             values=[item.get("order_number",""),item.get("product_name",""),f"{int(item.get('quantity',0)):,}개",
                 item.get("status",""),f"{int(item.get('supplier_unit_cost_krw',0)):,}원" if item.get("cost_registered") else "미등록",
                 f"{int(item.get('payable_krw',0)):,}원" if item.get("cost_registered") else "확인 필요",
-                f"{int(item.get('paid_krw',0)):,}원",f"{int(item.get('unpaid_krw',0)):,}원",str(item.get("submitted_at") or item.get("created_at") or "")[:10]]
+                f"{int(item.get('paid_krw',0)):,}원",f"{int(item.get('unpaid_krw',0)):,}원",str(item.get("submitted_at") or item.get("created_at") or "")[:10],str(item.get("due_date") or "미설정"),f"{int(item.get('days_overdue',0)):,}일" if item.get("days_overdue") else "-"]
             for col,value in enumerate(values):
                 cell=QTableWidgetItem(str(value))
                 if col==0: cell.setData(Qt.UserRole,item)
