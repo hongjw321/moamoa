@@ -140,7 +140,7 @@ Deno.serve(async (req) => {
       list_orders: "orders_read", list_order_history: "orders_read", update_order: "orders_manage",
       sales_summary: "orders_read", list_member_orders: "orders_read", list_product_history: "products_manage",
       member_purchase_summary: "members_read",
-      list_coupons: "coupons_manage", save_coupon: "coupons_manage", set_coupon_active: "coupons_manage",
+      list_coupons: "coupons_manage", save_coupon: "coupons_manage", set_coupon_active: "coupons_manage", list_coupon_redemptions: "coupons_manage",
       list_promotions: "promotions_manage", save_promotion: "promotions_manage", set_promotion_active: "promotions_manage",
       list_gacha_draws: "data_read", list_attendance: "data_read",
     };
@@ -267,7 +267,7 @@ Deno.serve(async (req) => {
         return reply({ error: "시작일은 종료일보다 늦을 수 없습니다." }, 400);
       }
       let query = admin.from("moamoa_orders")
-        .select("id,order_number,user_id,customer_name,customer_email,customer_phone,shipping_postcode,shipping_address,shipping_address_detail,items,total_amount_krw,status,payment_provider,payment_status,tracking_company,tracking_number,customer_note,admin_note,created_at,updated_at", { count: "exact" });
+        .select("id,order_number,user_id,customer_name,customer_email,customer_phone,shipping_postcode,shipping_address,shipping_address_detail,items,subtotal_amount_krw,discount_amount_krw,coupon_id,coupon_code,total_amount_krw,status,payment_provider,payment_status,tracking_company,tracking_number,customer_note,admin_note,created_at,updated_at", { count: "exact" });
       if (status) query = query.eq("status", status);
       if (search) {
         const pattern = `%${search}%`;
@@ -372,6 +372,16 @@ Deno.serve(async (req) => {
       if(error)throw error; if(!data)return reply({error:"쿠폰을 찾을 수 없습니다."},404);
       await audit(data.is_active?"쿠폰 활성화":"쿠폰 중지",null,{coupon_id:id,code:data.code}); return reply({saved:true,coupon:data});
     }
+    if (action === "list_coupon_redemptions") {
+      const couponId = String(body.coupon_id || "").trim();
+      if (!/^[0-9a-f-]{36}$/i.test(couponId)) return reply({ error: "쿠폰 ID가 올바르지 않습니다." }, 400);
+      const { data, error } = await admin.from("moamoa_coupon_redemptions")
+        .select("id,coupon_id,user_id,order_id,coupon_code,discount_amount_krw,status,reserved_until,redeemed_at,created_at,moamoa_orders(order_number,customer_name,total_amount_krw,status,created_at)")
+        .eq("coupon_id", couponId).order("created_at", { ascending: false }).limit(500);
+      if (error) throw error;
+      return reply({ redemptions: data || [] });
+    }
+
     if (action === "list_promotions") {
       const {data,error}=await admin.from("moamoa_promotions").select("id,title,subtitle,description,image_url,cta_label,cta_url,starts_at,ends_at,is_active,sort_order,created_at,updated_at").order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(500);
       if(error)throw error; return reply({promotions:data||[]});
