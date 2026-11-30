@@ -79,6 +79,7 @@ if($('searchCharacter'))$('searchCharacter').addEventListener('input',renderColl
 if($('rarityFilter'))$('rarityFilter').addEventListener('change',renderCollection);
 
 
+let reservedOrderForPayment=null,tossWidgets=null,tossPaymentReady=false;
 let products=[
 {id:'case',name:'모아모아 폰케이스',price:24900,img:'assets/goods-case.svg',desc:'매일 함께하는 포근한 캐릭터 케이스',tag:'BEST'},
 {id:'keyring',name:'캐릭터 아크릴 키링',price:12900,img:'assets/goods-keyring.svg',desc:'가방과 파우치에 달아주는 작은 친구',tag:'POPULAR'},
@@ -207,9 +208,13 @@ if($("checkoutForm"))$("checkoutForm").addEventListener("submit",async event=>{
   const result=await cloud.createStoreOrder({idempotency_key:crypto.randomUUID(),customer,items});
   if(!result?.success||!result.order?.order_number)throw new Error("주문 결과를 확인할 수 없습니다.");
   data.cart=[];persist();renderShop();
+  reservedOrderForPayment={order_number:result.order.order_number,amount:Number(result.order.total_amount_krw),customer};
+  tossWidgets=null;tossPaymentReady=false;
   const expiry=new Date(result.order.reservation_expires_at);
   $("orderSuccessNumber").textContent=result.order.order_number;
   $("orderSuccessExpiry").textContent=expiry.toLocaleString("ko-KR")+"까지";
+  $("orderSuccessAmount").textContent="결제 예정 금액: "+money(reservedOrderForPayment.amount);
+  $("startTossPayment").hidden=false;$("tossPaymentArea").hidden=true;
   $("orderSuccess").hidden=false;$("checkoutFormFields").hidden=true;
   $("orderSubmit").hidden=true;
  }catch(error){
@@ -218,8 +223,49 @@ if($("checkoutForm"))$("checkoutForm").addEventListener("submit",async event=>{
   button.disabled=false;button.textContent="15분 재고 예약 주문하기";
  }
 });
+if($("startTossPayment"))$("startTossPayment").addEventListener("click",async()=>{
+ const button=$("startTossPayment"),cloud=window.MOAMOA_CLOUD;
+ if(!reservedOrderForPayment||!cloud?.user||!cloud?.ready)return;
+ button.disabled=true;button.textContent="테스트 결제 화면을 준비하고 있어요...";
+ try{
+  if(typeof window.TossPayments!=="function")throw new Error("토스페이먼츠 결제 SDK를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.");
+  const config=await cloud.getTossPaymentConfig();
+  if(!config.configured||config.mode!=="test"||!String(config.client_key||"").startsWith("test_"))
+   throw new Error(config.error||"테스트용 결제 키 설정이 필요합니다.");
+  const tossPayments=window.TossPayments(config.client_key);
+  tossWidgets=tossPayments.widgets({customerKey:cloud.user.id});
+  await tossWidgets.setAmount({currency:"KRW",value:reservedOrderForPayment.amount});
+  await tossWidgets.renderPaymentMethods({selector:"#toss-payment-method"});
+  await tossWidgets.renderAgreement({selector:"#toss-payment-agreement"});
+  tossPaymentReady=true;
+  $("tossPaymentArea").hidden=false;button.hidden=true;
+ }catch(error){
+  const feedback=$("orderFeedback");if(feedback)feedback.textContent=error?.message||"결제 준비에 실패했습니다.";
+  button.disabled=false;button.textContent="테스트 결제 다시 준비하기";
+ }
+});
+if($("requestTossPayment"))$("requestTossPayment").addEventListener("click",async()=>{
+ const cloud=window.MOAMOA_CLOUD;
+ if(!tossPaymentReady||!tossWidgets||!reservedOrderForPayment||!cloud?.user)return;
+ const button=$("requestTossPayment");button.disabled=true;button.textContent="결제창을 여는 중...";
+ try{
+  await tossWidgets.requestPayment({
+   orderId:reservedOrderForPayment.order_number,
+   orderName:"MOAMOA 상품 주문",
+   successUrl:new URL("payment-success.html",location.href).href,
+   failUrl:new URL("payment-fail.html",location.href).href,
+   customerEmail:reservedOrderForPayment.customer.email,
+   customerName:reservedOrderForPayment.customer.name,
+   customerMobilePhone:reservedOrderForPayment.customer.phone.replace(/[^0-9]/g,"")
+  });
+ }catch(error){
+  const feedback=$("orderFeedback");if(feedback)feedback.textContent=error?.message||"결제 요청을 시작하지 못했습니다.";
+  button.disabled=false;button.textContent="테스트 결제 다시 시도하기";
+ }
+});
 if($("checkoutDialog"))$("checkoutDialog").addEventListener("close",()=>{
  if($("orderSuccess"))$("orderSuccess").hidden=true;
+ reservedOrderForPayment=null;tossWidgets=null;tossPaymentReady=false;
  if($("checkoutFormFields"))$("checkoutFormFields").hidden=false;
  if($("orderSubmit"))$("orderSubmit").hidden=false;
  if($("orderFeedback"))$("orderFeedback").textContent="";
