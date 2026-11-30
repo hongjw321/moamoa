@@ -6,13 +6,13 @@ import hmac
 import os
 from datetime import datetime, timezone, timedelta
 from PySide6.QtCore import Qt, QThread, Signal, QUrl, QTimer
-from PySide6.QtGui import QDesktopServices, QFont
+from PySide6.QtGui import QDesktopServices, QFont, QPixmap
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts
 
-APP_VERSION = "1.37.8"
+APP_VERSION = "1.37.9"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -308,6 +308,27 @@ class Manager(QMainWindow):
                                 QMessageBox.Yes|QMessageBox.No,QMessageBox.Yes)==QMessageBox.Yes:
             file_path,_=QFileDialog.getOpenFileName(self,"상품 이미지 선택","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
             if file_path:
+                try:
+                    if os.path.getsize(file_path)>3*1024*1024:
+                        raise RuntimeError("상품 이미지는 3MB 이하만 업로드할 수 있습니다.")
+                    pixmap=QPixmap(file_path)
+                    if pixmap.isNull():
+                        raise RuntimeError("이미지 파일을 읽을 수 없습니다. JPG, PNG 또는 WebP 파일을 선택해 주세요.")
+                except Exception as exc:
+                    QMessageBox.warning(self,"이미지 확인",str(exc)); return
+                preview=QDialog(self); preview.setWindowTitle("상품 이미지 미리보기"); preview.setMinimumWidth(420)
+                preview_layout=QVBoxLayout(preview)
+                preview_image=QLabel(); preview_image.setAlignment(Qt.AlignCenter)
+                preview_image.setPixmap(pixmap.scaled(560,420,Qt.KeepAspectRatio,Qt.SmoothTransformation))
+                preview_layout.addWidget(preview_image)
+                preview_layout.addWidget(QLabel(f"{os.path.basename(file_path)} · {pixmap.width()} × {pixmap.height()} px"))
+                preview_actions=QHBoxLayout()
+                upload_button=QPushButton("이 이미지 업로드")
+                cancel_button=QPushButton("취소")
+                upload_button.clicked.connect(preview.accept); cancel_button.clicked.connect(preview.reject)
+                preview_actions.addStretch(); preview_actions.addWidget(cancel_button); preview_actions.addWidget(upload_button)
+                preview_layout.addLayout(preview_actions)
+                if preview.exec()!=QDialog.Accepted: return
                 def uploaded(result,error):
                     if error: QMessageBox.warning(self,"이미지 업로드 실패",str(error)); return
                     payload["image_url"]=result
@@ -451,6 +472,26 @@ class Manager(QMainWindow):
         dialog.setText(chr(10).join(lines))
         dialog.setStandardButtons(QMessageBox.Ok)
         dialog.exec()
+        def history_loaded(logs,error):
+            if error:
+                QMessageBox.warning(self,"주문 이력 조회 실패",str(error)); return
+            history_lines=[]
+            for entry in (logs or []):
+                details=entry.get("details") if isinstance(entry.get("details"),dict) else {}
+                before=str(details.get("from") or "-")
+                after=str(details.get("to") or "-")
+                history_lines.append(
+                    f"{entry.get('created_at','-')}  ·  {entry.get('action','기록')}\n"
+                    f"관리자: {entry.get('email') or details.get('actor_email') or '-'}  ·  상태: {before} → {after}"
+                )
+            history_dialog=QMessageBox(self)
+            history_dialog.setWindowTitle("주문 처리 이력")
+            history_dialog.setIcon(QMessageBox.Information)
+            history_dialog.setTextFormat(Qt.PlainText)
+            history_dialog.setText("\n\n".join(history_lines) if history_lines else "이 주문에 기록된 관리자 변경 이력이 없습니다.")
+            history_dialog.setStandardButtons(QMessageBox.Ok)
+            history_dialog.exec()
+        self.run_async(lambda:self.admin_users.list_order_history(order["id"]),history_loaded)
 
     def update_selected_order(self):
         row=self.order_table.currentRow()
