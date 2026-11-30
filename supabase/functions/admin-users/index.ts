@@ -88,6 +88,7 @@ Deno.serve(async (req) => {
     const allowedCapabilities = new Set([
       "members_read", "members_edit", "members_ban", "members_delete",
       "data_read", "data_restore", "announcements_manage", "activity_logs_read", "error_logs_read", "security_logs_read", "products_manage", "orders_read", "orders_manage",
+      "coupons_manage", "promotions_manage",
     ]);
     const adminCapabilities: string[] = isSuperAdmin
       ? [...allowedCapabilities, "admins_manage"]
@@ -139,6 +140,8 @@ Deno.serve(async (req) => {
       list_orders: "orders_read", list_order_history: "orders_read", update_order: "orders_manage",
       sales_summary: "orders_read", list_member_orders: "orders_read", list_product_history: "products_manage",
       member_purchase_summary: "members_read",
+      list_coupons: "coupons_manage", save_coupon: "coupons_manage", set_coupon_active: "coupons_manage",
+      list_promotions: "promotions_manage", save_promotion: "promotions_manage", set_promotion_active: "promotions_manage",
       list_gacha_draws: "data_read", list_attendance: "data_read",
     };
     const requiredCapability = actionCapability[action];
@@ -336,6 +339,67 @@ Deno.serve(async (req) => {
         next_tier:next?next[0]:null,next_threshold:next?next[1]:null,
         remaining:next?Math.max(0,next[1]-totalSpend):0,truncated,
         tier_thresholds:{silver:50000,gold:150000,vip:300000}});
+    }
+
+    if (action === "list_coupons") {
+      const {data,error}=await admin.from("moamoa_coupons").select("id,code,description,discount_type,discount_value,min_order_amount,max_discount_amount,usage_limit,usage_count,starts_at,ends_at,is_active,created_at,updated_at").order("created_at",{ascending:false}).limit(500);
+      if(error)throw error; return reply({coupons:data||[]});
+    }
+    if (action === "save_coupon") {
+      const id=String(body.id||"").trim(), code=String(body.code||"").trim().toUpperCase();
+      const description=String(body.description||"").trim(), type=String(body.discount_type||"");
+      const value=Number(body.discount_value), minimum=Number(body.min_order_amount||0);
+      const maximum=body.max_discount_amount===null||body.max_discount_amount===""?null:Number(body.max_discount_amount);
+      const limit=body.usage_limit===null||body.usage_limit===""?null:Number(body.usage_limit);
+      const starts=String(body.starts_at||"").trim()||new Date().toISOString(), ends=String(body.ends_at||"").trim()||null;
+      const validDate=(v:string)=>!Number.isNaN(Date.parse(v));
+      if(!/^[A-Z0-9][A-Z0-9_-]{2,39}$/.test(code)||description.length>500||!["percent","fixed"].includes(type)||
+        !Number.isSafeInteger(value)||value<1||(type==="percent"&&value>100)||!Number.isSafeInteger(minimum)||minimum<0||
+        (maximum!==null&&(!Number.isSafeInteger(maximum)||maximum<0))||(limit!==null&&(!Number.isSafeInteger(limit)||limit<1))||
+        !validDate(starts)||(ends!==null&&(!validDate(ends)||Date.parse(ends)<=Date.parse(starts))))
+        return reply({error:"쿠폰 코드, 할인 값, 금액, 사용 한도 또는 운영 기간을 확인해 주세요."},400);
+      const values={code,description,discount_type:type,discount_value:value,min_order_amount:minimum,
+        max_discount_amount:maximum,usage_limit:limit,starts_at:new Date(starts).toISOString(),
+        ends_at:ends?new Date(ends).toISOString():null,is_active:body.is_active===true,updated_at:new Date().toISOString()};
+      const result=id?await admin.from("moamoa_coupons").update(values).eq("id",id).select("id,code").maybeSingle()
+        :await admin.from("moamoa_coupons").insert(values).select("id,code").single();
+      if(result.error)throw result.error; if(!result.data)return reply({error:"쿠폰을 찾을 수 없습니다."},404);
+      await audit(id?"쿠폰 수정":"쿠폰 등록",null,{coupon_id:result.data.id,code}); return reply({saved:true,coupon:result.data});
+    }
+    if (action === "set_coupon_active") {
+      const id=String(body.id||"").trim(); if(!id)return reply({error:"쿠폰 ID가 필요합니다."},400);
+      const {data,error}=await admin.from("moamoa_coupons").update({is_active:body.is_active===true,updated_at:new Date().toISOString()}).eq("id",id).select("id,code,is_active").maybeSingle();
+      if(error)throw error; if(!data)return reply({error:"쿠폰을 찾을 수 없습니다."},404);
+      await audit(data.is_active?"쿠폰 활성화":"쿠폰 중지",null,{coupon_id:id,code:data.code}); return reply({saved:true,coupon:data});
+    }
+    if (action === "list_promotions") {
+      const {data,error}=await admin.from("moamoa_promotions").select("id,title,subtitle,description,image_url,cta_label,cta_url,starts_at,ends_at,is_active,sort_order,created_at,updated_at").order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(500);
+      if(error)throw error; return reply({promotions:data||[]});
+    }
+    if (action === "save_promotion") {
+      const id=String(body.id||"").trim(), title=String(body.title||"").trim();
+      const subtitle=String(body.subtitle||"").trim(), description=String(body.description||"").trim();
+      const image=String(body.image_url||"").trim(), ctaLabel=String(body.cta_label||"").trim(), ctaUrl=String(body.cta_url||"").trim();
+      const starts=String(body.starts_at||"").trim()||new Date().toISOString(), ends=String(body.ends_at||"").trim()||null;
+      const sort=Number(body.sort_order||0), validDate=(v:string)=>!Number.isNaN(Date.parse(v));
+      if(!title||title.length>120||subtitle.length>160||description.length>3000||ctaLabel.length>60||
+        (image&&!/^https:\/\//i.test(image))||(ctaUrl&&!/^https:\/\//i.test(ctaUrl))||
+        !validDate(starts)||(ends!==null&&(!validDate(ends)||Date.parse(ends)<=Date.parse(starts)))||
+        !Number.isSafeInteger(sort)||sort<0||sort>100000)
+        return reply({error:"프로모션 제목, 설명, 링크 또는 운영 기간을 확인해 주세요."},400);
+      const values={title,subtitle,description,image_url:image,cta_label:ctaLabel,cta_url:ctaUrl,
+        starts_at:new Date(starts).toISOString(),ends_at:ends?new Date(ends).toISOString():null,
+        is_active:body.is_active===true,sort_order:sort,updated_at:new Date().toISOString()};
+      const result=id?await admin.from("moamoa_promotions").update(values).eq("id",id).select("id,title").maybeSingle()
+        :await admin.from("moamoa_promotions").insert(values).select("id,title").single();
+      if(result.error)throw result.error; if(!result.data)return reply({error:"프로모션을 찾을 수 없습니다."},404);
+      await audit(id?"프로모션 수정":"프로모션 등록",null,{promotion_id:result.data.id,title}); return reply({saved:true,promotion:result.data});
+    }
+    if (action === "set_promotion_active") {
+      const id=String(body.id||"").trim(); if(!id)return reply({error:"프로모션 ID가 필요합니다."},400);
+      const {data,error}=await admin.from("moamoa_promotions").update({is_active:body.is_active===true,updated_at:new Date().toISOString()}).eq("id",id).select("id,title,is_active").maybeSingle();
+      if(error)throw error; if(!data)return reply({error:"프로모션을 찾을 수 없습니다."},404);
+      await audit(data.is_active?"프로모션 활성화":"프로모션 중지",null,{promotion_id:id,title:data.title}); return reply({saved:true,promotion:data});
     }
 
     if (action === "list_product_history") {

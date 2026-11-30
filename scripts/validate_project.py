@@ -182,7 +182,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.41.0"' not in manager_source:
+if 'APP_VERSION = "1.42.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "ensure_public_supabase_key(saved_key)" not in manager_source or 'self.store.save(self.cfg)' not in manager_source:
     fail("Manager must clear previously saved server-only Supabase keys at startup.")
@@ -224,6 +224,10 @@ if "def show_member_tier(self):" not in manager_source or "def calculate_member_
     fail("Manager must provide member purchase tier summaries.")
 if 'action === "member_purchase_summary"' not in commerce_fn:
     fail("Admin API must provide member purchase tier summaries.")
+if "def marketing_page(self):" not in manager_source or "def save_coupon(self):" not in manager_source or "def save_promotion(self):" not in manager_source:
+    fail("Manager must provide coupon and promotion administration.")
+for action in ("list_coupons","save_coupon","set_coupon_active","list_promotions","save_promotion","set_promotion_active"):
+    if f'action === "{action}"' not in commerce_fn: fail(f"Marketing API action missing: {action}")
 if 'sales_summary: "orders_read"' not in commerce_fn or 'list_member_orders: "orders_read"' not in commerce_fn or 'list_product_history: "products_manage"' not in commerce_fn:
     fail("Admin API must protect sales, member order, and product history actions with capabilities.")
 if "self.order_search_input" not in manager_source or "clear_order_filters" not in manager_source:

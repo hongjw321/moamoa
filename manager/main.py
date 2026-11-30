@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, calculate_member_tier
 
-APP_VERSION = "1.41.0"
+APP_VERSION = "1.42.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -97,7 +97,7 @@ class Manager(QMainWindow):
         sl.addSpacing(22)
         self.stack=QStackedWidget()
         self.pages=[]
-        for label, page in [("대시보드",self.dashboard_page()),("회원 관리",self.members_page()),("데이터 관리",self.data_page()),("운영 관리",self.operations_page()),("관리자 계정",self.admin_accounts_page()),("GitHub 배포",self.github_page()),("환경 설정",self.settings_page()),("판매 관리",self.sales_page())]:
+        for label, page in [("대시보드",self.dashboard_page()),("회원 관리",self.members_page()),("데이터 관리",self.data_page()),("운영 관리",self.operations_page()),("관리자 계정",self.admin_accounts_page()),("GitHub 배포",self.github_page()),("환경 설정",self.settings_page()),("판매 관리",self.sales_page()),("마케팅 관리",self.marketing_page())]:
             b=QPushButton(label); b.setObjectName("nav"); b.setCheckable(True)
             b.clicked.connect(lambda checked=False, i=len(self.pages): self.go(i))
             sl.addWidget(b); self.pages.append((b,page)); self.stack.addWidget(page)
@@ -124,7 +124,7 @@ class Manager(QMainWindow):
     def button(self, text, fn, primary=False):
         b=QPushButton(text); b.setObjectName("primary" if primary else "action"); b.clicked.connect(fn); return b
     def go(self, i):
-        self.stack.setCurrentIndex(i); self.header.setText(["대시보드","회원 관리","데이터 관리","운영 관리","관리자 계정","GitHub 배포","환경 설정","판매 관리"][i])
+        self.stack.setCurrentIndex(i); self.header.setText(["대시보드","회원 관리","데이터 관리","운영 관리","관리자 계정","GitHub 배포","환경 설정","판매 관리","마케팅 관리"][i])
         for n,(b,_) in enumerate(self.pages): b.setChecked(n==i)
     def apply_admin_permissions(self, info=None):
         """Apply server-returned capabilities to navigation and page controls.
@@ -139,7 +139,7 @@ class Manager(QMainWindow):
             caps.update({"members_read", "members_edit", "members_ban", "members_delete",
                          "data_read", "data_restore", "announcements_manage",
                          "activity_logs_read", "error_logs_read", "security_logs_read", "admins_manage",
-                         "products_manage", "orders_read", "orders_manage"})
+                         "products_manage", "orders_read", "orders_manage", "coupons_manage", "promotions_manage"})
         self.admin_capabilities = caps
         if hasattr(self,"member_activity_button"):
             self.member_activity_button.setVisible("activity_logs_read" in caps)
@@ -155,6 +155,7 @@ class Manager(QMainWindow):
                 })) or bool(info),
                 4: "admins_manage" in caps,
                 7: bool(caps.intersection({"products_manage", "orders_read", "orders_manage"})),
+                8: bool(caps.intersection({"coupons_manage", "promotions_manage"})),
             }
             for page_index, visible in visibility.items():
                 if page_index < len(self.pages):
@@ -166,6 +167,11 @@ class Manager(QMainWindow):
             else:
                 widget, capability = entry, "members_read"
             widget.setVisible(capability in caps)
+        if hasattr(self,"marketing_tabs"):
+            self.marketing_tabs.setTabVisible(0,"coupons_manage" in caps)
+            self.marketing_tabs.setTabVisible(1,"promotions_manage" in caps)
+            if "coupons_manage" in caps and "promotions_manage" not in caps: self.marketing_tabs.setCurrentIndex(0)
+            elif "promotions_manage" in caps and "coupons_manage" not in caps: self.marketing_tabs.setCurrentIndex(1)
         if hasattr(self, "sales_tabs"):
             self.sales_tabs.setTabVisible(0, "products_manage" in caps)
             self.sales_tabs.setTabVisible(1, bool(caps.intersection({"orders_read", "orders_manage"})))
@@ -184,9 +190,9 @@ class Manager(QMainWindow):
             restore_button = getattr(self, "data_restore_button", None)
             if restore_button:
                 restore_button.setVisible("data_restore" in caps)
-        if hasattr(self, "stack") and len(getattr(self, "pages", [])) == 8:
+        if hasattr(self, "stack") and len(getattr(self, "pages", [])) == 9:
             current = self.stack.currentIndex()
-            if current in (2, 3, 4) and not self.pages[current][0].isVisible():
+            if current in (2, 3, 4, 8) and not self.pages[current][0].isVisible():
                 self.go(1)
         label = "최고 관리자" if role == "super_admin" else "일반 관리자"
         if hasattr(self, "admin_role_status"):
@@ -2525,6 +2531,174 @@ class Manager(QMainWindow):
         self.apply_admin_permissions(getattr(self, "admin_info", {}))
         self._announcements=[]
         return w
+    def marketing_page(self):
+        w=QWidget(); root=QVBoxLayout(w)
+        root.addWidget(self.title_block("마케팅 관리","쿠폰과 프로모션을 등록·수정하고 활성 상태를 관리합니다. 쿠폰 결제 적용 및 고객 페이지 공개 노출은 다음 연동 단계에서 연결됩니다."))
+        self.marketing_status=QLabel("관리자 로그인 후 쿠폰과 프로모션을 관리할 수 있습니다.")
+        self.marketing_status.setObjectName("muted"); self.marketing_status.setWordWrap(True); root.addWidget(self.marketing_status)
+        self.marketing_tabs=QTabWidget(); root.addWidget(self.marketing_tabs,1)
+        coupon=QWidget(); cv=QVBoxLayout(coupon); tools=QHBoxLayout()
+        tools.addWidget(self.button("쿠폰 등록",self.create_coupon,True)); tools.addWidget(self.button("선택 쿠폰 수정",self.edit_coupon))
+        tools.addWidget(self.button("선택 쿠폰 활성 / 중지",self.toggle_coupon)); tools.addWidget(self.button("새로고침",self.load_coupons))
+        cv.addLayout(tools); self.coupon_table=QTableWidget(0,7)
+        self.coupon_table.setHorizontalHeaderLabels(["쿠폰 코드","할인","최소 주문","사용량","시작","종료","상태"])
+        self.coupon_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.coupon_table.setSelectionBehavior(QTableWidget.SelectRows); self.coupon_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.coupon_table.setAlternatingRowColors(True); cv.addWidget(self.coupon_table,1); self.marketing_tabs.addTab(coupon,"쿠폰 관리")
+        promo=QWidget(); pv=QVBoxLayout(promo); pt=QHBoxLayout()
+        pt.addWidget(self.button("프로모션 등록",self.create_promotion,True)); pt.addWidget(self.button("선택 프로모션 수정",self.edit_promotion))
+        pt.addWidget(self.button("선택 프로모션 활성 / 중지",self.toggle_promotion)); pt.addWidget(self.button("새로고침",self.load_promotions))
+        pv.addLayout(pt); self.promotion_table=QTableWidget(0,5)
+        self.promotion_table.setHorizontalHeaderLabels(["제목","운영 시작","운영 종료","정렬 순서","상태"])
+        self.promotion_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.promotion_table.setSelectionBehavior(QTableWidget.SelectRows); self.promotion_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.promotion_table.setAlternatingRowColors(True); pv.addWidget(self.promotion_table,1); self.marketing_tabs.addTab(promo,"프로모션 관리")
+        return w
+
+    def selected_marketing_row(self,table,rows):
+        row=table.currentRow()
+        if row<0:
+            QMessageBox.information(self,"항목 선택","먼저 목록에서 항목을 선택해 주세요."); return None
+        item=table.item(row,0); item_id=item.data(Qt.UserRole) if item else None
+        return next((x for x in rows if x.get("id")==item_id),None)
+
+    def load_coupons(self):
+        if not self.require_ops_login(self.marketing_status): return
+        if "coupons_manage" not in getattr(self,"admin_capabilities",set()):
+            self.marketing_status.setText("쿠폰 관리 권한이 없습니다."); return
+        def done(rows,error):
+            if error: self.marketing_status.setText("쿠폰 조회 실패: "+error); return
+            self._coupons=rows or []; self.coupon_table.setRowCount(len(self._coupons))
+            for i,row in enumerate(self._coupons):
+                discount=str(row.get("discount_value",0))+("%" if row.get("discount_type")=="percent" else "원")
+                usage=f'{row.get("usage_count",0)} / {row.get("usage_limit") if row.get("usage_limit") is not None else "무제한"}'
+                values=[row.get("code",""),discount,f'{int(row.get("min_order_amount",0) or 0):,}원',usage,
+                    str(row.get("starts_at",""))[:16],str(row.get("ends_at") or "제한 없음")[:16],"활성" if row.get("is_active") else "중지"]
+                for j,value in enumerate(values):
+                    cell=QTableWidgetItem(str(value))
+                    if j==0: cell.setData(Qt.UserRole,row.get("id"))
+                    self.coupon_table.setItem(i,j,cell)
+            self.marketing_status.setText(f"쿠폰 {len(self._coupons)}개 조회 완료 · 결제창 할인 적용은 아직 연결되지 않았습니다.")
+        self.run_async(self.admin_users.list_coupons,done)
+
+    def coupon_form(self,coupon=None):
+        coupon=coupon or {}
+        code,ok=QInputDialog.getText(self,"쿠폰 코드","영문 대문자·숫자·하이픈·밑줄",text=str(coupon.get("code","")))
+        if not ok:return
+        description,ok=QInputDialog.getText(self,"쿠폰 설명","설명",text=str(coupon.get("description","")))
+        if not ok:return
+        types=["정률 할인 (%)","정액 할인 (원)"]
+        default=0 if coupon.get("discount_type","percent")=="percent" else 1
+        kind,ok=QInputDialog.getItem(self,"할인 방식","할인 유형",types,default,False)
+        if not ok:return
+        value,ok=QInputDialog.getInt(self,"할인 값","할인율 또는 할인 금액",int(coupon.get("discount_value",10)),1,100000000)
+        if not ok:return
+        minimum,ok=QInputDialog.getInt(self,"최소 주문 금액","최소 주문 금액 (원)",int(coupon.get("min_order_amount",0)),0,1000000000)
+        if not ok:return
+        max_default="" if coupon.get("max_discount_amount") is None else str(coupon.get("max_discount_amount"))
+        maximum,ok=QInputDialog.getText(self,"최대 할인 금액","비워두면 제한 없음 (원)",text=max_default)
+        if not ok:return
+        limit_default="" if coupon.get("usage_limit") is None else str(coupon.get("usage_limit"))
+        limit,ok=QInputDialog.getText(self,"사용 한도","비워두면 무제한",text=limit_default)
+        if not ok:return
+        starts,ok=QInputDialog.getText(self,"시작 일시","ISO 8601 · 비우면 지금",text=str(coupon.get("starts_at","")))
+        if not ok:return
+        ends,ok=QInputDialog.getText(self,"종료 일시","ISO 8601 · 비우면 기간 제한 없음",text=str(coupon.get("ends_at") or ""))
+        if not ok:return
+        active=QMessageBox.question(self,"쿠폰 상태","쿠폰을 활성 상태로 저장할까요?",QMessageBox.Yes|QMessageBox.No,QMessageBox.Yes)==QMessageBox.Yes
+        try:
+            payload={"id":coupon.get("id",""),"code":code.strip().upper(),"description":description.strip(),
+                "discount_type":"percent" if kind==types[0] else "fixed","discount_value":value,
+                "min_order_amount":minimum,"max_discount_amount":int(maximum) if maximum.strip() else None,
+                "usage_limit":int(limit) if limit.strip() else None,"starts_at":starts.strip(),"ends_at":ends.strip(),"is_active":active}
+            if not payload["code"]: raise ValueError("쿠폰 코드를 입력해 주세요.")
+            if payload["discount_type"]=="percent" and value>100: raise ValueError("정률 할인은 100% 이하여야 합니다.")
+            if payload["max_discount_amount"] is not None and payload["max_discount_amount"]<0: raise ValueError("최대 할인 금액을 확인해 주세요.")
+            if payload["usage_limit"] is not None and payload["usage_limit"]<1: raise ValueError("사용 한도는 1 이상이어야 합니다.")
+        except ValueError as exc:
+            QMessageBox.warning(self,"쿠폰 입력 확인",str(exc)); return
+        def done(result,error):
+            if error: QMessageBox.warning(self,"쿠폰 저장 실패",error); self.marketing_status.setText(error); return
+            self.load_coupons()
+        self.run_async(lambda:self.admin_users.save_coupon(payload),done)
+
+    def create_coupon(self): self.coupon_form()
+    def edit_coupon(self):
+        coupon=self.selected_marketing_row(self.coupon_table,getattr(self,"_coupons",[]))
+        if coupon:self.coupon_form(coupon)
+    def toggle_coupon(self):
+        coupon=self.selected_marketing_row(self.coupon_table,getattr(self,"_coupons",[]))
+        if not coupon:return
+        active=not bool(coupon.get("is_active"))
+        if QMessageBox.question(self,"쿠폰 상태 변경",f'{coupon.get("code")} 쿠폰을 {"활성화" if active else "중지"}할까요?')!=QMessageBox.Yes:return
+        def done(result,error):
+            if error:QMessageBox.warning(self,"쿠폰 상태 변경 실패",error)
+            else:self.load_coupons()
+        self.run_async(lambda:self.admin_users.set_coupon_active(coupon["id"],active),done)
+
+    def load_promotions(self):
+        if not self.require_ops_login(self.marketing_status): return
+        if "promotions_manage" not in getattr(self,"admin_capabilities",set()):
+            self.marketing_status.setText("프로모션 관리 권한이 없습니다."); return
+        def done(rows,error):
+            if error:self.marketing_status.setText("프로모션 조회 실패: "+error);return
+            self._promotions=rows or []; self.promotion_table.setRowCount(len(self._promotions))
+            for i,row in enumerate(self._promotions):
+                values=[row.get("title",""),str(row.get("starts_at",""))[:16],str(row.get("ends_at") or "제한 없음")[:16],
+                    str(row.get("sort_order",0)),"활성" if row.get("is_active") else "중지"]
+                for j,value in enumerate(values):
+                    cell=QTableWidgetItem(str(value))
+                    if j==0:cell.setData(Qt.UserRole,row.get("id"))
+                    self.promotion_table.setItem(i,j,cell)
+            self.marketing_status.setText(f"프로모션 {len(self._promotions)}개 조회 완료 · 고객 홈페이지 공개 연동은 다음 단계")
+        self.run_async(self.admin_users.list_promotions,done)
+
+    def promotion_form(self,promo=None):
+        promo=promo or {}
+        title,ok=QInputDialog.getText(self,"프로모션 제목","제목",text=str(promo.get("title","")))
+        if not ok:return
+        subtitle,ok=QInputDialog.getText(self,"프로모션 부제목","부제목",text=str(promo.get("subtitle","")))
+        if not ok:return
+        description,ok=QInputDialog.getMultiLineText(self,"프로모션 설명","설명",text=str(promo.get("description","")))
+        if not ok:return
+        image,ok=QInputDialog.getText(self,"프로모션 이미지","HTTPS 이미지 URL (선택)",text=str(promo.get("image_url","")))
+        if not ok:return
+        label,ok=QInputDialog.getText(self,"버튼 문구","CTA 문구",text=str(promo.get("cta_label","")))
+        if not ok:return
+        url,ok=QInputDialog.getText(self,"버튼 링크","HTTPS URL (선택)",text=str(promo.get("cta_url","")))
+        if not ok:return
+        starts,ok=QInputDialog.getText(self,"시작 일시","ISO 8601 · 비우면 지금",text=str(promo.get("starts_at","")))
+        if not ok:return
+        ends,ok=QInputDialog.getText(self,"종료 일시","ISO 8601 · 비우면 기간 제한 없음",text=str(promo.get("ends_at") or ""))
+        if not ok:return
+        sort,ok=QInputDialog.getInt(self,"정렬 순서","숫자가 작을수록 먼저 노출",int(promo.get("sort_order",0)),0,100000)
+        if not ok:return
+        active=QMessageBox.question(self,"프로모션 상태","프로모션을 활성 상태로 저장할까요?",QMessageBox.Yes|QMessageBox.No,QMessageBox.No)==QMessageBox.Yes
+        payload={"id":promo.get("id",""),"title":title.strip(),"subtitle":subtitle.strip(),"description":description.strip(),
+            "image_url":image.strip(),"cta_label":label.strip(),"cta_url":url.strip(),"starts_at":starts.strip(),
+            "ends_at":ends.strip(),"sort_order":sort,"is_active":active}
+        if not payload["title"]:QMessageBox.warning(self,"입력 확인","제목을 입력해 주세요.");return
+        if payload["image_url"] and not payload["image_url"].startswith("https://"):QMessageBox.warning(self,"입력 확인","이미지 URL은 HTTPS여야 합니다.");return
+        if payload["cta_url"] and not payload["cta_url"].startswith("https://"):QMessageBox.warning(self,"입력 확인","버튼 URL은 HTTPS여야 합니다.");return
+        def done(result,error):
+            if error:QMessageBox.warning(self,"프로모션 저장 실패",error);self.marketing_status.setText(error);return
+            self.load_promotions()
+        self.run_async(lambda:self.admin_users.save_promotion(payload),done)
+
+    def create_promotion(self):self.promotion_form()
+    def edit_promotion(self):
+        promo=self.selected_marketing_row(self.promotion_table,getattr(self,"_promotions",[]))
+        if promo:self.promotion_form(promo)
+    def toggle_promotion(self):
+        promo=self.selected_marketing_row(self.promotion_table,getattr(self,"_promotions",[]))
+        if not promo:return
+        active=not bool(promo.get("is_active"))
+        if QMessageBox.question(self,"프로모션 상태 변경",f'{promo.get("title")} 프로모션을 {"활성화" if active else "중지"}할까요?')!=QMessageBox.Yes:return
+        def done(result,error):
+            if error:QMessageBox.warning(self,"프로모션 상태 변경 실패",error)
+            else:self.load_promotions()
+        self.run_async(lambda:self.admin_users.set_promotion_active(promo["id"],active),done)
+
     def require_ops_login(self,label):
         if not self.store.admin_session().get("access_token"):
             label.setText("먼저 회원 관리 페이지에서 관리자 로그인을 해주세요.")
@@ -2984,7 +3158,8 @@ class Manager(QMainWindow):
             QMessageBox.warning(self,"변경 불가","최고 관리자 권한은 여기서 변경할 수 없습니다."); return
         available={"members_read":"회원 목록 조회","members_edit":"회원 정보 수정","members_ban":"회원 차단 및 해제",
             "members_delete":"회원 계정 삭제","data_read":"회원 데이터 조회 및 백업","data_restore":"회원 데이터 복구",
-            "announcements_manage":"공지사항 관리","activity_logs_read":"회원 활동 로그 조회","error_logs_read":"오류 로그 조회","security_logs_read":"중앙 보안 기록 조회","products_manage":"상품·재고 관리","orders_read":"주문 조회","orders_manage":"주문 상태·배송 관리"}
+            "announcements_manage":"공지사항 관리","activity_logs_read":"회원 활동 로그 조회","error_logs_read":"오류 로그 조회","security_logs_read":"중앙 보안 기록 조회","products_manage":"상품·재고 관리","orders_read":"주문 조회","orders_manage":"주문 상태·배송 관리",
+            "coupons_manage":"쿠폰 발급·관리","promotions_manage":"프로모션 관리"}
         current=account.get("capabilities") or ["members_read","announcements_manage","activity_logs_read"]
         current_text=", ".join(key for key in available if key in current)
         value,ok=QInputDialog.getMultiLineText(self,"일반 관리자 권한 설정",

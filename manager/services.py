@@ -690,6 +690,18 @@ class AdminUsersService:
         value=str(user_id or "").strip()
         if not value: raise RuntimeError("회원 ID가 필요합니다.")
         return self.request({"action":"member_purchase_summary","user_id":value})
+    def list_coupons(self):
+        return self.request({"action":"list_coupons"}).get("coupons",[])
+    def save_coupon(self,coupon):
+        return self.request({"action":"save_coupon",**coupon})
+    def set_coupon_active(self,coupon_id,is_active):
+        return self.request({"action":"set_coupon_active","id":str(coupon_id),"is_active":bool(is_active)})
+    def list_promotions(self):
+        return self.request({"action":"list_promotions"}).get("promotions",[])
+    def save_promotion(self,promotion):
+        return self.request({"action":"save_promotion",**promotion})
+    def set_promotion_active(self,promotion_id,is_active):
+        return self.request({"action":"set_promotion_active","id":str(promotion_id),"is_active":bool(is_active)})
     def list_order_history(self,order_id):
         value=str(order_id or "").strip()
         if not value:
