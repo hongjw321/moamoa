@@ -232,3 +232,14 @@ REVOKE ALL ON TABLE public.announcements, public.moamoa_products, public.user_da
 FROM anon, authenticated;
 GRANT SELECT ON TABLE public.announcements, public.moamoa_products TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE ON TABLE public.user_data TO authenticated;
+
+-- Future objects created by the project migration owner must not inherit
+-- broad Data API permissions. Required access is granted explicitly per migration.
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  REVOKE ALL ON TABLES FROM anon, authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  REVOKE ALL ON SEQUENCES FROM anon, authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC, anon, authenticated;
+-- The project's SQL role cannot modify Supabase's internal supabase_admin defaults.
+-- Review any future objects created by that internal role before exposing them.
