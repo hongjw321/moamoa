@@ -145,6 +145,7 @@ begin
   for v_order in
     select id,items from public.moamoa_orders
     where status = 'pending_payment'
+      and payment_status in ('unverified','pending')
       and reservation_expires_at is not null
       and reservation_expires_at <= now()
     order by reservation_expires_at
@@ -198,6 +199,9 @@ begin
   end if;
   if v_order.status <> 'pending_payment' then
     raise exception '결제 대기 상태의 주문만 취소할 수 있습니다.' using errcode='P0001';
+  end if;
+  if v_order.payment_status not in ('unverified','pending') then
+    raise exception '결제 승인 확인 중인 주문은 지금 취소할 수 없습니다.' using errcode='P0001';
   end if;
   update public.moamoa_orders
     set status='cancelled',payment_status='cancelled',updated_at=now(),
