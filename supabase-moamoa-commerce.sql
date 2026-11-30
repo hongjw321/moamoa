@@ -58,3 +58,18 @@ grant all on public.moamoa_orders to service_role;
 
 comment on table public.moamoa_products is 'MOAMOA 상품 카탈로그 및 재고. 결제 처리와 독립.';
 comment on table public.moamoa_orders is 'MOAMOA 주문 원장. service_role Edge Function만 접근.';
+
+-- Public read-only product image bucket. Uploads are performed only by the
+-- authenticated admin-users Edge Function using the server-side service role.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'moamoa-product-images',
+  'moamoa-product-images',
+  true,
+  3145728,
+  array['image/jpeg','image/png','image/webp']
+)
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
