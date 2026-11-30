@@ -263,6 +263,8 @@ if "def marketing_page(self):" not in manager_source or "def coupon_form(self," 
     fail("Manager must provide coupon and promotion administration.")
 for action in ("list_coupons","save_coupon","set_coupon_active","list_coupon_redemptions","coupon_performance_summary","list_promotions","save_promotion","set_promotion_active","repeat_purchase_summary"):
     if f'action === "{action}"' not in commerce_fn: fail(f"Marketing API action missing: {action}")
+if 'const canManageOrdersAndRead = ["list_orders","list_order_history","list_fulfillment_jobs","list_fulfillment_events","sales_summary","supplier_settlement_summary"].includes(action)' not in commerce_fn:
+    fail("Order managers must be able to read supplier settlement summaries.")
 if 'supplier_settlement_summary: "orders_read"' not in commerce_fn or 'record_supplier_payment: "orders_manage"' not in commerce_fn or 'sales_summary: "orders_read"' not in commerce_fn or 'save_order_expenses: "orders_manage"' not in commerce_fn or 'list_member_orders: "orders_read"' not in commerce_fn or 'list_product_history: "products_manage"' not in commerce_fn:
     fail("Admin API must protect sales, member order, and product history actions with capabilities.")
 if "self.order_search_input" not in manager_source or "clear_order_filters" not in manager_source:
