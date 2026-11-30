@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
     const defaultCapabilities = ["members_read", "announcements_manage", "activity_logs_read"];
     const allowedCapabilities = new Set([
       "members_read", "members_edit", "members_ban", "members_delete",
-      "data_read", "data_restore", "announcements_manage", "activity_logs_read", "error_logs_read", "security_logs_read",
+      "data_read", "data_restore", "announcements_manage", "activity_logs_read", "error_logs_read", "security_logs_read", "products_manage", "orders_read", "orders_manage",
     ]);
     const adminCapabilities: string[] = isSuperAdmin
       ? [...allowedCapabilities, "admins_manage"]
@@ -134,11 +134,110 @@ Deno.serve(async (req) => {
       delete_announcement: "announcements_manage", list_activity_logs: "activity_logs_read",
       list_error_logs: "error_logs_read", list_security_events: "security_logs_read",
       list_member_activity_logs: "activity_logs_read",
+      list_products: "products_manage", save_product: "products_manage", archive_product: "products_manage",
+      list_orders: "orders_read", update_order: "orders_manage",
       list_gacha_draws: "data_read", list_attendance: "data_read",
     };
     const requiredCapability = actionCapability[action];
     if (!isSuperAdmin && requiredCapability && !adminCapabilities.includes(requiredCapability)) {
       return reply({ error: "이 작업에 필요한 관리자 권한이 부여되지 않았습니다." }, 403);
+    }
+
+    if (action === "list_products") {
+      const { data, error } = await admin.from("moamoa_products")
+        .select("id,sku,name,description,price_krw,stock_quantity,image_url,is_active,created_at,updated_at")
+        .order("updated_at", { ascending: false }).limit(500);
+      if (error) throw error;
+      return reply({ products: data || [] });
+    }
+
+    if (action === "save_product") {
+      const id = String(body.id || "").trim();
+      const sku = String(body.sku || "").trim().toUpperCase();
+      const name = String(body.name || "").trim();
+      const description = String(body.description || "").trim();
+      const price = Number(body.price_krw);
+      const stock = Number(body.stock_quantity);
+      const imageUrl = String(body.image_url || "").trim();
+      const isActive = body.is_active !== false;
+      if (!/^[A-Z0-9][A-Z0-9_-]{1,39}$/.test(sku) || !name || name.length > 120 ||
+          description.length > 3000 || !Number.isSafeInteger(price) || price < 0 ||
+          !Number.isSafeInteger(stock) || stock < 0 || stock > 10000000 ||
+          (imageUrl && !/^https:\/\//i.test(imageUrl))) {
+        return reply({ error: "상품 코드·이름·가격·재고·이미지 URL 형식을 확인해 주세요." }, 400);
+      }
+      const values = { sku, name, description, price_krw: price, stock_quantity: stock,
+        image_url: imageUrl, is_active: isActive, updated_at: new Date().toISOString() };
+      const result = id
+        ? await admin.from("moamoa_products").update(values).eq("id", id).select("id,sku").maybeSingle()
+        : await admin.from("moamoa_products").insert(values).select("id,sku").single();
+      if (result.error) throw result.error;
+      if (!result.data) return reply({ error: "수정할 상품을 찾을 수 없습니다." }, 404);
+      await audit(id ? "상품 수정" : "상품 등록", null, { product_id: result.data.id, sku });
+      return reply({ saved: true, product: result.data });
+    }
+
+    if (action === "archive_product") {
+      const id = String(body.id || "").trim();
+      if (!id) return reply({ error: "상품 ID가 필요합니다." }, 400);
+      const { data, error } = await admin.from("moamoa_products")
+        .update({ is_active: false, updated_at: new Date().toISOString() })
+        .eq("id", id).select("id,sku").maybeSingle();
+      if (error) throw error;
+      if (!data) return reply({ error: "상품을 찾을 수 없습니다." }, 404);
+      await audit("상품 판매 중지", null, { product_id: id, sku: data.sku });
+      return reply({ archived: true, product: data });
+    }
+
+    if (action === "list_orders") {
+      const page = Math.max(1, Math.min(10000, Math.floor(Number(body.page) || 1)));
+      const perPage = Math.max(1, Math.min(200, Math.floor(Number(body.perPage) || 100)));
+      const status = String(body.status || "").trim();
+      let query = admin.from("moamoa_orders")
+        .select("id,order_number,user_id,customer_name,customer_email,customer_phone,shipping_postcode,shipping_address,shipping_address_detail,items,total_amount_krw,status,payment_provider,payment_status,tracking_company,tracking_number,customer_note,admin_note,created_at,updated_at", { count: "exact" });
+      if (status) query = query.eq("status", status);
+      const start = (page - 1) * perPage;
+      const { data, error, count } = await query.order("created_at", { ascending: false }).range(start, start + perPage - 1);
+      if (error) throw error;
+      await audit("주문 목록 조회", null, { count: (data || []).length, page });
+      return reply({ orders: data || [], page, perPage, total: count ?? 0 });
+    }
+
+    if (action === "update_order") {
+      const id = String(body.id || "").trim();
+      const nextStatus = String(body.status || "").trim();
+      const trackingCompany = String(body.tracking_company || "").trim().slice(0, 80);
+      const trackingNumber = String(body.tracking_number || "").trim().slice(0, 120);
+      const adminNote = String(body.admin_note || "").trim().slice(0, 2000);
+      const allowedNext = new Set(["preparing", "shipped", "delivered", "cancelled"]);
+      if (!id || !allowedNext.has(nextStatus)) {
+        return reply({ error: "주문 ID 또는 변경할 주문 상태가 올바르지 않습니다." }, 400);
+      }
+      const { data: current, error: currentError } = await admin.from("moamoa_orders")
+        .select("id,order_number,status,payment_status").eq("id", id).maybeSingle();
+      if (currentError) throw currentError;
+      if (!current) return reply({ error: "주문을 찾을 수 없습니다." }, 404);
+      const transitions: Record<string, string[]> = {
+        pending_payment: ["cancelled"], paid: ["preparing", "cancelled"],
+        preparing: ["shipped", "cancelled"], shipped: ["delivered"],
+        delivered: [], cancelled: [], refunded: [],
+      };
+      if (!(transitions[current.status] || []).includes(nextStatus)) {
+        return reply({ error: "허용되지 않는 주문 상태 변경입니다. 결제 확인 전에는 상품 준비를 시작할 수 없습니다." }, 409);
+      }
+      if (nextStatus === "shipped" && (!trackingCompany || !trackingNumber)) {
+        return reply({ error: "배송 처리에는 택배사와 운송장 번호가 필요합니다." }, 400);
+      }
+      const patch: Record<string, unknown> = {
+        status: nextStatus, tracking_company: trackingCompany,
+        tracking_number: trackingNumber, admin_note: adminNote,
+        updated_at: new Date().toISOString(),
+      };
+      const { error } = await admin.from("moamoa_orders").update(patch).eq("id", id);
+      if (error) throw error;
+      await audit("주문 상태 변경", null, { order_id: id, order_number: current.order_number,
+        from: current.status, to: nextStatus });
+      return reply({ updated: true, id, status: nextStatus });
     }
 
     if (action === "set_admin_capabilities") {
