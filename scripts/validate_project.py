@@ -166,6 +166,14 @@ for required in ('list_products: "products_manage"', 'save_product: "products_ma
 if "products_manage" not in manager_source or "orders_manage" not in manager_source:
     fail("Manager sales screens must be capability-gated.")
 
+shop_source = (ROOT / "app.js").read_text(encoding="utf-8")
+shop_page = (ROOT / "shop.html").read_text(encoding="utf-8")
+for required in ("visibleShopProducts", "shopSearch", "shopSort", "shopStock", "goods-stock", "재고 부족"):
+    if required not in shop_source and required not in shop_page:
+        fail(f"Shop catalogue missing search/sort/stock feature: {required}")
+if 'moamoa-shell-v12' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
+    fail("Service worker cache must be bumped for the updated shop experience.")
+
 if ERRORS:
     print("\\n".join(ERRORS))
     sys.exit(1)
