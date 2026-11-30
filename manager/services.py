@@ -326,6 +326,11 @@ class SettingsStore:
             except Exception: pass
         return {"supabase_url":"https://gugyczralmtvowfhulqe.supabase.co","supabase_anon_key":"","github_repo":"hongjw321/moamoa"}
     def save(self,cfg):
+        if not isinstance(cfg,dict):
+            raise ValueError("설정 데이터 형식이 올바르지 않습니다.")
+        stored_key=str(cfg.get("supabase_anon_key","") or "").strip()
+        if stored_key:
+            ensure_public_supabase_key(stored_key)
         self._atomic_write_json(config_path(),cfg)
     def save_github_token(self,token):
         keyring.set_password(APP_NAME,"github_token",token)
