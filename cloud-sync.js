@@ -18,6 +18,17 @@
       if(Array.isArray(data))
         document.dispatchEvent(new CustomEvent("moamoa:products-ready",{detail:{products:data}}));
     }).catch(error=>console.warn("MOAMOA public catalogue load failed:",error));
+  // Public promotions are protected by a narrow RLS policy and contain no private data.
+  client.from("moamoa_promotions")
+    .select("id,title,subtitle,description,image_url,cta_label,cta_url,starts_at,ends_at,sort_order")
+    .eq("is_active",true).lte("starts_at",new Date().toISOString())
+    .order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(12)
+    .then(({data,error})=>{
+      if(error){console.warn("MOAMOA public promotions unavailable:",error.message);return;}
+      const now=Date.now();
+      const promotions=(Array.isArray(data)?data:[]).filter(item=>!item.ends_at||Date.parse(item.ends_at)>now);
+      document.dispatchEvent(new CustomEvent("moamoa:promotions-ready",{detail:{promotions}}));
+    }).catch(error=>console.warn("MOAMOA public promotions load failed:",error));
   let saving=false,saveQueued=false,mergeInProgress=false,authGeneration=0,loadingUserId=null;
   const storageKey="moamoa_demo_v2";
   const ownerKey="moamoa_cloud_owner";
