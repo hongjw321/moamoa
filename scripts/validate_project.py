@@ -94,6 +94,14 @@ auth_html = (ROOT / "auth.html").read_text(encoding="utf-8")
 auth_js = (ROOT / "auth-page.js").read_text(encoding="utf-8")
 if 'setMode("login")' not in auth_js:
     fail("auth-page.js: login mode must initialize on first page load so legacy passwords remain usable.")
+if 'resetPasswordForEmail(email' not in auth_js or 'PASSWORD_RECOVERY' not in auth_js:
+    fail("auth-page.js: password recovery email and recovery event handling must be present.")
+if 'api.auth.updateUser({password})' not in auth_js or 'passwordConfirm' not in auth_js:
+    fail("auth-page.js: password recovery must confirm and update the new password.")
+if 'id="passwordConfirm"' not in auth_html or 'auth-page.js?v=20261130f' not in auth_html:
+    fail("auth.html: password recovery confirmation input and cache-busted script must be present.")
+if 'moamoa:password-recovery' not in cloud_sync or 'passwordRecovery=true' not in cloud_sync:
+    fail("cloud-sync.js: recovery state must survive initial session synchronization.")
 mypage_js = (ROOT / "mypage.js").read_text(encoding="utf-8")
 if "signOut({scope:'local'})" not in mypage_js:
     fail("mypage.js: account deletion must clear the local auth session after server deletion.")
