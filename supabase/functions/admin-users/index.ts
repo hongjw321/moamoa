@@ -136,7 +136,8 @@ Deno.serve(async (req) => {
       list_member_activity_logs: "activity_logs_read",
       list_products: "products_manage", save_product: "products_manage", archive_product: "products_manage",
       upload_product_image: "products_manage",
-      list_orders: "orders_read", list_order_history: "orders_read", update_order: "orders_manage",\n      sales_summary: "orders_read", list_member_orders: "orders_read", list_product_history: "products_manage",
+      list_orders: "orders_read", list_order_history: "orders_read", update_order: "orders_manage",
+      sales_summary: "orders_read", list_member_orders: "orders_read", list_product_history: "products_manage",
       list_gacha_draws: "data_read", list_attendance: "data_read",
     };
     const requiredCapability = actionCapability[action];
