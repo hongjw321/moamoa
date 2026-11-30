@@ -605,7 +605,7 @@ class Manager(QMainWindow):
             supplier=next((s.get("name","") for s in getattr(self,"_suppliers",[]) if s.get("id")==row.get("supplier_id")),"미지정")
             vals=[row.get("sku",""),row.get("name",""),f"{int(row.get('price_krw',0) or 0):,}원",mode,supplier,
                   f"{int(row.get('supplier_cost_krw',0) or 0):,}원",f"{int(row.get('price_krw',0) or 0)-int(row.get('supplier_cost_krw',0) or 0):,}원",("해당 없음" if mode.startswith("주문제작") else str(stock)),
-                  "판매 중" if row.get("is_active") else "중지",row.get("id","")
+                  "판매 중" if row.get("is_active") else "중지",row.get("id","")]
             for j,value in enumerate(vals): self.product_table.setItem(i,j,QTableWidgetItem(str(value)))
         self.products_status.setText(f"상품 {len(visible)}개 표시 · 전체 {len(products)}개")
 
