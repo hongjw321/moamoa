@@ -230,7 +230,7 @@ shop_page = (ROOT / "shop.html").read_text(encoding="utf-8")
 for required in ("visibleShopProducts", "shopSearch", "shopSort", "shopStock", "goods-stock", "재고 부족"):
     if required not in shop_source and required not in shop_page:
         fail(f"Shop catalogue missing search/sort/stock feature: {required}")
-if 'moamoa-shell-v18' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
+if 'moamoa-shell-v19' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
     fail("Service worker cache must be bumped for the order reservation experience.")
 order_sql = (ROOT / "supabase-moamoa-order-reservations.sql").read_text(encoding="utf-8")
 storefront_fn = (ROOT / "supabase" / "functions" / "storefront-orders" / "index.ts").read_text(encoding="utf-8")
@@ -285,6 +285,14 @@ for required in ("authReady", "confirmTossPayment", "paymentKey", "orderId", "am
 for required in ("cloud-sync.js", "payment-result.js", "supabase-config.js"):
     if required not in payment_success:
         fail(f"Payment success page missing required session/confirmation script: {required}")
+
+catalogue_source = (ROOT / "cloud-sync.js").read_text(encoding="utf-8")
+if 'if(Array.isArray(data))' not in catalogue_source or 'products-ready' not in catalogue_source:
+    fail("Cloud catalogue must dispatch successful empty product lists as well as non-empty lists.")
+if 'shopHasLiveCatalogue=true;' not in shop_source or 'if(!rows.length)return;' in shop_source:
+    fail("Shop must treat an empty live catalogue as authoritative instead of showing demo goods.")
+if '현재 판매 중인 상품이 없습니다.' not in shop_source:
+    fail("Shop must show a clear empty-state message when no live products are active.")
 
 if ERRORS:
     print("\\n".join(ERRORS))
