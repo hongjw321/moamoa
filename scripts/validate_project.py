@@ -182,7 +182,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.37.7"' not in manager_source:
+if 'APP_VERSION = "1.37.8"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "ensure_public_supabase_key(saved_key)" not in manager_source or 'self.store.save(self.cfg)' not in manager_source:
     fail("Manager must clear previously saved server-only Supabase keys at startup.")
@@ -197,7 +197,7 @@ if "def sales_page(self):" not in manager_source or "def load_products(self):" n
     fail("Manager product and order administration screens must be available.")
 if '"is_active":bool(product.get("is_active",True))' not in manager_source:
     fail("Editing an archived product must preserve its inactive status.")
-if "build_inventory_alerts" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8") or "inventory_alert_status" not in manager_source:
+if "build_inventory_alerts" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8") or "inventory_alert_status" not in manager_source or "inventory_filter" not in manager_source or "def render_products(self):" not in manager_source:
     fail("Manager must display tested active-product inventory alerts.")
 if "def export_orders_page_csv(self):" not in manager_source or "현재 페이지 CSV 내보내기" not in manager_source:
     fail("Manager must provide a permission-gated current-page order CSV export.")
