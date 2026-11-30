@@ -154,7 +154,7 @@ GitHub Pages와 Supabase를 사용하는 캐릭터 수집 서비스 및 Windows 
 
 ## MOAMOA Manager
 - Windows 관리자 프로그램은 `manager/`에서 관리합니다.
-- 현재 소스 버전: v1.35.0.
+- 현재 소스 버전: v1.36.0.
 - GitHub Actions에서 Windows 실행 파일을 빌드하며, 산출물은 Actions 아티팩트로 제공됩니다.
 - 프로그램 대시보드에서 GitHub Pages 배포와 품질 검사 상태를 각각 확인합니다.
 - 운영 알림과 복구 오류 안내는 기존 서버/로컬 로그를 읽어 관리자에게 확인 순서를 제공하며 자동 제재나 자동 데이터 삭제는 하지 않습니다.
