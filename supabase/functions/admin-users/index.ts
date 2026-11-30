@@ -315,15 +315,29 @@ Deno.serve(async (req) => {
       const trackingCompany = String(body.tracking_company || "").trim().slice(0, 80);
       const trackingNumber = String(body.tracking_number || "").trim().slice(0, 120);
       const note = String(body.message || "").trim().slice(0, 500);
+      const requestedSupplierId = Object.prototype.hasOwnProperty.call(body, "supplier_id") ? (String(body.supplier_id || "").trim() || null) : undefined;
       const allowed = new Set(["awaiting_supplier","submitted","accepted","producing","ready_to_ship","shipped","delivered","issue","cancelled"]);
       if (!id || !allowed.has(nextStatus)) return reply({ error: "제작 작업 ID 또는 상태가 올바르지 않습니다." }, 400);
       if (nextStatus === "shipped" && (!trackingCompany || !/^[A-Za-z0-9-]{6,40}$/.test(trackingNumber.replace(/\s/g, "")))) {
         return reply({ error: "업체 출고에는 택배사와 6~40자리 운송장 번호가 필요합니다." }, 400);
       }
       const { data: current, error: readError } = await admin.from("moamoa_fulfillment_jobs")
-        .select("id,status,product_name,order_id").eq("id", id).maybeSingle();
+        .select("id,status,product_name,order_id,supplier_id").eq("id", id).maybeSingle();
       if (readError) throw readError;
       if (!current) return reply({ error: "제작 작업을 찾을 수 없습니다." }, 404);
+      let nextSupplierId = requestedSupplierId === undefined ? current.supplier_id : requestedSupplierId;
+      if (nextSupplierId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(nextSupplierId)) {
+        return reply({ error: "제작업체 ID 형식이 올바르지 않습니다." }, 400);
+      }
+      if (requestedSupplierId && nextSupplierId) {
+        const { data: supplier, error: supplierError } = await admin.from("moamoa_suppliers")
+          .select("id").eq("id", nextSupplierId).eq("is_active", true).maybeSingle();
+        if (supplierError) throw supplierError;
+        if (!supplier) return reply({ error: "활성 상태의 제작업체를 선택해 주세요." }, 400);
+      }
+      if (nextStatus === "awaiting_supplier" && !nextSupplierId) {
+        return reply({ error: "업체 발주 대기로 변경하기 전에 제작업체를 먼저 지정해 주세요." }, 400);
+      }
       const transitions: Record<string,string[]> = {
         needs_supplier:["awaiting_supplier","cancelled"], awaiting_supplier:["submitted","issue","cancelled"],
         submitted:["accepted","issue","cancelled"], accepted:["producing","issue","cancelled"],
@@ -338,6 +352,7 @@ Deno.serve(async (req) => {
       const patch: Record<string,unknown> = { status: nextStatus, supplier_order_reference: reference,
         tracking_company: trackingCompany, tracking_number: trackingNumber, last_error: nextStatus === "issue" ? note : "",
         updated_at: now };
+      if (requestedSupplierId !== undefined) patch.supplier_id = requestedSupplierId;
       if (nextStatus === "submitted") patch.submitted_at = now;
       if (nextStatus === "shipped") patch.shipped_at = now;
       if (nextStatus === "delivered") patch.delivered_at = now;
@@ -347,7 +362,7 @@ Deno.serve(async (req) => {
       if (!changed) return reply({ error: "작업 상태가 먼저 변경됐습니다. 새로고침해 주세요." }, 409);
       const { error: eventError } = await admin.from("moamoa_fulfillment_events").insert({
         fulfillment_job_id: id, event_type: nextStatus, message: note || ("상태 변경: " + nextStatus),
-        metadata: { supplier_order_reference: reference, tracking_company: trackingCompany, tracking_number: trackingNumber }
+        metadata: { supplier_id: nextSupplierId, supplier_order_reference: reference, tracking_company: trackingCompany, tracking_number: trackingNumber }
       });
       if (eventError) throw eventError;
 
