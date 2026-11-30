@@ -138,6 +138,7 @@ Deno.serve(async (req) => {
       upload_product_image: "products_manage",
       list_orders: "orders_read", list_order_history: "orders_read", update_order: "orders_manage",
       sales_summary: "orders_read", list_member_orders: "orders_read", list_product_history: "products_manage",
+      member_purchase_summary: "members_read",
       list_gacha_draws: "data_read", list_attendance: "data_read",
     };
     const requiredCapability = actionCapability[action];
@@ -314,6 +315,29 @@ Deno.serve(async (req) => {
       const {data,error}=await admin.from("moamoa_orders").select("id,order_number,items,total_amount_krw,status,tracking_company,tracking_number,created_at,updated_at").eq("user_id",userId).order("created_at",{ascending:false}).limit(100);
       if(error)throw error;await audit("회원 구매 내역 조회",null,{user_id:userId,count:(data||[]).length});return reply({orders:data||[],limited:true});
     }
+    if (action === "member_purchase_summary") {
+      const userId=String(body.user_id||"").trim();
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId))return reply({error:"올바른 회원 ID가 필요합니다."},400);
+      const orders:any[]=[]; const pageSize=1000; let offset=0;
+      while(offset<20000){
+        const {data,error}=await admin.from("moamoa_orders").select("total_amount_krw,status,created_at")
+          .eq("user_id",userId).in("status",["paid","preparing","shipped","delivered"])
+          .order("created_at",{ascending:false}).range(offset,offset+pageSize-1);
+        if(error)throw error; const batch=data||[]; orders.push(...batch);
+        if(batch.length<pageSize)break; offset+=pageSize;
+      }
+      const truncated=orders.length>=20000;
+      const totalSpend=orders.reduce((sum,order)=>sum+Math.max(0,Number(order.total_amount_krw)||0),0);
+      const tiers=[["일반",0],["실버",50000],["골드",150000],["VIP",300000]];
+      let current=tiers[0]; for(const tier of tiers){if(totalSpend>=tier[1])current=tier;}
+      const next=tiers.find(tier=>tier[1]>totalSpend)||null;
+      await audit("회원 등급 및 구매 실적 조회",userId,{order_count:orders.length,total_spend:totalSpend,truncated});
+      return reply({user_id:userId,tier:current[0],total_spend:totalSpend,order_count:orders.length,
+        next_tier:next?next[0]:null,next_threshold:next?next[1]:null,
+        remaining:next?Math.max(0,next[1]-totalSpend):0,truncated,
+        tier_thresholds:{silver:50000,gold:150000,vip:300000}});
+    }
+
     if (action === "list_product_history") {
       const productId=String(body.product_id||"").trim();
       if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(productId))return reply({error:"올바른 상품 ID가 필요합니다."},400);

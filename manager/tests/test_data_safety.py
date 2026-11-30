@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import services
-from services import AdminUsersService, SettingsStore, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows
+from services import AdminUsersService, SettingsStore, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, calculate_member_tier
 
 
 class DummyStore:
@@ -18,6 +18,16 @@ def record(user_id):
     return {"user_id": user_id, "payload": {"items": []}}
 
 
+
+
+class MemberTierTests(unittest.TestCase):
+    def test_lifetime_spend_tiers_and_progress(self):
+        self.assertEqual(calculate_member_tier(0)["tier"],"일반")
+        self.assertEqual(calculate_member_tier(50000)["tier"],"실버")
+        self.assertEqual(calculate_member_tier(150000)["tier"],"골드")
+        self.assertEqual(calculate_member_tier(300000)["tier"],"VIP")
+        self.assertEqual(calculate_member_tier(120000)["remaining"],30000)
+        self.assertIsNone(calculate_member_tier(300000)["next_tier"])
 
 
 class InventoryAlertTests(unittest.TestCase):

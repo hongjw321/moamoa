@@ -10,9 +10,9 @@ from PySide6.QtGui import QDesktopServices, QFont, QPixmap, QPainter, QColor, QP
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
-from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows
+from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, calculate_member_tier
 
-APP_VERSION = "1.40.0"
+APP_VERSION = "1.41.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -1264,10 +1264,13 @@ class Manager(QMainWindow):
         self._permission_controls["회원 상세 보기"] = ("members_read", detail_button)
         orders_button = self.button("회원 구매 내역",self.show_member_orders)
         self._permission_controls["회원 구매 내역"] = ("orders_read", orders_button)
+        tier_button = self.button("회원 등급·구매 실적",self.show_member_tier)
+        self._permission_controls["회원 등급·구매 실적"] = ("members_read", tier_button)
         member_actions.addWidget(batch_ban)
         member_actions.addWidget(batch_unban)
         member_actions.addWidget(detail_button)
         member_actions.addWidget(orders_button)
+        member_actions.addWidget(tier_button)
         member_actions.addWidget(QLabel("상태 필터"))
         self.member_status_filter=QComboBox()
         self.member_status_filter.addItem("전체 상태","all")
@@ -1546,6 +1549,33 @@ class Manager(QMainWindow):
             if not rows: layout.addWidget(QLabel("이 회원의 주문 내역이 없습니다."))
             close=QPushButton("닫기"); close.clicked.connect(dialog.accept); layout.addWidget(close); dialog.exec()
         self.run_async(lambda:self.admin_users.list_member_orders(user_id),done)
+
+    def show_member_tier(self):
+        row=self.members_table.currentRow()
+        if row<0:
+            selected=self.members_table.selectionModel().selectedRows()
+            row=selected[0].row() if selected else -1
+        if row<0:
+            QMessageBox.information(self,"회원 선택","등급을 확인할 회원을 선택해 주세요."); return
+        item=self.members_table.item(row,0); user_id=item.data(Qt.UserRole) if item else None
+        email=item.text() if item else "선택 회원"
+        if not user_id:
+            QMessageBox.warning(self,"회원 정보","회원 ID를 확인할 수 없습니다."); return
+        self.member_status.setText(email+" 회원의 누적 구매 실적을 조회하는 중...")
+        def done(result,error):
+            if error:
+                self.member_status.setText("구매 실적 조회 실패: "+error)
+                QMessageBox.warning(self,"회원 등급",str(error)); return
+            total=int(result.get("total_spend",0) or 0); count=int(result.get("order_count",0) or 0)
+            next_tier=result.get("next_tier"); remaining=int(result.get("remaining",0) or 0)
+            detail=[f"회원: {email}",f"회원 등급: {result.get('tier','일반')}",f"누적 구매액: {total:,}원",f"확정 주문: {count:,}건"]
+            detail.append(f"다음 등급: {next_tier} · {remaining:,}원 추가 구매 필요" if next_tier else "최고 등급에 도달했습니다.")
+            detail.append("등급 기준: 실버 5만원 · 골드 15만원 · VIP 30만원")
+            detail.append("기준: 결제 완료 및 배송 진행/완료 주문 · 환불/취소 제외")
+            if result.get("truncated"): detail.append("주의: 주문 조회 상한 20,000건에 도달하여 합계가 일부일 수 있습니다.")
+            QMessageBox.information(self,"회원 등급·구매 실적","\\n".join(detail))
+            self.member_status.setText(email+" 회원 구매 실적 조회 완료")
+        self.run_async(lambda:self.admin_users.get_member_purchase_summary(user_id),done)
 
     def show_member_activity(self):
         row=self.members_table.currentRow()

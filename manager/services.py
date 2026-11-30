@@ -128,6 +128,18 @@ def summarize_error_logs(rows, limit=10):
         limit=10
     return summaries[:limit]
 
+def calculate_member_tier(total_spend):
+    amount=max(0,int(total_spend or 0))
+    tiers=[("일반",0),("실버",50000),("골드",150000),("VIP",300000)]
+    current=tiers[0]
+    for tier in tiers:
+        if amount>=tier[1]: current=tier
+    next_tier=next((tier for tier in tiers if tier[1]>amount),None)
+    return {"tier":current[0],"total_spend":amount,"next_tier":next_tier[0] if next_tier else None,
+            "next_threshold":next_tier[1] if next_tier else None,
+            "remaining":max(0,next_tier[1]-amount) if next_tier else 0}
+
+
 def build_inventory_alerts(products, low_stock_threshold=5):
     """Summarize active products that are out of stock or at/below the low-stock threshold."""
     try:
@@ -674,6 +686,10 @@ class AdminUsersService:
         value=str(product_id or "").strip()
         if not value: raise RuntimeError("상품 ID가 필요합니다.")
         return self.request({"action":"list_product_history","product_id":value}).get("logs",[])
+    def get_member_purchase_summary(self,user_id):
+        value=str(user_id or "").strip()
+        if not value: raise RuntimeError("회원 ID가 필요합니다.")
+        return self.request({"action":"member_purchase_summary","user_id":value})
     def list_order_history(self,order_id):
         value=str(order_id or "").strip()
         if not value:

@@ -182,7 +182,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.40.0"' not in manager_source:
+if 'APP_VERSION = "1.41.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "ensure_public_supabase_key(saved_key)" not in manager_source or 'self.store.save(self.cfg)' not in manager_source:
     fail("Manager must clear previously saved server-only Supabase keys at startup.")
@@ -220,6 +220,10 @@ if "class MiniBarChart(QWidget):" not in manager_source or "def export_sales_sum
     fail("Manager must provide sales charts and safe CSV exports for sales and inventory.")
 if "build_sales_export_rows" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8") or "build_inventory_export_rows" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
     fail("Sales and inventory CSV export builders are required.")
+if "def show_member_tier(self):" not in manager_source or "def calculate_member_tier(" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
+    fail("Manager must provide member purchase tier summaries.")
+if 'action === "member_purchase_summary"' not in commerce_fn:
+    fail("Admin API must provide member purchase tier summaries.")
 if 'sales_summary: "orders_read"' not in commerce_fn or 'list_member_orders: "orders_read"' not in commerce_fn or 'list_product_history: "products_manage"' not in commerce_fn:
     fail("Admin API must protect sales, member order, and product history actions with capabilities.")
 if "self.order_search_input" not in manager_source or "clear_order_filters" not in manager_source:
