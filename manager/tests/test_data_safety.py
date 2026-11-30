@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import services
-from services import AdminUsersService, SettingsStore, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run
+from services import AdminUsersService, SettingsStore, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows
 
 
 class DummyStore:
@@ -18,6 +18,26 @@ def record(user_id):
     return {"user_id": user_id, "payload": {"items": []}}
 
 
+
+
+class OrderExportSafetyTests(unittest.TestCase):
+    def test_builds_export_and_neutralizes_spreadsheet_formulas(self):
+        rows=build_order_export_rows([{
+            "order_number":"MOA-1","customer_name":"=HYPERLINK(\"https://bad\")",
+            "customer_email":"+cmd|'/C calc'!A0","customer_phone":"010-0000-0000",
+            "shipping_address":"@SUM(1,1)","items":[{"name":"-상품","quantity":2}],
+            "total_amount_krw":1200,"status":"paid","payment_status":"paid"
+        }])
+        self.assertEqual(len(rows),2)
+        self.assertEqual(rows[0][0],"주문번호")
+        self.assertTrue(rows[1][2].startswith("'="))
+        self.assertTrue(rows[1][3].startswith("'+"))
+        self.assertTrue(rows[1][5].startswith("'@"))
+        self.assertIn("-상품 x 2",rows[1][8])
+        self.assertEqual(rows[1][9],"1200")
+
+    def test_ignores_malformed_order_rows(self):
+        self.assertEqual(len(build_order_export_rows([None, "bad"])),1)
 
 
 class SupabaseClientKeySafetyTests(unittest.TestCase):
