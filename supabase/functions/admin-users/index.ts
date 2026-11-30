@@ -136,7 +136,7 @@ Deno.serve(async (req) => {
       list_member_activity_logs: "activity_logs_read",
       list_products: "products_manage", save_product: "products_manage", archive_product: "products_manage",
       upload_product_image: "products_manage",
-      list_orders: "orders_read", update_order: "orders_manage",
+      list_orders: "orders_read", list_order_history: "orders_read", update_order: "orders_manage",
       list_gacha_draws: "data_read", list_attendance: "data_read",
     };
     const requiredCapability = actionCapability[action];
@@ -244,6 +244,21 @@ Deno.serve(async (req) => {
       if (error) throw error;
       await audit("주문 목록 조회", null, { count: (data || []).length, page });
       return reply({ orders: data || [], page, perPage, total: count ?? 0 });
+    }
+
+    if (action === "list_order_history") {
+      const orderId = String(body.order_id || "").trim();
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
+        return reply({ error: "올바른 주문 ID가 필요합니다." }, 400);
+      }
+      const { data, error } = await admin.from("member_activity_logs")
+        .select("id,email,action,details,created_at")
+        .contains("details", { order_id: orderId })
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      await audit("주문 처리 이력 조회", null, { order_id: orderId, count: (data || []).length });
+      return reply({ logs: data || [], limited: true });
     }
 
     if (action === "update_order") {
