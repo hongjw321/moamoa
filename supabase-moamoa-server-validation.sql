@@ -213,3 +213,7 @@ revoke all on function public.draw_free_character() from public, anon;
 revoke all on function public.claim_daily_attendance() from public, anon;
 grant execute on function public.draw_free_character() to authenticated;
 grant execute on function public.claim_daily_attendance() to authenticated;
+
+-- Public API roles must never be able to truncate application tables.
+-- Keep the intended SELECT and owner-scoped user_data grants unchanged.
+REVOKE TRUNCATE ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
