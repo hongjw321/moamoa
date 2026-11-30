@@ -2,7 +2,7 @@
  const $=id=>document.getElementById(id);
  const cloud=()=>window.MOAMOA_CLOUD;
  function message(text,error=false){$('profileMessage').textContent=text;$('profileMessage').className='profile-message'+(error?' error':'');}
- function showGuest(){ $('profilePanel').hidden=true; $('accountDanger').hidden=true; $('accountAction').hidden=false; $('tierSummary').hidden=true; $('mypageLoginPrompt').hidden=false; ['mypageMemberContent','mypageCollectionSection','mypageShortcutsSection','mypageAttendanceSection','mypageHistorySection'].forEach(id=>{const el=$(id);if(el)el.hidden=true;}); }
+ function showGuest(){ $('profilePanel').hidden=true; $('accountDanger').hidden=true; $('accountAction').hidden=false; $('tierSummary').hidden=true; $('mypageLoginPrompt').hidden=false; ['mypageMemberContent','mypageCollectionSection','mypageShortcutsSection','mypageAttendanceSection','mypageHistorySection','mypageLastCollectionLink'].forEach(id=>{const el=$(id);if(el)el.hidden=true;}); }
  function fill(user){
   const meta=user.user_metadata||{};
   $('profileName').value=meta.full_name||'';
@@ -14,7 +14,7 @@
   $('profilePanel').hidden=false;
   $('accountDanger').hidden=false;
   $('mypageLoginPrompt').hidden=true;
-  ['mypageMemberContent','mypageCollectionSection','mypageShortcutsSection','mypageAttendanceSection','mypageHistorySection'].forEach(id=>{const el=$(id);if(el)el.hidden=false;});
+  ['mypageMemberContent','mypageCollectionSection','mypageShortcutsSection','mypageAttendanceSection','mypageHistorySection','mypageLastCollectionLink'].forEach(id=>{const el=$(id);if(el)el.hidden=false;});
   $('accountAction').hidden=true;
   $('accountStatus').textContent='로그인됨 · 계정 정보와 수집 기록을 관리할 수 있어요.';
   loadTierSummary();
