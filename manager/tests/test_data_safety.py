@@ -687,5 +687,13 @@ class CommerceAdminServiceTests(unittest.TestCase):
         self.assertEqual(calls,[{"action":"list_orders","page":1,"perPage":100,"status":"paid",
                                  "search":"홍길동","from_date":"2026-11-01","to_date":"2026-11-30"}])
 
+
+    def test_supplier_save_includes_api_onboarding_stage(self):
+        service=AdminUsersService({},DummyStore())
+        calls=[]
+        service.request=lambda payload: calls.append(payload) or {"saved":True}
+        service.save_supplier({"name":"POD SHOP","integration_status":"applied"})
+        self.assertEqual(calls,[{"action":"save_supplier","name":"POD SHOP","integration_status":"applied"}])
+
 if __name__ == "__main__":
     unittest.main()
