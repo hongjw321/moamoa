@@ -2593,7 +2593,7 @@ class Manager(QMainWindow):
             self._coupons=rows or []; self.coupon_table.setRowCount(len(self._coupons))
             for i,row in enumerate(self._coupons):
                 discount=str(row.get("discount_value",0))+("%" if row.get("discount_type")=="percent" else "원")
-                usage=f'{row.get("usage_count",0)} / {row.get("usage_limit") if row.get("usage_limit") is not None else "무제한"}'
+                usage=f'{row.get("usage_count",0)} 완료 + {row.get("reserved_count",0)} 예약 / {row.get("usage_limit") if row.get("usage_limit") is not None else "무제한"}'
                 values=[row.get("code",""),discount,f'{int(row.get("min_order_amount",0) or 0):,}원',usage,
                     str(row.get("starts_at",""))[:16],str(row.get("ends_at") or "제한 없음")[:16],"활성" if row.get("is_active") else "중지"]
                 for j,value in enumerate(values):
