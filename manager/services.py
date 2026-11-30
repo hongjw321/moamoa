@@ -193,12 +193,12 @@ def build_supplier_settlement_export_rows(summary):
         if isinstance(item,dict):
             rows.append([cell(item.get("supplier_name")),str(item.get("job_count",0)),str(item.get("order_count",0)),
                 str(item.get("payable_krw",0)),str(item.get("paid_krw",0)),str(item.get("unpaid_krw",0)),str(item.get("missing_cost_jobs",0))])
-    rows.extend([[],["작업별 정산","업체","주문번호","상품","수량","상태","지급 예정(원)","지급 완료(원)","미지급(원)"]])
+    rows.extend([[],["작업별 정산","업체","주문번호","상품","수량","상태","지급 예정(원)","지급 완료(원)","미지급(원)","지급 기한","연체 일수"]])
     for item in data.get("jobs",[]) if isinstance(data.get("jobs"),list) else []:
         if isinstance(item,dict):
             rows.append(["작업",cell(item.get("supplier_name")),cell(item.get("order_number")),cell(item.get("product_name")),
                 str(item.get("quantity",0)),cell(item.get("status")),str(item.get("payable_krw",0)),
-                str(item.get("paid_krw",0)),str(item.get("unpaid_krw",0))])
+                str(item.get("paid_krw",0)),str(item.get("unpaid_krw",0)),cell(item.get("due_date") or "미설정"),str(item.get("days_overdue",0))])
     rows.extend([[],["실제 지급 내역","지급일","업체","주문번호","상품","지급액(원)","거래/이체 참조","메모"]])
     for item in data.get("payments",[]) if isinstance(data.get("payments"),list) else []:
         if isinstance(item,dict):
