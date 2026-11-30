@@ -335,8 +335,8 @@ Deno.serve(async (req) => {
         if (supplierError) throw supplierError;
         if (!supplier) return reply({ error: "활성 상태의 제작업체를 선택해 주세요." }, 400);
       }
-      if (nextStatus === "awaiting_supplier" && !nextSupplierId) {
-        return reply({ error: "업체 발주 대기로 변경하기 전에 제작업체를 먼저 지정해 주세요." }, 400);
+      if (["awaiting_supplier","submitted","accepted","producing","ready_to_ship","shipped","delivered"].includes(nextStatus) && !nextSupplierId) {
+        return reply({ error: "업체 발주·제작·출고 상태로 변경하기 전에 제작업체를 먼저 지정해 주세요." }, 400);
       }
       const transitions: Record<string,string[]> = {
         needs_supplier:["awaiting_supplier","cancelled"], awaiting_supplier:["submitted","issue","cancelled"],
