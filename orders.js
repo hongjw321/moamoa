@@ -1,6 +1,6 @@
 (function(){
  const statusLabels={pending_payment:"결제 대기 · 재고 예약",paid:"결제 완료",preparing:"상품 준비 중",shipped:"배송 중",delivered:"배송 완료",cancelled:"취소/예약 만료",refunded:"환불"};
- const paymentLabels={unverified:"결제 확인 전",pending:"결제 진행 중",paid:"결제 완료",failed:"결제 실패",cancelled:"결제 취소",refunded:"환불"};
+ const paymentLabels={unverified:"결제 확인 전",pending:"결제 진행 중",processing:"결제 승인 확인 중",paid:"결제 완료",failed:"결제 실패",cancelled:"결제 취소",refunded:"환불"};
  const money=value=>"₩ "+Number(value||0).toLocaleString("ko-KR");
  const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const status=document.getElementById("ordersStatus"),list=document.getElementById("ordersList");
@@ -18,10 +18,10 @@
    list.innerHTML=orders.length?orders.map(order=>{
     const items=Array.isArray(order.items)?order.items:[];
     const expiry=order.reservation_expires_at?new Date(order.reservation_expires_at):null;
-    const reservation=order.status==="pending_payment"&&expiry
+    const reservation=order.status==="pending_payment"&&order.payment_status!=="processing"&&expiry
       ?'<p class="order-expiry">재고 예약 만료: '+esc(expiry.toLocaleString("ko-KR"))+'</p><button class="btn outline order-cancel" data-cancel-order="'+esc(order.id)+'" type="button">주문 취소</button>':"";
     const tracking=order.tracking_number?'<p>배송 정보: '+esc(order.tracking_company)+' '+esc(order.tracking_number)+'</p>':"";
-    return '<article class="order-card"><div class="order-card-head"><b>'+esc(order.order_number)+'</b><span class="order-status">'+esc(statusLabels[order.status]||order.status)+'</span></div><small>'+esc(new Date(order.created_at).toLocaleString("ko-KR"))+'</small><div class="order-items">'+items.map(item=>'<div><span>'+esc(item.name)+' × '+esc(item.quantity)+'</span><b>'+money(item.line_total_krw)+'</b></div>').join("")+'</div><div class="order-card-total"><span>주문 금액</span><b>'+money(order.total_amount_krw)+'</b></div><p class="order-payment">결제 상태: '+esc(paymentLabels[order.payment_status]||order.payment_status)+'</p>'+reservation+tracking+'</article>';
+    return '<article class="order-card"><div class="order-card-head"><b>'+esc(order.order_number)+'</b><span class="order-status">'+esc(order.payment_status==="processing"?"결제 승인 확인 중":(statusLabels[order.status]||order.status))+'</span></div><small>'+esc(new Date(order.created_at).toLocaleString("ko-KR"))+'</small><div class="order-items">'+items.map(item=>'<div><span>'+esc(item.name)+' × '+esc(item.quantity)+'</span><b>'+money(item.line_total_krw)+'</b></div>').join("")+'</div><div class="order-card-total"><span>주문 금액</span><b>'+money(order.total_amount_krw)+'</b></div><p class="order-payment">결제 상태: '+esc(paymentLabels[order.payment_status]||order.payment_status)+'</p>'+reservation+tracking+'</article>';
    }).join(""):'<div class="empty-state">아직 주문 내역이 없어요. <a href="shop.html">모아모아 샵 둘러보기</a></div>';
   }catch(error){status.textContent=error.message||"주문 내역을 불러오지 못했어요.";list.innerHTML="";}
  }
