@@ -411,3 +411,35 @@ class WorkflowStatusSelectionTests(unittest.TestCase):
         self.assertEqual(latest_workflow_run(runs,"pages")["name"],"pages build and deployment")
         self.assertEqual(latest_workflow_run(runs,"quality")["name"],"MOAMOA Quality Checks")
         self.assertIsNone(latest_workflow_run(runs,"missing"))
+
+
+class CommerceAdminServiceTests(unittest.TestCase):
+    def test_product_save_payload_is_forwarded_to_admin_api(self):
+        service=AdminUsersService({},DummyStore())
+        calls=[]
+        service.request=lambda payload: calls.append(payload) or {"saved":True}
+        product={"sku":"GOODS-01","name":"키링","price_krw":12000,"stock_quantity":4,"is_active":True}
+        self.assertTrue(service.save_product(product)["saved"])
+        self.assertEqual(calls,[{"action":"save_product",**product}])
+
+    def test_product_archive_uses_soft_archive_action(self):
+        service=AdminUsersService({},DummyStore())
+        calls=[]
+        service.request=lambda payload: calls.append(payload) or {"archived":True}
+        service.archive_product("product-id")
+        self.assertEqual(calls,[{"action":"archive_product","id":"product-id"}])
+
+    def test_orders_require_paged_server_response(self):
+        service=AdminUsersService({},DummyStore())
+        service.request=lambda payload: {"orders":[{"id":"order-1"}],"page":2,"perPage":50,"total":51}
+        result=service.list_orders_page(2,50,"paid")
+        self.assertEqual(result,{"orders":[{"id":"order-1"}],"page":2,"per_page":50,"total":51})
+
+    def test_order_update_never_sends_payment_status(self):
+        service=AdminUsersService({},DummyStore())
+        calls=[]
+        service.request=lambda payload: calls.append(payload) or {"updated":True}
+        service.update_order("order-id","shipped","CJ","12345","note")
+        self.assertEqual(calls,[{"action":"update_order","id":"order-id","status":"shipped",
+                                 "tracking_company":"CJ","tracking_number":"12345","admin_note":"note"}])
+        self.assertNotIn("payment_status",calls[0])
