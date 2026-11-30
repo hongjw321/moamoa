@@ -703,6 +703,10 @@ class AdminUsersService:
         return self.request({"action":"repeat_purchase_summary","from_date":str(from_date or ""),"to_date":str(to_date or "")})
     def get_sales_summary(self,from_date="",to_date=""):
         return self.request({"action":"sales_summary","from_date":str(from_date or ""),"to_date":str(to_date or "")})
+    def save_order_expenses(self,payload):
+        if not isinstance(payload,dict) or not str(payload.get("order_id") or "").strip():
+            raise RuntimeError("비용을 등록할 주문을 선택해 주세요.")
+        return self.request({"action":"save_order_expenses",**payload})
     def list_member_orders(self,user_id):
         value=str(user_id or "").strip()
         if not value: raise RuntimeError("회원 ID가 필요합니다.")
