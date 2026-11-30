@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, calculate_member_tier
 
-APP_VERSION = "1.50.0"
+APP_VERSION = "1.50.1"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -316,8 +316,8 @@ class Manager(QMainWindow):
         self.sales_tabs.addTab(suppliers,"제작업체")
         fulfillment=QWidget(); fl=QVBoxLayout(fulfillment)
         self.fulfillment_status=QLabel("결제 완료 후 제작업체 발주 대기 작업이 여기에 표시됩니다."); fl.addWidget(self.fulfillment_status)
-        self.fulfillment_table=QTableWidget(0,9)
-        self.fulfillment_table.setHorizontalHeaderLabels(["주문번호","상품","수량","제작업체","제작 상태","예상 도착","업체 주문번호","택배사","운송장"])
+        self.fulfillment_table=QTableWidget(0,10)
+        self.fulfillment_table.setHorizontalHeaderLabels(["주문번호","상품","수량","제작업체","제작 상태","예상 도착","예상 제작 원가","업체 주문번호","택배사","운송장"])
         self.fulfillment_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.fulfillment_table.setSelectionBehavior(QTableWidget.SelectRows)
         self.fulfillment_table.setEditTriggers(QTableWidget.NoEditTriggers)
@@ -436,14 +436,37 @@ class Manager(QMainWindow):
                         expected="지연 · "+expected
                 except (TypeError,ValueError,OverflowError):
                     pass
-                values=[order.get("order_number","-"),item.get("product_name",""),f"{int(item.get('quantity',0))}개",
+                quantity=max(0,int(item.get("quantity",0) or 0))
+                unit_cost=max(0,int(item.get("supplier_unit_cost_krw",0) or 0))
+                estimated_cost=unit_cost*quantity
+                values=[order.get("order_number","-"),item.get("product_name",""),f"{quantity}개",
                         supplier.get("name","업체 미지정"),labels.get(item.get("status"),item.get("status","")),expected,
+                        f"{estimated_cost:,}원" if unit_cost else "미등록",
                         item.get("supplier_order_reference",""),item.get("tracking_company",""),item.get("tracking_number","")]
-                for j,value in enumerate(values): self.fulfillment_table.setItem(i,j,QTableWidgetItem(str(value)))
+                for j,value in enumerate(values):
+                    cell=QTableWidgetItem(str(value))
+                    if j==6 and unit_cost:
+                        cell.setToolTip(f"개당 예상 원가 {unit_cost:,}원 × {quantity}개")
+                    self.fulfillment_table.setItem(i,j,cell)
             waiting=sum(1 for item in self._fulfillment_jobs if item.get("status") in ("needs_supplier","awaiting_supplier"))
-            late=sum(1 for item in self._fulfillment_jobs if item.get("status") not in ("delivered","cancelled")
-                      and item.get("created_at") and item.get("moamoa_suppliers"))
-            self.fulfillment_status.setText(f"제작 작업 {len(self._fulfillment_jobs)}건 · 업체 발주 대기 {waiting}건 · 예상 일정 확인 대상 {late}건")
+            issues=sum(1 for item in self._fulfillment_jobs if item.get("status")=="issue")
+            late=0
+            today=datetime.now().date()
+            for item in self._fulfillment_jobs:
+                if item.get("status") in ("delivered","cancelled","issue") or not item.get("created_at"):
+                    continue
+                supplier=item.get("moamoa_suppliers") or {}
+                try:
+                    created=datetime.fromisoformat(str(item.get("created_at","")).replace("Z","+00:00"))
+                    lead_days=max(0,int(supplier.get("production_lead_days",5) or 0))+max(0,int(supplier.get("shipping_lead_days",3) or 0))
+                    if (created+timedelta(days=lead_days)).date()<today:
+                        late+=1
+                except (TypeError,ValueError,OverflowError):
+                    continue
+            total_cost=sum(max(0,int(item.get("supplier_unit_cost_krw",0) or 0))*max(0,int(item.get("quantity",0) or 0)) for item in self._fulfillment_jobs)
+            self.fulfillment_status.setText(
+                f"제작 작업 {len(self._fulfillment_jobs)}건 · 발주 대기 {waiting}건 · 일정 지연 {late}건 · 문제 발생 {issues}건 · 등록된 예상 제작 원가 합계 {total_cost:,}원"
+            )
         self.run_async(self.admin_users.list_fulfillment_jobs,done)
 
     def selected_fulfillment_job(self):
