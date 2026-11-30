@@ -235,7 +235,8 @@ Deno.serve(async (req) => {
             if(job.order_id)summary.orders.add(job.order_id);
             summary.payable_krw+=estimated;
             if(!costRegistered)summary.missing_cost_jobs++;
-            if(daysOverdue>0&&costRegistered){summary.overdue_jobs++;summary.overdue_krw+=Math.max(0,estimated-paid);}
+            const outstanding=Math.max(0,estimated-paid);
+            if(daysOverdue>0&&outstanding>0){summary.overdue_jobs++;summary.overdue_krw+=outstanding;}
           }
         }
         return {id:job.id,order_id:job.order_id,order_number:job.moamoa_orders?.order_number||"",
