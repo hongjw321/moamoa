@@ -116,3 +116,9 @@ The local backup indicator reports files on this Windows PC only. It does not me
 - 주문 상태 변경은 서버에서 전이 규칙과 동시 변경을 검사합니다. 결제 완료/환불 상태는 관리자 화면에서 임의로 변경할 수 없습니다.
 - 실제 PG 승인·웹훅·환불·주문 생성은 별도 연동 전까지 비활성 상태입니다.
 - 판매 SQL 및 최신 admin-users Edge Function 배포가 필요합니다.
+
+
+## v1.38.0
+- 주문 검색: 주문번호·주문자·이메일 기준 서버 검색
+- 주문 기간 필터: 시작일·종료일 검증 및 날짜 범위 조회
+- 검색 조건 변경 시 페이지 초기화 및 필터 전체 초기화 기능
