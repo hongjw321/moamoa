@@ -288,7 +288,7 @@ Deno.serve(async (req) => {
 
     if (action === "coupon_performance_summary") {
       const fromDate=String(body.from_date||"").trim(),toDate=String(body.to_date||"").trim();
-      const validDate=(value:string)=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value;};
+      const validDate=(value:string)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value;};
       if((fromDate&&!validDate(fromDate))||(toDate&&!validDate(toDate))||(fromDate&&toDate&&fromDate>toDate))
         return reply({error:"쿠폰 성과 조회 기간을 확인해 주세요."},400);
       let query=admin.from("moamoa_coupon_redemptions")
@@ -313,7 +313,7 @@ Deno.serve(async (req) => {
     }
     if (action === "repeat_purchase_summary") {
       const fromDate=String(body.from_date||"").trim(),toDate=String(body.to_date||"").trim();
-      const validDate=(value:string)=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value;};
+      const validDate=(value:string)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value;};
       if((fromDate&&!validDate(fromDate))||(toDate&&!validDate(toDate))||(fromDate&&toDate&&fromDate>toDate))
         return reply({error:"재구매 분석 조회 기간을 확인해 주세요."},400);
       let query=admin.from("moamoa_orders").select("user_id,total_amount_krw,status,created_at")
@@ -344,7 +344,7 @@ Deno.serve(async (req) => {
 
     if (action === "sales_summary") {
       const fromDate=String(body.from_date||"").trim(), toDate=String(body.to_date||"").trim();
-      const validDate=(value:string)=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value;};
+      const validDate=(value:string)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value;};
       if((fromDate&&!validDate(fromDate))||(toDate&&!validDate(toDate))||(fromDate&&toDate&&fromDate>toDate))return reply({error:"매출 조회 기간은 올바른 YYYY-MM-DD 형식으로 입력해 주세요."},400);
       let query=admin.from("moamoa_orders").select("id,items,total_amount_krw,status,created_at").in("status",["paid","preparing","shipped","delivered"]);
       if(fromDate)query=query.gte("created_at",fromDate+"T00:00:00.000Z");
