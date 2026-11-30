@@ -195,6 +195,8 @@ if "table=QTableWidget(len(safe_rows),3)" not in manager_source or "def export_m
     fail("Member activity history table and CSV export must be available.")
 if "def sales_page(self):" not in manager_source or "def load_products(self):" not in manager_source or "def load_orders(self):" not in manager_source:
     fail("Manager product and order administration screens must be available.")
+if '"is_active":bool(product.get("is_active",True))' not in manager_source:
+    fail("Editing an archived product must preserve its inactive status.")
 commerce_sql_path = ROOT / "supabase-moamoa-commerce.sql"
 commerce_fn = (ROOT / "supabase" / "functions" / "admin-users" / "index.ts").read_text(encoding="utf-8")
 if not commerce_sql_path.is_file():
