@@ -92,6 +92,11 @@ if r"/^\\\\d{4}-\\\\d{2}-\\\\d{2}$/" in app_js:
 # caller's own verified Supabase session in the Edge Function.
 auth_html = (ROOT / "auth.html").read_text(encoding="utf-8")
 auth_js = (ROOT / "auth-page.js").read_text(encoding="utf-8")
+if 'setMode("login")' not in auth_js:
+    fail("auth-page.js: login mode must initialize on first page load so legacy passwords remain usable.")
+mypage_js = (ROOT / "mypage.js").read_text(encoding="utf-8")
+if "signOut({scope:'local'})" not in mypage_js:
+    fail("mypage.js: account deletion must clear the local auth session after server deletion.")
 delete_fn_path = ROOT / "supabase" / "functions" / "delete-account" / "index.ts"
 if 'id="deleteAccount"' not in auth_html:
     fail("auth.html: signed-in account panel must expose account deletion")
