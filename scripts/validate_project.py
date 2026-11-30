@@ -118,14 +118,20 @@ if not server_sql_path.is_file():
 else:
     server_sql = server_sql_path.read_text(encoding="utf-8")
     for function_name in ("draw_free_character", "claim_daily_attendance"):
-        wrapper_start = server_sql.rfind(f"function public.{function_name}()")
         helper_name = "moamoa_" + function_name
-        helper_start = server_sql.rfind(f"function private.{helper_name}()")
-        if wrapper_start < 0 or helper_start < 0:
+        wrapper_match = re.search(
+            rf"create or replace function public\\.{function_name}\\(\\)([\\s\\S]*?)\\$function\\$;",
+            server_sql, re.IGNORECASE
+        )
+        helper_match = re.search(
+            rf"create or replace function private\\.{helper_name}\\(\\)([\\s\\S]*?)\\$function\\$;",
+            server_sql, re.IGNORECASE
+        )
+        if not wrapper_match or not helper_match:
             fail(f"Server RPC or private helper is missing: {function_name}")
             continue
-        wrapper_body = server_sql[wrapper_start:server_sql.find("$function$;", wrapper_start)+11].lower()
-        helper_body = server_sql[helper_start:server_sql.find("$function$;", helper_start)+11].lower()
+        wrapper_body = wrapper_match.group(1).lower()
+        helper_body = helper_match.group(1).lower()
         if "security invoker" not in wrapper_body or f"private.{helper_name}()" not in wrapper_body:
             fail(f"{function_name}: public RPC must be an invoker wrapper for its private helper")
         for required in ("security definer", "auth.uid()", "v_user_id is null"):
