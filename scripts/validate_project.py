@@ -182,12 +182,15 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.37.1"' not in manager_source:
+if 'APP_VERSION = "1.37.2"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "ensure_public_supabase_key(saved_key)" not in manager_source or 'self.store.save(self.cfg)' not in manager_source:
     fail("Manager must clear previously saved server-only Supabase keys at startup.")
 if "safe_key=ensure_public_supabase_key(raw_key) if raw_key else" not in manager_source or "설정은 저장되지 않았습니다." not in manager_source:
     fail("Manager must reject Supabase server-only keys before saving settings.")
+settings_service_source = (ROOT / "manager/services.py").read_text(encoding="utf-8")
+if "ensure_public_supabase_key(stored_key)" not in settings_service_source:
+    fail("SettingsStore must reject Supabase server-only keys before writing the settings file.")
 if "table=QTableWidget(len(safe_rows),3)" not in manager_source or "def export_member_activity_csv(self):" not in manager_source:
     fail("Member activity history table and CSV export must be available.")
 if "def sales_page(self):" not in manager_source or "def load_products(self):" not in manager_source or "def load_orders(self):" not in manager_source:
