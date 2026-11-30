@@ -199,6 +199,14 @@ if '"is_active":bool(product.get("is_active",True))' not in manager_source:
     fail("Editing an archived product must preserve its inactive status.")
 if "build_inventory_alerts" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8") or "inventory_alert_status" not in manager_source or "inventory_filter" not in manager_source or "def render_products(self):" not in manager_source:
     fail("Manager must display tested active-product inventory alerts.")
+if "상품 이미지 미리보기" not in manager_source or "QPixmap(file_path)" not in manager_source:
+    fail("Manager must preview local product images before uploading.")
+if "def list_order_history(self,order_id):" not in settings_service_source:
+    fail("Manager must expose order-specific audit history retrieval.")
+if 'list_order_history: "orders_read"' not in commerce_fn or 'action === "list_order_history"' not in commerce_fn:
+    fail("Admin API must restrict order history to the orders-read capability.")
+if "def view_selected_order(self):" not in manager_source or "list_order_history(order[\"id\"])" not in manager_source:
+    fail("Order details must provide order-specific status-change history.")
 if "def export_orders_page_csv(self):" not in manager_source or "현재 페이지 CSV 내보내기" not in manager_source:
     fail("Manager must provide a permission-gated current-page order CSV export.")
 if "build_order_export_rows" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
