@@ -115,8 +115,10 @@ function renderShop(){
  const shown=visibleShopProducts();
  $('productList').innerHTML=shown.length?shown.map(p=>{
   const hasStock=Number.isFinite(p.stock),soldOut=hasStock&&p.stock<=0;
+  const inCart=data.cart.find(item=>item.id===p.id),limitReached=hasStock&&inCart&&inCart.qty>=p.stock;
   const stockLabel=soldOut?'품절':hasStock?(p.stock<=5?'잔여 '+p.stock+'개':'재고 있음'):'구매 가능';
-  return `<article class="goods-card"><img src="${escapeHTML(p.img)}" alt="${escapeHTML(p.name)}" loading="lazy"><div class="goods-info"><span class="goods-tag">${escapeHTML(p.tag)}</span><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.desc)}</p><b>${money(p.price)}</b><small class="goods-stock ${soldOut?'is-soldout':''}">${stockLabel}</small><button class="btn pink" data-add="${escapeHTML(p.id)}" ${soldOut?"disabled":""}>${soldOut?"품절":"장바구니 담기"}</button></div></article>`;
+  const buttonLabel=soldOut?'품절':limitReached?'재고 한도 도달':'장바구니 담기';
+  return `<article class="goods-card"><img src="${escapeHTML(p.img)}" alt="${escapeHTML(p.name)}" loading="lazy"><div class="goods-info"><span class="goods-tag">${escapeHTML(p.tag)}</span><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.desc)}</p><b>${money(p.price)}</b><small class="goods-stock ${soldOut?'is-soldout':''}">${stockLabel}</small><button class="btn pink" data-add="${escapeHTML(p.id)}" ${soldOut||limitReached?"disabled":""}>${buttonLabel}</button></div></article>`;
  }).join(''):'<p class="empty-state shop-empty">조건에 맞는 상품이 없어요. 검색어나 필터를 바꿔보세요.</p>';
  const entries=data.cart.map(x=>({...x,product:products.find(p=>p.id===x.id)})).filter(x=>x.product);
  const count=entries.reduce((n,x)=>n+x.qty,0),total=entries.reduce((n,x)=>n+x.qty*x.product.price,0);
