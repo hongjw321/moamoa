@@ -9,6 +9,15 @@
   }
   const client=window.supabase.createClient(cfg.url,cfg.anonKey);
   window.MOAMOA_CLOUD.client=client;
+  // Public catalogue is readable only for active products under the products table RLS policy.
+  client.from("moamoa_products")
+    .select("id,sku,name,description,price_krw,stock_quantity,image_url")
+    .eq("is_active",true).order("updated_at",{ascending:false}).limit(100)
+    .then(({data,error})=>{
+      if(error){console.warn("MOAMOA public catalogue unavailable:",error.message);return;}
+      if(Array.isArray(data)&&data.length)
+        document.dispatchEvent(new CustomEvent("moamoa:products-ready",{detail:{products:data}}));
+    }).catch(error=>console.warn("MOAMOA public catalogue load failed:",error));
   let saving=false,saveQueued=false,mergeInProgress=false,authGeneration=0,loadingUserId=null;
   const storageKey="moamoa_demo_v2";
   const ownerKey="moamoa_cloud_owner";
@@ -22,7 +31,7 @@
       owned:[...new Set((Array.isArray(source.owned)?source.owned:[]).filter(x=>typeof x==="string"&&validIds.includes(x)))],
       history:(Array.isArray(source.history)?source.history:[]).filter(x=>x&&typeof x==="object").slice(-500).map(x=>({id:String(x.id||"").slice(0,40),name:String(x.name||"친구").slice(0,40),date:String(x.date||"").slice(0,40)})),
       attendance:[...new Set((Array.isArray(source.attendance)?source.attendance:[]).filter(x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)))].slice(-366),
-      cart:(Array.isArray(source.cart)?source.cart:[]).filter(x=>x&&typeof x.id==="string"&&validProducts.includes(x.id)).map(x=>({id:x.id,qty:Math.max(1,Math.min(99,Math.floor(Number(x.qty)||1)))}))
+      cart:(Array.isArray(source.cart)?source.cart:[]).filter(x=>x&&typeof x.id==="string"&&(validProducts.includes(x.id)||/^[0-9a-f-]{36}$/i.test(x.id))).map(x=>({id:x.id,qty:Math.max(1,Math.min(99,Math.floor(Number(x.qty)||1)))}))
     };
   }
   const readLocal=()=>{try{return normalizePayload(JSON.parse(localStorage.getItem(storageKey))||emptyPayload())}catch{return emptyPayload()}};
