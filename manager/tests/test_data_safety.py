@@ -492,5 +492,19 @@ class CommerceAdminServiceTests(unittest.TestCase):
                                  "tracking_company":"CJ","tracking_number":"12345","admin_note":"note"}])
         self.assertNotIn("payment_status",calls[0])
 
+    def test_orders_page_rejects_missing_total_metadata(self):
+        service=AdminUsersService({},DummyStore())
+        service.request=lambda payload: {"orders":[],"page":1}
+        with self.assertRaisesRegex(RuntimeError,"최신 버전"):
+            service.list_orders_page(1,200,"")
+
+    def test_orders_page_sends_requested_page_and_limit(self):
+        service=AdminUsersService({},DummyStore())
+        calls=[]
+        service.request=lambda payload: calls.append(payload) or {"orders":[],"page":3,"perPage":200,"total":401}
+        result=service.list_orders_page(3,200,"shipped")
+        self.assertEqual(calls,[{"action":"list_orders","page":3,"perPage":200,"status":"shipped"}])
+        self.assertEqual(result["total"],401)
+
 if __name__ == "__main__":
     unittest.main()
