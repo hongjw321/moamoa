@@ -528,7 +528,7 @@ class Manager(QMainWindow):
                 order_status_labels={"pending_payment":"결제 대기","paid":"결제 완료","preparing":"상품 준비 중","shipped":"배송 중","delivered":"배송 완료","cancelled":"취소","refunded":"환불"}
                 order_status_label="결제 승인 확인 중" if row.get("payment_status")=="processing" else order_status_labels.get(row.get("status"),row.get("status",""))
                 vals=[row.get("order_number",""),str(row.get("created_at",""))[:19],row.get("customer_name",""),
-                      row.get("customer_email",""),summary,str(row.get("total_amount_krw",0)),order_status_label]
+                      row.get("customer_email",""),summary,(f'{int(row.get("subtotal_amount_krw",row.get("total_amount_krw",0)) or 0):,}원 → {int(row.get("total_amount_krw",0) or 0):,}원' if int(row.get("discount_amount_krw",0) or 0)>0 else f'{int(row.get("total_amount_krw",0) or 0):,}원'),order_status_label]
                 for j,value in enumerate(vals): self.order_table.setItem(i,j,QTableWidgetItem(str(value)))
             total=max(0,int(result.get("total",len(self._orders)) or 0))
             per_page=max(1,int(result.get("per_page",200) or 200))
@@ -2533,13 +2533,13 @@ class Manager(QMainWindow):
         return w
     def marketing_page(self):
         w=QWidget(); root=QVBoxLayout(w)
-        root.addWidget(self.title_block("마케팅 관리","쿠폰과 프로모션을 등록·수정하고 활성 상태를 관리합니다. 쿠폰 결제 적용 및 고객 페이지 공개 노출은 다음 연동 단계에서 연결됩니다."))
+        root.addWidget(self.title_block("마케팅 관리","쿠폰과 프로모션을 등록·수정하고 활성 상태를 관리합니다. 쿠폰 결제 할인과 고객 페이지 프로모션 노출이 연결되었습니다. 사용량은 결제 완료 시 자동 집계됩니다."))
         self.marketing_status=QLabel("관리자 로그인 후 쿠폰과 프로모션을 관리할 수 있습니다.")
         self.marketing_status.setObjectName("muted"); self.marketing_status.setWordWrap(True); root.addWidget(self.marketing_status)
         self.marketing_tabs=QTabWidget(); root.addWidget(self.marketing_tabs,1)
         coupon=QWidget(); cv=QVBoxLayout(coupon); tools=QHBoxLayout()
         tools.addWidget(self.button("쿠폰 등록",self.create_coupon,True)); tools.addWidget(self.button("선택 쿠폰 수정",self.edit_coupon))
-        tools.addWidget(self.button("선택 쿠폰 활성 / 중지",self.toggle_coupon)); tools.addWidget(self.button("새로고침",self.load_coupons))
+        tools.addWidget(self.button("선택 쿠폰 활성 / 중지",self.toggle_coupon)); tools.addWidget(self.button("선택 쿠폰 사용 내역",self.show_coupon_redemptions)); tools.addWidget(self.button("새로고침",self.load_coupons))
         cv.addLayout(tools); self.coupon_table=QTableWidget(0,7)
         self.coupon_table.setHorizontalHeaderLabels(["쿠폰 코드","할인","최소 주문","사용량","시작","종료","상태"])
         self.coupon_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
@@ -2562,6 +2562,26 @@ class Manager(QMainWindow):
         item=table.item(row,0); item_id=item.data(Qt.UserRole) if item else None
         return next((x for x in rows if x.get("id")==item_id),None)
 
+    def show_coupon_redemptions(self):
+        coupon=self.selected_marketing_row(self.coupon_table,getattr(self,"_coupons",[]))
+        if not coupon: return
+        if "coupons_manage" not in getattr(self,"admin_capabilities",set()):
+            self.marketing_status.setText("쿠폰 사용 내역 조회 권한이 없습니다."); return
+        def done(rows,error):
+            if error:
+                self.marketing_status.setText("쿠폰 사용 내역 조회 실패: "+str(error)); return
+            rows=rows or []
+            if not rows:
+                QMessageBox.information(self,"쿠폰 사용 내역","아직 이 쿠폰의 주문 예약 또는 사용 기록이 없습니다."); return
+            labels={"reserved":"결제 대기(예약)","redeemed":"사용 완료","released":"예약 해제"}
+            lines=[]
+            for item in rows[:100]:
+                order=item.get("moamoa_orders") or {}
+                lines.append(f'{labels.get(item.get("status"),item.get("status",""))} · {order.get("order_number","주문")} · {order.get("customer_name","회원")} · 할인 {int(item.get("discount_amount_krw",0) or 0):,}원 · {str(item.get("created_at",""))[:16]}')
+            QMessageBox.information(self,"쿠폰 사용 내역",f'{coupon.get("code","")} · 총 {len(rows)}건\n\n'+"\n".join(lines))
+            self.marketing_status.setText(f'{coupon.get("code","")} 사용 기록 {len(rows)}건 조회 완료')
+        self.run_async(lambda:self.admin_users.list_coupon_redemptions(coupon.get("id")),done)
+
     def load_coupons(self):
         if not self.require_ops_login(self.marketing_status): return
         if "coupons_manage" not in getattr(self,"admin_capabilities",set()):
@@ -2578,7 +2598,7 @@ class Manager(QMainWindow):
                     cell=QTableWidgetItem(str(value))
                     if j==0: cell.setData(Qt.UserRole,row.get("id"))
                     self.coupon_table.setItem(i,j,cell)
-            self.marketing_status.setText(f"쿠폰 {len(self._coupons)}개 조회 완료 · 결제창 할인 적용은 아직 연결되지 않았습니다.")
+            self.marketing_status.setText(f"쿠폰 {len(self._coupons)}개 조회 완료 · 사용량은 결제 완료 기준으로 집계됩니다.")
         self.run_async(self.admin_users.list_coupons,done)
 
     def coupon_form(self,coupon=None):
