@@ -213,6 +213,11 @@ if($("applyCoupon"))$("applyCoupon").addEventListener("click",async()=>{
   feedback.textContent=error?.message||"쿠폰을 적용하지 못했어요.";
  }finally{button.disabled=false;button.textContent="쿠폰 적용";}
 });
+if($("couponCode"))$("couponCode").addEventListener("input",()=>{
+ if(appliedCoupon&&$("couponCode").value.trim().toUpperCase()!==appliedCoupon.code){
+  appliedCoupon=null;$("couponFeedback").textContent="쿠폰 코드가 변경됐어요. 다시 적용해 주세요.";renderCouponPreview();
+ }
+});
 if($("removeCoupon"))$("removeCoupon").addEventListener("click",()=>{
  appliedCoupon=null;$("couponCode").value="";$("couponFeedback").textContent="쿠폰 적용을 해제했어요.";renderCouponPreview();
 });
