@@ -718,6 +718,20 @@ Deno.serve(async (req) => {
       if (nextStatus === "shipped" && (!trackingCompany || !trackingNumber)) {
         return reply({ error: "배송 처리에는 택배사와 운송장 번호가 필요합니다." }, 400);
       }
+      // Orders with supplier fulfillment jobs must be advanced from the
+      // fulfillment workflow, so customer status follows actual supplier events.
+      if (["preparing", "shipped", "delivered"].includes(nextStatus)) {
+        const { count: fulfillmentCount, error: fulfillmentCheckError } = await admin
+          .from("moamoa_fulfillment_jobs")
+          .select("id", { count: "exact", head: true })
+          .eq("order_id", id);
+        if (fulfillmentCheckError) throw fulfillmentCheckError;
+        if ((fulfillmentCount || 0) > 0) {
+          return reply({
+            error: "외부 제작업체 작업이 연결된 주문입니다. '제작·직배송' 탭에서 실제 업체 진행 상태와 운송장을 먼저 갱신해 주세요."
+          }, 409);
+        }
+      }
       if (nextStatus === "cancelled") {
         const { data: cancelled, error: cancelError } = await admin.rpc("cancel_moamoa_order", { p_order_id: id, p_user_id: null });
         if (cancelError) throw cancelError;
