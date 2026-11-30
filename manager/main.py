@@ -370,6 +370,7 @@ class Manager(QMainWindow):
         self.sup_card=Card("SUPABASE 연결"); self.gh_card=Card("GITHUB 저장소"); self.pages_card=Card("최근 배포")
         self.admin_api_card=Card("관리자 API","로그인 필요","관리자 인증 및 서버 권한 확인")
         self.backup_health_card=Card("로컬 백업 상태","확인 전","이 PC에 저장된 백업")
+        self.quality_card=Card("코드 품질 검사","확인 전","GitHub Actions 자동 검사 결과")
         for i,c in enumerate((self.sup_card,self.gh_card,self.pages_card,self.quality_card,self.admin_api_card,self.backup_health_card)):
             service_grid.addWidget(c,i//2,i%2)
         l.addWidget(self.button("연결·백업 상태 새로고침",self.refresh_operational_health))
