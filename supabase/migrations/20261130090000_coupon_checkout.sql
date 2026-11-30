@@ -68,6 +68,26 @@ revoke all on public.moamoa_coupons from anon, authenticated;
 grant all on public.moamoa_coupons to service_role;
 grant select on public.moamoa_orders to service_role;
 
+create or replace function public.moamoa_member_tier_summary(p_user_id uuid)
+returns jsonb language plpgsql stable set search_path=pg_catalog,public as $tiersummary$
+declare v_spend bigint:=0; v_orders integer:=0; v_tier text; v_next_tier text; v_next_threshold bigint;
+begin
+  if p_user_id is null then raise exception '로그인이 필요합니다.' using errcode='28000'; end if;
+  select coalesce(sum(total_amount_krw),0)::bigint,count(*)::integer into v_spend,v_orders
+  from public.moamoa_orders
+  where user_id=p_user_id and status in ('paid','preparing','shipped','delivered');
+  v_tier:=case when v_spend>=300000 then 'VIP' when v_spend>=150000 then '골드'
+    when v_spend>=50000 then '실버' else '일반' end;
+  v_next_tier:=case v_tier when '일반' then '실버' when '실버' then '골드' when '골드' then 'VIP' else null end;
+  v_next_threshold:=case v_tier when '일반' then 50000 when '실버' then 150000 when '골드' then 300000 else null end;
+  return jsonb_build_object('tier',v_tier,'total_spend_krw',v_spend,'paid_order_count',v_orders,
+    'next_tier',v_next_tier,'next_threshold_krw',v_next_threshold,
+    'remaining_to_next_krw',case when v_next_threshold is null then 0 else greatest(0,v_next_threshold-v_spend) end);
+end;
+$tiersummary$;
+revoke all on function public.moamoa_member_tier_summary(uuid) from public,anon,authenticated;
+grant execute on function public.moamoa_member_tier_summary(uuid) to service_role;
+
 create or replace function public.preview_moamoa_coupon(p_code text,p_user_id uuid,p_subtotal bigint)
 returns jsonb language plpgsql set search_path=pg_catalog,public as $$
 declare v_coupon public.moamoa_coupons%rowtype; v_reserved integer:=0; v_discount bigint:=0; v_member_tier text;
