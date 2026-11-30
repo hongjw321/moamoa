@@ -189,8 +189,10 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.50.0"' not in manager_source:
+if 'APP_VERSION = "1.50.1"' not in manager_source:
     fail("Manager version marker is out of date.")
+if 'self.fulfillment_table=QTableWidget(0,10)' not in manager_source or '예상 제작 원가 합계' not in manager_source or '일정 지연 {late}건' not in manager_source:
+    fail("Manager fulfillment dashboard must show estimated supplier costs and genuinely overdue jobs.")
 for marker in ("def load_suppliers(self):", "def load_fulfillment_jobs(self):",
                "def update_selected_fulfillment(self):", "def export_selected_fulfillment(self):", "def export_supplier_batch_orders(self):", "def show_fulfillment_history(self):",
                '"fulfillment_mode":fulfillment_mode', '"supplier_cost_krw":supplier_cost'):
