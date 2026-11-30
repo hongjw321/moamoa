@@ -70,13 +70,17 @@ Deno.serve(async (req) => {
       if (Number(order.total_amount_krw) !== amount) {
         return reply({ error: "주문 금액이 서버에 저장된 금액과 일치하지 않습니다." }, 409);
       }
-      if (!order.reservation_expires_at || Date.parse(order.reservation_expires_at) <= Date.now()) {
+      if (order.payment_status !== "processing" &&
+          (!order.reservation_expires_at || Date.parse(order.reservation_expires_at) <= Date.now())) {
         return reply({ error: "재고 예약 시간이 만료되었습니다. 주문을 다시 진행해 주세요." }, 409);
       }
       if (order.payment_status === "processing" && order.payment_transaction_id !== paymentKey) {
         return reply({ error: "다른 결제 요청의 승인 여부를 확인 중입니다. 잠시 후 다시 확인해 주세요." }, 409);
       }
       const secretKey = Deno.env.get("TOSS_SECRET_KEY") || "";
+      if (!secretKey.startsWith("test_")) {
+        return reply({ error: "테스트용 토스페이먼츠 시크릿 키가 서버에 설정되지 않았습니다." }, 503);
+      }
       // Atomically claim the reservation before calling the PG. The expiry job
       // and customer/admin cancellation must not release stock during confirmation.
       if (order.payment_status !== "processing") {
@@ -100,9 +104,6 @@ Deno.serve(async (req) => {
             return reply({ error: "주문 예약이 만료되었거나 상태가 변경되었습니다. 주문 내역을 확인해 주세요." }, 409);
           }
         }
-      }
-      if (!secretKey.startsWith("test_")) {
-        return reply({ error: "테스트용 토스페이먼츠 시크릿 키가 서버에 설정되지 않았습니다." }, 503);
       }
       const auth = "Basic " + btoa(secretKey + ":");
       const tossResponse = await fetch("https://api.tosspayments.com/v1/payments/confirm", {
