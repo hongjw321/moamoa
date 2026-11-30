@@ -428,7 +428,7 @@ class CommerceAdminServiceTests(unittest.TestCase):
             "uploaded":True,"image_url":"https://example.supabase.co/storage/v1/object/public/moamoa-product-images/products/test.png"}
         with tempfile.TemporaryDirectory() as folder:
             image=Path(folder)/"sample.png"
-            image.write_bytes(b"\\x89PNG\\r\\n\\x1a\\n"+b"test-image-data")
+            image.write_bytes(bytes([137,80,78,71,13,10,26,10])+b"test-image-data")
             url=service.upload_product_image(image)
         self.assertTrue(url.startswith("https://"))
         self.assertEqual(calls[0]["action"],"upload_product_image")
