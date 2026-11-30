@@ -62,7 +62,7 @@ class Manager(QMainWindow):
         sl.addSpacing(22)
         self.stack=QStackedWidget()
         self.pages=[]
-        for label, page in [("대시보드",self.dashboard_page()),("회원 관리",self.members_page()),("데이터 관리",self.data_page()),("운영 관리",self.operations_page()),("관리자 계정",self.admin_accounts_page()),("GitHub 배포",self.github_page()),("환경 설정",self.settings_page())]:
+        for label, page in [("대시보드",self.dashboard_page()),("회원 관리",self.members_page()),("데이터 관리",self.data_page()),("운영 관리",self.operations_page()),("관리자 계정",self.admin_accounts_page()),("GitHub 배포",self.github_page()),("환경 설정",self.settings_page()),("판매 관리",self.sales_page())]:
             b=QPushButton(label); b.setObjectName("nav"); b.setCheckable(True)
             b.clicked.connect(lambda checked=False, i=len(self.pages): self.go(i))
             sl.addWidget(b); self.pages.append((b,page)); self.stack.addWidget(page)
@@ -89,7 +89,7 @@ class Manager(QMainWindow):
     def button(self, text, fn, primary=False):
         b=QPushButton(text); b.setObjectName("primary" if primary else "action"); b.clicked.connect(fn); return b
     def go(self, i):
-        self.stack.setCurrentIndex(i); self.header.setText(["대시보드","회원 관리","데이터 관리","운영 관리","관리자 계정","GitHub 배포","환경 설정"][i])
+        self.stack.setCurrentIndex(i); self.header.setText(["대시보드","회원 관리","데이터 관리","운영 관리","관리자 계정","GitHub 배포","환경 설정","판매 관리"][i])
         for n,(b,_) in enumerate(self.pages): b.setChecked(n==i)
     def apply_admin_permissions(self, info=None):
         """Apply server-returned capabilities to navigation and page controls.
@@ -118,6 +118,7 @@ class Manager(QMainWindow):
                     "error_logs_read", "security_logs_read"
                 })) or bool(info),
                 4: "admins_manage" in caps,
+                7: bool(caps.intersection({"products_manage", "orders_read", "orders_manage"})),
             }
             for page_index, visible in visibility.items():
                 if page_index < len(self.pages):
@@ -129,6 +130,10 @@ class Manager(QMainWindow):
             else:
                 widget, capability = entry, "members_read"
             widget.setVisible(capability in caps)
+        if hasattr(self, "sales_tabs"):
+            self.sales_tabs.setTabVisible(0, "products_manage" in caps)
+            self.sales_tabs.setTabVisible(1, bool(caps.intersection({"orders_read", "orders_manage"})))
+            self.order_update_button.setVisible("orders_manage" in caps)
         if hasattr(self, "ops_tabs"):
             tab_caps = ["announcements_manage", "activity_logs_read", "error_logs_read", "activity_logs_read", "security_logs_read"]
             for index, capability in enumerate(tab_caps):
@@ -143,7 +148,7 @@ class Manager(QMainWindow):
             restore_button = getattr(self, "data_restore_button", None)
             if restore_button:
                 restore_button.setVisible("data_restore" in caps)
-        if hasattr(self, "stack") and len(getattr(self, "pages", [])) == 7:
+        if hasattr(self, "stack") and len(getattr(self, "pages", [])) == 8:
             current = self.stack.currentIndex()
             if current in (2, 3, 4) and not self.pages[current][0].isVisible():
                 self.go(1)
@@ -175,6 +180,125 @@ class Manager(QMainWindow):
         w.start()
     def log_line(self, text):
         self.log.append(text); self.status.setText(text)
+    def sales_page(self):
+        root=QWidget(); layout=QVBoxLayout(root)
+        layout.addWidget(self.title_block("상품·주문 관리","상품과 재고, 주문 및 배송을 관리합니다. PG 결제 승인·취소는 별도 연동 전까지 제공하지 않습니다."))
+        self.sales_tabs=QTabWidget()
+        products=QWidget(); pl=QVBoxLayout(products)
+        self.products_status=QLabel("상품 목록을 불러오세요."); pl.addWidget(self.products_status)
+        self.product_table=QTableWidget(0,6)
+        self.product_table.setHorizontalHeaderLabels(["상품 코드","상품명","판매가","재고","상태","상품 ID"])
+        self.product_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.product_table.setSelectionBehavior(QTableWidget.SelectRows)
+        self.product_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        pl.addWidget(self.product_table)
+        tools=QHBoxLayout()
+        tools.addWidget(self.button("새 상품 등록",self.new_product,True))
+        tools.addWidget(self.button("선택 상품 수정",self.edit_product))
+        tools.addWidget(self.button("판매 중지",self.archive_product))
+        tools.addWidget(self.button("새로고침",self.load_products))
+        pl.addLayout(tools); self.sales_tabs.addTab(products,"상품·재고")
+        orders=QWidget(); ol=QVBoxLayout(orders)
+        self.orders_status=QLabel("주문 목록을 불러오세요."); ol.addWidget(self.orders_status)
+        self.order_status_filter=QComboBox(); self.order_status_filter.addItem("전체 주문","")
+        for key,label in [("pending_payment","결제 대기"),("paid","결제 완료"),("preparing","상품 준비"),("shipped","배송 중"),("delivered","배송 완료"),("cancelled","취소")]:
+            self.order_status_filter.addItem(label,key)
+        ol.addWidget(self.order_status_filter)
+        self.order_table=QTableWidget(0,7)
+        self.order_table.setHorizontalHeaderLabels(["주문 번호","주문일","주문자","이메일","상품","금액","상태"])
+        self.order_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.order_table.setSelectionBehavior(QTableWidget.SelectRows)
+        self.order_table.setEditTriggers(QTableWidget.NoEditTriggers); ol.addWidget(self.order_table)
+        self.order_update_button=self.button("선택 주문 배송 상태 변경",self.update_selected_order,True)
+        ol.addWidget(self.order_update_button)
+        ol.addWidget(self.button("주문 새로고침",self.load_orders))
+        self.sales_tabs.addTab(orders,"주문·배송")
+        layout.addWidget(self.sales_tabs)
+        self._products=[]; self._orders=[]
+        self.apply_admin_permissions(getattr(self,"admin_info",{}))
+        return root
+
+    def load_products(self):
+        if not self.require_ops_login(self.products_status): return
+        def done(rows,error):
+            if error: self.products_status.setText(str(error)); return
+            self._products=rows or []; self.product_table.setRowCount(len(self._products))
+            for i,row in enumerate(self._products):
+                vals=[row.get("sku",""),row.get("name",""),str(row.get("price_krw",0)),str(row.get("stock_quantity",0)),
+                      "판매 중" if row.get("is_active") else "중지",row.get("id","")]
+                for j,value in enumerate(vals): self.product_table.setItem(i,j,QTableWidgetItem(str(value)))
+            self.products_status.setText("상품 "+str(len(self._products))+"개")
+        self.run_async(self.admin_users.list_products,done)
+
+    def selected_product(self):
+        row=self.product_table.currentRow()
+        return self._products[row] if 0<=row<len(self._products) else None
+
+    def product_prompt(self,product=None):
+        product=product or {}
+        sku,ok=QInputDialog.getText(self,"상품 정보","상품 코드",text=str(product.get("sku","")))
+        if not ok: return
+        name,ok=QInputDialog.getText(self,"상품 정보","상품명",text=str(product.get("name","")))
+        if not ok: return
+        price,ok=QInputDialog.getInt(self,"상품 정보","판매가 (원)",int(product.get("price_krw",0)),0,2000000000)
+        if not ok: return
+        stock,ok=QInputDialog.getInt(self,"상품 정보","재고 수량",int(product.get("stock_quantity",0)),0,10000000)
+        if not ok: return
+        description,ok=QInputDialog.getMultiLineText(self,"상품 정보","상품 설명",str(product.get("description","")))
+        if not ok: return
+        payload={"sku":sku,"name":name,"price_krw":price,"stock_quantity":stock,"description":description,
+                 "image_url":str(product.get("image_url","")),"is_active":True}
+        if product.get("id"): payload["id"]=product["id"]
+        def done(result,error):
+            if error: QMessageBox.warning(self,"상품 저장 실패",str(error)); return
+            self.load_products()
+        self.run_async(lambda:self.admin_users.save_product(payload),done)
+
+    def new_product(self): self.product_prompt()
+    def edit_product(self):
+        product=self.selected_product()
+        if not product: QMessageBox.information(self,"상품 선택","상품을 먼저 선택해 주세요."); return
+        self.product_prompt(product)
+    def archive_product(self):
+        product=self.selected_product()
+        if not product: QMessageBox.information(self,"상품 선택","상품을 먼저 선택해 주세요."); return
+        if QMessageBox.question(self,"판매 중지","선택한 상품의 판매를 중지할까요?")!=QMessageBox.Yes: return
+        self.run_async(lambda:self.admin_users.archive_product(product["id"]),
+                       lambda result,error: self.load_products() if not error else QMessageBox.warning(self,"오류",str(error)))
+
+    def load_orders(self):
+        if not self.require_ops_login(self.orders_status): return
+        status=self.order_status_filter.currentData()
+        def done(result,error):
+            if error: self.orders_status.setText(str(error)); return
+            self._orders=result.get("orders",[]); self.order_table.setRowCount(len(self._orders))
+            for i,row in enumerate(self._orders):
+                items=row.get("items") if isinstance(row.get("items"),list) else []
+                summary=", ".join(str(x.get("name","상품")) for x in items[:3] if isinstance(x,dict))
+                vals=[row.get("order_number",""),str(row.get("created_at",""))[:19],row.get("customer_name",""),
+                      row.get("customer_email",""),summary,str(row.get("total_amount_krw",0)),row.get("status","")]
+                for j,value in enumerate(vals): self.order_table.setItem(i,j,QTableWidgetItem(str(value)))
+            self.orders_status.setText("주문 "+str(result.get("total",len(self._orders)))+"건")
+        self.run_async(lambda:self.admin_users.list_orders_page(1,200,status),done)
+
+    def update_selected_order(self):
+        row=self.order_table.currentRow()
+        if row<0 or row>=len(self._orders): QMessageBox.information(self,"주문 선택","주문을 먼저 선택해 주세요."); return
+        order=self._orders[row]
+        transitions={"pending_payment":["cancelled"],"paid":["preparing","cancelled"],"preparing":["shipped","cancelled"],"shipped":["delivered"]}
+        choices=transitions.get(order.get("status"),[])
+        if not choices: QMessageBox.information(self,"상태 변경","현재 상태에서 가능한 변경이 없습니다."); return
+        target,ok=QInputDialog.getItem(self,"주문 상태 변경","변경할 상태",choices,0,False)
+        if not ok: return
+        carrier=order.get("tracking_company",""); tracking=order.get("tracking_number","")
+        if target=="shipped":
+            carrier,ok=QInputDialog.getText(self,"배송 정보","택배사")
+            if not ok or not carrier.strip(): return
+            tracking,ok=QInputDialog.getText(self,"배송 정보","운송장 번호")
+            if not ok or not tracking.strip(): return
+        self.run_async(lambda:self.admin_users.update_order(order["id"],target,carrier,tracking,order.get("admin_note","")),
+                       lambda result,error: self.load_orders() if not error else QMessageBox.warning(self,"주문 변경 실패",str(error)))
+
     def dashboard_page(self):
         scroll=QScrollArea(); scroll.setWidgetResizable(True); scroll.setFrameShape(QFrame.NoFrame)
         w=QWidget(); l=QVBoxLayout(w); l.setContentsMargins(4,4,4,12); l.setSpacing(10)
