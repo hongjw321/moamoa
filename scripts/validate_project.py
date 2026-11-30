@@ -129,6 +129,8 @@ else:
 server_validation_sql = (ROOT / "supabase-moamoa-server-validation.sql").read_text(encoding="utf-8")
 if "revoke truncate on all tables in schema public from anon, authenticated" not in server_validation_sql.lower():
     fail("Server validation SQL must revoke TRUNCATE from anon and authenticated on all public tables.")
+if "revoke all on table" not in server_validation_sql.lower() or "grant select, insert, update on table public.user_data to authenticated" not in server_validation_sql.lower():
+    fail("Server validation SQL must apply least-privilege grants to service-only tables and owner-scoped user_data.")
 
 server_sql_path = ROOT / "supabase-moamoa-server-validation.sql"
 if not server_sql_path.is_file():
