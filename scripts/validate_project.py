@@ -127,6 +127,9 @@ else:
 
 # Server-authoritative draw and attendance RPCs must be bound to auth.uid().
 # Public API roles must not have table-wide truncate privileges.
+deployment_guide = (ROOT / "SUPABASE-DEPLOYMENT.md").read_text(encoding="utf-8")
+if "## 8. Data API 최소 권한 및 기본 권한" not in deployment_guide or "supabase_admin" not in deployment_guide:
+    fail("Supabase deployment guide must document the least-privilege grants and internal-role default ACL limitation.")
 server_validation_sql = (ROOT / "supabase-moamoa-server-validation.sql").read_text(encoding="utf-8")
 if "revoke truncate on all tables in schema public from anon, authenticated" not in server_validation_sql.lower():
     fail("Server validation SQL must revoke TRUNCATE from anon and authenticated on all public tables.")
