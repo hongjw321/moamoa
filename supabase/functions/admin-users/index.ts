@@ -342,8 +342,21 @@ Deno.serve(async (req) => {
     }
 
     if (action === "list_coupons") {
-      const {data,error}=await admin.from("moamoa_coupons").select("id,code,description,discount_type,discount_value,min_order_amount,max_discount_amount,usage_limit,usage_count,starts_at,ends_at,is_active,created_at,updated_at").order("created_at",{ascending:false}).limit(500);
-      if(error)throw error; return reply({coupons:data||[]});
+      const {data,error}=await admin.from("moamoa_coupons")
+        .select("id,code,description,discount_type,discount_value,min_order_amount,max_discount_amount,usage_limit,usage_count,starts_at,ends_at,is_active,created_at,updated_at")
+        .order("created_at",{ascending:false}).limit(500);
+      if(error)throw error;
+      const coupons=data||[];
+      const ids=coupons.map((coupon:any)=>coupon.id);
+      let reservedCounts=new Map<string,number>();
+      if(ids.length){
+        const {data:reservations,error:reservationError}=await admin.from("moamoa_coupon_redemptions")
+          .select("coupon_id").in("coupon_id",ids).eq("status","reserved")
+          .gt("reserved_until",new Date().toISOString()).limit(10000);
+        if(reservationError)throw reservationError;
+        for(const row of reservations||[])reservedCounts.set(row.coupon_id,(reservedCounts.get(row.coupon_id)||0)+1);
+      }
+      return reply({coupons:coupons.map((coupon:any)=>({...coupon,reserved_count:reservedCounts.get(coupon.id)||0}))});
     }
     if (action === "save_coupon") {
       const id=String(body.id||"").trim(), code=String(body.code||"").trim().toUpperCase();
