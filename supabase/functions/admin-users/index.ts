@@ -137,6 +137,7 @@ Deno.serve(async (req) => {
       list_member_activity_logs: "activity_logs_read",
       list_products: "products_manage", save_product: "products_manage", archive_product: "products_manage",
       list_suppliers: "products_manage", save_supplier: "products_manage",
+      supplier_settlement_summary: "orders_read", record_supplier_payment: "orders_manage",
       upload_product_image: "products_manage",
       list_orders: "orders_read", list_order_history: "orders_read", update_order: "orders_manage",
       list_fulfillment_jobs: "orders_read", list_fulfillment_events: "orders_read", update_fulfillment_job: "orders_manage",
@@ -190,6 +191,82 @@ Deno.serve(async (req) => {
       if (!result.data) return reply({ error: "저장할 제작업체를 찾을 수 없습니다." }, 404);
       await audit(id ? "제작업체 수정" : "제작업체 등록", null, { supplier_id: result.data.id, name });
       return reply({ saved: true, supplier: result.data });
+    }
+
+    if (action === "supplier_settlement_summary") {
+      const [supplierResult,jobResult,paymentResult]=await Promise.all([
+        admin.from("moamoa_suppliers").select("id,name,is_active").order("name",{ascending:true}).limit(500),
+        admin.from("moamoa_fulfillment_jobs").select("id,order_id,product_id,supplier_id,product_name,supplier_sku,quantity,supplier_unit_cost_krw,status,supplier_order_reference,created_at,submitted_at,moamoa_suppliers(name),moamoa_orders(order_number)").order("created_at",{ascending:false}).limit(1000),
+        admin.from("moamoa_supplier_payments").select("id,supplier_id,fulfillment_job_id,amount_krw,paid_at,payment_reference,note,actor_email,created_at").order("paid_at",{ascending:false}).limit(2000)
+      ]);
+      if(supplierResult.error)throw supplierResult.error;
+      if(jobResult.error)throw jobResult.error;
+      if(paymentResult.error)throw paymentResult.error;
+      const eligible=new Set(["submitted","accepted","producing","ready_to_ship","shipped","delivered"]);
+      const paidByJob=new Map<string,number>(),paidBySupplier=new Map<string,number>();
+      for(const payment of paymentResult.data||[]){
+        paidByJob.set(payment.fulfillment_job_id,(paidByJob.get(payment.fulfillment_job_id)||0)+Number(payment.amount_krw||0));
+        paidBySupplier.set(payment.supplier_id,(paidBySupplier.get(payment.supplier_id)||0)+Number(payment.amount_krw||0));
+      }
+      const summaries=new Map<string,any>();
+      for(const supplier of supplierResult.data||[])summaries.set(supplier.id,{
+        supplier_id:supplier.id,supplier_name:supplier.name,is_active:supplier.is_active,
+        job_count:0,order_count:0,payable_krw:0,paid_krw:paidBySupplier.get(supplier.id)||0,
+        unpaid_krw:0,missing_cost_jobs:0,orders:new Set<string>()
+      });
+      const jobs=(jobResult.data||[]).map((job:any)=>{
+        const paid=paidByJob.get(job.id)||0,unitCost=Number(job.supplier_unit_cost_krw)||0;
+        const qty=Number(job.quantity)||0,hasPayments=paid>0;
+        const payableStatus=eligible.has(job.status)||hasPayments;
+        const costRegistered=unitCost>0&&qty>0;
+        const estimated=payableStatus&&costRegistered?unitCost*qty:0;
+        const supplierName=job.moamoa_suppliers?.name||"업체 미지정";
+        if(job.supplier_id&&payableStatus){
+          const summary=summaries.get(job.supplier_id);
+          if(summary){
+            summary.job_count++;
+            if(job.order_id)summary.orders.add(job.order_id);
+            summary.payable_krw+=estimated;
+            if(!costRegistered)summary.missing_cost_jobs++;
+          }
+        }
+        return {id:job.id,order_id:job.order_id,order_number:job.moamoa_orders?.order_number||"",
+          supplier_id:job.supplier_id,supplier_name:supplierName,product_name:job.product_name,
+          quantity:qty,status:job.status,supplier_unit_cost_krw:unitCost,
+          payable_krw:estimated,paid_krw:paid,unpaid_krw:Math.max(0,estimated-paid),
+          cost_registered:costRegistered,created_at:job.created_at,submitted_at:job.submitted_at};
+      });
+      const suppliers=Array.from(summaries.values()).map((row:any)=>{
+        row.order_count=row.orders.size;delete row.orders;
+        row.unpaid_krw=Math.max(0,row.payable_krw-row.paid_krw);
+        row.overpaid_krw=Math.max(0,row.paid_krw-row.payable_krw);
+        return row;
+      }).sort((a:any,b:any)=>b.unpaid_krw-a.unpaid_krw);
+      await audit("제작업체별 정산 현황 조회",null,{supplier_count:suppliers.length,job_count:jobs.length,payment_count:(paymentResult.data||[]).length});
+      return reply({suppliers,jobs,payments:paymentResult.data||[],
+        jobs_limited:(jobResult.data||[]).length>=1000,payments_limited:(paymentResult.data||[]).length>=2000});
+    }
+
+    if (action === "record_supplier_payment") {
+      const jobId=String(body.fulfillment_job_id||"").trim();
+      const amount=Number(body.amount_krw);
+      const paidAt=String(body.paid_at||"").trim();
+      const reference=String(body.payment_reference||"").trim().slice(0,160);
+      const note=String(body.note||"").trim().slice(0,500);
+      const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      if(!uuid.test(jobId)||!Number.isSafeInteger(amount)||amount<=0||amount>2000000000||!/^\d{4}-\d{2}-\d{2}$/.test(paidAt)||Number.isNaN(Date.parse(paidAt+"T00:00:00Z")))
+        return reply({error:"제작 작업, 지급 금액, 실제 지급일을 확인해 주세요."},400);
+      const {data,error}=await admin.rpc("record_moamoa_supplier_payment",{
+        p_fulfillment_job_id:jobId,p_amount_krw:amount,p_paid_at:paidAt,
+        p_payment_reference:reference,p_note:note,p_actor_email:actorEmail
+      });
+      if(error){
+        const message=String(error.message||"");
+        if(message.includes("미지급 잔액")||message.includes("지급 등록")||message.includes("제작 단가")||message.includes("제작업체가"))return reply({error:message},409);
+        throw error;
+      }
+      await audit("제작업체 실제 지급 내역 기록",null,{fulfillment_job_id:jobId,amount_krw:amount,paid_at:paidAt,payment_id:data?.payment_id});
+      return reply({saved:true,payment:data});
     }
 
     if (action === "list_products") {
@@ -351,6 +428,12 @@ Deno.serve(async (req) => {
         .select("id,status,product_name,order_id,supplier_id").eq("id", id).maybeSingle();
       if (readError) throw readError;
       if (!current) return reply({ error: "제작 작업을 찾을 수 없습니다." }, 404);
+      if ((nextStatus==="cancelled" || (requestedSupplierId!==undefined && requestedSupplierId!==current.supplier_id))) {
+        const {count,error:paymentCheckError}=await admin.from("moamoa_supplier_payments")
+          .select("id",{count:"exact",head:true}).eq("fulfillment_job_id",id);
+        if(paymentCheckError)throw paymentCheckError;
+        if((count||0)>0)return reply({error:"실제 지급 기록이 있는 작업은 취소하거나 제작업체를 변경할 수 없습니다."},409);
+      }
       let nextSupplierId = requestedSupplierId === undefined ? current.supplier_id : requestedSupplierId;
       if (nextSupplierId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(nextSupplierId)) {
         return reply({ error: "제작업체 ID 형식이 올바르지 않습니다." }, 400);
