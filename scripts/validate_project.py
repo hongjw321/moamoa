@@ -175,20 +175,20 @@ shop_page = (ROOT / "shop.html").read_text(encoding="utf-8")
 for required in ("visibleShopProducts", "shopSearch", "shopSort", "shopStock", "goods-stock", "재고 부족"):
     if required not in shop_source and required not in shop_page:
         fail(f"Shop catalogue missing search/sort/stock feature: {required}")
-if 'moamoa-shell-v14' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
+if 'moamoa-shell-v15' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
     fail("Service worker cache must be bumped for the order reservation experience.")
 order_sql = (ROOT / "supabase-moamoa-order-reservations.sql").read_text(encoding="utf-8")
 storefront_fn = (ROOT / "supabase" / "functions" / "storefront-orders" / "index.ts").read_text(encoding="utf-8")
 for required in ("pg_advisory_xact_lock", "for update", "stock_quantity = stock_quantity - v_qty", "idempotency_key", "interval '15 minutes'", "expire_moamoa_order_reservations", "cancel_moamoa_order", "moamoa-user:", "v_existing.user_id is distinct from p_user_id"):
     if required not in order_sql.lower():
         fail(f"Order SQL missing atomic reservation safeguard: {required}")
-for required in ('create_moamoa_order', 'list_my_orders', 'cancel_my_order', 'auth.getUser', 'user.id'):
+for required in ('create_moamoa_order', 'list_my_orders', 'cancel_my_order', 'get_payment_config', 'confirm_payment', 'TOSS_SECRET_KEY', 'test_', 'auth.getUser', 'user.id'):
     if required not in storefront_fn:
         fail(f"Storefront order API missing authentication/ownership safeguard: {required}")
-for required in ('createStoreOrder', 'listMyOrders'):
+for required in ('createStoreOrder', 'listMyOrders', 'getTossPaymentConfig', 'confirmTossPayment'):
     if required not in (ROOT / "cloud-sync.js").read_text(encoding="utf-8"):
         fail(f"Cloud client missing storefront order helper: {required}")
-for required in ('checkoutDialog', 'productDetailDialog', 'orderSuccess'):
+for required in ('checkoutDialog', 'productDetailDialog', 'orderSuccess', 'startTossPayment', 'requestTossPayment'):
     if required not in (ROOT / "shop.html").read_text(encoding="utf-8"):
         fail(f"Shop page missing order/detail UI: {required}")
 
