@@ -517,7 +517,7 @@ class Manager(QMainWindow):
             QMessageBox.information(self,"제작 작업 선택","지급 내역을 기록할 작업을 먼저 선택해 주세요."); return
         if not job.get("cost_registered") or int(job.get("unpaid_krw",0) or 0)<=0:
             QMessageBox.information(self,"지급 등록 불가","등록된 제작 원가가 없거나 미지급 잔액이 없습니다."); return
-        if job.get("status") not in {"submitted","accepted","producing","ready_to_ship","shipped","delivered"}:
+        if job.get("status") not in {"submitted","accepted","producing","ready_to_ship","shipped","delivered"} and not (job.get("status")=="issue" and job.get("submitted_at")):
             QMessageBox.information(self,"지급 등록 불가","업체 발주가 접수된 작업만 지급 기록을 남길 수 있습니다."); return
         remaining=int(job.get("unpaid_krw",0))
         amount,ok=QInputDialog.getInt(self,"실제 지급 내역 등록",
