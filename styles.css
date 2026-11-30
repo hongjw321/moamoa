@@ -423,3 +423,18 @@ button:disabled,.btn:disabled{cursor:not-allowed;filter:grayscale(.15);opacity:.
 .order-progress li.is-current{outline:2px solid #e66d98;outline-offset:1px;color:#843b5c}
 @media(max-width:420px){.order-progress{gap:4px}.order-progress li{font-size:10px;padding:7px 2px}}
 .orders-list a{color:#a94f78;text-decoration:underline}
+
+
+/* Live homepage promotions */
+.home-promotions-section{padding-top:28px}
+.home-promotion-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.home-promotion-card{position:relative;display:flex;flex-direction:column;min-height:250px;overflow:hidden;border:1px solid #f5d9e4;border-radius:24px;background:linear-gradient(135deg,#fff7fa,#f3f0ff);box-shadow:0 9px 25px #bb80951a}
+.home-promotion-art{width:100%;height:155px;object-fit:cover;background:#fff0f5}
+.home-promotion-copy{display:flex;flex:1;flex-direction:column;align-items:flex-start;padding:17px 18px 19px}
+.home-promotion-copy h3{margin:0 0 7px;font:22px/1.25 Jua;color:#78465c}
+.home-promotion-copy .promotion-subtitle{margin:0 0 7px;font-size:12px;font-weight:800;color:#e36f95}
+.home-promotion-copy p{margin:0 0 15px;font-size:12px;line-height:1.65;color:#98798a;white-space:pre-line}
+.home-promotion-copy .btn{margin-top:auto}
+.home-promotion-card.no-image{min-height:215px;background:linear-gradient(135deg,#fff0f5,#f1efff)}
+@media(max-width:850px){.home-promotion-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.home-promotion-grid{grid-template-columns:1fr}.home-promotion-card{min-height:0}.home-promotion-art{height:175px}}
