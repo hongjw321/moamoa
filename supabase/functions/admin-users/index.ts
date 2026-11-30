@@ -156,7 +156,7 @@ Deno.serve(async (req) => {
 
     if (action === "list_suppliers") {
       const { data, error } = await admin.from("moamoa_suppliers")
-        .select("id,name,contact_name,email,phone,website,order_method,production_lead_days,shipping_lead_days,settlement_terms_days,is_active,notes,created_at,updated_at")
+        .select("id,name,contact_name,email,phone,website,order_method,integration_status,production_lead_days,shipping_lead_days,settlement_terms_days,is_active,notes,created_at,updated_at")
         .order("name", { ascending: true }).limit(500);
       if (error) throw error;
       return reply({ suppliers: data || [] });
@@ -173,18 +173,21 @@ Deno.serve(async (req) => {
       const productionDays = Number(body.production_lead_days ?? 5);
       const shippingDays = Number(body.shipping_lead_days ?? 3);
       const settlementTermsDays = Number(body.settlement_terms_days ?? 0);
+      const integrationStatus = String(body.integration_status || "not_started");
       const notes = String(body.notes || "").trim().slice(0, 3000);
       const isActive = body.is_active !== false;
       if (!name || !["manual","email","portal","api"].includes(orderMethod) ||
           !Number.isInteger(productionDays) || productionDays < 0 || productionDays > 365 ||
           !Number.isInteger(shippingDays) || shippingDays < 0 || shippingDays > 90 ||
           !Number.isInteger(settlementTermsDays) || settlementTermsDays < 0 || settlementTermsDays > 365 ||
+          !["not_started","applied","approved_dev","mapping","test_passed","production_approved"].includes(integrationStatus) ||
           (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
           (website && !/^https:\/\//i.test(website))) {
         return reply({ error: "업체명·연락처·주문 방식·예상 제작/배송 기간을 확인해 주세요." }, 400);
       }
       const values = { name, contact_name: contactName, email, phone, website, order_method: orderMethod,
-        production_lead_days: productionDays, shipping_lead_days: shippingDays, settlement_terms_days: settlementTermsDays, notes, is_active: isActive,
+        production_lead_days: productionDays, shipping_lead_days: shippingDays, settlement_terms_days: settlementTermsDays,
+        integration_status: integrationStatus, notes, is_active: isActive,
         updated_at: new Date().toISOString() };
       const result = id
         ? await admin.from("moamoa_suppliers").update(values).eq("id", id).select("*").maybeSingle()
