@@ -224,7 +224,7 @@ if "def show_member_tier(self):" not in manager_source or "def calculate_member_
     fail("Manager must provide member purchase tier summaries.")
 if 'action === "member_purchase_summary"' not in commerce_fn:
     fail("Admin API must provide member purchase tier summaries.")
-if "def marketing_page(self):" not in manager_source or "def coupon_form(self):" not in manager_source or "def promotion_form(self):" not in manager_source:
+if "def marketing_page(self):" not in manager_source or "def coupon_form(self," not in manager_source or "def promotion_form(self," not in manager_source:
     fail("Manager must provide coupon and promotion administration.")
 for action in ("list_coupons","save_coupon","set_coupon_active","list_promotions","save_promotion","set_promotion_active"):
     if f'action === "{action}"' not in commerce_fn: fail(f"Marketing API action missing: {action}")
