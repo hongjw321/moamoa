@@ -43,6 +43,17 @@ class SupabaseClientKeySafetyTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             ensure_public_supabase_key("  ")
 
+    def test_settings_store_never_persists_server_only_keys(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/"settings.json"
+            with patch("services.config_path",return_value=path):
+                store=SettingsStore()
+                with self.assertRaisesRegex(RuntimeError,"service_role"):
+                    store.save({"supabase_anon_key":self._jwt("service_role")})
+                self.assertFalse(path.exists())
+                store.save({"supabase_anon_key":"sb_publishable_example"})
+                self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["supabase_anon_key"],"sb_publishable_example")
+
 class ErrorFingerprintTests(unittest.TestCase):
     def test_groups_dynamic_email_and_numeric_values(self):
         rows = [
