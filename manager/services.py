@@ -677,6 +677,10 @@ class AdminUsersService:
         return self.request({"action":"save_supplier",**supplier})
     def list_fulfillment_jobs(self):
         return self.request({"action":"list_fulfillment_jobs"}).get("jobs",[])
+    def list_fulfillment_events(self,job_id):
+        value=str(job_id or "").strip()
+        if not value: raise RuntimeError("제작 작업 ID가 필요합니다.")
+        return self.request({"action":"list_fulfillment_events","job_id":value}).get("events",[])
     def update_fulfillment_job(self,job_id,status,supplier_order_reference="",tracking_company="",tracking_number="",message="",supplier_id=None):
         value=str(job_id or "").strip()
         if not value: raise RuntimeError("제작 작업 ID가 필요합니다.")
