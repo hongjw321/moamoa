@@ -224,11 +224,15 @@ if "def show_member_tier(self):" not in manager_source or "def calculate_member_
     fail("Manager must provide member purchase tier summaries.")
 if 'action === "member_purchase_summary"' not in commerce_fn:
     fail("Admin API must provide member purchase tier summaries.")
+if "target_tier" not in commerce_fn or "target_tier" not in manager_source or "moamoa_member_tier" not in (ROOT / "supabase" / "migrations" / "20261130090000_coupon_checkout.sql").read_text(encoding="utf-8"):
+    fail("Tier-restricted coupon support is missing.")
+if "def show_coupon_performance(self):" not in manager_source or "def show_repeat_purchase_summary(self):" not in manager_source:
+    fail("Manager marketing and repeat purchase analytics are missing.")
 if "def show_coupon_redemptions(self):" not in manager_source or "def list_coupon_redemptions(self,coupon_id):" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
     fail("Manager must provide coupon redemption history.")
 if "def marketing_page(self):" not in manager_source or "def coupon_form(self," not in manager_source or "def promotion_form(self," not in manager_source:
     fail("Manager must provide coupon and promotion administration.")
-for action in ("list_coupons","save_coupon","set_coupon_active","list_coupon_redemptions","list_promotions","save_promotion","set_promotion_active"):
+for action in ("list_coupons","save_coupon","set_coupon_active","list_coupon_redemptions","coupon_performance_summary","list_promotions","save_promotion","set_promotion_active","repeat_purchase_summary"):
     if f'action === "{action}"' not in commerce_fn: fail(f"Marketing API action missing: {action}")
 if 'sales_summary: "orders_read"' not in commerce_fn or 'list_member_orders: "orders_read"' not in commerce_fn or 'list_product_history: "products_manage"' not in commerce_fn:
     fail("Admin API must protect sales, member order, and product history actions with capabilities.")
