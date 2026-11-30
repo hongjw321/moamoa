@@ -240,8 +240,8 @@ class Manager(QMainWindow):
         self.inventory_filter=QCheckBox("품절·재고 부족 상품만 보기")
         self.inventory_filter.stateChanged.connect(self.render_products)
         pl.addWidget(self.inventory_filter)
-        self.product_table=QTableWidget(0,10)
-        self.product_table.setHorizontalHeaderLabels(["상품 코드","상품명","판매가","판매 방식","제작업체","제작 원가","예상 마진*","재고","판매 상태","상품 ID"])
+        self.product_table=QTableWidget(0,11)
+        self.product_table.setHorizontalHeaderLabels(["상품 코드","상품명","판매가","판매 방식","제작업체","제작 원가","예상 마진*","재고","판매 상태","상품 ID","카테고리"])
         self.product_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.product_table.setSelectionBehavior(QTableWidget.SelectRows)
         self.product_table.setEditTriggers(QTableWidget.NoEditTriggers)
@@ -654,7 +654,7 @@ class Manager(QMainWindow):
             supplier=next((s.get("name","") for s in getattr(self,"_suppliers",[]) if s.get("id")==row.get("supplier_id")),"미지정")
             vals=[row.get("sku",""),row.get("name",""),f"{int(row.get('price_krw',0) or 0):,}원",mode,supplier,
                   f"{int(row.get('supplier_cost_krw',0) or 0):,}원",f"{int(row.get('price_krw',0) or 0)-int(row.get('supplier_cost_krw',0) or 0):,}원",("해당 없음" if mode.startswith("주문제작") else str(stock)),
-                  "판매 중" if row.get("is_active") else "중지",row.get("id","")]
+                  "판매 중" if row.get("is_active") else "중지",row.get("id",""),row.get("category","기타")]
             for j,value in enumerate(vals): self.product_table.setItem(i,j,QTableWidgetItem(str(value)))
         self.products_status.setText(f"상품 {len(visible)}개 표시 · 전체 {len(products)}개")
 
@@ -814,7 +814,7 @@ class Manager(QMainWindow):
         if product.get("is_active"):
             QMessageBox.information(self,"판매 상태","이미 판매 중인 상품입니다."); return
         if QMessageBox.question(self,"판매 재개","선택한 상품을 다시 판매하시겠습니까?")!=QMessageBox.Yes: return
-        payload={key:product.get(key) for key in ("id","sku","name","description","price_krw","stock_quantity","fulfillment_mode","supplier_id","supplier_sku","supplier_cost_krw","image_url")}
+        payload={key:product.get(key) for key in ("id","sku","name","description","price_krw","stock_quantity","fulfillment_mode","supplier_id","supplier_sku","supplier_cost_krw","image_url","category","gallery_urls","option_groups")}
         payload["is_active"]=True
         self.run_async(lambda:self.admin_users.save_product(payload),
                        lambda result,error: self.load_products() if not error else QMessageBox.warning(self,"판매 재개 실패",str(error)))
