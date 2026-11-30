@@ -524,6 +524,24 @@ class AdminUsersService:
                              "body":body,"is_published":is_published})
     def delete_announcement(self,announcement_id):
         return self.request({"action":"delete_announcement","id":announcement_id})
+    def list_products(self):
+        return self.request({"action":"list_products"}).get("products",[])
+    def save_product(self,product):
+        if not isinstance(product,dict):
+            raise RuntimeError("상품 정보 형식이 올바르지 않습니다.")
+        return self.request({"action":"save_product",**product})
+    def archive_product(self,product_id):
+        return self.request({"action":"archive_product","id":str(product_id)})
+    def list_orders_page(self,page=1,per_page=100,status=""):
+        data=self.request({"action":"list_orders","page":int(page),"perPage":int(per_page),"status":str(status or "")})
+        if data.get("page") != int(page) or "total" not in data:
+            raise RuntimeError("주문 목록을 가져오려면 admin-users Edge Function 최신 버전을 배포해야 합니다.")
+        return {"orders":data.get("orders",[]),"page":data["page"],
+                "per_page":data.get("perPage",per_page),"total":data["total"]}
+    def update_order(self,order_id,status,tracking_company="",tracking_number="",admin_note=""):
+        return self.request({"action":"update_order","id":str(order_id),"status":str(status),
+                             "tracking_company":str(tracking_company),"tracking_number":str(tracking_number),
+                             "admin_note":str(admin_note)})
     def list_activity_logs(self):
         return self.request({"action":"list_activity_logs"}).get("logs",[])
     def list_member_activity_logs(self,user_id):
