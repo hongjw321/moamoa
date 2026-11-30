@@ -400,3 +400,18 @@ button:disabled,.btn:disabled{cursor:not-allowed;filter:grayscale(.15);opacity:.
 .order-success{padding:16px;border-radius:18px;background:#f5fff7;line-height:1.7}
 .order-success p{overflow-wrap:anywhere}
 @media(max-width:520px){.shop-dialog-inner{padding:22px 18px}.goods-actions{grid-template-columns:1fr}.goods-actions .btn{width:100%}}
+
+/* MOAMOA customer order history */
+.orders-status{margin:16px 0;padding:14px 16px;border-radius:14px;background:#fff0f6;color:#8b6176}
+.orders-list{display:grid;gap:14px;margin:18px 0}
+.order-card{padding:18px;border:1px solid #f0dce5;border-radius:18px;background:#fffafd;box-shadow:0 8px 24px #754b6010}
+.order-card-head,.order-card-total{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.order-card-head{margin-bottom:6px}
+.order-status{padding:5px 10px;border-radius:99px;background:#f9e8ef;color:#965c78;font-size:12px;font-weight:800}
+.order-card>small,.order-payment{color:#a88998;font-size:12px}
+.order-items{display:grid;gap:8px;margin:14px 0;padding:12px 0;border-top:1px solid #f2e4ea;border-bottom:1px solid #f2e4ea}
+.order-items>div{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.order-card-total{font-size:14px}
+.order-card-total b{font-size:18px;color:#a94f78}
+.order-expiry{color:#b95b72;font-size:13px;font-weight:700}
+.orders-list a{color:#a94f78;text-decoration:underline}
