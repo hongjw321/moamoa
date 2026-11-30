@@ -117,6 +117,11 @@ else:
         fail("auth-page.js must never contain the service role secret name")
 
 # Server-authoritative draw and attendance RPCs must be bound to auth.uid().
+# Public API roles must not have table-wide truncate privileges.
+server_validation_sql = (ROOT / "supabase-moamoa-server-validation.sql").read_text(encoding="utf-8")
+if "revoke truncate on all tables in schema public from anon, authenticated" not in server_validation_sql.lower():
+    fail("Server validation SQL must revoke TRUNCATE from anon and authenticated on all public tables.")
+
 server_sql_path = ROOT / "supabase-moamoa-server-validation.sql"
 if not server_sql_path.is_file():
     fail("Server validation SQL migration is missing")
