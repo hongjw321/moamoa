@@ -5,6 +5,24 @@ import keyring
 
 APP_NAME="MOAMOA_MANAGER"
 
+def ensure_public_supabase_key(value):
+    """Reject server-only Supabase secret/service-role keys in desktop clients."""
+    key=str(value or "").strip()
+    if not key:
+        raise RuntimeError("Supabase 공개 키를 입력해 주세요.")
+    if key.lower().startswith("sb_secret_"):
+        raise RuntimeError("Supabase Secret Key는 관리자 프로그램에 입력할 수 없습니다. Publishable/anon 공개 키를 사용하세요.")
+    parts=key.split(".")
+    if len(parts)==3:
+        try:
+            payload=parts[1] + "=" * (-len(parts[1]) % 4)
+            claims=json.loads(base64.urlsafe_b64decode(payload.encode("ascii")).decode("utf-8"))
+        except Exception:
+            claims={}
+        if isinstance(claims,dict) and str(claims.get("role","")).lower()=="service_role":
+            raise RuntimeError("service_role 키는 관리자 프로그램에 입력할 수 없습니다. Publishable/anon 공개 키를 사용하세요.")
+    return key
+
 def analyze_activity_anomalies(rows, login_threshold=8, signup_threshold=3, window_minutes=10):
     """Flag unusually dense account activity; advisory only, never blocks users."""
     from collections import defaultdict
@@ -346,15 +364,15 @@ class SupabaseService:
     def __init__(self,cfg): self.cfg=cfg
     def health(self):
         url=self.cfg.get("supabase_url","").rstrip("/")
-        key=self.cfg.get("supabase_anon_key","")
-        if not url or not key: raise RuntimeError("설정 화면에서 Supabase URL과 공개 키를 먼저 저장하세요.")
+        key=ensure_public_supabase_key(self.cfg.get("supabase_anon_key",""))
+        if not url: raise RuntimeError("설정 화면에서 Supabase URL을 먼저 저장하세요.")
         r=requests.get(url+"/auth/v1/health",headers={"apikey":key},timeout=12)
         if r.status_code>=400: raise RuntimeError(f"Supabase 응답 오류: HTTP {r.status_code}")
         return True
     def admin_login(self,email,password,store):
         url=self.cfg.get("supabase_url","").rstrip("/")
-        key=self.cfg.get("supabase_anon_key","")
-        if not url or not key: raise RuntimeError("환경 설정에서 Supabase URL과 공개 키를 먼저 저장하세요.")
+        key=ensure_public_supabase_key(self.cfg.get("supabase_anon_key",""))
+        if not url: raise RuntimeError("환경 설정에서 Supabase URL을 먼저 저장하세요.")
         r=requests.post(url+"/auth/v1/token?grant_type=password",
             headers={"apikey":key,"Content-Type":"application/json"},
             json={"email":email.strip(),"password":password},timeout=20)
@@ -374,7 +392,7 @@ class AdminUsersService:
         return self.request({"action":"get_admin_info"})
     def request(self,payload):
         url=self.cfg.get("supabase_url","").rstrip("/")
-        key=self.cfg.get("supabase_anon_key","")
+        key=ensure_public_supabase_key(self.cfg.get("supabase_anon_key",""))
         session=self.store.admin_session()
         token=session.get("access_token")
         if not url or not key: raise RuntimeError("Supabase 연결 설정이 필요합니다.")
