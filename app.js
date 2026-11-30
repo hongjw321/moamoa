@@ -118,14 +118,14 @@ function renderShop(){
   const inCart=data.cart.find(item=>item.id===p.id),limitReached=hasStock&&inCart&&inCart.qty>=p.stock;
   const stockLabel=soldOut?'품절':hasStock?(p.stock<=5?'잔여 '+p.stock+'개':'재고 있음'):'구매 가능';
   const buttonLabel=soldOut?'품절':limitReached?'재고 한도 도달':'장바구니 담기';
-  return `<article class="goods-card"><img src="${escapeHTML(p.img)}" alt="${escapeHTML(p.name)}" loading="lazy"><div class="goods-info"><span class="goods-tag">${escapeHTML(p.tag)}</span><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.desc)}</p><b>${money(p.price)}</b><small class="goods-stock ${soldOut?'is-soldout':''}">${stockLabel}</small><button class="btn pink" data-add="${escapeHTML(p.id)}" ${soldOut||limitReached?"disabled":""}>${buttonLabel}</button></div></article>`;
+  return `<article class="goods-card"><button class="goods-detail-trigger" data-detail="${escapeHTML(p.id)}" aria-label="${escapeHTML(p.name)} 상세 보기"><img src="${escapeHTML(p.img)}" alt="${escapeHTML(p.name)}" loading="lazy"></button><div class="goods-info"><span class="goods-tag">${escapeHTML(p.tag)}</span><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.desc)}</p><b>${money(p.price)}</b><small class="goods-stock ${soldOut?'is-soldout':''}">${stockLabel}</small><div class="goods-actions"><button class="btn outline" data-detail="${escapeHTML(p.id)}">상세 보기</button><button class="btn pink" data-add="${escapeHTML(p.id)}" ${soldOut||limitReached?"disabled":""}>${buttonLabel}</button></div></div></article>`;
  }).join(''):'<p class="empty-state shop-empty">조건에 맞는 상품이 없어요. 검색어나 필터를 바꿔보세요.</p>';
  const entries=data.cart.map(x=>({...x,product:products.find(p=>p.id===x.id)})).filter(x=>x.product);
  const count=entries.reduce((n,x)=>n+x.qty,0),total=entries.reduce((n,x)=>n+x.qty*x.product.price,0);
  if($('cartCount'))$('cartCount').textContent=count;
  if($('cartItems'))$('cartItems').innerHTML=entries.length?entries.map(x=>`<div class="cart-line"><div><b>${escapeHTML(x.product.name)}</b><small>${money(x.product.price)} × ${x.qty}</small></div><div class="qty-control"><button data-qty="${escapeHTML(x.id)}" data-delta="-1" aria-label="수량 줄이기">−</button><span>${x.qty}</span><button data-qty="${escapeHTML(x.id)}" data-delta="1" aria-label="수량 늘리기" ${Number.isFinite(x.product.stock)&&x.qty>=x.product.stock?'disabled':''}>+</button></div></div>`).join(''):'<p class="empty-cart">아직 담긴 상품이 없어요.</p>';
  if($('cartTotal'))$('cartTotal').textContent=money(total);
- if($('cartCheckout'))$('cartCheckout').disabled=true;
+ if($('cartCheckout')){const ready=!!window.MOAMOA_CLOUD?.user&&!!window.MOAMOA_CLOUD?.ready;$('cartCheckout').disabled=entries.length===0||!shopHasLiveCatalogue;$('cartCheckout').textContent=entries.length===0?'장바구니가 비어 있어요.':!shopHasLiveCatalogue?'실시간 상품 연결 대기':ready?'주문서 작성':'로그인 후 주문하기';}
  if($('shopResultCount'))$('shopResultCount').textContent='상품 '+shown.length+'개';
  if($('shopModeNote'))$('shopModeNote').textContent=shopHasLiveCatalogue?'실시간 상품 정보와 재고를 불러왔어요.':'현재는 샘플 상품을 표시하고 있어요.';
 }
@@ -151,7 +151,79 @@ if($('cartItems'))$('cartItems').addEventListener('click',e=>{
  item.qty=next;persist();
 });
 renderShop();
-
+document.addEventListener("moamoa:cloud-ready",()=>renderShop());
+document.addEventListener("moamoa:signed-out",()=>renderShop());
+function showShopDialog(dialog){if(dialog&&typeof dialog.showModal==="function"&&!dialog.open)dialog.showModal();}
+function closeShopDialog(dialog){if(dialog&&dialog.open)dialog.close();}
+if($("productList"))$("productList").addEventListener("click",event=>{
+ const detail=event.target.closest("[data-detail]");
+ if(detail){
+  const product=products.find(item=>item.id===detail.dataset.detail);
+  if(!product)return;
+  $("detailImage").src=product.img;$("detailImage").alt=product.name;
+  $("detailName").textContent=product.name;$("detailDescription").textContent=product.desc;
+  $("detailPrice").textContent=money(product.price);$("detailSku").textContent=product.tag||"MOAMOA GOODS";
+  $("detailStock").textContent=Number.isFinite(product.stock)?(product.stock>0?"재고 "+product.stock+"개":"품절"):"재고 확인 중";
+  $("detailAdd").dataset.productId=product.id;
+  $("detailAdd").disabled=Number.isFinite(product.stock)&&product.stock<=0;
+  showShopDialog($("productDetailDialog"));return;
+ }
+});
+if($("detailAdd"))$("detailAdd").addEventListener("click",()=>{
+ const id=$("detailAdd").dataset.productId;
+ const button=$("productList")?.querySelector('[data-add="'+CSS.escape(id)+'"]');
+ if(button&&!button.disabled){button.click();closeShopDialog($("productDetailDialog"));}
+});
+document.querySelectorAll("[data-dialog-close]").forEach(button=>button.addEventListener("click",()=>{
+ closeShopDialog(button.closest("dialog"));
+}));
+if($("cartCheckout"))$("cartCheckout").addEventListener("click",()=>{
+ const cloud=window.MOAMOA_CLOUD;
+ if(!cloud?.user||!cloud?.ready){
+  if(confirm("주문하려면 로그인이 필요해요. 로그인 페이지로 이동할까요?"))location.href="auth.html?next=shop.html";
+  return;
+ }
+ if(!shopHasLiveCatalogue){alert("실시간 상품 정보를 불러온 뒤 주문할 수 있어요.");return;}
+ const summary=data.cart.map(item=>{const p=products.find(x=>x.id===item.id);return p?p.name+" × "+item.qty:"";}).filter(Boolean);
+ $("checkoutSummary").textContent=summary.join(" / ")+" · "+money(data.cart.reduce((sum,item)=>{const p=products.find(x=>x.id===item.id);return sum+(p?p.price*item.qty:0)},0));
+ if($("orderEmail")&&!$("orderEmail").value)$("orderEmail").value=cloud.user.email||"";
+ showShopDialog($("checkoutDialog"));
+});
+if($("checkoutForm"))$("checkoutForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const cloud=window.MOAMOA_CLOUD,button=$("orderSubmit"),feedback=$("orderFeedback");
+ if(!cloud?.user||!cloud?.ready){feedback.textContent="로그인 상태를 확인할 수 없어요. 다시 로그인해 주세요.";return;}
+ if(!data.cart.length||!shopHasLiveCatalogue){feedback.textContent="주문할 상품이 없거나 상품 정보가 준비되지 않았어요.";return;}
+ const customer={
+  name:$("orderName").value.trim(),email:$("orderEmail").value.trim(),
+  phone:$("orderPhone").value.trim(),postcode:$("orderPostcode").value.trim(),
+  address:$("orderAddress").value.trim(),address_detail:$("orderAddressDetail").value.trim(),
+  note:$("orderNote").value.trim()
+ };
+ const items=data.cart.map(item=>({product_id:item.id,quantity:item.qty}));
+ button.disabled=true;button.textContent="재고와 주문 정보를 확인하고 있어요...";
+ feedback.textContent="";
+ try{
+  const result=await cloud.createStoreOrder({idempotency_key:crypto.randomUUID(),customer,items});
+  if(!result?.success||!result.order?.order_number)throw new Error("주문 결과를 확인할 수 없습니다.");
+  data.cart=[];persist();renderShop();
+  const expiry=new Date(result.order.reservation_expires_at);
+  $("orderSuccessNumber").textContent=result.order.order_number;
+  $("orderSuccessExpiry").textContent=expiry.toLocaleString("ko-KR")+"까지";
+  $("orderSuccess").hidden=false;$("checkoutFormFields").hidden=true;
+  $("orderSubmit").hidden=true;
+ }catch(error){
+  feedback.textContent=error?.message||"주문을 생성하지 못했어요. 잠시 후 다시 시도해 주세요.";
+ }finally{
+  button.disabled=false;button.textContent="15분 재고 예약 주문하기";
+ }
+});
+if($("checkoutDialog"))$("checkoutDialog").addEventListener("close",()=>{
+ if($("orderSuccess"))$("orderSuccess").hidden=true;
+ if($("checkoutFormFields"))$("checkoutFormFields").hidden=false;
+ if($("orderSubmit"))$("orderSubmit").hidden=false;
+ if($("orderFeedback"))$("orderFeedback").textContent="";
+});
 function localDateKey(date=new Date()){
  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
  const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));
