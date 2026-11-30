@@ -167,6 +167,13 @@ else:
     if "time zone 'asia/seoul'" not in server_sql.lower():
         fail("Attendance RPC must use the Asia/Seoul calendar day")
 
+# Reservation release must restore stock only for stocked items. Made-to-order
+# orders do not decrement inventory and must never inflate it on cancel/expiry.
+reservation_sql = (ROOT / "supabase-moamoa-order-reservations.sql").read_text(encoding="utf-8")
+stock_restore_guard = "and coalesce(v_item->>'fulfillment_mode','stocked')='stocked'"
+if reservation_sql.count(stock_restore_guard) < 2:
+    fail("Order cancellation and expiry must restore inventory only for stocked order items.")
+
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
 match = re.search(r"const APP_SHELL = \[([\s\S]*?)\];", sw)
 if not match:
