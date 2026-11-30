@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts
 
-APP_VERSION = "1.37.9"
+APP_VERSION = "1.38.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -220,6 +220,18 @@ class Manager(QMainWindow):
             self.order_status_filter.addItem(label,key)
         ol.addWidget(self.order_status_filter)
         self.order_status_filter.currentIndexChanged.connect(self.reset_order_page)
+        order_filters=QHBoxLayout()
+        self.order_search_input=QLineEdit()
+        self.order_search_input.setPlaceholderText("주문번호 · 주문자 · 이메일 검색")
+        self.order_search_input.returnPressed.connect(self.reset_order_page)
+        self.order_from_date=QLineEdit(); self.order_from_date.setPlaceholderText("시작일 YYYY-MM-DD"); self.order_from_date.setMaximumWidth(150)
+        self.order_to_date=QLineEdit(); self.order_to_date.setPlaceholderText("종료일 YYYY-MM-DD"); self.order_to_date.setMaximumWidth(150)
+        order_filters.addWidget(self.order_search_input,2)
+        order_filters.addWidget(self.order_from_date)
+        order_filters.addWidget(self.order_to_date)
+        order_filters.addWidget(self.button("검색 적용",self.reset_order_page,True))
+        order_filters.addWidget(self.button("필터 초기화",self.clear_order_filters))
+        ol.addLayout(order_filters)
         self.order_table=QTableWidget(0,7)
         self.order_table.setHorizontalHeaderLabels(["주문 번호","주문일","주문자","이메일","상품","금액","상태"])
         self.order_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
@@ -378,6 +390,9 @@ class Manager(QMainWindow):
     def load_orders(self):
         if not self.require_ops_login(self.orders_status): return
         status=self.order_status_filter.currentData()
+        search=self.order_search_input.text().strip()
+        from_date=self.order_from_date.text().strip()
+        to_date=self.order_to_date.text().strip()
         requested_page=self.order_page
         def done(result,error):
             if error: self.orders_status.setText(str(error)); return
@@ -400,7 +415,16 @@ class Manager(QMainWindow):
             self.order_page_status.setText(f"{self.order_page} / {self.order_total_pages} 페이지")
             self.order_prev_button.setEnabled(self.order_page>1)
             self.order_next_button.setEnabled(self.order_page<self.order_total_pages)
-        self.run_async(lambda:self.admin_users.list_orders_page(requested_page,200,status),done)
+        self.run_async(lambda:self.admin_users.list_orders_page(
+            requested_page,200,status,search,from_date,to_date),done)
+
+    def clear_order_filters(self):
+        self.order_search_input.clear()
+        self.order_from_date.clear()
+        self.order_to_date.clear()
+        self.order_status_filter.setCurrentIndex(0)
+        self.order_page=1
+        self.load_orders()
 
     def export_orders_page_csv(self):
         if not self.require_ops_login(self.orders_status):
