@@ -220,6 +220,8 @@ if "class MiniBarChart(QWidget):" not in manager_source or "def export_sales_sum
     fail("Manager must provide sales charts and safe CSV exports for sales and inventory.")
 if "build_sales_export_rows" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8") or "build_inventory_export_rows" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
     fail("Sales and inventory CSV export builders are required.")
+if "def track_selected_order(self):" not in manager_source or "선택 주문 배송 조회" not in manager_source:
+    fail("Manager must provide one-click shipment tracking lookup for selected orders.")
 if "def show_member_tier(self):" not in manager_source or "def calculate_member_tier(" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
     fail("Manager must provide member purchase tier summaries.")
 if 'action === "member_purchase_summary"' not in commerce_fn:
