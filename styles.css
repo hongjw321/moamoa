@@ -511,3 +511,44 @@ button:disabled,.btn:disabled{cursor:not-allowed;filter:grayscale(.15);opacity:.
 
 .moa-quick-links .quick-art img{display:block;width:54px;height:54px;max-width:100%;object-fit:contain;filter:drop-shadow(0 5px 5px #b8879a2a)}
 @media(max-width:760px){.moa-quick-links .quick-art img{width:39px;height:39px}}
+
+/* MOAMOA unified subpage design system */
+:root{--moa-rose:#f27fa8;--moa-lilac:#b7a5e8;--moa-paper:#fffafd;--moa-ink:#79566b;--moa-soft:#f8edf5}
+body:not(:has(.moa-home-v2)){background:radial-gradient(ellipse at 8% 12%,#fff0f6 0,transparent 32%),radial-gradient(ellipse at 94% 30%,#f0edff 0,transparent 30%),#fffafd;color:var(--moa-ink)}
+.moamoa-top{height:78px;margin:12px auto 0;width:min(calc(100% - 36px),1440px);padding:0 22px;border:1px solid #f5dce8;border-radius:24px;box-shadow:0 8px 25px #b8879a16;background:#ffffffed}
+.moamoa-brand img{width:44px;height:44px;object-fit:contain}.moamoa-brand b{color:#df7b9e;letter-spacing:.2px}.moamoa-brand small{color:#ae8da0}
+.moamoa-top .main-nav{gap:4px}.moamoa-top .main-nav a{display:flex;align-items:center;gap:7px;border:1px solid transparent;color:#89677a;border-radius:18px;padding:10px 13px;text-decoration:none;font-weight:800}
+.moamoa-top .main-nav a img{width:19px;height:19px;object-fit:contain}.moamoa-top .main-nav a.active,.moamoa-top .main-nav a:hover{background:#fff0f6;border-color:#f9d9e5;color:#e16f98}
+.moamoa-top .top-actions .mypage-pill{border:1px solid #f5d5e2;background:linear-gradient(120deg,#fff1f6,#f4efff);border-radius:24px;padding:8px 13px;color:#a05e7c}
+#main-content:not(.moa-home-v2){width:min(100% - 36px,1320px);margin:24px auto 55px;min-height:55vh}
+#main-content:not(.moa-home-v2)>.section{padding:28px;border:1px solid #f5e0e9;border-radius:30px;background:#ffffffd9;box-shadow:0 12px 35px #a8799210}
+#main-content:not(.moa-home-v2) .heading{align-items:center;margin-bottom:24px}
+#main-content:not(.moa-home-v2) .heading h2,#main-content:not(.moa-home-v2) h2{color:#86536f}
+#main-content:not(.moa-home-v2) .heading .eyebrow{display:inline-flex;padding:6px 11px;border-radius:20px;background:#fff0f6;color:#dc7b9d}
+#main-content:not(.moa-home-v2) .chip{border:1px solid #f3d9e5;background:#fff5f9;color:#d47a9a;border-radius:20px;padding:8px 13px;font-weight:800}
+#main-content:not(.moa-home-v2) .tile,#main-content:not(.moa-home-v2) .attendance-panel,#main-content:not(.moa-home-v2) .gacha,#main-content:not(.moa-home-v2) .profile-panel,#main-content:not(.moa-home-v2) .account-link-card,#main-content:not(.moa-home-v2) .cart-panel{border:1px solid #f3dce7;border-radius:24px;box-shadow:0 9px 24px #a8799210}
+#main-content:not(.moa-home-v2) .btn{border-radius:24px;font-weight:800;box-shadow:0 5px 13px #e68aaa24}
+#main-content:not(.moa-home-v2) input,#main-content:not(.moa-home-v2) select,#main-content:not(.moa-home-v2) textarea{border:1px solid #efd8e4;border-radius:14px;background:#fffafd;color:#79566b;min-height:44px}
+#main-content:not(.moa-home-v2) input:focus,#main-content:not(.moa-home-v2) select:focus,#main-content:not(.moa-home-v2) textarea:focus{outline:3px solid #f9dce8;border-color:#ed91b1}
+#main-content:not(.moa-home-v2) .characters .character-card,#main-content:not(.moa-home-v2) .goods-grid .product-card{border:1px solid #f3dce7;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#fff,#fff7fb);box-shadow:0 8px 22px #a8799210}
+#main-content:not(.moa-home-v2) .attendance-calendar,#main-content:not(.moa-home-v2) .detail-visual{border-radius:24px}
+#main-content:not(.moa-home-v2) .banner{border:1px solid #f4dce7;border-radius:26px;overflow:hidden;box-shadow:0 9px 24px #a8799210}
+#main-content:not(.moa-home-v2) .gacha .machine{filter:drop-shadow(0 10px 14px #bd8ca72b)}
+#main-content:not(.moa-home-v2) .result{margin-top:24px;padding:24px;border:1px solid #f3dce7;border-radius:26px;background:linear-gradient(130deg,#fff0f6,#f2efff)}
+footer{border-top:1px solid #f2dce7;background:#fff9fc;color:#9b7a8d;padding:30px 20px;text-align:center}
+footer>b{display:block;color:#df7b9e;font:25px Jua;margin-bottom:5px}
+footer .footer-links{display:flex;justify-content:center;gap:18px;margin-top:12px}
+footer a{color:#ad7a91;text-decoration:none;font-size:12px}
+@media(max-width:760px){
+ .moamoa-top{width:calc(100% - 18px);height:66px;margin-top:8px;padding:0 12px;border-radius:19px}
+ .moamoa-brand img{width:37px;height:37px}.moamoa-brand b{font-size:22px}.moamoa-brand small{font-size:8px}
+ .moamoa-top .hamb{display:block;border:1px solid #f3d8e5;border-radius:18px;background:#fff1f6;color:#ce7294;padding:9px 12px;font-weight:900}
+ .moamoa-top .main-nav{top:72px;left:9px;right:9px;padding:10px;border:1px solid #f3d8e5;border-radius:18px;background:#fffafd;box-shadow:0 12px 24px #a8799220}
+ .moamoa-top .main-nav a{padding:11px 12px}
+ #main-content:not(.moa-home-v2){width:calc(100% - 18px);margin:14px auto 32px}
+ #main-content:not(.moa-home-v2)>.section{padding:17px 13px;border-radius:22px}
+ #main-content:not(.moa-home-v2) .heading{gap:10px;align-items:flex-start}
+ #main-content:not(.moa-home-v2) .heading h2{font-size:25px}
+ #main-content:not(.moa-home-v2) .heading p{font-size:11px;line-height:1.6}
+ #main-content:not(.moa-home-v2) .chip{font-size:10px;padding:6px 9px;white-space:nowrap}
+}
