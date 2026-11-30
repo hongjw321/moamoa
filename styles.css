@@ -621,3 +621,12 @@ footer a{color:#ad7a91;text-decoration:none;font-size:12px}
 .mypage-login-prompt h3{margin:8px 0;font-size:24px;color:#74465d}
 .mypage-login-prompt p{max-width:460px;margin:0 auto 20px;color:#92798a;line-height:1.8;font-size:14px}
 #homeAccountTitle{display:block}
+
+/* Order sign-in and fulfillment clarity */
+.orders-login-prompt{margin:22px 0;padding:34px 24px;text-align:center;border:1px solid #f2d8e4;border-radius:24px;background:linear-gradient(135deg,#fff5f8,#f8f3ff);box-shadow:0 12px 35px #b9879d12}
+.orders-login-prompt[hidden]{display:none!important}
+.orders-login-icon{width:58px;height:58px;margin:0 auto 12px;display:grid;place-items:center;border-radius:20px;background:#ffe4ef;color:#e66b99;font-size:32px}
+.orders-login-prompt h3{margin:8px 0;font-size:24px;color:#74465d}
+.orders-login-prompt p{max-width:460px;margin:0 auto 20px;color:#92798a;line-height:1.8;font-size:14px}
+.fulfillment-disclaimer{margin:14px 0;padding:12px 15px;border-radius:12px;background:#fff8fb;color:#9b7a8a;font-size:12px;line-height:1.7}
+.order-fulfillment-note{margin:12px 0;padding:10px 12px;border-radius:10px;background:#fff4f8;color:#8b6076;font-size:12px;line-height:1.7}
