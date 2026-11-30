@@ -1,5 +1,5 @@
 (function(){
- const statusLabels={pending_payment:"결제 대기 · 재고 예약",paid:"결제 완료",preparing:"상품 준비 중",shipped:"배송 중",delivered:"배송 완료",cancelled:"취소/예약 만료",refunded:"환불"};
+ const statusLabels={pending_payment:"결제 대기",paid:"결제 완료",preparing:"외부 제작업체 제작 중",shipped:"배송 중",delivered:"배송 완료",cancelled:"취소/예약 만료",refunded:"환불"};
  const paymentLabels={unverified:"결제 확인 전",pending:"결제 진행 중",processing:"결제 승인 확인 중",paid:"결제 완료",failed:"결제 실패",cancelled:"결제 취소",refunded:"환불"};
  const money=value=>"₩ "+Number(value||0).toLocaleString("ko-KR");
  const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -19,7 +19,7 @@
     const items=Array.isArray(order.items)?order.items:[];
     const expiry=order.reservation_expires_at?new Date(order.reservation_expires_at):null;
     const reservation=order.status==="pending_payment"&&order.payment_status!=="processing"&&expiry
-      ?'<p class="order-expiry">재고 예약 만료: '+esc(expiry.toLocaleString("ko-KR"))+'</p><button class="btn outline order-cancel" data-cancel-order="'+esc(order.id)+'" type="button">주문 취소</button>':"";
+      ?'<p class="order-expiry">결제 가능 기한: '+esc(expiry.toLocaleString("ko-KR"))+'</p><button class="btn outline order-cancel" data-cancel-order="'+esc(order.id)+'" type="button">주문 취소</button>':"";
     const tracking=order.tracking_number?'<div class="order-tracking"><p>배송 정보: '+esc(order.tracking_company)+' '+esc(order.tracking_number)+'</p><a href="https://search.naver.com/search.naver?query='+encodeURIComponent((order.tracking_company||"택배")+" "+order.tracking_number)+'" target="_blank" rel="noopener noreferrer">배송 조회 ↗</a></div>':"";
     const discount=Number(order.discount_amount_krw||0);
     const couponLine=discount>0?'<div class="order-discount"><span>쿠폰 '+esc(order.coupon_code||"할인")+'</span><b>−'+money(discount)+'</b></div>':"";
@@ -35,7 +35,7 @@
  document.addEventListener("moamoa:signed-out",load);
  list.addEventListener("click",async event=>{
   const button=event.target.closest("[data-cancel-order]");if(!button)return;
-  if(!confirm("이 주문을 취소하고 예약된 재고를 복구할까요?"))return;
+  if(!confirm("미결제 주문을 취소할까요? 결제 전 주문만 취소할 수 있습니다."))return;
   button.disabled=true;button.textContent="취소 처리 중...";
   try{await window.MOAMOA_CLOUD.cancelMyOrder(button.dataset.cancelOrder);await load();}
   catch(error){status.textContent=error.message||"주문 취소에 실패했어요.";button.disabled=false;button.textContent="주문 취소";}
