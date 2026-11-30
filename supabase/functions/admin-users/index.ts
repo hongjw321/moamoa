@@ -139,7 +139,9 @@ Deno.serve(async (req) => {
       list_gacha_draws: "data_read", list_attendance: "data_read",
     };
     const requiredCapability = actionCapability[action];
-    if (!isSuperAdmin && requiredCapability && !adminCapabilities.includes(requiredCapability)) {
+    const hasRequiredCapability = !!requiredCapability && adminCapabilities.includes(requiredCapability);
+    const canManageOrdersAndRead = action === "list_orders" && adminCapabilities.includes("orders_manage");
+    if (!isSuperAdmin && requiredCapability && !hasRequiredCapability && !canManageOrdersAndRead) {
       return reply({ error: "이 작업에 필요한 관리자 권한이 부여되지 않았습니다." }, 403);
     }
 
