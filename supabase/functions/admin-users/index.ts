@@ -156,7 +156,7 @@ Deno.serve(async (req) => {
 
     if (action === "list_suppliers") {
       const { data, error } = await admin.from("moamoa_suppliers")
-        .select("id,name,contact_name,email,phone,website,order_method,production_lead_days,shipping_lead_days,is_active,notes,created_at,updated_at")
+        .select("id,name,contact_name,email,phone,website,order_method,production_lead_days,shipping_lead_days,settlement_terms_days,is_active,notes,created_at,updated_at")
         .order("name", { ascending: true }).limit(500);
       if (error) throw error;
       return reply({ suppliers: data || [] });
@@ -172,17 +172,19 @@ Deno.serve(async (req) => {
       const orderMethod = String(body.order_method || "manual");
       const productionDays = Number(body.production_lead_days ?? 5);
       const shippingDays = Number(body.shipping_lead_days ?? 3);
+      const settlementTermsDays = Number(body.settlement_terms_days ?? 0);
       const notes = String(body.notes || "").trim().slice(0, 3000);
       const isActive = body.is_active !== false;
       if (!name || !["manual","email","portal","api"].includes(orderMethod) ||
           !Number.isInteger(productionDays) || productionDays < 0 || productionDays > 365 ||
           !Number.isInteger(shippingDays) || shippingDays < 0 || shippingDays > 90 ||
+          !Number.isInteger(settlementTermsDays) || settlementTermsDays < 0 || settlementTermsDays > 365 ||
           (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
           (website && !/^https:\/\//i.test(website))) {
         return reply({ error: "업체명·연락처·주문 방식·예상 제작/배송 기간을 확인해 주세요." }, 400);
       }
       const values = { name, contact_name: contactName, email, phone, website, order_method: orderMethod,
-        production_lead_days: productionDays, shipping_lead_days: shippingDays, notes, is_active: isActive,
+        production_lead_days: productionDays, shipping_lead_days: shippingDays, settlement_terms_days: settlementTermsDays, notes, is_active: isActive,
         updated_at: new Date().toISOString() };
       const result = id
         ? await admin.from("moamoa_suppliers").update(values).eq("id", id).select("*").maybeSingle()
@@ -195,7 +197,7 @@ Deno.serve(async (req) => {
 
     if (action === "supplier_settlement_summary") {
       const [supplierResult,jobResult,paymentResult]=await Promise.all([
-        admin.from("moamoa_suppliers").select("id,name,is_active").order("name",{ascending:true}).limit(500),
+        admin.from("moamoa_suppliers").select("id,name,is_active,settlement_terms_days").order("name",{ascending:true}).limit(500),
         admin.from("moamoa_fulfillment_jobs").select("id,order_id,product_id,supplier_id,product_name,supplier_sku,quantity,supplier_unit_cost_krw,status,supplier_order_reference,created_at,submitted_at,moamoa_suppliers(name),moamoa_orders(order_number)").order("created_at",{ascending:false}).limit(1000),
         admin.from("moamoa_supplier_payments").select("id,supplier_id,fulfillment_job_id,amount_krw,paid_at,payment_reference,note,actor_email,created_at").order("paid_at",{ascending:false}).limit(2000)
       ]);
@@ -212,12 +214,17 @@ Deno.serve(async (req) => {
       for(const supplier of supplierResult.data||[])summaries.set(supplier.id,{
         supplier_id:supplier.id,supplier_name:supplier.name,is_active:supplier.is_active,
         job_count:0,order_count:0,payable_krw:0,paid_krw:paidBySupplier.get(supplier.id)||0,
-        unpaid_krw:0,missing_cost_jobs:0,orders:new Set<string>()
+        unpaid_krw:0,missing_cost_jobs:0,overdue_jobs:0,overdue_krw:0,orders:new Set<string>()
       });
       const jobs=(jobResult.data||[]).map((job:any)=>{
         const paid=paidByJob.get(job.id)||0,unitCost=Number(job.supplier_unit_cost_krw)||0;
         const qty=Number(job.quantity)||0,hasPayments=paid>0;
         const payableStatus=eligible.has(job.status)||hasPayments||(job.status==="issue"&&!!job.submitted_at);
+        const supplier=supplierResult.data?.find((item:any)=>item.id===job.supplier_id);
+        const terms=Number(supplier?.settlement_terms_days)||0;
+        const baseDate=job.submitted_at?new Date(job.submitted_at):null;
+        const dueDate=terms>0&&baseDate?new Date(baseDate.getTime()+terms*86400000):null;
+        const daysOverdue=dueDate?Math.max(0,Math.floor((Date.now()-dueDate.getTime())/86400000)):0;
         const costRegistered=unitCost>0&&qty>0;
         const estimated=payableStatus&&costRegistered?unitCost*qty:0;
         const supplierName=job.moamoa_suppliers?.name||"업체 미지정";
@@ -228,13 +235,14 @@ Deno.serve(async (req) => {
             if(job.order_id)summary.orders.add(job.order_id);
             summary.payable_krw+=estimated;
             if(!costRegistered)summary.missing_cost_jobs++;
+            if(daysOverdue>0&&costRegistered){summary.overdue_jobs++;summary.overdue_krw+=Math.max(0,estimated-paid);}
           }
         }
         return {id:job.id,order_id:job.order_id,order_number:job.moamoa_orders?.order_number||"",
           supplier_id:job.supplier_id,supplier_name:supplierName,product_name:job.product_name,
           quantity:qty,status:job.status,supplier_unit_cost_krw:unitCost,
           payable_krw:estimated,paid_krw:paid,unpaid_krw:Math.max(0,estimated-paid),
-          cost_registered:costRegistered,created_at:job.created_at,submitted_at:job.submitted_at};
+          cost_registered:costRegistered,created_at:job.created_at,submitted_at:job.submitted_at,due_date:dueDate?dueDate.toISOString().slice(0,10):null,days_overdue:daysOverdue};
       });
       const suppliers=Array.from(summaries.values()).map((row:any)=>{
         row.order_count=row.orders.size;delete row.orders;
