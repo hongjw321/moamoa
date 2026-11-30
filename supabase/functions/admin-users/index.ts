@@ -134,7 +134,7 @@ Deno.serve(async (req) => {
       delete_announcement: "announcements_manage", list_activity_logs: "activity_logs_read",
       list_error_logs: "error_logs_read", list_security_events: "security_logs_read",
       list_member_activity_logs: "activity_logs_read",
-      list_products: "products_manage", save_product: "products_manage", archive_product: "products_manage",
+      list_products: "products_manage", save_product: "products_manage", archive_product: "products_manage",\n      upload_product_image: "products_manage",
       list_orders: "orders_read", update_order: "orders_manage",
       list_gacha_draws: "data_read", list_attendance: "data_read",
     };
@@ -151,6 +151,46 @@ Deno.serve(async (req) => {
         .order("updated_at", { ascending: false }).limit(500);
       if (error) throw error;
       return reply({ products: data || [] });
+    }
+
+    if (action === "upload_product_image") {
+      const fileName = String(body.file_name || "").trim().slice(0, 160);
+      const contentType = String(body.content_type || "").trim().toLowerCase();
+      const encoded = String(body.file_base64 || "");
+      const mimeExtensions: Record<string, string> = {
+        "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp",
+      };
+      if (!fileName || !mimeExtensions[contentType] || !encoded ||
+          encoded.length > 4_194_304 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) {
+        return reply({ error: "JPG, PNG 또는 WebP 이미지 파일을 선택해 주세요. (최대 3MB)" }, 400);
+      }
+      let bytes: Uint8Array;
+      try {
+        const binary = atob(encoded);
+        bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+      } catch {
+        return reply({ error: "이미지 데이터 형식이 올바르지 않습니다." }, 400);
+      }
+      if (!bytes.length || bytes.length > 3 * 1024 * 1024) {
+        return reply({ error: "이미지 파일은 3MB 이하여야 합니다." }, 400);
+      }
+      const isJpeg = contentType === "image/jpeg" && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+      const isPng = contentType === "image/png" && bytes.length >= 8 &&
+        bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 &&
+        bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
+      const isWebp = contentType === "image/webp" && bytes.length >= 12 &&
+        String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
+        String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+      if (!isJpeg && !isPng && !isWebp) {
+        return reply({ error: "파일 내용과 이미지 형식이 일치하지 않습니다." }, 400);
+      }
+      const objectPath = `products/${crypto.randomUUID()}.${mimeExtensions[contentType]}`;
+      const { error: uploadError } = await admin.storage.from("moamoa-product-images")
+        .upload(objectPath, bytes, { contentType, upsert: false, cacheControl: "31536000" });
+      if (uploadError) throw uploadError;
+      const { data: publicData } = admin.storage.from("moamoa-product-images").getPublicUrl(objectPath);
+      await audit("상품 이미지 업로드", null, { object_path: objectPath, content_type: contentType, size_bytes: bytes.length });
+      return reply({ uploaded: true, path: objectPath, image_url: publicData.publicUrl });
     }
 
     if (action === "save_product") {
