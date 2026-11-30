@@ -18,7 +18,8 @@ Windows desktop administration app for the MOAMOA GitHub Pages project.
 - Never enter Supabase service_role/secret keys in this app.
 
 ## Current working features
-- Current version: 1.36.0.
+- v1.37.0: Reject Supabase Secret Keys and legacy service_role JWTs in desktop client connection paths; regression tests cover allowed public keys and rejected server-only keys.
+- Current version: 1.37.0.
 - Latest Windows build must be produced from the same commit as the website/manager source; check the workflow run SHA before distributing an executable.
 - Supabase Auth connectivity and GitHub repository / Actions deployment status.
 - Authenticated admin API health check, including server-validated administrator role.
