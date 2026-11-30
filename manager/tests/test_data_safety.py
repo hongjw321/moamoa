@@ -527,6 +527,15 @@ class SupplierFulfillmentServiceTests(unittest.TestCase):
         self.assertEqual(calls,[{"action":"update_fulfillment_job","id":"job-1","status":"shipped",
                                  "supplier_order_reference":"SUP-100","tracking_company":"CJ대한통운",
                                  "tracking_number":"123456789012","message":"출고 완료"}])
+    def test_fulfillment_job_can_assign_supplier_only_when_requested(self):
+        service=AdminUsersService({},DummyStore())
+        calls=[]
+        service.request=lambda payload: calls.append(payload) or {"updated":True}
+        service.update_fulfillment_job("job-2","awaiting_supplier",supplier_id="supplier-1")
+        self.assertEqual(calls[0]["supplier_id"],"supplier-1")
+        self.assertEqual(calls[0]["status"],"awaiting_supplier")
+        service.update_fulfillment_job("job-2","submitted")
+        self.assertNotIn("supplier_id",calls[1])
 
 class CommerceAdminServiceTests(unittest.TestCase):
     def test_product_save_payload_is_forwarded_to_admin_api(self):
