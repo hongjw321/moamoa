@@ -182,7 +182,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.48.0"' not in manager_source:
+if 'APP_VERSION = "1.48.1"' not in manager_source:
     fail("Manager version marker is out of date.")
 for marker in ("def load_suppliers(self):", "def load_fulfillment_jobs(self):",
                "def update_selected_fulfillment(self):", "def export_selected_fulfillment(self):", "def export_supplier_batch_orders(self):", "def show_fulfillment_history(self):",
