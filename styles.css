@@ -613,3 +613,11 @@ footer a{color:#ad7a91;text-decoration:none;font-size:12px}
 .mypage-shortcuts a div{min-width:0;flex:1}.mypage-shortcuts b,.mypage-shortcuts small{display:block}.mypage-shortcuts b{font:16px Jua}.mypage-shortcuts small{font-size:9px;color:#a78393;margin-top:4px}.mypage-shortcuts i{font-style:normal;color:#d985a2}
 @media(max-width:700px){.mypage-collection{padding:16px}.mypage-section-head{align-items:flex-start;flex-direction:column}.mypage-owned-grid{grid-template-columns:1fr 1fr}.mypage-owned-card{gap:8px;padding:8px}.mypage-owned-card img{width:54px;height:54px;flex-basis:54px}.mypage-owned-card b{font-size:16px}.mypage-shortcuts{grid-template-columns:1fr}.mypage-shortcuts a{padding:11px}}
 @media(max-width:390px){.mypage-owned-grid{grid-template-columns:1fr}}
+
+/* Logged-out account prompts */
+.mypage-login-prompt{margin:22px 0 30px;padding:34px 24px;text-align:center;border:1px solid #f2d8e4;border-radius:24px;background:linear-gradient(135deg,#fff5f8,#f8f3ff);box-shadow:0 12px 35px #b9879d12}
+.mypage-login-prompt[hidden]{display:none!important}
+.mypage-login-icon{width:58px;height:58px;margin:0 auto 12px;display:grid;place-items:center;border-radius:20px;background:#ffe4ef;color:#e66b99;font-size:32px}
+.mypage-login-prompt h3{margin:8px 0;font-size:24px;color:#74465d}
+.mypage-login-prompt p{max-width:460px;margin:0 auto 20px;color:#92798a;line-height:1.8;font-size:14px}
+#homeAccountTitle{display:block}
