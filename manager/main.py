@@ -315,8 +315,8 @@ class Manager(QMainWindow):
         self.sales_tabs.addTab(suppliers,"제작업체")
         fulfillment=QWidget(); fl=QVBoxLayout(fulfillment)
         self.fulfillment_status=QLabel("결제 완료 후 제작업체 발주 대기 작업이 여기에 표시됩니다."); fl.addWidget(self.fulfillment_status)
-        self.fulfillment_table=QTableWidget(0,8)
-        self.fulfillment_table.setHorizontalHeaderLabels(["주문번호","상품","수량","제작업체","제작 상태","업체 주문번호","택배사","운송장"])
+        self.fulfillment_table=QTableWidget(0,9)
+        self.fulfillment_table.setHorizontalHeaderLabels(["주문번호","상품","수량","제작업체","제작 상태","예상 도착","업체 주문번호","택배사","운송장"])
         self.fulfillment_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.fulfillment_table.setSelectionBehavior(QTableWidget.SelectRows)
         self.fulfillment_table.setEditTriggers(QTableWidget.NoEditTriggers)
@@ -424,12 +424,24 @@ class Manager(QMainWindow):
             for i,item in enumerate(self._fulfillment_jobs):
                 supplier=item.get("moamoa_suppliers") or {}
                 order=item.get("moamoa_orders") or {}
+                expected="미정"
+                try:
+                    created=datetime.fromisoformat(str(item.get("created_at","")).replace("Z","+00:00"))
+                    lead_days=int(supplier.get("production_lead_days",5) or 0)+int(supplier.get("shipping_lead_days",3) or 0)
+                    expected_date=(created+timedelta(days=lead_days)).date()
+                    expected=expected_date.isoformat()
+                    if expected_date<datetime.now().date() and item.get("status") not in ("delivered","cancelled"):
+                        expected="지연 · "+expected
+                except (TypeError,ValueError,OverflowError):
+                    pass
                 values=[order.get("order_number","-"),item.get("product_name",""),f"{int(item.get('quantity',0))}개",
-                        supplier.get("name","업체 미지정"),labels.get(item.get("status"),item.get("status","")),
+                        supplier.get("name","업체 미지정"),labels.get(item.get("status"),item.get("status","")),expected,
                         item.get("supplier_order_reference",""),item.get("tracking_company",""),item.get("tracking_number","")]
                 for j,value in enumerate(values): self.fulfillment_table.setItem(i,j,QTableWidgetItem(str(value)))
             waiting=sum(1 for item in self._fulfillment_jobs if item.get("status") in ("needs_supplier","awaiting_supplier"))
-            self.fulfillment_status.setText(f"제작 작업 {len(self._fulfillment_jobs)}건 · 업체 발주 대기 {waiting}건 · 주문 결제 후 업체별 작업이 자동 생성됩니다.")
+            late=sum(1 for item in self._fulfillment_jobs if item.get("status") not in ("delivered","cancelled")
+                      and item.get("created_at") and item.get("moamoa_suppliers"))
+            self.fulfillment_status.setText(f"제작 작업 {len(self._fulfillment_jobs)}건 · 업체 발주 대기 {waiting}건 · 예상 일정 확인 대상 {late}건")
         self.run_async(self.admin_users.list_fulfillment_jobs,done)
 
     def selected_fulfillment_job(self):
