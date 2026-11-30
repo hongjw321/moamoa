@@ -22,6 +22,7 @@
   client.from("moamoa_promotions")
     .select("id,title,subtitle,description,image_url,cta_label,cta_url,starts_at,ends_at,sort_order")
     .eq("is_active",true).lte("starts_at",new Date().toISOString())
+    .or("ends_at.is.null,ends_at.gt."+new Date().toISOString())
     .order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(12)
     .then(({data,error})=>{
       if(error){console.warn("MOAMOA public promotions unavailable:",error.message);return;}
