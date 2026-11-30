@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
     const allowedCapabilities = new Set([
       "members_read", "members_edit", "members_ban", "members_delete",
       "data_read", "data_restore", "announcements_manage", "activity_logs_read", "error_logs_read", "security_logs_read", "products_manage", "orders_read", "orders_manage",
-      "coupons_manage", "promotions_manage",
+      "coupons_manage", "promotions_manage", "fulfillment_manage",
     ]);
     const adminCapabilities: string[] = isSuperAdmin
       ? [...allowedCapabilities, "admins_manage"]
@@ -136,8 +136,10 @@ Deno.serve(async (req) => {
       list_error_logs: "error_logs_read", list_security_events: "security_logs_read",
       list_member_activity_logs: "activity_logs_read",
       list_products: "products_manage", save_product: "products_manage", archive_product: "products_manage",
+      list_suppliers: "products_manage", save_supplier: "products_manage",
       upload_product_image: "products_manage",
       list_orders: "orders_read", list_order_history: "orders_read", update_order: "orders_manage",
+      list_fulfillment_jobs: "orders_read", update_fulfillment_job: "orders_manage",
       sales_summary: "orders_read", repeat_purchase_summary: "orders_read", coupon_performance_summary: "coupons_manage", list_member_orders: "orders_read", list_product_history: "products_manage",
       member_purchase_summary: "members_read",
       list_coupons: "coupons_manage", save_coupon: "coupons_manage", set_coupon_active: "coupons_manage", list_coupon_redemptions: "coupons_manage",
@@ -151,9 +153,48 @@ Deno.serve(async (req) => {
       return reply({ error: "이 작업에 필요한 관리자 권한이 부여되지 않았습니다." }, 403);
     }
 
+    if (action === "list_suppliers") {
+      const { data, error } = await admin.from("moamoa_suppliers")
+        .select("id,name,contact_name,email,phone,website,order_method,production_lead_days,shipping_lead_days,is_active,notes,created_at,updated_at")
+        .order("name", { ascending: true }).limit(500);
+      if (error) throw error;
+      return reply({ suppliers: data || [] });
+    }
+
+    if (action === "save_supplier") {
+      const id = String(body.id || "").trim();
+      const name = String(body.name || "").trim().slice(0, 120);
+      const contactName = String(body.contact_name || "").trim().slice(0, 120);
+      const email = String(body.email || "").trim().slice(0, 254);
+      const phone = String(body.phone || "").trim().slice(0, 40);
+      const website = String(body.website || "").trim().slice(0, 500);
+      const orderMethod = String(body.order_method || "manual");
+      const productionDays = Number(body.production_lead_days ?? 5);
+      const shippingDays = Number(body.shipping_lead_days ?? 3);
+      const notes = String(body.notes || "").trim().slice(0, 3000);
+      const isActive = body.is_active !== false;
+      if (!name || !["manual","email","portal","api"].includes(orderMethod) ||
+          !Number.isInteger(productionDays) || productionDays < 0 || productionDays > 365 ||
+          !Number.isInteger(shippingDays) || shippingDays < 0 || shippingDays > 90 ||
+          (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
+          (website && !/^https:\/\//i.test(website))) {
+        return reply({ error: "업체명·연락처·주문 방식·예상 제작/배송 기간을 확인해 주세요." }, 400);
+      }
+      const values = { name, contact_name: contactName, email, phone, website, order_method: orderMethod,
+        production_lead_days: productionDays, shipping_lead_days: shippingDays, notes, is_active: isActive,
+        updated_at: new Date().toISOString() };
+      const result = id
+        ? await admin.from("moamoa_suppliers").update(values).eq("id", id).select("*").maybeSingle()
+        : await admin.from("moamoa_suppliers").insert(values).select("*").single();
+      if (result.error) throw result.error;
+      if (!result.data) return reply({ error: "저장할 제작업체를 찾을 수 없습니다." }, 404);
+      await audit(id ? "제작업체 수정" : "제작업체 등록", null, { supplier_id: result.data.id, name });
+      return reply({ saved: true, supplier: result.data });
+    }
+
     if (action === "list_products") {
       const { data, error } = await admin.from("moamoa_products")
-        .select("id,sku,name,description,price_krw,stock_quantity,image_url,is_active,created_at,updated_at")
+        .select("id,sku,name,description,price_krw,stock_quantity,fulfillment_mode,supplier_id,supplier_sku,supplier_cost_krw,image_url,is_active,created_at,updated_at")
         .order("updated_at", { ascending: false }).limit(500);
       if (error) throw error;
       return reply({ products: data || [] });
@@ -205,12 +246,19 @@ Deno.serve(async (req) => {
       const name = String(body.name || "").trim();
       const description = String(body.description || "").trim();
       const price = Number(body.price_krw);
-      const stock = Number(body.stock_quantity);
+      const stock = Number(body.stock_quantity ?? 0);
+      const fulfillmentMode = String(body.fulfillment_mode || "made_to_order");
+      const supplierId = String(body.supplier_id || "").trim() || null;
+      const supplierSku = String(body.supplier_sku || "").trim().slice(0, 120);
+      const supplierCost = Number(body.supplier_cost_krw ?? 0);
       const imageUrl = String(body.image_url || "").trim();
       const isActive = body.is_active !== false;
       if (!/^[A-Z0-9][A-Z0-9_-]{1,39}$/.test(sku) || !name || name.length > 120 ||
           description.length > 3000 || !Number.isSafeInteger(price) || price < 0 ||
           !Number.isSafeInteger(stock) || stock < 0 || stock > 10000000 ||
+          !["made_to_order","stocked"].includes(fulfillmentMode) ||
+          (supplierId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(supplierId)) ||
+          !Number.isSafeInteger(supplierCost) || supplierCost < 0 || supplierCost > 2000000000 ||
           (imageUrl && !/^https:\/\//i.test(imageUrl))) {
         return reply({ error: "상품 코드·이름·가격·재고·이미지 URL 형식을 확인해 주세요." }, 400);
       }
@@ -221,7 +269,14 @@ Deno.serve(async (req) => {
         if (!current) return reply({ error: "수정할 상품을 찾을 수 없습니다." }, 404);
         before = current;
       }
-      const values = { sku, name, description, price_krw: price, stock_quantity: stock, image_url: imageUrl, is_active: isActive, updated_at: new Date().toISOString() };
+      if (supplierId) {
+        const { data: supplier, error: supplierError } = await admin.from("moamoa_suppliers").select("id").eq("id", supplierId).eq("is_active", true).maybeSingle();
+        if (supplierError) throw supplierError;
+        if (!supplier) return reply({ error: "활성 상태의 제작업체를 선택해 주세요." }, 400);
+      }
+      const values = { sku, name, description, price_krw: price, stock_quantity: stock,
+        fulfillment_mode: fulfillmentMode, supplier_id: supplierId, supplier_sku: supplierSku,
+        supplier_cost_krw: supplierCost, image_url: imageUrl, is_active: isActive, updated_at: new Date().toISOString() };
       const result = id
         ? await admin.from("moamoa_products").update(values).eq("id", id).select("id,sku,name,price_krw,stock_quantity,is_active").maybeSingle()
         : await admin.from("moamoa_products").insert(values).select("id,sku,name,price_krw,stock_quantity,is_active").single();
@@ -243,6 +298,61 @@ Deno.serve(async (req) => {
       if (!data) return reply({ error: "상품 상태가 이미 변경됐습니다. 새로고침해 주세요." }, 409);
       await audit("상품 판매 중지", null, { product_id: id, before, after: { sku: data.sku, name: data.name, price_krw: data.price_krw, stock_quantity: data.stock_quantity, is_active: data.is_active } });
       return reply({ archived: true, product: data });
+    }
+
+    if (action === "list_fulfillment_jobs") {
+      const { data, error } = await admin.from("moamoa_fulfillment_jobs")
+        .select("id,order_id,product_id,supplier_id,product_name,supplier_sku,quantity,supplier_unit_cost_krw,status,supplier_order_reference,tracking_company,tracking_number,submitted_at,shipped_at,delivered_at,last_error,created_at,updated_at,moamoa_suppliers(name),moamoa_orders(order_number,customer_name,customer_email,customer_phone,shipping_postcode,shipping_address,shipping_address_detail)")
+        .order("created_at", { ascending: false }).limit(500);
+      if (error) throw error;
+      return reply({ jobs: data || [] });
+    }
+
+    if (action === "update_fulfillment_job") {
+      const id = String(body.id || "").trim();
+      const nextStatus = String(body.status || "").trim();
+      const reference = String(body.supplier_order_reference || "").trim().slice(0, 160);
+      const trackingCompany = String(body.tracking_company || "").trim().slice(0, 80);
+      const trackingNumber = String(body.tracking_number || "").trim().slice(0, 120);
+      const note = String(body.message || "").trim().slice(0, 500);
+      const allowed = new Set(["awaiting_supplier","submitted","accepted","producing","ready_to_ship","shipped","delivered","issue","cancelled"]);
+      if (!id || !allowed.has(nextStatus)) return reply({ error: "제작 작업 ID 또는 상태가 올바르지 않습니다." }, 400);
+      if (nextStatus === "shipped" && (!trackingCompany || !/^[A-Za-z0-9-]{6,40}$/.test(trackingNumber.replace(/\s/g, "")))) {
+        return reply({ error: "업체 출고에는 택배사와 6~40자리 운송장 번호가 필요합니다." }, 400);
+      }
+      const { data: current, error: readError } = await admin.from("moamoa_fulfillment_jobs")
+        .select("id,status,product_name,order_id").eq("id", id).maybeSingle();
+      if (readError) throw readError;
+      if (!current) return reply({ error: "제작 작업을 찾을 수 없습니다." }, 404);
+      const transitions: Record<string,string[]> = {
+        needs_supplier:["awaiting_supplier","cancelled"], awaiting_supplier:["submitted","issue","cancelled"],
+        submitted:["accepted","issue","cancelled"], accepted:["producing","issue","cancelled"],
+        producing:["ready_to_ship","issue"], ready_to_ship:["shipped","issue"],
+        shipped:["delivered","issue"], delivered:[], issue:["awaiting_supplier","submitted","accepted","producing","ready_to_ship","shipped","cancelled"],
+        cancelled:[]
+      };
+      if (!(transitions[current.status] || []).includes(nextStatus) && current.status !== nextStatus) {
+        return reply({ error: "허용되지 않는 제작·배송 상태 변경입니다." }, 409);
+      }
+      const now = new Date().toISOString();
+      const patch: Record<string,unknown> = { status: nextStatus, supplier_order_reference: reference,
+        tracking_company: trackingCompany, tracking_number: trackingNumber, last_error: nextStatus === "issue" ? note : "",
+        updated_at: now };
+      if (nextStatus === "submitted") patch.submitted_at = now;
+      if (nextStatus === "shipped") patch.shipped_at = now;
+      if (nextStatus === "delivered") patch.delivered_at = now;
+      const { data: changed, error } = await admin.from("moamoa_fulfillment_jobs").update(patch)
+        .eq("id", id).eq("status", current.status).select("id,status").maybeSingle();
+      if (error) throw error;
+      if (!changed) return reply({ error: "작업 상태가 먼저 변경됐습니다. 새로고침해 주세요." }, 409);
+      const { error: eventError } = await admin.from("moamoa_fulfillment_events").insert({
+        fulfillment_job_id: id, event_type: nextStatus, message: note || ("상태 변경: " + nextStatus),
+        metadata: { supplier_order_reference: reference, tracking_company: trackingCompany, tracking_number: trackingNumber }
+      });
+      if (eventError) throw eventError;
+      await audit("외부 제작·배송 상태 변경", null, { fulfillment_job_id: id, order_id: current.order_id,
+        product_name: current.product_name, from: current.status, to: nextStatus });
+      return reply({ updated: true, id, status: nextStatus });
     }
 
     if (action === "list_orders") {
