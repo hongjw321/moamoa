@@ -256,9 +256,6 @@ class BackupRetentionTests(unittest.TestCase):
         self.assertIsNotNone(summary["newest_mtime"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 
 class AdminWorkloadSummaryTests(unittest.TestCase):
@@ -443,3 +440,6 @@ class CommerceAdminServiceTests(unittest.TestCase):
         self.assertEqual(calls,[{"action":"update_order","id":"order-id","status":"shipped",
                                  "tracking_company":"CJ","tracking_number":"12345","admin_note":"note"}])
         self.assertNotIn("payment_status",calls[0])
+
+if __name__ == "__main__":
+    unittest.main()
