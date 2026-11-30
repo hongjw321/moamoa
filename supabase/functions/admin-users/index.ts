@@ -140,7 +140,7 @@ Deno.serve(async (req) => {
       upload_product_image: "products_manage",
       list_orders: "orders_read", list_order_history: "orders_read", update_order: "orders_manage",
       list_fulfillment_jobs: "orders_read", list_fulfillment_events: "orders_read", update_fulfillment_job: "orders_manage",
-      sales_summary: "orders_read", repeat_purchase_summary: "orders_read", coupon_performance_summary: "coupons_manage", list_member_orders: "orders_read", list_product_history: "products_manage",
+      sales_summary: "orders_read", save_order_expenses: "orders_manage", repeat_purchase_summary: "orders_read", coupon_performance_summary: "coupons_manage", list_member_orders: "orders_read", list_product_history: "products_manage",
       member_purchase_summary: "members_read",
       list_coupons: "coupons_manage", save_coupon: "coupons_manage", set_coupon_active: "coupons_manage", list_coupon_redemptions: "coupons_manage",
       list_promotions: "promotions_manage", save_promotion: "promotions_manage", set_promotion_active: "promotions_manage",
@@ -532,11 +532,34 @@ Deno.serve(async (req) => {
         from_date:fromDate||null,to_date:toDate||null,truncated:orders.length>=20000});
     }
 
+
+    if (action === "save_order_expenses") {
+      const orderId=String(body.order_id||"").trim();
+      const validId=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      const shipping=Number(body.shipping_cost_krw),payment=Number(body.payment_fee_krw),other=Number(body.other_cost_krw);
+      const note=String(body.note||"").trim().slice(0,1000);
+      if(!validId.test(orderId)||![shipping,payment,other].every(value=>Number.isSafeInteger(value)&&value>=0&&value<=2000000000))
+        return reply({error:"주문 ID와 각 비용 금액(0원 이상 정수)을 확인해 주세요."},400);
+      const {data:order,error:orderError}=await admin.from("moamoa_orders").select("id,order_number,status").eq("id",orderId).maybeSingle();
+      if(orderError)throw orderError;
+      if(!order)return reply({error:"비용을 등록할 주문을 찾을 수 없습니다."},404);
+      if(!["paid","preparing","shipped","delivered"].includes(order.status))
+        return reply({error:"결제 완료 이후의 주문에만 실제 비용을 등록할 수 있습니다."},409);
+      const {data,error}=await admin.from("moamoa_order_expenses").upsert({
+        order_id:orderId,shipping_cost_krw:shipping,payment_fee_krw:payment,other_cost_krw:other,note,
+        updated_at:new Date().toISOString()
+      },{onConflict:"order_id"}).select("order_id,shipping_cost_krw,payment_fee_krw,other_cost_krw,note,updated_at").single();
+      if(error)throw error;
+      await audit("주문별 실제 운영 비용 등록",null,{order_id:orderId,order_number:order.order_number,
+        shipping_cost_krw:shipping,payment_fee_krw:payment,other_cost_krw:other});
+      return reply({saved:true,expenses:data});
+    }
+
     if (action === "sales_summary") {
       const fromDate=String(body.from_date||"").trim(), toDate=String(body.to_date||"").trim();
       const validDate=(value:string)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value;};
       if((fromDate&&!validDate(fromDate))||(toDate&&!validDate(toDate))||(fromDate&&toDate&&fromDate>toDate))return reply({error:"매출 조회 기간은 올바른 YYYY-MM-DD 형식으로 입력해 주세요."},400);
-      let query=admin.from("moamoa_orders").select("id,items,subtotal_amount_krw,discount_amount_krw,total_amount_krw,status,created_at").in("status",["paid","preparing","shipped","delivered"]);
+      let query=admin.from("moamoa_orders").select("id,order_number,customer_name,items,subtotal_amount_krw,discount_amount_krw,total_amount_krw,status,created_at").in("status",["paid","preparing","shipped","delivered"]);
       if(fromDate)query=query.gte("created_at",fromDate+"T00:00:00.000Z");
       if(toDate){const next=new Date(toDate+"T00:00:00.000Z");next.setUTCDate(next.getUTCDate()+1);query=query.lt("created_at",next.toISOString());}
       const orders:any[]=[];const pageSize=1000;let offset=0;
@@ -581,12 +604,39 @@ Deno.serve(async (req) => {
         supplierCostKnown+=entry.cost;missingCostJobs+=entry.missing;
         if(entry.missing>0)ordersWithIncompleteCost++;
       }
-      const provisionalGrossProfit=totalSales-supplierCostKnown;
-      await audit("매출 및 잠정 수익성 통계 조회",null,{order_count:orders.length,from_date:fromDate||null,to_date:toDate||null,truncated,
-        supplier_cost_known_krw:supplierCostKnown,missing_cost_jobs:missingCostJobs,orders_without_fulfillment:ordersWithoutJobs});
+      const orderIdsForExpenses=orders.map((order:any)=>order.id).filter(Boolean);
+      const expensesByOrder=new Map<string,any>();
+      for(let start=0;start<orderIdsForExpenses.length;start+=500){
+        const batchIds=orderIdsForExpenses.slice(start,start+500);
+        const {data:expenseRows,error:expenseError}=await admin.from("moamoa_order_expenses")
+          .select("order_id,shipping_cost_krw,payment_fee_krw,other_cost_krw,note,updated_at").in("order_id",batchIds);
+        if(expenseError)throw expenseError;
+        for(const expense of expenseRows||[])expensesByOrder.set(expense.order_id,expense);
+      }
+      let recordedShipping=0,recordedPaymentFees=0,recordedOtherCosts=0,ordersWithoutExpenses=0;
+      const orderExpenseRows=orders.map((order:any)=>{
+        const expense=expensesByOrder.get(order.id);
+        if(!expense)ordersWithoutExpenses++;
+        const shipping=Number(expense?.shipping_cost_krw)||0;
+        const payment=Number(expense?.payment_fee_krw)||0;
+        const other=Number(expense?.other_cost_krw)||0;
+        recordedShipping+=shipping;recordedPaymentFees+=payment;recordedOtherCosts+=other;
+        return {id:order.id,order_number:order.order_number,customer_name:order.customer_name,
+          created_at:order.created_at,total_amount_krw:Number(order.total_amount_krw)||0,
+          shipping_cost_krw:shipping,payment_fee_krw:payment,other_cost_krw:other,
+          recorded_expense:!!expense,note:expense?.note||"",updated_at:expense?.updated_at||null};
+      });
+      const recordedExpenses=recordedShipping+recordedPaymentFees+recordedOtherCosts;
+      const provisionalRemaining=totalSales-supplierCostKnown-recordedExpenses;
+      await audit("매출 및 주문별 비용·잠정 수익성 통계 조회",null,{order_count:orders.length,from_date:fromDate||null,to_date:toDate||null,truncated,
+        supplier_cost_known_krw:supplierCostKnown,recorded_expenses_krw:recordedExpenses,orders_without_expenses:ordersWithoutExpenses});
       return reply({total_sales:totalSales,total_subtotal:totalSubtotal,total_discount:totalDiscount,
         supplier_cost_known:supplierCostKnown,provisional_gross_profit:provisionalGrossProfit,
         provisional_gross_margin_pct:totalSales>0?Math.round(provisionalGrossProfit/totalSales*1000)/10:null,
+        recorded_shipping_cost:recordedShipping,recorded_payment_fees:recordedPaymentFees,recorded_other_costs:recordedOtherCosts,
+        recorded_expenses:recordedExpenses,provisional_remaining_after_recorded_costs:provisionalRemaining,
+        provisional_remaining_margin_pct:totalSales>0?Math.round(provisionalRemaining/totalSales*1000)/10:null,
+        orders_without_expenses:ordersWithoutExpenses,orders:orderExpenseRows.slice(0,500),
         missing_cost_jobs:missingCostJobs,orders_without_fulfillment:ordersWithoutJobs,orders_with_incomplete_cost:ordersWithIncompleteCost,
         order_count:orders.length,average_order:orders.length?Math.round(totalSales/orders.length):0,
         products:[...products.values()].sort((a,b)=>b.quantity-a.quantity).slice(0,100),daily:[...daily.values()].sort((a,b)=>a.date.localeCompare(b.date)),
