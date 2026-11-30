@@ -103,7 +103,7 @@ document.addEventListener('moamoa:products-ready',event=>{
  products=rows.map(row=>({
   id:String(row.id),name:String(row.name||'MOAMOA 상품'),price:Number(row.price_krw)||0,
   img:row.image_url||'assets/moamoa-app-icon.svg',desc:String(row.description||'모아모아 공식 굿즈'),
-  tag:String(row.sku||'MOAMOA GOODS'),stock:Math.max(0,Number(row.stock_quantity)||0)
+  tag:String(row.sku||'MOAMOA GOODS'),fulfillmentMode:String(row.fulfillment_mode||'made_to_order'),stock:Math.max(0,Number(row.stock_quantity)||0)
  }));
  sanitizeCartForLiveCatalogue();
 });
@@ -111,7 +111,7 @@ function visibleShopProducts(){
  const term=shopSearchTerm.trim().toLocaleLowerCase('ko-KR');
  let rows=products.filter(p=>{
   const matches=!term||[p.name,p.desc,p.tag].some(value=>String(value||'').toLocaleLowerCase('ko-KR').includes(term));
-  const available=!Number.isFinite(p.stock)||p.stock>0;
+  const available=p.fulfillmentMode!=='stocked'||!Number.isFinite(p.stock)||p.stock>0;
   return matches&&(shopStockMode==='all'||(shopStockMode==='available'&&available)||(shopStockMode==='soldout'&&!available));
  });
  if(shopSortMode==='price-low')rows.sort((a,b)=>a.price-b.price);
@@ -122,20 +122,20 @@ function visibleShopProducts(){
 function renderShop(){
  const shown=visibleShopProducts();
  $('productList').innerHTML=shown.length?shown.map(p=>{
-  const hasStock=Number.isFinite(p.stock),soldOut=hasStock&&p.stock<=0;
+  const hasStock=p.fulfillmentMode==='stocked'&&Number.isFinite(p.stock),soldOut=hasStock&&p.stock<=0;
   const inCart=data.cart.find(item=>item.id===p.id),limitReached=hasStock&&inCart&&inCart.qty>=p.stock;
-  const stockLabel=soldOut?'품절':hasStock?(p.stock<=5?'잔여 '+p.stock+'개':'재고 있음'):'구매 가능';
-  const buttonLabel=soldOut?'품절':limitReached?'재고 한도 도달':'장바구니 담기';
+  const stockLabel=p.fulfillmentMode==='made_to_order'?'주문 후 제작 · 업체 직배송':soldOut?'품절':hasStock?(p.stock<=5?'잔여 '+p.stock+'개':'재고 있음'):'구매 가능';
+  const buttonLabel=soldOut?'품절':limitReached?'구매 한도 도달':'장바구니 담기';
   return `<article class="goods-card"><button class="goods-detail-trigger" data-detail="${escapeHTML(p.id)}" aria-label="${escapeHTML(p.name)} 상세 보기"><img src="${escapeHTML(p.img)}" alt="${escapeHTML(p.name)}" loading="lazy"></button><div class="goods-info"><span class="goods-tag">${escapeHTML(p.tag)}</span><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.desc)}</p><b>${money(p.price)}</b><small class="goods-stock ${soldOut?'is-soldout':''}">${stockLabel}</small><div class="goods-actions"><button class="btn outline" data-detail="${escapeHTML(p.id)}">상세 보기</button><button class="btn pink" data-add="${escapeHTML(p.id)}" ${soldOut||limitReached?"disabled":""}>${buttonLabel}</button></div></div></article>`;
  }).join(''):(shopHasLiveCatalogue?'<p class="empty-state shop-empty">현재 판매 중인 상품이 없습니다. 새로운 굿즈를 준비하고 있어요.</p>':'<p class="empty-state shop-empty">조건에 맞는 상품이 없어요. 검색어나 필터를 바꿔보세요.</p>');
  const entries=data.cart.map(x=>({...x,product:products.find(p=>p.id===x.id)})).filter(x=>x.product);
  const count=entries.reduce((n,x)=>n+x.qty,0),total=entries.reduce((n,x)=>n+x.qty*x.product.price,0);
  if($('cartCount'))$('cartCount').textContent=count;
- if($('cartItems'))$('cartItems').innerHTML=entries.length?entries.map(x=>`<div class="cart-line"><div><b>${escapeHTML(x.product.name)}</b><small>${money(x.product.price)} × ${x.qty}</small></div><div class="qty-control"><button data-qty="${escapeHTML(x.id)}" data-delta="-1" aria-label="수량 줄이기">−</button><span>${x.qty}</span><button data-qty="${escapeHTML(x.id)}" data-delta="1" aria-label="수량 늘리기" ${Number.isFinite(x.product.stock)&&x.qty>=x.product.stock?'disabled':''}>+</button></div></div>`).join(''):'<p class="empty-cart">아직 담긴 상품이 없어요.</p>';
+ if($('cartItems'))$('cartItems').innerHTML=entries.length?entries.map(x=>`<div class="cart-line"><div><b>${escapeHTML(x.product.name)}</b><small>${money(x.product.price)} × ${x.qty}</small></div><div class="qty-control"><button data-qty="${escapeHTML(x.id)}" data-delta="-1" aria-label="수량 줄이기">−</button><span>${x.qty}</span><button data-qty="${escapeHTML(x.id)}" data-delta="1" aria-label="수량 늘리기" ${x.product.fulfillmentMode==='stocked'&&Number.isFinite(x.product.stock)&&x.qty>=x.product.stock?'disabled':''}>+</button></div></div>`).join(''):'<p class="empty-cart">아직 담긴 상품이 없어요.</p>';
  if($('cartTotal'))$('cartTotal').textContent=money(total);
  if($('cartCheckout')){const ready=!!window.MOAMOA_CLOUD?.user&&!!window.MOAMOA_CLOUD?.ready;$('cartCheckout').disabled=entries.length===0||!shopHasLiveCatalogue;$('cartCheckout').textContent=entries.length===0?'장바구니가 비어 있어요.':!shopHasLiveCatalogue?'실시간 상품 연결 대기':ready?'주문서 작성':'로그인 후 주문하기';}
  if($('shopResultCount'))$('shopResultCount').textContent='상품 '+shown.length+'개';
- if($('shopModeNote'))$('shopModeNote').textContent=shopHasLiveCatalogue?'실시간 상품 정보와 재고를 불러왔어요.':'현재는 샘플 상품을 표시하고 있어요.';
+ if($('shopModeNote'))$('shopModeNote').textContent=shopHasLiveCatalogue?'주문 접수 후 외부 제작업체가 제작하고 고객에게 직접 배송해요.':'현재는 샘플 상품을 표시하고 있어요.';
 }
 if($('shopSearch'))$('shopSearch').addEventListener('input',e=>{shopSearchTerm=e.target.value;renderShop()});
 if($('shopSort'))$('shopSort').addEventListener('change',e=>{shopSortMode=e.target.value;renderShop()});
@@ -144,7 +144,7 @@ if($('productList'))$('productList').addEventListener('click',e=>{
  const add=e.target.closest('[data-add]');if(!add)return;
  const id=add.dataset.add,entry=data.cart.find(x=>x.id===id),product=products.find(p=>p.id===id);
  if(!product)return;
- if(Number.isFinite(product.stock)&&(!product.stock||entry&&entry.qty>=product.stock)){add.textContent=product.stock?'재고 부족':'품절';return;}
+ if(product.fulfillmentMode==='stocked'&&Number.isFinite(product.stock)&&(!product.stock||entry&&entry.qty>=product.stock)){add.textContent=product.stock?'재고 부족':'품절';return;}
  if(entry)entry.qty++;else data.cart.push({id,qty:1});
  persist();renderShop();
  const updated=$('productList').querySelector('[data-add="'+CSS.escape(id)+'"]');
@@ -155,7 +155,7 @@ if($('cartItems'))$('cartItems').addEventListener('click',e=>{
  const item=data.cart.find(x=>x.id===b.dataset.qty);if(!item)return;
  const product=products.find(p=>p.id===item.id),next=item.qty+Number(b.dataset.delta);
  if(next<1){data.cart=data.cart.filter(x=>x.id!==item.id);persist();return;}
- if(next>item.qty&&product&&Number.isFinite(product.stock)&&next>product.stock)return;
+ if(next>item.qty&&product&&product.fulfillmentMode==='stocked'&&Number.isFinite(product.stock)&&next>product.stock)return;
  item.qty=next;persist();
 });
 renderShop();
@@ -171,9 +171,9 @@ if($("productList"))$("productList").addEventListener("click",event=>{
   $("detailImage").src=product.img;$("detailImage").alt=product.name;
   $("detailName").textContent=product.name;$("detailDescription").textContent=product.desc;
   $("detailPrice").textContent=money(product.price);$("detailSku").textContent=product.tag||"MOAMOA GOODS";
-  $("detailStock").textContent=Number.isFinite(product.stock)?(product.stock>0?"재고 "+product.stock+"개":"품절"):"재고 확인 중";
+  $("detailStock").textContent=product.fulfillmentMode==="made_to_order"?"주문 후 제작 · 업체 직배송":(Number.isFinite(product.stock)?(product.stock>0?"재고 "+product.stock+"개":"품절"):"구매 가능");
   $("detailAdd").dataset.productId=product.id;
-  $("detailAdd").disabled=Number.isFinite(product.stock)&&product.stock<=0;
+  $("detailAdd").disabled=product.fulfillmentMode==="stocked"&&Number.isFinite(product.stock)&&product.stock<=0;
   showShopDialog($("productDetailDialog"));return;
  }
 });
@@ -254,7 +254,7 @@ if($("checkoutForm"))$("checkoutForm").addEventListener("submit",async event=>{
   return;
  }
  const items=validCart.map(item=>({product_id:item.id,quantity:item.qty}));
- button.disabled=true;button.textContent="재고와 주문 정보를 확인하고 있어요...";
+ button.disabled=true;button.textContent="주문 정보를 확인하고 있어요...";
  feedback.textContent="";
  try{
   const result=await cloud.createStoreOrder({idempotency_key:crypto.randomUUID(),customer,items,coupon_code:appliedCoupon?.code||null});
@@ -275,7 +275,7 @@ if($("checkoutForm"))$("checkoutForm").addEventListener("submit",async event=>{
  }catch(error){
   feedback.textContent=error?.message||"주문을 생성하지 못했어요. 잠시 후 다시 시도해 주세요.";
  }finally{
-  button.disabled=false;button.textContent="15분 재고 예약 주문하기";
+  button.disabled=false;button.textContent="15분 내 결제 진행하기";
  }
 });
 if($("startTossPayment"))$("startTossPayment").addEventListener("click",async()=>{
