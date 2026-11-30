@@ -118,3 +118,98 @@ create index if not exists moamoa_gacha_draws_drawn_at_idx
   on public.moamoa_gacha_draws(drawn_at desc);
 create index if not exists moamoa_attendance_date_idx
   on public.moamoa_attendance(attendance_date desc);
+
+
+-- Keep privileged table writes behind non-exposed, identity-checked helpers.
+-- Public RPCs remain SECURITY INVOKER so exposed SECURITY DEFINER warnings are avoided.
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
+create or replace function private.moamoa_draw_free_character()
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $function$
+declare
+  v_user_id uuid := auth.uid();
+  v_character text;
+  v_drawn_at timestamptz;
+  v_characters text[] := array['tori','mongi','paenggu','nabi','ppiyak','mochi'];
+begin
+  if v_user_id is null then
+    raise exception '로그인이 필요합니다.' using errcode = '28000';
+  end if;
+  v_character := v_characters[1 + floor(random() * array_length(v_characters,1))::integer];
+  insert into public.moamoa_gacha_draws(user_id, character_id)
+  values (v_user_id, v_character)
+  on conflict (user_id) do nothing
+  returning character_id, drawn_at into v_character, v_drawn_at;
+  if found then
+    return jsonb_build_object('ok', true, 'already_used', false,
+      'character_id', v_character, 'drawn_at', v_drawn_at);
+  end if;
+  select character_id, drawn_at into v_character, v_drawn_at
+  from public.moamoa_gacha_draws where user_id = v_user_id;
+  return jsonb_build_object('ok', false, 'already_used', true,
+    'character_id', v_character, 'drawn_at', v_drawn_at);
+end;
+$function$;
+
+create or replace function private.moamoa_claim_daily_attendance()
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $function$
+declare
+  v_user_id uuid := auth.uid();
+  v_date date := (now() at time zone 'Asia/Seoul')::date;
+  v_checked_at timestamptz;
+begin
+  if v_user_id is null then
+    raise exception '로그인이 필요합니다.' using errcode = '28000';
+  end if;
+  insert into public.moamoa_attendance(user_id, attendance_date)
+  values (v_user_id, v_date)
+  on conflict (user_id, attendance_date) do nothing
+  returning checked_at into v_checked_at;
+  if found then
+    return jsonb_build_object('ok', true, 'already_checked', false,
+      'attendance_date', v_date, 'checked_at', v_checked_at);
+  end if;
+  select checked_at into v_checked_at from public.moamoa_attendance
+  where user_id = v_user_id and attendance_date = v_date;
+  return jsonb_build_object('ok', false, 'already_checked', true,
+    'attendance_date', v_date, 'checked_at', v_checked_at);
+end;
+$function$;
+
+revoke all on function private.moamoa_draw_free_character() from public, anon;
+revoke all on function private.moamoa_claim_daily_attendance() from public, anon;
+grant execute on function private.moamoa_draw_free_character() to authenticated;
+grant execute on function private.moamoa_claim_daily_attendance() to authenticated;
+
+create or replace function public.draw_free_character()
+returns jsonb
+language sql
+security invoker
+set search_path = pg_catalog, public
+as $function$
+  select private.moamoa_draw_free_character();
+$function$;
+
+create or replace function public.claim_daily_attendance()
+returns jsonb
+language sql
+security invoker
+set search_path = pg_catalog, public
+as $function$
+  select private.moamoa_claim_daily_attendance();
+$function$;
+
+revoke all on function public.draw_free_character() from public, anon;
+revoke all on function public.claim_daily_attendance() from public, anon;
+grant execute on function public.draw_free_character() to authenticated;
+grant execute on function public.claim_daily_attendance() to authenticated;
