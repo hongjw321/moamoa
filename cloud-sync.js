@@ -14,10 +14,10 @@
     .select("id,sku,name,description,price_krw,stock_quantity,fulfillment_mode,image_url")
     .eq("is_active",true).order("updated_at",{ascending:false}).limit(100)
     .then(({data,error})=>{
-      if(error){console.warn("MOAMOA public catalogue unavailable:",error.message);return;}
+      if(error){console.warn("MOAMOA public catalogue unavailable:",error.message);document.dispatchEvent(new CustomEvent("moamoa:products-error",{detail:{message:error.message}}));return;}
       if(Array.isArray(data))
         document.dispatchEvent(new CustomEvent("moamoa:products-ready",{detail:{products:data}}));
-    }).catch(error=>console.warn("MOAMOA public catalogue load failed:",error));
+    }).catch(error=>{console.warn("MOAMOA public catalogue load failed:",error);document.dispatchEvent(new CustomEvent("moamoa:products-error",{detail:{message:String(error?.message||error)}}));});
   // Public promotions are protected by a narrow RLS policy and contain no private data.
   client.from("moamoa_promotions")
     .select("id,title,subtitle,description,image_url,cta_label,cta_url,starts_at,ends_at,sort_order")
