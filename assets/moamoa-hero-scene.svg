@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 680" role="img" aria-labelledby="title desc">
+<title id="title">MOAMOA 캐릭터 친구들과 캡슐 뽑기 기계</title><desc id="desc">구름과 별 사이에 여섯 동물 친구와 분홍색 캡슐 뽑기 기계가 있는 파스텔 일러스트</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#fff8fc"/><stop offset="1" stop-color="#eeeaff"/></linearGradient>
+ <linearGradient id="pink" x2="1" y2="1"><stop stop-color="#ffbfd5"/><stop offset=".55" stop-color="#f887ae"/><stop offset="1" stop-color="#df5e91"/></linearGradient>
+ <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".55" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#f5c4da" stop-opacity=".55"/></linearGradient>
+ <linearGradient id="cream" x2="0" y2="1"><stop stop-color="#fffefa"/><stop offset="1" stop-color="#e8d9e5"/></linearGradient>
+ <linearGradient id="brown" x2="0" y2="1"><stop stop-color="#c99570"/><stop offset="1" stop-color="#80543e"/></linearGradient>
+ <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#dff7ff"/><stop offset="1" stop-color="#82c6df"/></linearGradient>
+ <filter id="ds" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="13"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="2"/></filter>
+</defs>
+<rect width="1100" height="680" rx="42" fill="url(#sky)"/>
+<circle cx="160" cy="115" r="95" fill="#fff" opacity=".5"/><circle cx="900" cy="105" r="120" fill="#ffe7f0" opacity=".65"/>
+<path d="M0 520Q140 440 280 520T560 505T850 510T1100 475V680H0Z" fill="#fff" opacity=".8"/>
+<g fill="#fff" opacity=".8"><ellipse cx="150" cy="490" rx="125" ry="34"/><ellipse cx="400" cy="520" rx="150" ry="37"/><ellipse cx="700" cy="520" rx="155" ry="34"/></g>
+<g fill="#f6a7c4"><path d="M90 170l10 25 26 3-20 17 6 26-22-14-23 14 7-26-20-17 26-3z"/><path d="M535 95l8 20 22 2-17 15 5 22-18-12-19 12 6-22-17-15 22-2z"/></g><g fill="#e6b7f0"><path d="M700 120l7 17 18 2-14 12 4 18-15-10-15 10 5-18-14-12 18-2z"/><path d="M470 390l7 17 18 2-14 12 4 18-15-10-15 10 5-18-14-12 18-2z"/></g>
+<!-- fluffy platform -->
+<ellipse cx="475" cy="570" rx="390" ry="52" fill="#c9a8c8" opacity=".22" filter="url(#ds)"/>
+<ellipse cx="460" cy="555" rx="390" ry="55" fill="#fff" stroke="#f7dce9" stroke-width="5"/>
+<!-- penguin -->
+<g transform="translate(75 315)"><ellipse cx="100" cy="215" rx="86" ry="18" fill="#9dbed1" opacity=".2"/><ellipse cx="100" cy="135" rx="82" ry="102" fill="#547b9c" stroke="#fff" stroke-width="10"/><ellipse cx="100" cy="158" rx="57" ry="72" fill="#f8ffff"/><path d="M42 95Q-10 85 8 150Q24 177 55 153M158 95Q210 85 192 150Q176 177 145 153" fill="#6d9bb7" stroke="#fff" stroke-width="8"/><circle cx="76" cy="120" r="8" fill="#39556b"/><circle cx="124" cy="120" r="8" fill="#39556b"/><path d="M83 140h34l-17 21z" fill="#f5b34f"/><ellipse cx="35" cy="155" rx="14" ry="8" fill="#f5a9bd"/><ellipse cx="165" cy="155" rx="14" ry="8" fill="#f5a9bd"/><path d="M65 224l-28 20 39 2M135 224l28 20-39 2" fill="#f3b34c"/></g>
+<!-- bear -->
+<g transform="translate(235 205)"><ellipse cx="125" cy="330" rx="112" ry="20" fill="#a67c69" opacity=".18"/><circle cx="57" cy="75" r="48" fill="#a66f50" stroke="#fff" stroke-width="9"/><circle cx="193" cy="75" r="48" fill="#a66f50" stroke="#fff" stroke-width="9"/><circle cx="57" cy="75" r="22" fill="#e8b99d"/><circle cx="193" cy="75" r="22" fill="#e8b99d"/><ellipse cx="125" cy="195" rx="120" ry="130" fill="url(#brown)" stroke="#fff" stroke-width="10"/><ellipse cx="125" cy="232" rx="68" ry="65" fill="#f2d9c4"/><circle cx="88" cy="165" r="9" fill="#4d382e"/><circle cx="162" cy="165" r="9" fill="#4d382e"/><ellipse cx="125" cy="195" rx="14" ry="10" fill="#5d3e34"/><path d="M109 216q16 17 32 0" fill="none" stroke="#805445" stroke-width="6" stroke-linecap="round"/><ellipse cx="64" cy="205" rx="17" ry="10" fill="#e99ba6"/><ellipse cx="186" cy="205" rx="17" ry="10" fill="#e99ba6"/><path d="M190 255q45-18 55 24q-27 26-54 3" fill="#a66f50" stroke="#fff" stroke-width="8"/><path d="M213 247l8-18 8 18 19 2-14 12 4 18-17-9-16 9 4-18-14-12z" fill="#ffd56e" stroke="#fff" stroke-width="4"/></g>
+<!-- bunny -->
+<g transform="translate(390 145)"><ellipse cx="125" cy="390" rx="120" ry="20" fill="#a67c9a" opacity=".15"/><ellipse cx="68" cy="85" rx="38" ry="110" transform="rotate(-15 68 85)" fill="#fff" stroke="#ead9e8" stroke-width="8"/><ellipse cx="68" cy="85" rx="17" ry="76" transform="rotate(-15 68 85)" fill="#f5b2cb"/><ellipse cx="181" cy="85" rx="38" ry="110" transform="rotate(15 181 85)" fill="#fff" stroke="#ead9e8" stroke-width="8"/><ellipse cx="181" cy="85" rx="17" ry="76" transform="rotate(15 181 85)" fill="#f5b2cb"/><ellipse cx="125" cy="270" rx="130" ry="125" fill="url(#cream)" stroke="#fff" stroke-width="10"/><ellipse cx="125" cy="315" rx="70" ry="55" fill="#fff"/><circle cx="82" cy="245" r="10" fill="#514455"/><circle cx="168" cy="245" r="10" fill="#514455"/><ellipse cx="125" cy="274" rx="13" ry="10" fill="#df86a8"/><path d="M108 293q17 17 34 0" fill="none" stroke="#906579" stroke-width="6" stroke-linecap="round"/><ellipse cx="52" cy="275" rx="19" ry="11" fill="#f4a5bf"/><ellipse cx="198" cy="275" rx="19" ry="11" fill="#f4a5bf"/><path d="M195 330q44-13 48 26q-25 20-48-2" fill="#fff" stroke="#ead9e8" stroke-width="7"/></g>
+<!-- cat -->
+<g transform="translate(550 355)"><path d="M32 80L22 4Q22-10 42 8l45 37M170 80l10-76q0-14-20 4l-45 37" fill="#fff" stroke="#d8c9df" stroke-width="8"/><ellipse cx="100" cy="130" rx="90" ry="83" fill="#fff" stroke="#e5d7e8" stroke-width="8"/><path d="M44 125q12-17 24 0M132 125q12-17 24 0" fill="none" stroke="#5c5266" stroke-width="7" stroke-linecap="round"/><path d="M88 143h24l-12 12z" fill="#e78eac"/><path d="M100 155q-12 16-25 4m25-4q12 16 25 4" fill="none" stroke="#8e7185" stroke-width="5" stroke-linecap="round"/><ellipse cx="38" cy="150" rx="16" ry="9" fill="#f5b0c5"/><ellipse cx="162" cy="150" rx="16" ry="9" fill="#f5b0c5"/><path d="M165 180q42 4 36 45q-28 12-43-15" fill="none" stroke="#d5c4dc" stroke-width="17" stroke-linecap="round"/></g>
+<!-- chick -->
+<g transform="translate(685 425)"><ellipse cx="65" cy="105" rx="62" ry="65" fill="#ffe28c" stroke="#fff" stroke-width="8"/><path d="M65 39q-33-48-6-54q34 12 6 54" fill="#f7c74e"/><circle cx="45" cy="93" r="7" fill="#625244"/><circle cx="85" cy="93" r="7" fill="#625244"/><path d="M53 108h24l-12 17z" fill="#f49c47"/><ellipse cx="25" cy="112" rx="12" ry="7" fill="#f3a6a8"/><ellipse cx="105" cy="112" rx="12" ry="7" fill="#f3a6a8"/></g>
+<!-- mint otter -->
+<g transform="translate(790 420)"><ellipse cx="75" cy="105" rx="68" ry="70" fill="#a7d8c9" stroke="#fff" stroke-width="8"/><circle cx="45" cy="92" r="7" fill="#4e6d65"/><circle cx="105" cy="92" r="7" fill="#4e6d65"/><ellipse cx="75" cy="116" rx="27" ry="20" fill="#effcf6"/><path d="M65 112h20l-10 10z" fill="#d78c9d"/><ellipse cx="27" cy="112" rx="12" ry="7" fill="#f3a6b8"/><ellipse cx="123" cy="112" rx="12" ry="7" fill="#f3a6b8"/><path d="M130 145q55-15 45 34q-20 22-46 0" fill="#8bc8b6" stroke="#fff" stroke-width="7"/></g>
+<!-- capsule machine -->
+<g transform="translate(800 55)">
+ <ellipse cx="150" cy="545" rx="150" ry="25" fill="#a47d9a" opacity=".22" filter="url(#ds)"/>
+ <path d="M40 140Q35 18 150 18Q265 18 260 140L270 350H30Z" fill="url(#pink)" stroke="#fff" stroke-width="11"/>
+ <path d="M55 145Q55 45 150 45Q245 45 245 145V310H55Z" fill="url(#glass)" stroke="#fff" stroke-width="9"/>
+ <path d="M35 145h230" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+ <text x="150" y="111" text-anchor="middle" font-family="Arial,sans-serif" font-size="29" font-weight="900" fill="#fff" stroke="#e77aa1" stroke-width="1">MOAMOA</text>
+ <g stroke="#fff" stroke-width="4">
+ <circle cx="100" cy="190" r="30" fill="#ffcfdf"/><circle cx="170" cy="185" r="27" fill="#c9baf2"/><circle cx="215" cy="230" r="26" fill="#ffe18d"/><circle cx="112" cy="270" r="27" fill="#aee4d4"/><circle cx="180" cy="290" r="28" fill="#ffb5c9"/><circle cx="75" cy="230" r="20" fill="#a9d9ef"/>
+ </g>
+ <g fill="#fff" opacity=".8"><circle cx="90" cy="180" r="7"/><circle cx="162" cy="175" r="7"/><circle cx="207" cy="221" r="6"/><circle cx="103" cy="261" r="6"/></g>
+ <path d="M30 345h240v145q0 35-35 35H65q-35 0-35-35Z" fill="url(#pink)" stroke="#fff" stroke-width="10"/>
+ <rect x="73" y="370" width="154" height="85" rx="22" fill="#fff0f6" stroke="#f6c5d7" stroke-width="6"/>
+ <circle cx="150" cy="412" r="27" fill="#f6a4c1" stroke="#fff" stroke-width="6"/><path d="M139 412h22m-11-11v22" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+ <path d="M95 525h110l18 45H77Z" fill="#e36a96" stroke="#fff" stroke-width="8"/>
+ <path d="M60 40q90-45 180 0" fill="none" stroke="#fff" stroke-width="8" opacity=".5" stroke-linecap="round"/>
+</g>
+</svg>
