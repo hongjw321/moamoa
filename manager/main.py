@@ -2,6 +2,7 @@ import sys
 import json
 import csv
 import hashlib
+from urllib.parse import quote
 import hmac
 import os
 from datetime import datetime, timezone, timedelta
@@ -12,7 +13,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, calculate_member_tier
 
-APP_VERSION = "1.46.0"
+APP_VERSION = "1.47.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -274,6 +275,8 @@ class Manager(QMainWindow):
         order_actions=QHBoxLayout()
         self.order_detail_button=self.button("선택 주문 상세 정보",self.view_selected_order)
         order_actions.addWidget(self.order_detail_button)
+        self.order_track_button=self.button("선택 주문 배송 조회",self.track_selected_order)
+        order_actions.addWidget(self.order_track_button)
         self.order_update_button=self.button("선택 주문 배송 상태 변경",self.update_selected_order,True)
         order_actions.addWidget(self.order_update_button)
         self.order_export_button=self.button("현재 페이지 CSV 내보내기",self.export_orders_page_csv)
@@ -644,6 +647,24 @@ class Manager(QMainWindow):
             history_dialog.setStandardButtons(QMessageBox.Ok)
             history_dialog.exec()
         self.run_async(lambda:self.admin_users.list_order_history(order["id"]),history_loaded)
+
+    def track_selected_order(self):
+        if not self.require_ops_login(self.orders_status):
+            return
+        row=self.orders_table.currentRow()
+        if row<0 or row>=len(self._orders):
+            QMessageBox.information(self,"배송 조회","먼저 배송 조회할 주문을 선택해 주세요.")
+            return
+        order=self._orders[row]
+        carrier=str(order.get("tracking_company") or "").strip()
+        tracking=str(order.get("tracking_number") or "").strip()
+        if not carrier or not tracking:
+            QMessageBox.information(self,"배송 조회","이 주문에는 아직 택배사 또는 운송장 번호가 등록되지 않았습니다.")
+            return
+        query=quote(f"{carrier} {tracking} 배송조회")
+        url=QUrl("https://search.naver.com/search.naver?query="+query)
+        if not QDesktopServices.openUrl(url):
+            QMessageBox.warning(self,"배송 조회","기본 브라우저를 열지 못했습니다. 운송장 번호를 주문 상세 정보에서 확인해 주세요.")
 
     def update_selected_order(self):
         row=self.order_table.currentRow()
