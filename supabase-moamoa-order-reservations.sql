@@ -75,6 +75,15 @@ begin
     );
   end if;
 
+  -- Serialize concurrent reservations per member and limit stock-lock abuse.
+  perform pg_advisory_xact_lock(hashtextextended('moamoa-user:' || p_user_id::text, 0));
+  if (select count(*) from public.moamoa_orders
+      where user_id=p_user_id and status='pending_payment'
+        and reservation_expires_at > now()) >= 5 then
+    raise exception '결제 대기 중인 주문이 5건입니다. 기존 주문을 취소하거나 예약 만료 후 다시 시도해 주세요.'
+      using errcode='P0001';
+  end if;
+
   for v_item in select value from jsonb_array_elements(p_items)
   loop
     v_product_id := (v_item->>'product_id')::uuid;
