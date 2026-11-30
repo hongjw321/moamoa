@@ -43,6 +43,7 @@
    const {data:{session},error:sessionError}=await api.auth.getSession();if(sessionError)throw sessionError;if(!session)throw new Error('로그인이 만료됐어요. 다시 로그인해 주세요.');
    const {data,error}=await api.functions.invoke('delete-account',{headers:{Authorization:'Bearer '+session.access_token},body:{confirmation:'DELETE_MY_ACCOUNT'}});
    if(error)throw error;if(!data||data.deleted!==true)throw new Error(data&&data.error?data.error:'계정 삭제 결과를 확인하지 못했어요.');
+   try{await api.auth.signOut({scope:'local'});}catch(signOutError){console.warn('Local session cleanup after account deletion:',signOutError);}
    localStorage.removeItem('moamoa_demo_v2');localStorage.removeItem('moamoa_cloud_owner');
    status.textContent='계정과 클라우드 개인정보가 삭제됐어요. 홈으로 이동합니다.';location.href='index.html';
   }catch(err){status.textContent=(err.message||'삭제 요청에 실패했어요.')+' Edge Function 배포 및 설정 여부를 확인해 주세요.';status.className='profile-message error';$('deleteAccount').disabled=false;}
