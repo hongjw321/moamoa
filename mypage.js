@@ -2,6 +2,7 @@
  const $=id=>document.getElementById(id);
  const cloud=()=>window.MOAMOA_CLOUD;
  function message(text,error=false){$('profileMessage').textContent=text;$('profileMessage').className='profile-message'+(error?' error':'');}
+ function showGuest(){ $('myDisplayName').textContent='게스트님'; $('profilePanel').hidden=true; $('accountDanger').hidden=true; $('accountAction').hidden=false; $('tierSummary').hidden=true; }
  function fill(user){
   const meta=user.user_metadata||{};
   $('profileName').value=meta.full_name||'';
@@ -37,9 +38,9 @@
  }
  async function load(){
   const api=cloud()&&cloud().client;
-  if(!api){$('accountStatus').textContent='클라우드 연결을 확인할 수 없어요. 잠시 후 새로고침하거나 계정 설정을 확인해 주세요.';return;}
+  if(!api){showGuest();$('accountStatus').textContent='게스트로 이용 중이에요. 로그인하면 수집 기록을 계정에 안전하게 보관할 수 있어요.';return;}
   const {data,error}=await api.auth.getUser();
-  if(error||!data.user){$('profilePanel').hidden=true;$('accountAction').hidden=false;$('accountStatus').textContent='로그인하면 회원 정보와 수집 기록을 계정에 연결할 수 있어요.';return;}
+  if(error||!data.user){showGuest();$('accountStatus').textContent='현재 게스트로 이용 중이에요. 로그인하면 회원 정보와 수집 기록을 계정에 연결할 수 있어요.';return;}
   fill(data.user);
  }
  $('profileForm').addEventListener('submit',async e=>{
@@ -76,6 +77,6 @@
   location.href='index.html';
  });
  document.addEventListener('moamoa:cloud-ready',e=>fill(e.detail.user));
- document.addEventListener('moamoa:signed-out',()=>{ $('tierSummary').hidden=true; $('profilePanel').hidden=true;$('accountDanger').hidden=true;$('accountAction').hidden=false;$('accountStatus').textContent='로그인하면 회원 정보와 수집 기록을 계정에 연결할 수 있어요.';});
+ document.addEventListener('moamoa:signed-out',()=>{ showGuest(); $('accountStatus').textContent='로그아웃 상태예요. 게스트로 계속 둘러볼 수 있어요.';});
  load();
 })();
