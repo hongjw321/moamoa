@@ -182,7 +182,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.37.3"' not in manager_source:
+if 'APP_VERSION = "1.37.4"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "ensure_public_supabase_key(saved_key)" not in manager_source or 'self.store.save(self.cfg)' not in manager_source:
     fail("Manager must clear previously saved server-only Supabase keys at startup.")
@@ -197,6 +197,8 @@ if "def sales_page(self):" not in manager_source or "def load_products(self):" n
     fail("Manager product and order administration screens must be available.")
 if '"is_active":bool(product.get("is_active",True))' not in manager_source:
     fail("Editing an archived product must preserve its inactive status.")
+if "def activate_product(self):" not in manager_source or "def next_order_page(self):" not in manager_source or "list_orders_page(requested_page,200,status)" not in manager_source:
+    fail("Manager must provide explicit product reactivation and paginated order browsing.")
 commerce_sql_path = ROOT / "supabase-moamoa-commerce.sql"
 commerce_fn = (ROOT / "supabase" / "functions" / "admin-users" / "index.ts").read_text(encoding="utf-8")
 if not commerce_sql_path.is_file():
