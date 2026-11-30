@@ -448,23 +448,25 @@ renderAttendance();
 
 (function(){
  const topLabel=document.querySelector('.mypage-pill span');
- const welcomeLabel=document.querySelector('.welcome-head b');
+ const homeTitle=document.getElementById('homeAccountTitle');
+ const homeEyebrow=document.getElementById('homeAccountEyebrow');
+ const homeSub=document.getElementById('homeAccountSub');
+ const homeDescription=document.getElementById('homeAccountDescription');
+ const homeCollection=document.getElementById('homeCollectionLink');
+ const homeCta=document.getElementById('homeProfileCta');
  const updateAccount=user=>{
   const meta=user?.user_metadata||{};
   const nickname=String(meta.nickname||meta.name||meta.full_name||'').trim().slice(0,20);
-  const display=nickname||'모아러버님';
-  if(topLabel)topLabel.textContent=user?display:'마이페이지';
-  if(welcomeLabel){
-   welcomeLabel.textContent='';
-   welcomeLabel.append(document.createTextNode(user?display:'모아러버님 '));
-   if(!user){
-    const heart=document.createElement('img');
-    heart.className='inline-art-icon heart-icon';heart.src='assets/icon-heart.svg';heart.alt='';
-    welcomeLabel.append(heart);
-   }
-  }
+  if(topLabel)topLabel.textContent=user?(nickname||'마이페이지'):'로그인';
+  if(homeTitle)homeTitle.textContent=user?(nickname?nickname+'님, 반가워요!':'반가워요!'):'로그인이 필요해요';
+  if(homeEyebrow)homeEyebrow.textContent=user?'MOAMOA MEMBER':'로그인 전이에요';
+  if(homeSub)homeSub.textContent=user?'내 계정':'로그인하면';
+  if(homeDescription)homeDescription.textContent=user?'나만의 컬렉션과 주문 내역을 확인해 보세요.':'내 컬렉션과 주문 내역을 안전하게 보관할 수 있어요.';
+  if(homeCollection){homeCollection.href=user?'collection.html':'auth.html';homeCollection.innerHTML=user?'내 컬렉션 보기 <i>›</i>':'로그인 / 회원가입 <i>›</i>';}
+  if(homeCta){homeCta.href=user?'gacha.html':'auth.html';homeCta.textContent=user?'행운의 친구 뽑기':'로그인하고 시작하기';}
  };
  document.addEventListener('moamoa:cloud-ready',event=>updateAccount(event.detail?.user));
  document.addEventListener('moamoa:signed-out',()=>updateAccount(null));
  if(window.MOAMOA_CLOUD?.user)updateAccount(window.MOAMOA_CLOUD.user);
+ else updateAccount(null);
 })();
