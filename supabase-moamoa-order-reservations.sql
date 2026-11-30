@@ -18,7 +18,7 @@ create or replace function public.create_moamoa_order(
 ) returns jsonb
 language plpgsql
 security invoker
-set search_path = public, pg_temp
+set search_path = pg_catalog, public
 as $$
 declare
   v_existing public.moamoa_orders%rowtype;
@@ -135,7 +135,7 @@ create or replace function public.expire_moamoa_order_reservations()
 returns integer
 language plpgsql
 security invoker
-set search_path = public, pg_temp
+set search_path = pg_catalog, public
 as $$
 declare
   v_order record;
@@ -184,7 +184,7 @@ create or replace function public.cancel_moamoa_order(
 ) returns jsonb
 language plpgsql
 security invoker
-set search_path = public, pg_temp
+set search_path = pg_catalog, public
 as $$
 declare
   v_order public.moamoa_orders%rowtype;
