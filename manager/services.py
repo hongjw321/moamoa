@@ -157,6 +157,35 @@ def build_inventory_alerts(products, low_stock_threshold=5):
     return alerts
 
 
+def build_inventory_export_rows(products, low_stock_threshold=5):
+    """Build a safe CSV list of products needing replenishment."""
+    def cell(value):
+        text=str(value if value is not None else "")
+        if text.lstrip(" \\t\\r\\n").startswith(("=","+","-","@")): return "'"+text
+        return text
+    rows=[["상품 코드","상품명","현재 재고","재고 상태"]]
+    for item in build_inventory_alerts(products,low_stock_threshold):
+        rows.append([cell(item["sku"]),cell(item["name"]),str(item["stock_quantity"]),cell(item["level"])])
+    return rows
+
+
+def build_sales_export_rows(summary):
+    """Build formula-safe CSV rows for daily sales and product performance."""
+    def cell(value):
+        text=str(value if value is not None else "")
+        if text.lstrip(" \\t\\r\\n").startswith(("=","+","-","@")): return "'"+text
+        return text
+    result=summary if isinstance(summary,dict) else {}
+    rows=[["구분","날짜/상품","상품 코드","주문 건수/판매 수량","매출(원)"]]
+    daily=result.get("daily",[]) if isinstance(result.get("daily"),list) else []
+    products=result.get("products",[]) if isinstance(result.get("products"),list) else []
+    for item in daily:
+        if isinstance(item,dict): rows.append(["일자별",cell(item.get("date")), "", str(item.get("order_count",0)), str(item.get("sales",0))])
+    for item in products:
+        if isinstance(item,dict): rows.append(["상품별",cell(item.get("name")),cell(item.get("sku")),str(item.get("quantity",0)),str(item.get("sales",0))])
+    return rows
+
+
 def build_order_export_rows(orders):
     """Build a privacy-conscious CSV export and neutralize spreadsheet formulas."""
     def cell(value):

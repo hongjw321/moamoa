@@ -6,13 +6,13 @@ import hmac
 import os
 from datetime import datetime, timezone, timedelta
 from PySide6.QtCore import Qt, QThread, Signal, QUrl, QTimer
-from PySide6.QtGui import QDesktopServices, QFont, QPixmap
+from PySide6.QtGui import QDesktopServices, QFont, QPixmap, QPainter, QColor, QPen, QBrush
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
-from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts
+from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows
 
-APP_VERSION = "1.39.0"
+APP_VERSION = "1.40.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -40,6 +40,32 @@ class Card(QFrame):
     def set_value(self, value, subtitle=None):
         self.value.setText(str(value))
         if subtitle is not None: self.sub.setText(subtitle)
+
+class MiniBarChart(QWidget):
+    def __init__(self,title,parent=None):
+        super().__init__(parent); self.chart_title=title; self.values=[]
+        self.setMinimumHeight(230); self.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Expanding)
+    def set_data(self,values):
+        self.values=[(str(label),max(0,float(value or 0))) for label,value in (values or [])][-12:]; self.update()
+    def paintEvent(self,event):
+        painter=QPainter(self); painter.setRenderHint(QPainter.Antialiasing); bounds=self.rect()
+        painter.setPen(QColor("#493443")); painter.setFont(QFont("Malgun Gothic",10,QFont.Bold)); painter.drawText(12,22,self.chart_title)
+        left,right,top,bottom=48,max(58,bounds.width()-12),38,max(72,bounds.height()-34)
+        chart_h=max(20,bottom-top); chart_w=max(20,right-left); max_value=max([v for _,v in self.values] or [0]); max_value=max(1,max_value)
+        painter.setFont(QFont("Malgun Gothic",8))
+        for step in range(5):
+            y=bottom-int(chart_h*step/4); painter.setPen(QPen(QColor("#EADFE5"),1)); painter.drawLine(left,y,right,y)
+            painter.setPen(QColor("#8C7885")); painter.drawText(2,y+4,42,14,f"{max_value*step/4:,.0f}")
+        if not self.values:
+            painter.setPen(QColor("#8C7885")); painter.drawText(left,top+chart_h//2,chart_w,22,Qt.AlignCenter,"조회 후 차트가 표시됩니다."); return
+        slot=chart_w/len(self.values); bar_w=max(5,min(34,slot*0.58))
+        for index,(label,value) in enumerate(self.values):
+            x=left+slot*index+(slot-bar_w)/2; height=chart_h*value/max_value; y=bottom-height
+            painter.setPen(Qt.NoPen); painter.setBrush(QBrush(QColor("#E66D98"))); painter.drawRoundedRect(int(x),int(y),max(1,int(bar_w)),max(1,int(height)),4,4)
+            painter.setPen(QColor("#493443")); painter.drawText(int(x-slot*.4),max(top-1,int(y)-5),int(slot*1.8),16,f"{value:,.0f}",Qt.AlignHCenter)
+            painter.setPen(QColor("#8C7885")); short=label[-5:] if len(label)>5 else label
+            painter.drawText(int(left+slot*index),bottom+5,int(slot),24,Qt.AlignHCenter|Qt.AlignTop,short)
+
 
 class Manager(QMainWindow):
     def __init__(self):
@@ -212,6 +238,7 @@ class Manager(QMainWindow):
         tools.addWidget(self.button("판매 중지",self.archive_product))
         tools.addWidget(self.button("판매 재개",self.activate_product))
         tools.addWidget(self.button("상품 변경 이력",self.show_product_history))
+        tools.addWidget(self.button("재고 알림 CSV",self.export_inventory_alerts))
         tools.addWidget(self.button("새로고침",self.load_products))
         pl.addLayout(tools); self.sales_tabs.addTab(products,"상품·재고")
         orders=QWidget(); ol=QVBoxLayout(orders)
@@ -264,6 +291,13 @@ class Manager(QMainWindow):
         sales_filters.addWidget(self.sales_from_date); sales_filters.addWidget(self.sales_to_date)
         sales_filters.addWidget(self.button("매출 통계 조회",self.load_sales_summary,True)); st.addLayout(sales_filters)
         self.sales_totals_label=QLabel("확정 매출 0원 · 주문 0건 · 평균 0원"); self.sales_totals_label.setWordWrap(True); st.addWidget(self.sales_totals_label)
+        charts=QHBoxLayout()
+        self.sales_daily_chart=MiniBarChart("일자별 매출 추이")
+        self.sales_product_chart=MiniBarChart("상품별 판매 수량 TOP 12")
+        charts.addWidget(self.sales_daily_chart); charts.addWidget(self.sales_product_chart); st.addLayout(charts)
+        stats_actions=QHBoxLayout()
+        stats_actions.addWidget(self.button("매출 통계 CSV 내보내기",self.export_sales_summary))
+        stats_actions.addWidget(self.button("최근 30일",self.set_sales_last_30_days)); st.addLayout(stats_actions)
         st.addWidget(QLabel("상품별 판매 현황"))
         self.sales_product_table=QTableWidget(0,4); self.sales_product_table.setHorizontalHeaderLabels(["상품명","상품 코드","판매 수량","상품 매출"])
         self.sales_product_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch); self.sales_product_table.setEditTriggers(QTableWidget.NoEditTriggers); st.addWidget(self.sales_product_table)
@@ -284,6 +318,9 @@ class Manager(QMainWindow):
             if error: self.sales_summary_status.setText("매출 통계 조회 실패: "+str(error)); return
             self.sales_totals_label.setText(f"확정 주문 매출 {int(result.get('total_sales',0)):,}원 · 주문 {int(result.get('order_count',0)):,}건 · 평균 주문액 {int(result.get('average_order',0)):,}원")
             products=result.get("products",[]); self.sales_product_table.setRowCount(len(products))
+            self.sales_daily_chart.set_data([(str(item.get("date",""))[-5:],item.get("sales",0)) for item in result.get("daily",[])])
+            self.sales_product_chart.set_data([(str(item.get("name","상품"))[:8],item.get("quantity",0)) for item in products[:12]])
+            self._last_sales_summary=result
             for row,item in enumerate(products):
                 for col,value in enumerate([item.get("name","상품 정보 없음"),item.get("sku","-"),f"{int(item.get('quantity',0)):,}개",f"{int(item.get('sales',0)):,}원"]):
                     self.sales_product_table.setItem(row,col,QTableWidgetItem(str(value)))
@@ -294,6 +331,31 @@ class Manager(QMainWindow):
             note=" · 조회 상한 20,000건 도달" if result.get("truncated") else ""
             self.sales_summary_status.setText(f"집계 완료 · {result.get('from_date') or '전체 기간'} ~ {result.get('to_date') or '현재'}{note}")
         self.run_async(lambda:self.admin_users.get_sales_summary(from_date,to_date),done)
+
+    def set_sales_last_30_days(self):
+        today=datetime.now().date(); self.sales_to_date.setText(today.isoformat())
+        self.sales_from_date.setText((today-timedelta(days=29)).isoformat()); self.load_sales_summary()
+
+    def export_sales_summary(self):
+        summary=getattr(self,"_last_sales_summary",None)
+        if not isinstance(summary,dict): QMessageBox.information(self,"매출 통계","먼저 매출 통계를 조회해 주세요."); return
+        path,_=QFileDialog.getSaveFileName(self,"매출 통계 CSV 저장","moamoa_sales_summary.csv","CSV 파일 (*.csv)")
+        if not path: return
+        try:
+            with open(path,"w",encoding="utf-8-sig",newline="") as file: csv.writer(file).writerows(build_sales_export_rows(summary))
+            self.sales_summary_status.setText("매출 통계 CSV 저장 완료 · "+path); QMessageBox.information(self,"내보내기 완료","매출 통계 CSV를 저장했습니다.")
+        except Exception as exc: QMessageBox.warning(self,"내보내기 실패",str(exc))
+
+    def export_inventory_alerts(self):
+        rows=build_inventory_export_rows(self._products,5)
+        if len(rows)==1: QMessageBox.information(self,"재고 알림","현재 품절 또는 재고 부족 상품이 없습니다."); return
+        path,_=QFileDialog.getSaveFileName(self,"재고 알림 CSV 저장","moamoa_restock_alerts.csv","CSV 파일 (*.csv)")
+        if not path: return
+        try:
+            with open(path,"w",encoding="utf-8-sig",newline="") as file: csv.writer(file).writerows(rows)
+            self.products_status.setText(f"재고 보충 목록 CSV 저장 완료 · {len(rows)-1}개 상품")
+            QMessageBox.information(self,"내보내기 완료",f"재고 보충 대상 {len(rows)-1}개 상품을 저장했습니다.")
+        except Exception as exc: QMessageBox.warning(self,"내보내기 실패",str(exc))
 
     def show_product_history(self):
         product=self.selected_product()

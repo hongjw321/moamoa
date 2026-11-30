@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import services
-from services import AdminUsersService, SettingsStore, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts
+from services import AdminUsersService, SettingsStore, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows
 
 
 class DummyStore:
@@ -38,6 +38,19 @@ class InventoryAlertTests(unittest.TestCase):
         ],-10)
         self.assertEqual(alerts,[])
 
+
+class SalesAndInventoryExportTests(unittest.TestCase):
+    def test_inventory_export_only_contains_restock_alerts_and_sanitizes_cells(self):
+        rows=build_inventory_export_rows([
+            {"sku":"=1+1","name":"@unsafe","stock_quantity":0,"is_active":True},
+            {"sku":"OK","name":"정상","stock_quantity":30,"is_active":True},
+        ])
+        self.assertEqual(len(rows),2); self.assertEqual(rows[1],["'=1+1","'@unsafe","0","품절"])
+    def test_sales_export_contains_daily_and_product_rows_with_safe_text(self):
+        rows=build_sales_export_rows({"daily":[{"date":"2026-11-30","order_count":2,"sales":5000}],
+            "products":[{"name":"=CMD()","sku":"+SKU","quantity":3,"sales":4500}]})
+        self.assertEqual(rows[1],["일자별","2026-11-30","","2","5000"])
+        self.assertEqual(rows[2],["상품별","'=CMD()","'+SKU","3","4500"])
 
 class OrderExportSafetyTests(unittest.TestCase):
     def test_builds_export_and_neutralizes_spreadsheet_formulas(self):

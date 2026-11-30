@@ -182,7 +182,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.39.0"' not in manager_source:
+if 'APP_VERSION = "1.40.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "ensure_public_supabase_key(saved_key)" not in manager_source or 'self.store.save(self.cfg)' not in manager_source:
     fail("Manager must clear previously saved server-only Supabase keys at startup.")
@@ -216,6 +216,10 @@ if "def activate_product(self):" not in manager_source or "def next_order_page(s
     fail("Manager must provide explicit product reactivation and paginated order browsing.")
 if 'def load_sales_summary(self):' not in manager_source or 'def show_member_orders(self):' not in manager_source or 'def show_product_history(self):' not in manager_source:
     fail("Manager must provide sales summaries, member purchase history, and product change history.")
+if "class MiniBarChart(QWidget):" not in manager_source or "def export_sales_summary(self):" not in manager_source or "def export_inventory_alerts(self):" not in manager_source:
+    fail("Manager must provide sales charts and safe CSV exports for sales and inventory.")
+if "build_sales_export_rows" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8") or "build_inventory_export_rows" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
+    fail("Sales and inventory CSV export builders are required.")
 if 'sales_summary: "orders_read"' not in commerce_fn or 'list_member_orders: "orders_read"' not in commerce_fn or 'list_product_history: "products_manage"' not in commerce_fn:
     fail("Admin API must protect sales, member order, and product history actions with capabilities.")
 if "self.order_search_input" not in manager_source or "clear_order_filters" not in manager_source:
