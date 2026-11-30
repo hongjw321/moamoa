@@ -211,6 +211,10 @@ Deno.serve(async (req) => {
         p_items: items.map((item: any) => ({
           product_id: String(item?.product_id || ""),
           quantity: Number(item?.quantity),
+          options: Array.isArray(item?.options) ? item.options.slice(0, 8).map((option: any) => ({
+            group_name: String(option?.group_name || "").slice(0, 30),
+            choice_name: String(option?.choice_name || "").slice(0, 40),
+          })) : [],
         })),
         p_user_id: user.id,
         p_coupon_code: String(body.coupon_code || "").trim().toUpperCase() || null,
