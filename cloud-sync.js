@@ -172,6 +172,14 @@
     if(data?.error)throw new Error(data.error);
     return data||{};
   }
+  async function getMyTierSummary(){
+    if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
+      throw new Error("로그인이 필요합니다.");
+    const {data,error}=await client.functions.invoke("storefront-orders",{body:{action:"get_my_tier_summary"}});
+    if(error)throw new Error(data?.error||error.message||"회원 등급을 불러오지 못했습니다.");
+    if(data?.error)throw new Error(data.error);
+    return data||{};
+  }
   async function validateStoreCoupon(code,subtotal){
     if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
       throw new Error("쿠폰을 적용하려면 로그인해 주세요.");
@@ -216,6 +224,7 @@
   }
   window.MOAMOA_CLOUD.createStoreOrder=createStoreOrder;
   window.MOAMOA_CLOUD.getTossPaymentConfig=getTossPaymentConfig;
+  window.MOAMOA_CLOUD.getMyTierSummary=getMyTierSummary;
   window.MOAMOA_CLOUD.validateStoreCoupon=validateStoreCoupon;
   window.MOAMOA_CLOUD.confirmTossPayment=confirmTossPayment;
   window.MOAMOA_CLOUD.listMyOrders=listMyOrders;
