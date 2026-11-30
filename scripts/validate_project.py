@@ -203,6 +203,16 @@ for required in ('payment_status: "processing"', '.eq("payment_status", "process
 for required in ('create_moamoa_order', 'list_my_orders', 'cancel_my_order', 'get_payment_config', 'confirm_payment', 'TOSS_SECRET_KEY', 'test_', 'auth.getUser', 'user.id'):
     if required not in storefront_fn:
         fail(f"Storefront order API missing authentication/ownership safeguard: {required}")
+
+admin_fn = (ROOT / "supabase" / "functions" / "admin-users" / "index.ts").read_text(encoding="utf-8")
+admin_order_block = admin_fn.split('if (action === "update_order") {', 1)[-1].split('if (action === "set_admin_capabilities") {', 1)[0]
+for required in ('pending_payment: ["cancelled"]', 'payment_status', 'cancel_moamoa_order', 'from: current.status', 'to: nextStatus'):
+    if required not in admin_order_block:
+        fail(f"Admin order API missing safe state transition/cancellation handling: {required}")
+if '.eq("status", current.status)' not in admin_order_block:
+    fail("Admin order API must use compare-and-set status updates to prevent stale concurrent changes.")
+if 'v_order.payment_status not in (\'unverified\',\'pending\')' not in order_sql:
+    fail("Order cancellation RPC must reject payment processing and already-paid orders.")
 for required in ('createStoreOrder', 'listMyOrders', 'getTossPaymentConfig', 'confirmTossPayment'):
     if required not in (ROOT / "cloud-sync.js").read_text(encoding="utf-8"):
         fail(f"Cloud client missing storefront order helper: {required}")
