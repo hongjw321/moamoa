@@ -181,6 +181,32 @@ def build_inventory_export_rows(products, low_stock_threshold=5):
     return rows
 
 
+def build_supplier_settlement_export_rows(summary):
+    """Build formula-safe supplier payable, payment and outstanding-balance CSV rows."""
+    def cell(value):
+        text=str(value if value is not None else "")
+        return "'"+text if text.lstrip().startswith(("=","+","-","@")) else text
+    data=summary if isinstance(summary,dict) else {}
+    rows=[["MOAMOA 제작업체 정산 보고서"],["주의","지급 완료는 운영자가 실제 송금한 후 직접 기록한 금액이며 자동 송금하지 않습니다."],
+          [],["업체별 정산","제작 작업","주문","지급 예정(원)","지급 완료(원)","미지급(원)","원가 미등록 작업"]]
+    for item in data.get("suppliers",[]) if isinstance(data.get("suppliers"),list) else []:
+        if isinstance(item,dict):
+            rows.append([cell(item.get("supplier_name")),str(item.get("job_count",0)),str(item.get("order_count",0)),
+                str(item.get("payable_krw",0)),str(item.get("paid_krw",0)),str(item.get("unpaid_krw",0)),str(item.get("missing_cost_jobs",0))])
+    rows.extend([[],["작업별 정산","업체","주문번호","상품","수량","상태","지급 예정(원)","지급 완료(원)","미지급(원)"]])
+    for item in data.get("jobs",[]) if isinstance(data.get("jobs"),list) else []:
+        if isinstance(item,dict):
+            rows.append(["작업",cell(item.get("supplier_name")),cell(item.get("order_number")),cell(item.get("product_name")),
+                str(item.get("quantity",0)),cell(item.get("status")),str(item.get("payable_krw",0)),
+                str(item.get("paid_krw",0)),str(item.get("unpaid_krw",0))])
+    rows.extend([[],["실제 지급 내역","지급일","업체","주문번호","상품","지급액(원)","거래/이체 참조","메모"]])
+    for item in data.get("payments",[]) if isinstance(data.get("payments"),list) else []:
+        if isinstance(item,dict):
+            rows.append(["지급",cell(item.get("paid_at")),cell(item.get("supplier_name")),cell(item.get("order_number")),
+                cell(item.get("product_name")),str(item.get("amount_krw",0)),cell(item.get("payment_reference")),cell(item.get("note"))])
+    return rows
+
+
 def build_sales_export_rows(summary):
     """Build a formula-safe monthly settlement and order-expense CSV."""
     def cell(value):
@@ -731,6 +757,14 @@ class AdminUsersService:
         if not isinstance(payload,dict) or not str(payload.get("order_id") or "").strip():
             raise RuntimeError("비용을 등록할 주문을 선택해 주세요.")
         return self.request({"action":"save_order_expenses",**payload})
+    def get_supplier_settlement_summary(self):
+        return self.request({"action":"supplier_settlement_summary"})
+    def record_supplier_payment(self,fulfillment_job_id,amount_krw,paid_at,payment_reference="",note=""):
+        if not str(fulfillment_job_id or "").strip():
+            raise RuntimeError("지급을 등록할 제작 작업을 선택해 주세요.")
+        return self.request({"action":"record_supplier_payment","fulfillment_job_id":str(fulfillment_job_id),
+            "amount_krw":int(amount_krw),"paid_at":str(paid_at),"payment_reference":str(payment_reference or ""),
+            "note":str(note or "")})
     def list_member_orders(self,user_id):
         value=str(user_id or "").strip()
         if not value: raise RuntimeError("회원 ID가 필요합니다.")
