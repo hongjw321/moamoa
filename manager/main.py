@@ -335,8 +335,8 @@ class Manager(QMainWindow):
         self.supplier_payments_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.supplier_payments_table.setEditTriggers(QTableWidget.NoEditTriggers); sl.addWidget(self.supplier_payments_table)
         sl.addWidget(QLabel("월별 업체 정산 흐름"))
-        self.supplier_monthly_table=QTableWidget(0,6)
-        self.supplier_monthly_table.setHorizontalHeaderLabels(["발주 접수 월","신규 지급 예정","해당 월 실제 지급","해당 월 작업 미지급","연체 잔액","작업 수"])
+        self.supplier_monthly_table=QTableWidget(0,7)
+        self.supplier_monthly_table.setHorizontalHeaderLabels(["발주 접수 월","제작업체","신규 지급 예정","해당 월 실제 지급","해당 월 작업 미지급","연체 잔액","작업 수"])
         self.supplier_monthly_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.supplier_monthly_table.setEditTriggers(QTableWidget.NoEditTriggers)
         sl.addWidget(self.supplier_monthly_table)
@@ -516,7 +516,7 @@ class Manager(QMainWindow):
         monthly=[x for x in data.get("monthly",[]) if not supplier_id or x.get("supplier_id")==supplier_id]
         self.supplier_monthly_table.setRowCount(len(monthly))
         for row,item in enumerate(monthly):
-            values=[item.get("month",""),f"{int(item.get('payable_krw',0)):,}원",
+            values=[item.get("month",""),item.get("supplier_name",""),f"{int(item.get('payable_krw',0)):,}원",
                 f"{int(item.get('paid_krw',0)):,}원",f"{int(item.get('unpaid_krw',0)):,}원",
                 f"{int(item.get('overdue_krw',0)):,}원",f"{int(item.get('job_count',0)):,}건"]
             for col,value in enumerate(values): self.supplier_monthly_table.setItem(row,col,QTableWidgetItem(str(value)))
