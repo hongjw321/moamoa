@@ -570,3 +570,27 @@ footer a{color:#ad7a91;text-decoration:none;font-size:12px}
 .moa-hero-profile .moa-profile-cta{display:block;text-align:center;margin-top:13px;padding:12px 8px;border-radius:18px;background:linear-gradient(110deg,#f78bad,#e96e9c);color:white;text-decoration:none;font-size:11px;font-weight:900}
 @media(max-width:1120px){.moa-hero-reference{grid-template-columns:minmax(220px,.75fr) minmax(360px,1.3fr);}.moa-hero-profile{grid-column:1/-1;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1.3fr;align-items:center;gap:8px}.moa-profile-head{border:0;padding:0}.moa-profile-count{padding:0}.moa-hero-profile>a:not(.moa-profile-cta){margin:0}.moa-hero-profile .moa-profile-cta{margin:0}}
 @media(max-width:760px){.moa-hero-reference{grid-template-columns:1fr;gap:8px;margin:0 -12px 14px;padding:24px 14px 15px;border-radius:0 0 25px 25px;min-height:0}.moa-hero-reference .moa-hero-copy{text-align:center;padding:0 5px}.moa-hero-reference .moa-hero-copy h1{font-size:clamp(29px,8vw,39px);margin:13px 0 8px}.moa-hero-reference .moa-hero-sub{font-size:11px;margin:5px}.moa-hero-reference .moa-main-cta{margin-top:10px;padding:12px 19px}.moa-hero-reference .moa-hero-pager{margin-top:9px}.moa-hero-art img{height:auto;max-height:330px;width:100%}.moa-hero-profile{grid-column:auto;display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:11px;border-radius:18px}.moa-profile-head{grid-column:1/-1;padding-bottom:8px;border-bottom:1px solid #f6e5ed}.moa-profile-count{grid-column:1/-1;padding:5px 2px}.moa-hero-profile>a:not(.moa-profile-cta){padding:9px 7px;font-size:10px}.moa-hero-profile .moa-profile-cta{grid-column:1/-1;margin-top:3px}}
+
+
+/* Collection + gacha page expansion */
+.collection-welcome{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:24px;margin:4px 0 25px;padding:24px 28px;border:1px solid #f2d9e5;border-radius:26px;background:radial-gradient(circle at 80% 10%,#fff 0,#fff4f8 46%,#efedff 100%);box-shadow:0 10px 28px #bb80951a}
+.collection-welcome h2{font:27px Jua;margin:8px 0;color:#795069}.collection-welcome p{font-size:12px;line-height:1.8;color:#98798a;margin:0 0 15px}
+.collection-faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:center}
+.collection-faces img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;border:4px solid #fff;box-shadow:0 7px 16px #a77e9630;transition:transform .2s}
+.collection-faces img:nth-child(even){transform:translateY(9px)}.collection-faces img:hover{transform:translateY(-5px) scale(1.04)}
+#characters .character{padding:12px;border-radius:22px;box-shadow:0 8px 20px #bb809516;transition:transform .22s,box-shadow .22s}
+#characters .character:hover{transform:translateY(-6px);box-shadow:0 15px 28px #bb80952b}
+#characters .character img{height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:17px;background:#f8f0fa}
+#characters .character h3{font-size:20px}
+#characters .character p{font-size:11px;min-height:30px;line-height:1.5}
+#characters .character .chip{display:inline-block}
+#characters .character.locked img{filter:saturate(.65);opacity:.62}
+.gacha-friends{margin:35px 0 12px;padding:22px;border:1px solid var(--line);border-radius:25px;background:linear-gradient(130deg,#fff,#fff4f8 55%,#f2efff)}
+.gacha-friends .heading{margin-bottom:16px}.gacha-friends .heading h2{font:25px Jua}
+.gacha-friend-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.gacha-friend-row a{min-width:0;padding:10px 8px;text-align:center;border:1px solid #f4e0e9;border-radius:17px;background:#fff;text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}
+.gacha-friend-row a:hover{transform:translateY(-5px);box-shadow:0 10px 22px #bb809522}
+.gacha-friend-row img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:13px;margin-bottom:8px}
+.gacha-friend-row b,.gacha-friend-row small{display:block}.gacha-friend-row b{font:17px Jua}.gacha-friend-row small{font-size:9px;color:#b18598;margin-top:4px}
+@media(max-width:850px){.collection-welcome{grid-template-columns:1fr}.collection-faces{max-width:580px}.gacha-friend-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.collection-welcome{padding:18px}.collection-welcome h2{font-size:23px}.collection-faces{gap:5px}.collection-faces img{border-width:2px;border-radius:12px}.gacha-friends{padding:15px}.gacha-friend-row{grid-template-columns:repeat(2,minmax(0,1fr))}.gacha-friend-row a{display:grid;grid-template-columns:72px 1fr;grid-template-rows:auto auto;gap:3px 10px;text-align:left;align-items:center}.gacha-friend-row img{grid-row:1/3;width:72px;margin:0}.gacha-friend-row b{align-self:end}.gacha-friend-row small{align-self:start}}
