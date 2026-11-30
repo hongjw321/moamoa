@@ -182,6 +182,12 @@ storefront_fn = (ROOT / "supabase" / "functions" / "storefront-orders" / "index.
 for required in ("pg_advisory_xact_lock", "for update", "stock_quantity = stock_quantity - v_qty", "idempotency_key", "interval '15 minutes'", "expire_moamoa_order_reservations", "cancel_moamoa_order", "moamoa-user:", "v_existing.user_id is distinct from p_user_id"):
     if required not in order_sql.lower():
         fail(f"Order SQL missing atomic reservation safeguard: {required}")
+for required in ("payment_status in ('unverified','pending')", "결제 승인 확인 중인 주문은 지금 취소할 수 없습니다"):
+    if required not in order_sql:
+        fail(f"Order SQL missing payment/expiry race safeguard: {required}")
+for required in ('payment_status: "processing"', '.eq("payment_status", "processing")', 'api.tosspayments.com/v1/payments/', 'AbortSignal.timeout'):
+    if required not in storefront_fn:
+        fail(f"Storefront payment handler missing concurrency/reconciliation safeguard: {required}")
 for required in ('create_moamoa_order', 'list_my_orders', 'cancel_my_order', 'get_payment_config', 'confirm_payment', 'TOSS_SECRET_KEY', 'test_', 'auth.getUser', 'user.id'):
     if required not in storefront_fn:
         fail(f"Storefront order API missing authentication/ownership safeguard: {required}")
