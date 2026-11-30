@@ -98,11 +98,11 @@ document.addEventListener('moamoa:products-ready',event=>{
  renderShop();
 });
 function renderShop(){
- $('productList').innerHTML=products.map(p=>`<article class="goods-card"><img src="${p.img}" alt="${p.name}"><div class="goods-info"><span class="goods-tag">${escapeHTML(p.tag)}</span><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.desc)}</p><b>${money(p.price)}</b><button class="btn pink" data-add="${escapeHTML(p.id)}" ${p.stock===0?"disabled":""}>${p.stock===0?"품절":"장바구니 담기"}</button></div></article>`).join('');
+ $('productList').innerHTML=products.map(p=>`<article class="goods-card"><img src="${escapeHTML(p.img)}" alt="${escapeHTML(p.name)}"><div class="goods-info"><span class="goods-tag">${escapeHTML(p.tag)}</span><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.desc)}</p><b>${money(p.price)}</b><button class="btn pink" data-add="${escapeHTML(p.id)}" ${p.stock===0?"disabled":""}>${p.stock===0?"품절":"장바구니 담기"}</button></div></article>`).join('');
  const entries=data.cart.map(x=>({...x,product:products.find(p=>p.id===x.id)})).filter(x=>x.product);
  const count=entries.reduce((n,x)=>n+x.qty,0),total=entries.reduce((n,x)=>n+x.qty*x.product.price,0);
  if($('cartCount'))$('cartCount').textContent=count;
- if($('cartItems'))$('cartItems').innerHTML=entries.length?entries.map(x=>`<div class="cart-line"><div><b>${x.product.name}</b><small>${money(x.product.price)} × ${x.qty}</small></div><div class="qty-control"><button data-qty="${x.id}" data-delta="-1" aria-label="수량 줄이기">−</button><span>${x.qty}</span><button data-qty="${x.id}" data-delta="1" aria-label="수량 늘리기">+</button></div></div>`).join(''):'<p class="empty-cart">아직 담긴 상품이 없어요.</p>';
+ if($('cartItems'))$('cartItems').innerHTML=entries.length?entries.map(x=>`<div class="cart-line"><div><b>${escapeHTML(x.product.name)}</b><small>${money(x.product.price)} × ${x.qty}</small></div><div class="qty-control"><button data-qty="${x.id}" data-delta="-1" aria-label="수량 줄이기">−</button><span>${x.qty}</span><button data-qty="${x.id}" data-delta="1" aria-label="수량 늘리기">+</button></div></div>`).join(''):'<p class="empty-cart">아직 담긴 상품이 없어요.</p>';
  if($('cartTotal'))$('cartTotal').textContent=money(total);
  if($('cartCheckout'))$('cartCheckout').disabled=true;
 }
