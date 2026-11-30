@@ -450,6 +450,107 @@ class Manager(QMainWindow):
         if not supplier: QMessageBox.information(self,"업체 선택","수정할 제작업체를 선택해 주세요."); return
         self.supplier_prompt(supplier)
 
+    def load_supplier_settlements(self):
+        if not self.require_ops_login(self.supplier_settlement_status): return
+        self.supplier_settlement_status.setText("업체별 정산 현황을 조회하고 있습니다...")
+        def done(result,error):
+            if error:
+                self.supplier_settlement_status.setText("업체 정산 조회 실패: "+str(error)); return
+            self._supplier_settlement_data=result or {"suppliers":[],"jobs":[],"payments":[]}
+            suppliers=self._supplier_settlement_data.get("suppliers",[])
+            self.supplier_settlement_table.setRowCount(len(suppliers))
+            for row,item in enumerate(suppliers):
+                values=[item.get("supplier_name",""),f"{int(item.get('job_count',0)):,}건",f"{int(item.get('order_count',0)):,}건",
+                    f"{int(item.get('payable_krw',0)):,}원",f"{int(item.get('paid_krw',0)):,}원",
+                    f"{int(item.get('unpaid_krw',0)):,}원",f"{int(item.get('missing_cost_jobs',0)):,}건"]
+                for col,value in enumerate(values):
+                    cell=QTableWidgetItem(str(value))
+                    if col==0: cell.setData(Qt.UserRole,item)
+                    self.supplier_settlement_table.setItem(row,col,cell)
+            payable=sum(int(x.get("payable_krw",0) or 0) for x in suppliers)
+            paid=sum(int(x.get("paid_krw",0) or 0) for x in suppliers)
+            unpaid=sum(int(x.get("unpaid_krw",0) or 0) for x in suppliers)
+            warnings=[]
+            if self._supplier_settlement_data.get("jobs_limited"): warnings.append("제작 작업 최근 1,000건 제한")
+            if self._supplier_settlement_data.get("payments_limited"): warnings.append("지급 이력 최근 2,000건 제한")
+            suffix=(" · "+" / ".join(warnings)) if warnings else ""
+            self.supplier_settlement_status.setText(
+                f"업체 {len(suppliers)}개 · 지급 예정 {payable:,}원 · 실제 지급 기록 {paid:,}원 · 미지급 잔액 {unpaid:,}원\n"
+                "※ 실제 송금 후 기록하는 장부이며 자동 송금하지 않습니다. 원가 미등록 작업은 지급 예정액에서 제외됩니다."+suffix)
+            if suppliers: self.supplier_settlement_table.selectRow(0)
+            else: self.filter_supplier_settlement_jobs()
+        self.run_async(self.admin_users.get_supplier_settlement_summary,done)
+
+    def filter_supplier_settlement_jobs(self):
+        data=getattr(self,"_supplier_settlement_data",{}) or {}
+        row=self.supplier_settlement_table.currentRow()
+        selected_item=self.supplier_settlement_table.item(row,0) if row>=0 else None
+        selected=selected_item.data(Qt.UserRole) if selected_item else None
+        supplier_id=selected.get("supplier_id") if isinstance(selected,dict) else None
+        jobs=[x for x in data.get("jobs",[]) if not supplier_id or x.get("supplier_id")==supplier_id]
+        self.supplier_settlement_jobs_table.setRowCount(len(jobs))
+        for row,item in enumerate(jobs):
+            values=[item.get("order_number",""),item.get("product_name",""),f"{int(item.get('quantity',0)):,}개",
+                item.get("status",""),f"{int(item.get('supplier_unit_cost_krw',0)):,}원" if item.get("cost_registered") else "미등록",
+                f"{int(item.get('payable_krw',0)):,}원" if item.get("cost_registered") else "확인 필요",
+                f"{int(item.get('paid_krw',0)):,}원",f"{int(item.get('unpaid_krw',0)):,}원",str(item.get("submitted_at") or item.get("created_at") or "")[:10]]
+            for col,value in enumerate(values):
+                cell=QTableWidgetItem(str(value))
+                if col==0: cell.setData(Qt.UserRole,item)
+                self.supplier_settlement_jobs_table.setItem(row,col,cell)
+        payments=[x for x in data.get("payments",[]) if not supplier_id or x.get("supplier_id")==supplier_id]
+        self.supplier_payments_table.setRowCount(len(payments))
+        for row,item in enumerate(payments):
+            values=[item.get("paid_at",""),item.get("order_number",""),item.get("product_name",""),
+                f"{int(item.get('amount_krw',0)):,}원",item.get("payment_reference",""),item.get("note",""),item.get("actor_email","")]
+            for col,value in enumerate(values): self.supplier_payments_table.setItem(row,col,QTableWidgetItem(str(value)))
+
+    def selected_supplier_settlement_job(self):
+        row=self.supplier_settlement_jobs_table.currentRow()
+        item=self.supplier_settlement_jobs_table.item(row,0) if row>=0 else None
+        value=item.data(Qt.UserRole) if item else None
+        return value if isinstance(value,dict) else None
+
+    def record_selected_supplier_payment(self):
+        job=self.selected_supplier_settlement_job()
+        if not job:
+            QMessageBox.information(self,"제작 작업 선택","지급 내역을 기록할 작업을 먼저 선택해 주세요."); return
+        if not job.get("cost_registered") or int(job.get("unpaid_krw",0) or 0)<=0:
+            QMessageBox.information(self,"지급 등록 불가","등록된 제작 원가가 없거나 미지급 잔액이 없습니다."); return
+        if job.get("status") not in {"submitted","accepted","producing","ready_to_ship","shipped","delivered"}:
+            QMessageBox.information(self,"지급 등록 불가","업체 발주가 접수된 작업만 지급 기록을 남길 수 있습니다."); return
+        remaining=int(job.get("unpaid_krw",0))
+        amount,ok=QInputDialog.getInt(self,"실제 지급 내역 등록",
+            f"{job.get('supplier_name')} · {job.get('product_name')}\n미지급 잔액 {remaining:,}원\n이미 송금 완료한 금액을 입력하세요.",remaining,1,remaining)
+        if not ok:return
+        paid_at,ok=QInputDialog.getText(self,"실제 지급 내역 등록","실제 지급일 (YYYY-MM-DD)",text=datetime.now().date().isoformat())
+        if not ok:return
+        reference,ok=QInputDialog.getText(self,"실제 지급 내역 등록","거래번호 / 이체 메모 (선택)")
+        if not ok:return
+        note,ok=QInputDialog.getText(self,"실제 지급 내역 등록","메모 (선택)")
+        if not ok:return
+        if QMessageBox.question(self,"실제 지급 완료 확인",
+            f"{amount:,}원을 이미 업체에 송금했나요?\n이 기능은 송금하지 않고 완료된 송금 내역만 기록합니다.")!=QMessageBox.Yes:return
+        def done(result,error):
+            if error: QMessageBox.warning(self,"지급 내역 저장 실패",str(error)); return
+            QMessageBox.information(self,"저장 완료","실제 지급 내역을 기록했습니다.")
+            self.load_supplier_settlements()
+        self.run_async(lambda:self.admin_users.record_supplier_payment(job.get("id"),amount,paid_at.strip(),reference.strip(),note.strip()),done)
+
+    def export_supplier_settlement_csv(self):
+        data=getattr(self,"_supplier_settlement_data",{}) or {}
+        if not data.get("suppliers") and not data.get("jobs"):
+            QMessageBox.information(self,"정산 보고서","먼저 업체 정산 현황을 조회해 주세요."); return
+        path,_=QFileDialog.getSaveFileName(self,"제작업체 정산 보고서 저장","MOAMOA_제작업체_정산.csv","CSV 파일 (*.csv)")
+        if not path:return
+        if not path.lower().endswith(".csv"):path+=".csv"
+        try:
+            with open(path,"w",newline="",encoding="utf-8-sig") as handle:
+                csv.writer(handle).writerows(build_supplier_settlement_export_rows(data))
+            QMessageBox.information(self,"내보내기 완료",f"업체 {len(data.get('suppliers',[]))}개 정산 보고서를 저장했습니다.\n{path}")
+        except Exception as exc:
+            QMessageBox.critical(self,"내보내기 실패",str(exc))
+
     def load_fulfillment_jobs(self):
         if not self.require_ops_login(self.fulfillment_status): return
         if not getattr(self,"_suppliers",[]): self.load_suppliers()
