@@ -1,4 +1,5 @@
 -- MOAMOA order reservation lifecycle.
+-- Stock is restored only for stocked items; made-to-order items never reserve inventory.
 -- Orders reserve stock for 15 minutes while awaiting payment. The reservation
 -- is released automatically if no verified payment arrives before expiry.
 alter table public.moamoa_orders
@@ -160,7 +161,8 @@ begin
     loop
       update public.moamoa_products
         set stock_quantity=stock_quantity+(v_item->>'quantity')::integer,updated_at=now()
-        where id=(v_item->>'product_id')::uuid;
+        where id=(v_item->>'product_id')::uuid
+          and coalesce(v_item->>'fulfillment_mode','stocked')='stocked';
     end loop;
     v_released := v_released + 1;
   end loop;
@@ -213,7 +215,8 @@ begin
   loop
     update public.moamoa_products
       set stock_quantity=stock_quantity+(v_item->>'quantity')::integer,updated_at=now()
-      where id=(v_item->>'product_id')::uuid;
+      where id=(v_item->>'product_id')::uuid
+          and coalesce(v_item->>'fulfillment_mode','stocked')='stocked';
   end loop;
   return jsonb_build_object('cancelled',true,'id',v_order.id,'order_number',v_order.order_number);
 end;
