@@ -98,7 +98,7 @@ function sanitizeCartForLiveCatalogue(){
 }
 document.addEventListener('moamoa:products-ready',event=>{
  const rows=event.detail&&Array.isArray(event.detail.products)?event.detail.products:[];
- if(!rows.length)return;
+ // A successful empty response is the live catalogue too: never fall back to demo goods.
  shopHasLiveCatalogue=true;
  products=rows.map(row=>({
   id:String(row.id),name:String(row.name||'MOAMOA 상품'),price:Number(row.price_krw)||0,
@@ -127,7 +127,7 @@ function renderShop(){
   const stockLabel=soldOut?'품절':hasStock?(p.stock<=5?'잔여 '+p.stock+'개':'재고 있음'):'구매 가능';
   const buttonLabel=soldOut?'품절':limitReached?'재고 한도 도달':'장바구니 담기';
   return `<article class="goods-card"><button class="goods-detail-trigger" data-detail="${escapeHTML(p.id)}" aria-label="${escapeHTML(p.name)} 상세 보기"><img src="${escapeHTML(p.img)}" alt="${escapeHTML(p.name)}" loading="lazy"></button><div class="goods-info"><span class="goods-tag">${escapeHTML(p.tag)}</span><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.desc)}</p><b>${money(p.price)}</b><small class="goods-stock ${soldOut?'is-soldout':''}">${stockLabel}</small><div class="goods-actions"><button class="btn outline" data-detail="${escapeHTML(p.id)}">상세 보기</button><button class="btn pink" data-add="${escapeHTML(p.id)}" ${soldOut||limitReached?"disabled":""}>${buttonLabel}</button></div></div></article>`;
- }).join(''):'<p class="empty-state shop-empty">조건에 맞는 상품이 없어요. 검색어나 필터를 바꿔보세요.</p>';
+ }).join(''):(shopHasLiveCatalogue?'<p class="empty-state shop-empty">현재 판매 중인 상품이 없습니다. 새로운 굿즈를 준비하고 있어요.</p>':'<p class="empty-state shop-empty">조건에 맞는 상품이 없어요. 검색어나 필터를 바꿔보세요.</p>');
  const entries=data.cart.map(x=>({...x,product:products.find(p=>p.id===x.id)})).filter(x=>x.product);
  const count=entries.reduce((n,x)=>n+x.qty,0),total=entries.reduce((n,x)=>n+x.qty*x.product.price,0);
  if($('cartCount'))$('cartCount').textContent=count;
