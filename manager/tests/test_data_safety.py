@@ -547,6 +547,22 @@ class CommerceAdminServiceTests(unittest.TestCase):
                                   "search":"","from_date":"","to_date":""}])
         self.assertEqual(result["total"],401)
 
+    def test_sales_summary_sends_date_range(self):
+        service=AdminUsersService({},DummyStore())
+        calls=[]
+        service.request=lambda payload: calls.append(payload) or {"total_sales":0,"order_count":0}
+        service.get_sales_summary("2026-11-01","2026-11-30")
+        self.assertEqual(calls,[{"action":"sales_summary","from_date":"2026-11-01","to_date":"2026-11-30"}])
+
+    def test_member_and_product_history_use_distinct_secure_actions(self):
+        service=AdminUsersService({},DummyStore())
+        calls=[]
+        service.request=lambda payload: calls.append(payload) or {"orders":[],"logs":[]}
+        service.list_member_orders("user-id")
+        service.list_product_history("product-id")
+        self.assertEqual(calls,[{"action":"list_member_orders","user_id":"user-id"},
+                                 {"action":"list_product_history","product_id":"product-id"}])
+
     def test_orders_page_sends_search_and_date_filters(self):
         service=AdminUsersService({},DummyStore())
         calls=[]

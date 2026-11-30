@@ -182,7 +182,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.38.0"' not in manager_source:
+if 'APP_VERSION = "1.39.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "ensure_public_supabase_key(saved_key)" not in manager_source or 'self.store.save(self.cfg)' not in manager_source:
     fail("Manager must clear previously saved server-only Supabase keys at startup.")
@@ -214,6 +214,10 @@ if "build_order_export_rows" not in (ROOT / "manager" / "services.py").read_text
     fail("Order CSV export must use the tested formula-safe row builder.")
 if "def activate_product(self):" not in manager_source or "def next_order_page(self):" not in manager_source or "list_orders_page(" not in manager_source:
     fail("Manager must provide explicit product reactivation and paginated order browsing.")
+if 'def load_sales_summary(self):' not in manager_source or 'def show_member_orders(self):' not in manager_source or 'def show_product_history(self):' not in manager_source:
+    fail("Manager must provide sales summaries, member purchase history, and product change history.")
+if 'sales_summary: "orders_read"' not in commerce_fn or 'list_member_orders: "orders_read"' not in commerce_fn or 'list_product_history: "products_manage"' not in commerce_fn:
+    fail("Admin API must protect sales, member order, and product history actions with capabilities.")
 if "self.order_search_input" not in manager_source or "clear_order_filters" not in manager_source:
     fail("Manager must provide order search and filter reset controls.")
 if 'body.search' not in commerce_fn or 'body.from_date' not in commerce_fn or 'body.to_date' not in commerce_fn:

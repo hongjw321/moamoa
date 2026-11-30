@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts
 
-APP_VERSION = "1.38.0"
+APP_VERSION = "1.39.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -211,6 +211,7 @@ class Manager(QMainWindow):
         tools.addWidget(self.button("선택 상품 수정",self.edit_product))
         tools.addWidget(self.button("판매 중지",self.archive_product))
         tools.addWidget(self.button("판매 재개",self.activate_product))
+        tools.addWidget(self.button("상품 변경 이력",self.show_product_history))
         tools.addWidget(self.button("새로고침",self.load_products))
         pl.addLayout(tools); self.sales_tabs.addTab(products,"상품·재고")
         orders=QWidget(); ol=QVBoxLayout(orders)
@@ -255,10 +256,66 @@ class Manager(QMainWindow):
         order_paging.addWidget(self.button("주문 새로고침",self.load_orders))
         ol.addLayout(order_paging)
         self.sales_tabs.addTab(orders,"주문·배송")
+        stats=QWidget(); st=QVBoxLayout(stats)
+        self.sales_summary_status=QLabel("기간을 선택하고 매출 통계를 조회하세요."); st.addWidget(self.sales_summary_status)
+        sales_filters=QHBoxLayout()
+        self.sales_from_date=QLineEdit(); self.sales_from_date.setPlaceholderText("시작일 YYYY-MM-DD")
+        self.sales_to_date=QLineEdit(); self.sales_to_date.setPlaceholderText("종료일 YYYY-MM-DD")
+        sales_filters.addWidget(self.sales_from_date); sales_filters.addWidget(self.sales_to_date)
+        sales_filters.addWidget(self.button("매출 통계 조회",self.load_sales_summary,True)); st.addLayout(sales_filters)
+        self.sales_totals_label=QLabel("확정 매출 0원 · 주문 0건 · 평균 0원"); self.sales_totals_label.setWordWrap(True); st.addWidget(self.sales_totals_label)
+        st.addWidget(QLabel("상품별 판매 현황"))
+        self.sales_product_table=QTableWidget(0,4); self.sales_product_table.setHorizontalHeaderLabels(["상품명","상품 코드","판매 수량","상품 매출"])
+        self.sales_product_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch); self.sales_product_table.setEditTriggers(QTableWidget.NoEditTriggers); st.addWidget(self.sales_product_table)
+        st.addWidget(QLabel("일자별 주문 현황"))
+        self.sales_daily_table=QTableWidget(0,3); self.sales_daily_table.setHorizontalHeaderLabels(["날짜","주문 건수","주문 매출"])
+        self.sales_daily_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch); self.sales_daily_table.setEditTriggers(QTableWidget.NoEditTriggers); st.addWidget(self.sales_daily_table)
+        self.sales_tabs.addTab(stats,"매출 통계")
         layout.addWidget(self.sales_tabs)
         self._products=[]; self._orders=[]
         self.apply_admin_permissions(getattr(self,"admin_info",{}))
         return root
+
+    def load_sales_summary(self):
+        if not self.require_ops_login(self.sales_summary_status): return
+        from_date=self.sales_from_date.text().strip(); to_date=self.sales_to_date.text().strip()
+        self.sales_summary_status.setText("매출 통계를 집계하는 중...")
+        def done(result,error):
+            if error: self.sales_summary_status.setText("매출 통계 조회 실패: "+str(error)); return
+            self.sales_totals_label.setText(f"확정 주문 매출 {int(result.get('total_sales',0)):,}원 · 주문 {int(result.get('order_count',0)):,}건 · 평균 주문액 {int(result.get('average_order',0)):,}원")
+            products=result.get("products",[]); self.sales_product_table.setRowCount(len(products))
+            for row,item in enumerate(products):
+                for col,value in enumerate([item.get("name","상품 정보 없음"),item.get("sku","-"),f"{int(item.get('quantity',0)):,}개",f"{int(item.get('sales',0)):,}원"]):
+                    self.sales_product_table.setItem(row,col,QTableWidgetItem(str(value)))
+            daily=result.get("daily",[]); self.sales_daily_table.setRowCount(len(daily))
+            for row,item in enumerate(daily):
+                for col,value in enumerate([item.get("date",""),f"{int(item.get('order_count',0)):,}건",f"{int(item.get('sales',0)):,}원"]):
+                    self.sales_daily_table.setItem(row,col,QTableWidgetItem(str(value)))
+            note=" · 조회 상한 20,000건 도달" if result.get("truncated") else ""
+            self.sales_summary_status.setText(f"집계 완료 · {result.get('from_date') or '전체 기간'} ~ {result.get('to_date') or '현재'}{note}")
+        self.run_async(lambda:self.admin_users.get_sales_summary(from_date,to_date),done)
+
+    def show_product_history(self):
+        product=self.selected_product()
+        if not product: QMessageBox.information(self,"상품 선택","변경 이력을 확인할 상품을 선택해 주세요."); return
+        def done(rows,error):
+            if error: QMessageBox.warning(self,"상품 변경 이력",str(error)); return
+            dialog=QDialog(self); dialog.setWindowTitle("상품 변경 이력 · "+str(product.get("name",""))); dialog.resize(820,480)
+            layout=QVBoxLayout(dialog); table=QTableWidget(0,4); table.setHorizontalHeaderLabels(["변경 일시","작업","관리자","변경 내용"])
+            table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch); table.setEditTriggers(QTableWidget.NoEditTriggers)
+            rows=rows or []; table.setRowCount(len(rows))
+            for i,log in enumerate(rows):
+                details=log.get("details") or {}; before=details.get("before") or {}; after=details.get("after") or {}; changes=[]
+                for key,label in [("name","상품명"),("price_krw","판매가"),("stock_quantity","재고"),("is_active","판매 상태")]:
+                    if key in before or key in after:
+                        left=before.get(key,"-"); right=after.get(key,"-")
+                        if left!=right: changes.append(f"{label}: {left} → {right}")
+                values=[str(log.get("created_at",""))[:19],log.get("action",""),log.get("email","")," / ".join(changes) or str(details.get("sku",""))]
+                for j,value in enumerate(values): table.setItem(i,j,QTableWidgetItem(str(value)))
+            layout.addWidget(table)
+            if not rows: layout.addWidget(QLabel("기록된 상품 변경 이력이 없습니다."))
+            close=QPushButton("닫기"); close.clicked.connect(dialog.accept); layout.addWidget(close); dialog.exec()
+        self.run_async(lambda:self.admin_users.list_product_history(product.get("id")),done)
 
     def render_products(self):
         products=self._products if isinstance(self._products,list) else []
@@ -1143,9 +1200,12 @@ class Manager(QMainWindow):
         self._permission_controls["선택 회원 일괄 차단"] = ("members_ban", batch_ban)
         self._permission_controls["선택 회원 일괄 해제"] = ("members_ban", batch_unban)
         self._permission_controls["회원 상세 보기"] = ("members_read", detail_button)
+        orders_button = self.button("회원 구매 내역",self.show_member_orders)
+        self._permission_controls["회원 구매 내역"] = ("orders_read", orders_button)
         member_actions.addWidget(batch_ban)
         member_actions.addWidget(batch_unban)
         member_actions.addWidget(detail_button)
+        member_actions.addWidget(orders_button)
         member_actions.addWidget(QLabel("상태 필터"))
         self.member_status_filter=QComboBox()
         self.member_status_filter.addItem("전체 상태","all")
@@ -1398,6 +1458,32 @@ class Manager(QMainWindow):
             f"회원 ID: {user_id or '-'}",
         ]
         QMessageBox.information(self,"회원 상세 정보","\\n".join(details))
+
+    def show_member_orders(self):
+        row=self.members_table.currentRow()
+        if row<0:
+            selected=self.members_table.selectionModel().selectedRows(); row=selected[0].row() if selected else -1
+        if row<0: QMessageBox.information(self,"회원 선택","구매 내역을 확인할 회원을 선택해 주세요."); return
+        item=self.members_table.item(row,0); user_id=item.data(Qt.UserRole) if item else None; email=item.text() if item else "선택 회원"
+        if not user_id: QMessageBox.warning(self,"회원 정보","회원 ID를 확인할 수 없습니다."); return
+        self.member_status.setText(email+" 회원의 구매 내역을 조회하는 중...")
+        def done(rows,error):
+            if error: QMessageBox.warning(self,"회원 구매 내역",str(error)); return
+            dialog=QDialog(self); dialog.setWindowTitle("회원 구매 내역 · "+email); dialog.resize(900,500)
+            layout=QVBoxLayout(dialog); table=QTableWidget(0,6); table.setHorizontalHeaderLabels(["주문번호","주문일","상품","결제 금액","상태","운송장"])
+            table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch); table.setEditTriggers(QTableWidget.NoEditTriggers)
+            rows=rows or []; table.setRowCount(len(rows))
+            for i,order in enumerate(rows):
+                items=order.get("items") or []; names=[]
+                if isinstance(items,list):
+                    for entry in items:
+                        if isinstance(entry,dict): names.append(str(entry.get("name") or entry.get("product_name") or entry.get("sku") or "상품"))
+                values=[order.get("order_number",""),str(order.get("created_at",""))[:19],", ".join(names) or "-",f"{int(order.get('total_amount_krw',0) or 0):,}원",order.get("status",""),order.get("tracking_number","")]
+                for j,value in enumerate(values): table.setItem(i,j,QTableWidgetItem(str(value)))
+            layout.addWidget(table)
+            if not rows: layout.addWidget(QLabel("이 회원의 주문 내역이 없습니다."))
+            close=QPushButton("닫기"); close.clicked.connect(dialog.accept); layout.addWidget(close); dialog.exec()
+        self.run_async(lambda:self.admin_users.list_member_orders(user_id),done)
 
     def show_member_activity(self):
         row=self.members_table.currentRow()

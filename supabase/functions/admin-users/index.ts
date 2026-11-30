@@ -136,7 +136,7 @@ Deno.serve(async (req) => {
       list_member_activity_logs: "activity_logs_read",
       list_products: "products_manage", save_product: "products_manage", archive_product: "products_manage",
       upload_product_image: "products_manage",
-      list_orders: "orders_read", list_order_history: "orders_read", update_order: "orders_manage",
+      list_orders: "orders_read", list_order_history: "orders_read", update_order: "orders_manage",\n      sales_summary: "orders_read", list_member_orders: "orders_read", list_product_history: "products_manage",
       list_gacha_draws: "data_read", list_attendance: "data_read",
     };
     const requiredCapability = actionCapability[action];
@@ -209,26 +209,34 @@ Deno.serve(async (req) => {
           (imageUrl && !/^https:\/\//i.test(imageUrl))) {
         return reply({ error: "상품 코드·이름·가격·재고·이미지 URL 형식을 확인해 주세요." }, 400);
       }
-      const values = { sku, name, description, price_krw: price, stock_quantity: stock,
-        image_url: imageUrl, is_active: isActive, updated_at: new Date().toISOString() };
+      let before: Record<string, unknown> | null = null;
+      if (id) {
+        const { data: current, error: currentError } = await admin.from("moamoa_products").select("id,sku,name,price_krw,stock_quantity,is_active").eq("id", id).maybeSingle();
+        if (currentError) throw currentError;
+        if (!current) return reply({ error: "수정할 상품을 찾을 수 없습니다." }, 404);
+        before = current;
+      }
+      const values = { sku, name, description, price_krw: price, stock_quantity: stock, image_url: imageUrl, is_active: isActive, updated_at: new Date().toISOString() };
       const result = id
-        ? await admin.from("moamoa_products").update(values).eq("id", id).select("id,sku").maybeSingle()
-        : await admin.from("moamoa_products").insert(values).select("id,sku").single();
+        ? await admin.from("moamoa_products").update(values).eq("id", id).select("id,sku,name,price_krw,stock_quantity,is_active").maybeSingle()
+        : await admin.from("moamoa_products").insert(values).select("id,sku,name,price_krw,stock_quantity,is_active").single();
       if (result.error) throw result.error;
       if (!result.data) return reply({ error: "수정할 상품을 찾을 수 없습니다." }, 404);
-      await audit(id ? "상품 수정" : "상품 등록", null, { product_id: result.data.id, sku });
+      await audit(id ? "상품 수정" : "상품 등록", null, { product_id: result.data.id, sku, before,
+        after: { sku: result.data.sku, name: result.data.name, price_krw: result.data.price_krw, stock_quantity: result.data.stock_quantity, is_active: result.data.is_active } });
       return reply({ saved: true, product: result.data });
     }
 
     if (action === "archive_product") {
       const id = String(body.id || "").trim();
       if (!id) return reply({ error: "상품 ID가 필요합니다." }, 400);
-      const { data, error } = await admin.from("moamoa_products")
-        .update({ is_active: false, updated_at: new Date().toISOString() })
-        .eq("id", id).select("id,sku").maybeSingle();
+      const { data: before, error: readError } = await admin.from("moamoa_products").select("id,sku,name,price_krw,stock_quantity,is_active").eq("id", id).maybeSingle();
+      if (readError) throw readError;
+      if (!before) return reply({ error: "상품을 찾을 수 없습니다." }, 404);
+      const { data, error } = await admin.from("moamoa_products").update({ is_active: false, updated_at: new Date().toISOString() }).eq("id", id).eq("is_active", true).select("id,sku,name,price_krw,stock_quantity,is_active").maybeSingle();
       if (error) throw error;
-      if (!data) return reply({ error: "상품을 찾을 수 없습니다." }, 404);
-      await audit("상품 판매 중지", null, { product_id: id, sku: data.sku });
+      if (!data) return reply({ error: "상품 상태가 이미 변경됐습니다. 새로고침해 주세요." }, 409);
+      await audit("상품 판매 중지", null, { product_id: id, before, after: { sku: data.sku, name: data.name, price_krw: data.price_krw, stock_quantity: data.stock_quantity, is_active: data.is_active } });
       return reply({ archived: true, product: data });
     }
 
@@ -273,6 +281,44 @@ Deno.serve(async (req) => {
       return reply({ orders: data || [], page, perPage, total: count ?? 0 });
     }
 
+    if (action === "sales_summary") {
+      const fromDate=String(body.from_date||"").trim(), toDate=String(body.to_date||"").trim();
+      const validDate=(value:string)=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value;};
+      if((fromDate&&!validDate(fromDate))||(toDate&&!validDate(toDate))||(fromDate&&toDate&&fromDate>toDate))return reply({error:"매출 조회 기간은 올바른 YYYY-MM-DD 형식으로 입력해 주세요."},400);
+      let query=admin.from("moamoa_orders").select("id,items,total_amount_krw,status,created_at").in("status",["paid","preparing","shipped","delivered"]);
+      if(fromDate)query=query.gte("created_at",fromDate+"T00:00:00.000Z");
+      if(toDate){const next=new Date(toDate+"T00:00:00.000Z");next.setUTCDate(next.getUTCDate()+1);query=query.lt("created_at",next.toISOString());}
+      const orders:any[]=[];const pageSize=1000;let offset=0;
+      while(offset<20000){const {data,error}=await query.order("created_at",{ascending:false}).range(offset,offset+pageSize-1);if(error)throw error;const batch=data||[];orders.push(...batch);if(batch.length<pageSize)break;offset+=pageSize;}
+      const truncated=orders.length>=20000;
+      const products=new Map<string,{name:string;sku:string;quantity:number;sales:number}>(),daily=new Map<string,{date:string;order_count:number;sales:number}>();
+      let totalSales=0;
+      for(const order of orders){const amount=Math.max(0,Number(order.total_amount_krw)||0);totalSales+=amount;
+        const day=String(order.created_at||"").slice(0,10)||"날짜 미상";const dayRow=daily.get(day)||{date:day,order_count:0,sales:0};dayRow.order_count++;dayRow.sales+=amount;daily.set(day,dayRow);
+        const items=Array.isArray(order.items)?order.items:[];for(const item of items){if(!item||typeof item!=="object")continue;
+          const key=String(item.product_id||item.sku||item.name||item.product_name||"unknown"),quantity=Math.max(0,Math.min(100000,Math.floor(Number(item.quantity)||0)));
+          const unitPrice=Math.max(0,Number(item.unit_price_krw??item.price_krw??item.unit_price)||0);
+          const row=products.get(key)||{name:String(item.name||item.product_name||"상품 정보 없음"),sku:String(item.sku||"-"),quantity:0,sales:0};
+          row.quantity+=quantity;row.sales+=unitPrice*quantity;products.set(key,row);
+        }
+      }
+      await audit("매출 통계 조회",null,{order_count:orders.length,from_date:fromDate||null,to_date:toDate||null,truncated});
+      return reply({total_sales:totalSales,order_count:orders.length,average_order:orders.length?Math.round(totalSales/orders.length):0,
+        products:[...products.values()].sort((a,b)=>b.quantity-a.quantity).slice(0,100),daily:[...daily.values()].sort((a,b)=>a.date.localeCompare(b.date)),
+        from_date:fromDate||null,to_date:toDate||null,truncated});
+    }
+    if (action === "list_member_orders") {
+      const userId=String(body.user_id||"").trim();
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId))return reply({error:"올바른 회원 ID가 필요합니다."},400);
+      const {data,error}=await admin.from("moamoa_orders").select("id,order_number,items,total_amount_krw,status,tracking_company,tracking_number,created_at,updated_at").eq("user_id",userId).order("created_at",{ascending:false}).limit(100);
+      if(error)throw error;await audit("회원 구매 내역 조회",null,{user_id:userId,count:(data||[]).length});return reply({orders:data||[],limited:true});
+    }
+    if (action === "list_product_history") {
+      const productId=String(body.product_id||"").trim();
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(productId))return reply({error:"올바른 상품 ID가 필요합니다."},400);
+      const {data,error}=await admin.from("member_activity_logs").select("id,email,action,details,created_at").contains("details",{product_id:productId}).order("created_at",{ascending:false}).limit(100);
+      if(error)throw error;await audit("상품 변경 이력 조회",null,{product_id:productId,count:(data||[]).length});return reply({logs:data||[],limited:true});
+    }
     if (action === "list_order_history") {
       const orderId = String(body.order_id || "").trim();
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
