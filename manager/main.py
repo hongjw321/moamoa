@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts
 
-APP_VERSION = "1.33.0"
+APP_VERSION = "1.34.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -103,7 +103,7 @@ class Manager(QMainWindow):
         if role == "super_admin":
             caps.update({"members_read", "members_edit", "members_ban", "members_delete",
                          "data_read", "data_restore", "announcements_manage",
-                         "activity_logs_read", "error_logs_read", "security_logs_read", "admins_manage"})
+                         "activity_logs_read", "error_logs_read", "security_logs_read", "admins_manage",\n                         "products_manage", "orders_read", "orders_manage"})
         self.admin_capabilities = caps
         if hasattr(self,"member_activity_button"):
             self.member_activity_button.setVisible("activity_logs_read" in caps)
@@ -2567,7 +2567,7 @@ class Manager(QMainWindow):
             QMessageBox.warning(self,"변경 불가","최고 관리자 권한은 여기서 변경할 수 없습니다."); return
         available={"members_read":"회원 목록 조회","members_edit":"회원 정보 수정","members_ban":"회원 차단 및 해제",
             "members_delete":"회원 계정 삭제","data_read":"회원 데이터 조회 및 백업","data_restore":"회원 데이터 복구",
-            "announcements_manage":"공지사항 관리","activity_logs_read":"회원 활동 로그 조회","error_logs_read":"오류 로그 조회","security_logs_read":"중앙 보안 기록 조회"}
+            "announcements_manage":"공지사항 관리","activity_logs_read":"회원 활동 로그 조회","error_logs_read":"오류 로그 조회","security_logs_read":"중앙 보안 기록 조회","products_manage":"상품·재고 관리","orders_read":"주문 조회","orders_manage":"주문 상태·배송 관리"}
         current=account.get("capabilities") or ["members_read","announcements_manage","activity_logs_read"]
         current_text=", ".join(key for key in available if key in current)
         value,ok=QInputDialog.getMultiLineText(self,"일반 관리자 권한 설정",
