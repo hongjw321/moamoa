@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, calculate_member_tier
 
-APP_VERSION = "1.47.0"
+APP_VERSION = "1.48.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -177,6 +177,10 @@ class Manager(QMainWindow):
             self.sales_tabs.setTabVisible(0, "products_manage" in caps)
             self.sales_tabs.setTabVisible(1, bool(caps.intersection({"orders_read", "orders_manage"})))
             self.order_update_button.setVisible("orders_manage" in caps)
+            if self.sales_tabs.count()>3:
+                self.sales_tabs.setTabVisible(3,"products_manage" in caps)
+            if self.sales_tabs.count()>4:
+                self.sales_tabs.setTabVisible(4,bool(caps.intersection({"orders_read","orders_manage"})))
         if hasattr(self, "ops_tabs"):
             tab_caps = ["announcements_manage", "activity_logs_read", "error_logs_read", "activity_logs_read", "security_logs_read"]
             for index, capability in enumerate(tab_caps):
@@ -233,8 +237,8 @@ class Manager(QMainWindow):
         self.inventory_filter=QCheckBox("품절·재고 부족 상품만 보기")
         self.inventory_filter.stateChanged.connect(self.render_products)
         pl.addWidget(self.inventory_filter)
-        self.product_table=QTableWidget(0,7)
-        self.product_table.setHorizontalHeaderLabels(["상품 코드","상품명","판매가","재고","판매 상태","재고 상태","상품 ID"])
+        self.product_table=QTableWidget(0,9)
+        self.product_table.setHorizontalHeaderLabels(["상품 코드","상품명","판매가","판매 방식","제작업체","제작 원가","재고","판매 상태","상품 ID"])
         self.product_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.product_table.setSelectionBehavior(QTableWidget.SelectRows)
         self.product_table.setEditTriggers(QTableWidget.NoEditTriggers)
@@ -247,7 +251,7 @@ class Manager(QMainWindow):
         tools.addWidget(self.button("상품 변경 이력",self.show_product_history))
         tools.addWidget(self.button("재고 알림 CSV",self.export_inventory_alerts))
         tools.addWidget(self.button("새로고침",self.load_products))
-        pl.addLayout(tools); self.sales_tabs.addTab(products,"상품·재고")
+        pl.addLayout(tools); self.sales_tabs.addTab(products,"상품·제작")
         orders=QWidget(); ol=QVBoxLayout(orders)
         self.orders_status=QLabel("주문 목록을 불러오세요."); ol.addWidget(self.orders_status)
         self.order_status_filter=QComboBox(); self.order_status_filter.addItem("전체 주문","")
@@ -292,6 +296,34 @@ class Manager(QMainWindow):
         order_paging.addWidget(self.button("주문 새로고침",self.load_orders))
         ol.addLayout(order_paging)
         self.sales_tabs.addTab(orders,"주문·배송")
+        suppliers=QWidget(); spl=QVBoxLayout(suppliers)
+        self.suppliers_status=QLabel("외부 제작업체를 등록하고 상품에 연결하세요."); spl.addWidget(self.suppliers_status)
+        self.suppliers_table=QTableWidget(0,7)
+        self.suppliers_table.setHorizontalHeaderLabels(["업체명","담당자","이메일","연락처","주문 방식","제작 기간","배송 기간"])
+        self.suppliers_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.suppliers_table.setSelectionBehavior(QTableWidget.SelectRows)
+        self.suppliers_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        spl.addWidget(self.suppliers_table)
+        supplier_actions=QHBoxLayout()
+        supplier_actions.addWidget(self.button("제작업체 등록",self.new_supplier,True))
+        supplier_actions.addWidget(self.button("선택 업체 수정",self.edit_supplier))
+        supplier_actions.addWidget(self.button("업체 새로고침",self.load_suppliers))
+        spl.addLayout(supplier_actions)
+        self.sales_tabs.addTab(suppliers,"제작업체")
+        fulfillment=QWidget(); fl=QVBoxLayout(fulfillment)
+        self.fulfillment_status=QLabel("결제 완료 후 제작업체 발주 대기 작업이 여기에 표시됩니다."); fl.addWidget(self.fulfillment_status)
+        self.fulfillment_table=QTableWidget(0,8)
+        self.fulfillment_table.setHorizontalHeaderLabels(["주문번호","상품","수량","제작업체","제작 상태","업체 주문번호","택배사","운송장"])
+        self.fulfillment_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.fulfillment_table.setSelectionBehavior(QTableWidget.SelectRows)
+        self.fulfillment_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        fl.addWidget(self.fulfillment_table)
+        fulfillment_actions=QHBoxLayout()
+        fulfillment_actions.addWidget(self.button("선택 작업 상태 변경",self.update_selected_fulfillment,True))
+        fulfillment_actions.addWidget(self.button("업체 발주서 CSV 저장",self.export_selected_fulfillment))
+        fulfillment_actions.addWidget(self.button("제작 작업 새로고침",self.load_fulfillment_jobs))
+        fl.addLayout(fulfillment_actions)
+        self.sales_tabs.addTab(fulfillment,"제작·직배송")
         stats=QWidget(); st=QVBoxLayout(stats)
         self.sales_summary_status=QLabel("기간을 선택하고 매출 통계를 조회하세요."); st.addWidget(self.sales_summary_status)
         sales_filters=QHBoxLayout()
@@ -316,7 +348,7 @@ class Manager(QMainWindow):
         self.sales_daily_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch); self.sales_daily_table.setEditTriggers(QTableWidget.NoEditTriggers); st.addWidget(self.sales_daily_table)
         self.sales_tabs.addTab(stats,"매출 통계")
         layout.addWidget(self.sales_tabs)
-        self._products=[]; self._orders=[]
+        self._products=[]; self._orders=[]; self._suppliers=[]; self._fulfillment_jobs=[]
         self.apply_admin_permissions(getattr(self,"admin_info",{}))
         return root
 
@@ -520,7 +552,7 @@ class Manager(QMainWindow):
 
     def render_products(self):
         products=self._products if isinstance(self._products,list) else []
-        alerts=build_inventory_alerts(products,5)
+        alerts=build_inventory_alerts([p for p in products if p.get("fulfillment_mode")=="stocked"],5)
         out_count=sum(1 for item in alerts if item["level"]=="품절")
         low_count=len(alerts)-out_count
         self.inventory_alert_status.setText(f"재고 알림 · 품절 {out_count}개 / 재고 부족 {low_count}개 (재고 1~5개)")
@@ -534,8 +566,11 @@ class Manager(QMainWindow):
             try: stock=int(row.get("stock_quantity",0) or 0)
             except (TypeError,ValueError): stock=0
             stock_label=("주문제작" if row.get("fulfillment_mode","made_to_order")=="made_to_order" else ("품절" if stock<=0 else ("재고 부족" if stock<=5 else "정상"))) if row.get("is_active") else "판매 중지"
-            vals=[row.get("sku",""),row.get("name",""),str(row.get("price_krw",0)),str(stock),
-                  "판매 중" if row.get("is_active") else "중지",stock_label,row.get("id","")]
+            mode="주문제작·직배송" if row.get("fulfillment_mode","made_to_order")=="made_to_order" else "재고 판매"
+            supplier=next((s.get("name","") for s in getattr(self,"_suppliers",[]) if s.get("id")==row.get("supplier_id")),"미지정")
+            vals=[row.get("sku",""),row.get("name",""),f"{int(row.get('price_krw',0) or 0):,}원",mode,supplier,
+                  f"{int(row.get('supplier_cost_krw',0) or 0):,}원",("해당 없음" if mode.startswith("주문제작") else str(stock)),
+                  "판매 중" if row.get("is_active") else "중지",row.get("id","")]
             for j,value in enumerate(vals): self.product_table.setItem(i,j,QTableWidgetItem(str(value)))
         self.products_status.setText(f"상품 {len(visible)}개 표시 · 전체 {len(products)}개")
 
