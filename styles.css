@@ -414,4 +414,12 @@ button:disabled,.btn:disabled{cursor:not-allowed;filter:grayscale(.15);opacity:.
 .order-card-total{font-size:14px}
 .order-card-total b{font-size:18px;color:#a94f78}
 .order-expiry{color:#b95b72;font-size:13px;font-weight:700}
+.order-tracking{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:12px;background:#fff1f6}
+.order-tracking p{margin:0;font-size:13px;color:#79586a;overflow-wrap:anywhere}
+.order-tracking a{font-size:12px;font-weight:800;white-space:nowrap}
+.order-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:16px 0 4px;padding:0;list-style:none}
+.order-progress li{position:relative;padding:8px 4px;border-radius:9px;background:#f4edf1;color:#a58c99;text-align:center;font-size:11px;font-weight:700}
+.order-progress li.is-done{background:#fce4ef;color:#a94f78}
+.order-progress li.is-current{outline:2px solid #e66d98;outline-offset:1px;color:#843b5c}
+@media(max-width:420px){.order-progress{gap:4px}.order-progress li{font-size:10px;padding:7px 2px}}
 .orders-list a{color:#a94f78;text-decoration:underline}
