@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, calculate_member_tier
 
-APP_VERSION = "1.45.0"
+APP_VERSION = "1.46.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -658,10 +658,36 @@ class Manager(QMainWindow):
         if not ok: return
         carrier=order.get("tracking_company",""); tracking=order.get("tracking_number","")
         if target=="shipped":
-            carrier,ok=QInputDialog.getText(self,"배송 정보","택배사")
-            if not ok or not carrier.strip(): return
-            tracking,ok=QInputDialog.getText(self,"배송 정보","운송장 번호")
-            if not ok or not tracking.strip(): return
+            dialog=QDialog(self)
+            dialog.setWindowTitle("배송 정보 입력")
+            dialog.setMinimumWidth(360)
+            form=QVBoxLayout(dialog)
+            form.addWidget(QLabel("택배사를 선택하거나 직접 입력하세요."))
+            carrier_box=QComboBox()
+            carrier_box.setEditable(True)
+            carrier_box.addItems(["CJ대한통운","롯데택배","한진택배","로젠택배","우체국택배","경동택배","대신택배","천일택배","건영택배","기타"])
+            carrier_box.setCurrentText(carrier or "CJ대한통운")
+            form.addWidget(carrier_box)
+            form.addWidget(QLabel("운송장 번호"))
+            tracking_input=QLineEdit(tracking)
+            tracking_input.setPlaceholderText("운송장 번호를 입력해 주세요.")
+            tracking_input.setMaxLength(120)
+            form.addWidget(tracking_input)
+            buttons=QHBoxLayout()
+            confirm_button=QPushButton("배송 등록")
+            cancel_button=QPushButton("취소")
+            confirm_button.clicked.connect(dialog.accept)
+            cancel_button.clicked.connect(dialog.reject)
+            buttons.addWidget(cancel_button)
+            buttons.addWidget(confirm_button)
+            form.addLayout(buttons)
+            if dialog.exec()!=QDialog.Accepted: return
+            carrier=carrier_box.currentText().strip()
+            tracking=tracking_input.text().strip()
+            normalized_tracking="".join(ch for ch in tracking if ch.isalnum())
+            if not carrier or len(normalized_tracking)<6 or len(normalized_tracking)>40:
+                QMessageBox.warning(self,"배송 정보 확인","택배사와 6~40자리 운송장 번호를 정확히 입력해 주세요.")
+                return
         self.run_async(lambda:self.admin_users.update_order(order["id"],target,carrier,tracking,order.get("admin_note","")),
                        lambda result,error: self.load_orders() if not error else QMessageBox.warning(self,"주문 변경 실패",str(error)))
 
