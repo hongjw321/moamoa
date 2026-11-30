@@ -233,8 +233,10 @@ Deno.serve(async (req) => {
         tracking_number: trackingNumber, admin_note: adminNote,
         updated_at: new Date().toISOString(),
       };
-      const { error } = await admin.from("moamoa_orders").update(patch).eq("id", id);
+      const { data: changed, error } = await admin.from("moamoa_orders").update(patch)
+        .eq("id", id).eq("status", current.status).select("id").maybeSingle();
       if (error) throw error;
+      if (!changed) return reply({ error: "주문 상태가 다른 관리자에 의해 먼저 변경됐습니다. 목록을 새로고침해 주세요." }, 409);
       await audit("주문 상태 변경", null, { order_id: id, order_number: current.order_number,
         from: current.status, to: nextStatus });
       return reply({ updated: true, id, status: nextStatus });
