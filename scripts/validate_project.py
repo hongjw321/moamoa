@@ -196,6 +196,16 @@ for required in ('list_products: "products_manage"', 'save_product: "products_ma
     if required not in commerce_fn:
         fail(f"Commerce Edge Function missing server-side rule: {required}")
 
+privacy_source = (ROOT / "privacy.html").read_text(encoding="utf-8")
+terms_source = (ROOT / "terms.html").read_text(encoding="utf-8")
+shop_html_source = (ROOT / "shop.html").read_text(encoding="utf-8")
+if "실제 주소·전화번호 등 실 개인정보를 입력하지 말고 테스트용 정보를 사용" not in privacy_source:
+    fail("Privacy policy must disclose test checkout personal-data handling and dummy-data guidance.")
+if "실제 금액 청구나 상품 배송은 진행되지 않습니다" not in terms_source:
+    fail("Terms must clearly state that checkout is test-only with no real charge or shipping.")
+if "checkoutTestNotice" not in shop_html_source or "테스트용 정보를 입력해 주세요" not in shop_html_source:
+    fail("Checkout must warn users not to enter real personal information in test mode.")
+
 if "products_manage" not in manager_source or "orders_manage" not in manager_source:
     fail("Manager sales screens must be capability-gated.")
 if 'upload_product_image' not in commerce_fn or 'moamoa-product-images' not in commerce_sql_path.read_text(encoding="utf-8"):
@@ -208,7 +218,7 @@ shop_page = (ROOT / "shop.html").read_text(encoding="utf-8")
 for required in ("visibleShopProducts", "shopSearch", "shopSort", "shopStock", "goods-stock", "재고 부족"):
     if required not in shop_source and required not in shop_page:
         fail(f"Shop catalogue missing search/sort/stock feature: {required}")
-if 'moamoa-shell-v17' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
+if 'moamoa-shell-v18' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
     fail("Service worker cache must be bumped for the order reservation experience.")
 order_sql = (ROOT / "supabase-moamoa-order-reservations.sql").read_text(encoding="utf-8")
 storefront_fn = (ROOT / "supabase" / "functions" / "storefront-orders" / "index.ts").read_text(encoding="utf-8")
