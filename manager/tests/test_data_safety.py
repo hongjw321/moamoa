@@ -543,8 +543,17 @@ class CommerceAdminServiceTests(unittest.TestCase):
         calls=[]
         service.request=lambda payload: calls.append(payload) or {"orders":[],"page":3,"perPage":200,"total":401}
         result=service.list_orders_page(3,200,"shipped")
-        self.assertEqual(calls,[{"action":"list_orders","page":3,"perPage":200,"status":"shipped"}])
+        self.assertEqual(calls,[{"action":"list_orders","page":3,"perPage":200,"status":"shipped",
+                                  "search":"","from_date":"","to_date":""}])
         self.assertEqual(result["total"],401)
+
+    def test_orders_page_sends_search_and_date_filters(self):
+        service=AdminUsersService({},DummyStore())
+        calls=[]
+        service.request=lambda payload: calls.append(payload) or {"orders":[],"page":1,"perPage":100,"total":0}
+        service.list_orders_page(1,100,"paid","홍길동","2026-11-01","2026-11-30")
+        self.assertEqual(calls,[{"action":"list_orders","page":1,"perPage":100,"status":"paid",
+                                 "search":"홍길동","from_date":"2026-11-01","to_date":"2026-11-30"}])
 
 if __name__ == "__main__":
     unittest.main()
