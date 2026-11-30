@@ -151,5 +151,23 @@
     window.MOAMOA_CLOUD.hasSession=!!(data.session&&data.session.user);
     if(data.session&&data.session.user&&window.MOAMOA_CLOUD.user?.id!==data.session.user.id)loadUser(data.session.user);
   }).catch(error=>{console.error(error);window.MOAMOA_CLOUD.authReady=true;});
+  async function createStoreOrder(payload){
+    if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
+      throw new Error("주문하려면 로그인과 계정 동기화가 완료되어야 합니다.");
+    const {data,error}=await client.functions.invoke("storefront-orders",{body:{action:"create_order",...payload}});
+    if(error)throw new Error(data?.error||error.message||"주문 요청에 실패했습니다.");
+    if(data?.error)throw new Error(data.error);
+    return data||{};
+  }
+  async function listMyOrders(){
+    if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
+      throw new Error("주문 내역을 보려면 로그인해 주세요.");
+    const {data,error}=await client.functions.invoke("storefront-orders",{body:{action:"list_my_orders"}});
+    if(error)throw new Error(data?.error||error.message||"주문 내역을 불러오지 못했습니다.");
+    if(data?.error)throw new Error(data.error);
+    return Array.isArray(data?.orders)?data.orders:[];
+  }
+  window.MOAMOA_CLOUD.createStoreOrder=createStoreOrder;
+  window.MOAMOA_CLOUD.listMyOrders=listMyOrders;
   window.MOAMOA_CLOUD.signOut=()=>client.auth.signOut();
 })();
