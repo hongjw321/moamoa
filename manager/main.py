@@ -415,6 +415,7 @@ class Manager(QMainWindow):
 
     def load_fulfillment_jobs(self):
         if not self.require_ops_login(self.fulfillment_status): return
+        if not getattr(self,"_suppliers",[]): self.load_suppliers()
         def done(rows,error):
             if error: self.fulfillment_status.setText("제작 작업 조회 실패: "+str(error)); return
             self._fulfillment_jobs=rows or []
