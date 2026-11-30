@@ -525,6 +525,8 @@ class Manager(QMainWindow):
             for i,row in enumerate(self._orders):
                 items=row.get("items") if isinstance(row.get("items"),list) else []
                 summary=", ".join(str(x.get("name","상품")) for x in items[:3] if isinstance(x,dict))
+                if row.get("coupon_code") and int(row.get("discount_amount_krw",0) or 0)>0:
+                    summary+=f' · 쿠폰 {row.get("coupon_code")} −{int(row.get("discount_amount_krw",0)):,}원'
                 order_status_labels={"pending_payment":"결제 대기","paid":"결제 완료","preparing":"상품 준비 중","shipped":"배송 중","delivered":"배송 완료","cancelled":"취소","refunded":"환불"}
                 order_status_label="결제 승인 확인 중" if row.get("payment_status")=="processing" else order_status_labels.get(row.get("status"),row.get("status",""))
                 vals=[row.get("order_number",""),str(row.get("created_at",""))[:19],row.get("customer_name",""),
