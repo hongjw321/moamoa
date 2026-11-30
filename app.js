@@ -88,6 +88,14 @@ let products=[
 ];
 const money=n=>'₩ '+Number(n).toLocaleString('ko-KR');
 let shopSearchTerm='',shopSortMode='latest',shopStockMode='all',shopHasLiveCatalogue=false;
+function sanitizeCartForLiveCatalogue(){
+ if(!shopHasLiveCatalogue)return false;
+ const before=JSON.stringify(data.cart);
+ data.cart=data.cart.filter(item=>products.some(product=>product.id===item.id));
+ const changed=before!==JSON.stringify(data.cart);
+ if(changed)persist();else renderShop();
+ return changed;
+}
 document.addEventListener('moamoa:products-ready',event=>{
  const rows=event.detail&&Array.isArray(event.detail.products)?event.detail.products:[];
  if(!rows.length)return;
@@ -97,8 +105,7 @@ document.addEventListener('moamoa:products-ready',event=>{
   img:row.image_url||'assets/moamoa-app-icon.svg',desc:String(row.description||'모아모아 공식 굿즈'),
   tag:String(row.sku||'MOAMOA GOODS'),stock:Math.max(0,Number(row.stock_quantity)||0)
  }));
- data.cart=data.cart.filter(item=>products.some(product=>product.id===item.id));
- renderShop();
+ sanitizeCartForLiveCatalogue();
 });
 function visibleShopProducts(){
  const term=shopSearchTerm.trim().toLocaleLowerCase('ko-KR');
@@ -201,7 +208,13 @@ if($("checkoutForm"))$("checkoutForm").addEventListener("submit",async event=>{
   address:$("orderAddress").value.trim(),address_detail:$("orderAddressDetail").value.trim(),
   note:$("orderNote").value.trim()
  };
- const items=data.cart.map(item=>({product_id:item.id,quantity:item.qty}));
+ const validCart=data.cart.filter(item=>products.some(product=>product.id===item.id));
+ if(validCart.length!==data.cart.length){
+  data.cart=validCart;persist();
+  feedback.textContent="판매 종료된 샘플 상품을 장바구니에서 정리했어요. 실제 상품만 남았으니 주문 버튼을 다시 눌러주세요.";
+  return;
+ }
+ const items=validCart.map(item=>({product_id:item.id,quantity:item.qty}));
  button.disabled=true;button.textContent="재고와 주문 정보를 확인하고 있어요...";
  feedback.textContent="";
  try{
@@ -327,7 +340,7 @@ if($('attendanceBtn'))$('attendanceBtn').addEventListener('click',async()=>{
 
 document.addEventListener('moamoa:cloud-ready',()=>{
  data=loadLocalData();
- refresh();
+ if(shopHasLiveCatalogue)sanitizeCartForLiveCatalogue();else refresh();
  renderAttendance();
 });
 document.addEventListener('moamoa:signed-out',()=>{
