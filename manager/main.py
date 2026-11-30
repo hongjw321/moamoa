@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, calculate_member_tier
 
-APP_VERSION = "1.50.1"
+APP_VERSION = "1.50.2"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -338,6 +338,7 @@ class Manager(QMainWindow):
         sales_filters.addWidget(self.sales_from_date); sales_filters.addWidget(self.sales_to_date)
         sales_filters.addWidget(self.button("매출 통계 조회",self.load_sales_summary,True)); st.addLayout(sales_filters)
         self.sales_totals_label=QLabel("확정 매출 0원 · 주문 0건 · 평균 0원"); self.sales_totals_label.setWordWrap(True); st.addWidget(self.sales_totals_label)
+        self.sales_profit_label=QLabel("잠정 수익성: 집계 전"); self.sales_profit_label.setWordWrap(True); st.addWidget(self.sales_profit_label)
         charts=QHBoxLayout()
         self.sales_daily_chart=MiniBarChart("일자별 매출 추이")
         self.sales_product_chart=MiniBarChart("상품별 판매 수량 TOP 12")
@@ -595,6 +596,13 @@ class Manager(QMainWindow):
         def done(result,error):
             if error: self.sales_summary_status.setText("매출 통계 조회 실패: "+str(error)); return
             self.sales_totals_label.setText(f"확정 주문 매출 {int(result.get('total_sales',0)):,}원 · 주문 {int(result.get('order_count',0)):,}건 · 평균 주문액 {int(result.get('average_order',0)):,}원")
+            margin=result.get("provisional_gross_margin_pct")
+            margin_text=f"{float(margin):.1f}%" if margin is not None else "산출 불가"
+            self.sales_profit_label.setText(
+                f"잠정 매출총이익 {int(result.get('provisional_gross_profit',0)):,}원 · 제작원가 등록분 {int(result.get('supplier_cost_known',0)):,}원 · 잠정 이익률 {margin_text}\n"
+                f"할인 {int(result.get('total_discount',0)):,}원 · 원가 미등록 작업 {int(result.get('missing_cost_jobs',0)):,}건 · 제작 작업 미연결 주문 {int(result.get('orders_without_fulfillment',0)):,}건\n"
+                "※ 제작원가 등록분만 반영한 잠정치입니다. 배송비·PG 수수료·세금·기타 운영비는 미반영이며, 미등록 원가는 0원으로 간주하지 않습니다."
+            )
             products=result.get("products",[]); self.sales_product_table.setRowCount(len(products))
             self.sales_daily_chart.set_data([(str(item.get("date",""))[-5:],item.get("sales",0)) for item in result.get("daily",[])])
             self.sales_product_chart.set_data([(str(item.get("name","상품"))[:8],item.get("quantity",0)) for item in products[:12]])
