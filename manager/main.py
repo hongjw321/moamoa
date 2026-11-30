@@ -177,8 +177,10 @@ class Manager(QMainWindow):
             self.sales_tabs.setTabVisible(0, "products_manage" in caps)
             self.sales_tabs.setTabVisible(1, bool(caps.intersection({"orders_read", "orders_manage"})))
             self.order_update_button.setVisible("orders_manage" in caps)
+            if self.sales_tabs.count()>2:
+                self.sales_tabs.setTabVisible(2,"products_manage" in caps)
             if self.sales_tabs.count()>3:
-                self.sales_tabs.setTabVisible(3,"products_manage" in caps)
+                self.sales_tabs.setTabVisible(3,bool(caps.intersection({"orders_read","orders_manage"})))
             if self.sales_tabs.count()>4:
                 self.sales_tabs.setTabVisible(4,bool(caps.intersection({"orders_read","orders_manage"})))
         if hasattr(self, "ops_tabs"):
@@ -229,7 +231,7 @@ class Manager(QMainWindow):
         self.log.append(text); self.status.setText(text)
     def sales_page(self):
         root=QWidget(); layout=QVBoxLayout(root)
-        layout.addWidget(self.title_block("상품·주문 관리","상품·재고·주문·배송을 관리합니다. 현재 결제는 테스트 승인만 지원하며 실결제·환불은 비활성화되어 있습니다."))
+        layout.addWidget(self.title_block("상품·외부 제작·주문 관리","상품 기획과 판매를 관리하고, 제작과 포장은 외부 업체가 담당하며 고객에게 직접 배송하는 구조입니다."))
         self.sales_tabs=QTabWidget()
         products=QWidget(); pl=QVBoxLayout(products)
         self.products_status=QLabel("상품 목록을 불러오세요."); pl.addWidget(self.products_status)
@@ -679,7 +681,7 @@ class Manager(QMainWindow):
         if product.get("is_active"):
             QMessageBox.information(self,"판매 상태","이미 판매 중인 상품입니다."); return
         if QMessageBox.question(self,"판매 재개","선택한 상품을 다시 판매하시겠습니까?")!=QMessageBox.Yes: return
-        payload={key:product.get(key) for key in ("id","sku","name","description","price_krw","stock_quantity","image_url")}
+        payload={key:product.get(key) for key in ("id","sku","name","description","price_krw","stock_quantity","fulfillment_mode","supplier_id","supplier_sku","supplier_cost_krw","image_url")}
         payload["is_active"]=True
         self.run_async(lambda:self.admin_users.save_product(payload),
                        lambda result,error: self.load_products() if not error else QMessageBox.warning(self,"판매 재개 실패",str(error)))
