@@ -103,7 +103,8 @@ class Manager(QMainWindow):
         if role == "super_admin":
             caps.update({"members_read", "members_edit", "members_ban", "members_delete",
                          "data_read", "data_restore", "announcements_manage",
-                         "activity_logs_read", "error_logs_read", "security_logs_read", "admins_manage",\n                         "products_manage", "orders_read", "orders_manage"})
+                         "activity_logs_read", "error_logs_read", "security_logs_read", "admins_manage",
+                         "products_manage", "orders_read", "orders_manage"})
         self.admin_capabilities = caps
         if hasattr(self,"member_activity_button"):
             self.member_activity_button.setVisible("activity_logs_read" in caps)
