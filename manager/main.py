@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, calculate_member_tier
 
-APP_VERSION = "1.43.0"
+APP_VERSION = "1.44.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -2542,8 +2542,8 @@ class Manager(QMainWindow):
         coupon=QWidget(); cv=QVBoxLayout(coupon); tools=QHBoxLayout()
         tools.addWidget(self.button("쿠폰 등록",self.create_coupon,True)); tools.addWidget(self.button("선택 쿠폰 수정",self.edit_coupon))
         tools.addWidget(self.button("선택 쿠폰 활성 / 중지",self.toggle_coupon)); tools.addWidget(self.button("선택 쿠폰 사용 내역",self.show_coupon_redemptions)); tools.addWidget(self.button("새로고침",self.load_coupons))
-        cv.addLayout(tools); self.coupon_table=QTableWidget(0,7)
-        self.coupon_table.setHorizontalHeaderLabels(["쿠폰 코드","할인","최소 주문","사용량","시작","종료","상태"])
+        cv.addLayout(tools); self.coupon_table=QTableWidget(0,8)
+        self.coupon_table.setHorizontalHeaderLabels(["쿠폰 코드","할인","최소 주문","사용량","대상 등급","시작","종료","상태"])
         self.coupon_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.coupon_table.setSelectionBehavior(QTableWidget.SelectRows); self.coupon_table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.coupon_table.setAlternatingRowColors(True); cv.addWidget(self.coupon_table,1); self.marketing_tabs.addTab(coupon,"쿠폰 관리")
@@ -2594,7 +2594,7 @@ class Manager(QMainWindow):
             for i,row in enumerate(self._coupons):
                 discount=str(row.get("discount_value",0))+("%" if row.get("discount_type")=="percent" else "원")
                 usage=f'{row.get("usage_count",0)} 완료 + {row.get("reserved_count",0)} 예약 / {row.get("usage_limit") if row.get("usage_limit") is not None else "무제한"}'
-                values=[row.get("code",""),discount,f'{int(row.get("min_order_amount",0) or 0):,}원',usage,
+                values=[row.get("code",""),discount,f'{int(row.get("min_order_amount",0) or 0):,}원',usage,row.get("target_tier","all"),
                     str(row.get("starts_at",""))[:16],str(row.get("ends_at") or "제한 없음")[:16],"활성" if row.get("is_active") else "중지"]
                 for j,value in enumerate(values):
                     cell=QTableWidgetItem(str(value))
@@ -2617,6 +2617,11 @@ class Manager(QMainWindow):
         if not ok:return
         minimum,ok=QInputDialog.getInt(self,"최소 주문 금액","최소 주문 금액 (원)",int(coupon.get("min_order_amount",0)),0,1000000000)
         if not ok:return
+        tiers=["전체 회원","일반","실버","골드","VIP"]
+        current_tier=str(coupon.get("target_tier","all"))
+        tier_index={"all":0,"일반":1,"실버":2,"골드":3,"VIP":4}.get(current_tier,0)
+        tier,ok=QInputDialog.getItem(self,"대상 회원 등급","쿠폰을 사용할 수 있는 회원 등급",tiers,tier_index,False)
+        if not ok:return
         max_default="" if coupon.get("max_discount_amount") is None else str(coupon.get("max_discount_amount"))
         maximum,ok=QInputDialog.getText(self,"최대 할인 금액","비워두면 제한 없음 (원)",text=max_default)
         if not ok:return
@@ -2631,7 +2636,7 @@ class Manager(QMainWindow):
         try:
             payload={"id":coupon.get("id",""),"code":code.strip().upper(),"description":description.strip(),
                 "discount_type":"percent" if kind==types[0] else "fixed","discount_value":value,
-                "min_order_amount":minimum,"max_discount_amount":int(maximum) if maximum.strip() else None,
+                "min_order_amount":minimum,"target_tier":"all" if tier==tiers[0] else tier,"max_discount_amount":int(maximum) if maximum.strip() else None,
                 "usage_limit":int(limit) if limit.strip() else None,"starts_at":starts.strip(),"ends_at":ends.strip(),"is_active":active}
             if not payload["code"]: raise ValueError("쿠폰 코드를 입력해 주세요.")
             if payload["discount_type"]=="percent" and value>100: raise ValueError("정률 할인은 100% 이하여야 합니다.")
