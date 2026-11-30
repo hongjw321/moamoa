@@ -444,6 +444,15 @@ class Manager(QMainWindow):
                      "issue":["awaiting_supplier","submitted","accepted","producing","ready_to_ship","shipped","cancelled"]}
         choices=transitions.get(job.get("status"),[])
         if not choices: QMessageBox.information(self,"상태 변경","현재 상태에서 변경 가능한 작업이 없습니다."); return
+        supplier_id=None
+        if job.get("status")=="needs_supplier":
+            active_suppliers=[item for item in getattr(self,"_suppliers",[]) if item.get("is_active",True)]
+            if not active_suppliers:
+                QMessageBox.information(self,"제작업체 지정","먼저 제작업체 탭에서 업체를 등록하고 새로고침해 주세요."); return
+            supplier_names=[str(item.get("name","업체")) for item in active_suppliers]
+            supplier_name,ok=QInputDialog.getItem(self,"제작업체 지정","이 주문을 제작할 업체를 선택하세요.",supplier_names,0,False)
+            if not ok: return
+            supplier_id=next((item.get("id") for item in active_suppliers if item.get("name")==supplier_name),None)
         labels={"awaiting_supplier":"업체 발주 대기","submitted":"업체 발주 완료 (직접 발주 후 기록)","accepted":"업체 접수","producing":"제작 중","ready_to_ship":"출고 준비","shipped":"업체 출고","delivered":"배송 완료","issue":"문제 발생","cancelled":"취소"}
         display_choices=[labels.get(value,value) for value in choices]
         selected_label,ok=QInputDialog.getItem(self,"제작·직배송 상태","변경할 상태",display_choices,0,False)
@@ -462,7 +471,7 @@ class Manager(QMainWindow):
                 QMessageBox.warning(self,"배송 정보 확인","택배사와 6~40자리 운송장 번호를 확인해 주세요."); return
         note,ok=QInputDialog.getText(self,"작업 메모","업체 전달 / 상태 변경 메모")
         if not ok: return
-        self.run_async(lambda:self.admin_users.update_fulfillment_job(job["id"],selected,reference,carrier,tracking,note),
+        self.run_async(lambda:self.admin_users.update_fulfillment_job(job["id"],selected,reference,carrier,tracking,note,supplier_id),
                        lambda result,error: self.load_fulfillment_jobs() if not error else QMessageBox.warning(self,"작업 변경 실패",str(error)))
 
     def export_selected_fulfillment(self):
