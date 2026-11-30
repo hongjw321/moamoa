@@ -84,7 +84,7 @@ begin
       raise exception '판매 중이 아니거나 존재하지 않는 상품이 포함되어 있습니다.' using errcode = 'P0001';
     end if;
     if v_product.stock_quantity < v_qty then
-      raise exception '상품 "%s"의 재고가 부족합니다. 현재 재고: %s', v_product.name, v_product.stock_quantity using errcode = 'P0001';
+      raise exception '상품 "%"의 재고가 부족합니다. 현재 재고: %', v_product.name, v_product.stock_quantity using errcode = 'P0001';
     end if;
     update public.moamoa_products
       set stock_quantity = stock_quantity - v_qty, updated_at = now()
