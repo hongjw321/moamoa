@@ -295,11 +295,15 @@ Deno.serve(async (req) => {
         .select("coupon_code,discount_amount_krw,status,created_at").eq("status","redeemed");
       if(fromDate)query=query.gte("created_at",fromDate+"T00:00:00.000Z");
       if(toDate){const next=new Date(toDate+"T00:00:00.000Z");next.setUTCDate(next.getUTCDate()+1);query=query.lt("created_at",next.toISOString());}
-      const {data,error}=await query.order("created_at",{ascending:false}).limit(20000);
-      if(error)throw error;
+      const redemptions:any[]=[];let offset=0;const pageSize=1000;
+      while(offset<20000){
+        const {data,error}=await query.order("created_at",{ascending:false}).range(offset,offset+pageSize-1);
+        if(error)throw error;const batch=data||[];redemptions.push(...batch);
+        if(batch.length<pageSize)break;offset+=pageSize;
+      }
       const grouped=new Map<string,{coupon_code:string;redemptions:number;discount_krw:number}>();
       let totalDiscount=0;
-      for(const row of data||[]){
+      for(const row of redemptions){
         const code=String(row.coupon_code||"쿠폰");
         const discount=Math.max(0,Number(row.discount_amount_krw)||0);
         totalDiscount+=discount;
@@ -307,9 +311,9 @@ Deno.serve(async (req) => {
         item.redemptions++;item.discount_krw+=discount;grouped.set(code,item);
       }
       const rows=[...grouped.values()].sort((a,b)=>b.redemptions-a.redemptions);
-      await audit("쿠폰 성과 통계 조회",null,{redemptions:(data||[]).length,discount_krw:totalDiscount,from_date:fromDate||null,to_date:toDate||null});
-      return reply({redemptions:(data||[]).length,total_discount_krw:totalDiscount,coupons:rows,
-        from_date:fromDate||null,to_date:toDate||null,truncated:(data||[]).length>=20000});
+      await audit("쿠폰 성과 통계 조회",null,{redemptions:redemptions.length,discount_krw:totalDiscount,from_date:fromDate||null,to_date:toDate||null});
+      return reply({redemptions:redemptions.length,total_discount_krw:totalDiscount,coupons:rows,
+        from_date:fromDate||null,to_date:toDate||null,truncated:redemptions.length>=20000});
     }
     if (action === "repeat_purchase_summary") {
       const fromDate=String(body.from_date||"").trim(),toDate=String(body.to_date||"").trim();
@@ -320,11 +324,15 @@ Deno.serve(async (req) => {
         .in("status",["paid","preparing","shipped","delivered"]);
       if(fromDate)query=query.gte("created_at",fromDate+"T00:00:00.000Z");
       if(toDate){const next=new Date(toDate+"T00:00:00.000Z");next.setUTCDate(next.getUTCDate()+1);query=query.lt("created_at",next.toISOString());}
-      const {data,error}=await query.order("created_at",{ascending:false}).limit(20000);
-      if(error)throw error;
+      const orders:any[]=[];let offset=0;const pageSize=1000;
+      while(offset<20000){
+        const {data,error}=await query.order("created_at",{ascending:false}).range(offset,offset+pageSize-1);
+        if(error)throw error;const batch=data||[];orders.push(...batch);
+        if(batch.length<pageSize)break;offset+=pageSize;
+      }
       const customers=new Map<string,{orders:number;sales:number}>();
       let totalSales=0;
-      for(const row of data||[]){
+      for(const row of orders){
         const amount=Math.max(0,Number(row.total_amount_krw)||0);totalSales+=amount;
         if(!row.user_id)continue;
         const item=customers.get(row.user_id)||{orders:0,sales:0};
@@ -335,11 +343,11 @@ Deno.serve(async (req) => {
       const repeatOrderCount=repeat.reduce((sum,item)=>sum+item.orders,0);
       const repeatSales=repeat.reduce((sum,item)=>sum+item.sales,0);
       await audit("재구매 분석 조회",null,{unique_customers:uniqueCustomers,repeat_customers:repeatCustomers,from_date:fromDate||null,to_date:toDate||null});
-      return reply({total_order_count:(data||[]).length,total_sales_krw:totalSales,
+      return reply({total_order_count:orders.length,total_sales_krw:totalSales,
         unique_customers:uniqueCustomers,repeat_customers:repeatCustomers,
         repeat_rate:uniqueCustomers?Math.round(repeatCustomers/uniqueCustomers*1000)/10:0,
         repeat_order_count:repeatOrderCount,repeat_sales_krw:repeatSales,
-        from_date:fromDate||null,to_date:toDate||null,truncated:(data||[]).length>=20000});
+        from_date:fromDate||null,to_date:toDate||null,truncated:orders.length>=20000});
     }
 
     if (action === "sales_summary") {
