@@ -78,3 +78,9 @@ after insert or update of last_sign_in_at, raw_user_meta_data on auth.users
 for each row execute function public.moamoa_capture_auth_activity();
 
 -- 관리자 API가 service_role로만 조회/기록합니다.
+
+
+-- Security hardening (2026-11-30): auth activity capture is trigger-only.
+-- Trigger execution does not require callers to have direct EXECUTE permission.
+alter function public.moamoa_capture_auth_activity() set search_path = pg_catalog, public;
+revoke all on function public.moamoa_capture_auth_activity() from public, anon, authenticated;
