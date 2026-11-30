@@ -380,3 +380,23 @@ button:disabled,.btn:disabled{cursor:not-allowed;filter:grayscale(.15);opacity:.
 .shop-empty{grid-column:1/-1}
 .qty-control button:disabled{opacity:.35;cursor:not-allowed}
 @media(max-width:760px){.shop-toolbar{grid-template-columns:1fr}.shop-toolbar-meta{align-items:flex-start;flex-direction:column;gap:4px}}
+
+/* MOAMOA product details and order reservation dialogs */
+.goods-detail-trigger{display:block;width:100%;padding:0;border:0;background:transparent;cursor:pointer}
+.goods-detail-trigger img{display:block;width:100%}
+.goods-actions{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;margin-top:10px}
+.goods-actions .btn{min-width:0;padding-left:8px;padding-right:8px}
+.shop-dialog{width:min(520px,calc(100% - 28px));max-height:88vh;overflow:auto;border:1px solid #f0d9e4;border-radius:24px;padding:0;background:#fffafd;color:#765568;box-shadow:0 24px 80px #7b4d642b}
+.shop-dialog::backdrop{background:#3b2639a6;backdrop-filter:blur(3px)}
+.shop-dialog-inner{position:relative;padding:26px;display:grid;gap:12px}
+.dialog-close{position:absolute;right:16px;top:12px;width:36px;height:36px;border:0;border-radius:50%;background:#f9e8ef;color:#80566a;font-size:24px;cursor:pointer}
+.detail-image{width:100%;max-height:260px;object-fit:contain;border-radius:18px;background:#fff}
+.checkout-summary{padding:12px;border-radius:14px;background:#fff0f6;line-height:1.6}
+.checkout-form{display:grid;gap:12px}
+.checkout-form label{display:grid;gap:6px;font-size:13px;font-weight:700}
+.checkout-form input,.checkout-form textarea{width:100%;min-height:44px;border:1px solid #ecd5e0;border-radius:12px;background:white;padding:10px 12px;color:#765568;font:inherit}
+.checkout-form input:focus,.checkout-form textarea:focus{outline:3px solid #f9d9e5;border-color:#e88eaa}
+.order-feedback{min-height:20px;color:#bd526d;font-size:13px}
+.order-success{padding:16px;border-radius:18px;background:#f5fff7;line-height:1.7}
+.order-success p{overflow-wrap:anywhere}
+@media(max-width:520px){.shop-dialog-inner{padding:22px 18px}.goods-actions{grid-template-columns:1fr}.goods-actions .btn{width:100%}}
