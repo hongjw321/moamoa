@@ -246,8 +246,10 @@ class Manager(QMainWindow):
         if not ok: return
         description,ok=QInputDialog.getMultiLineText(self,"상품 정보","상품 설명",str(product.get("description","")))
         if not ok: return
+        image_url,ok=QInputDialog.getText(self,"상품 정보","이미지 URL (선택)",text=str(product.get("image_url","")))
+        if not ok: return
         payload={"sku":sku,"name":name,"price_krw":price,"stock_quantity":stock,"description":description,
-                 "image_url":str(product.get("image_url","")),"is_active":True}
+                 "image_url":image_url.strip(),"is_active":True}
         if product.get("id"): payload["id"]=product["id"]
         def done(result,error):
             if error: QMessageBox.warning(self,"상품 저장 실패",str(error)); return
@@ -285,7 +287,7 @@ class Manager(QMainWindow):
         row=self.order_table.currentRow()
         if row<0 or row>=len(self._orders): QMessageBox.information(self,"주문 선택","주문을 먼저 선택해 주세요."); return
         order=self._orders[row]
-        transitions={"pending_payment":["cancelled"],"paid":["preparing","cancelled"],"preparing":["shipped","cancelled"],"shipped":["delivered"]}
+        transitions={"pending_payment":["cancelled"],"paid":["preparing"],"preparing":["shipped"],"shipped":["delivered"]}
         choices=transitions.get(order.get("status"),[])
         if not choices: QMessageBox.information(self,"상태 변경","현재 상태에서 가능한 변경이 없습니다."); return
         target,ok=QInputDialog.getItem(self,"주문 상태 변경","변경할 상태",choices,0,False)
