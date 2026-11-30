@@ -221,10 +221,14 @@ class Manager(QMainWindow):
         self.order_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.order_table.setSelectionBehavior(QTableWidget.SelectRows)
         self.order_table.setEditTriggers(QTableWidget.NoEditTriggers); ol.addWidget(self.order_table)
+        order_actions=QHBoxLayout()
         self.order_detail_button=self.button("선택 주문 상세 정보",self.view_selected_order)
-        ol.addWidget(self.order_detail_button)
+        order_actions.addWidget(self.order_detail_button)
         self.order_update_button=self.button("선택 주문 배송 상태 변경",self.update_selected_order,True)
-        ol.addWidget(self.order_update_button)
+        order_actions.addWidget(self.order_update_button)
+        self.order_export_button=self.button("현재 페이지 CSV 내보내기",self.export_orders_page_csv)
+        order_actions.addWidget(self.order_export_button)
+        ol.addLayout(order_actions)
         order_paging=QHBoxLayout()
         self.order_page=1; self.order_total_pages=1
         self.order_page_status=QLabel("페이지 정보 대기 중")
@@ -354,6 +358,31 @@ class Manager(QMainWindow):
             self.order_prev_button.setEnabled(self.order_page>1)
             self.order_next_button.setEnabled(self.order_page<self.order_total_pages)
         self.run_async(lambda:self.admin_users.list_orders_page(requested_page,200,status),done)
+
+    def export_orders_page_csv(self):
+        if not self.require_ops_login(self.orders_status):
+            return
+        if not self._orders:
+            QMessageBox.information(self,"주문 내보내기","내보낼 주문이 없습니다. 주문 목록을 먼저 새로고침해 주세요.")
+            return
+        if QMessageBox.question(self,"개인정보 포함 CSV 내보내기",
+                "현재 화면에 표시된 주문만 CSV로 저장합니다. 연락처와 배송 주소가 포함되므로 파일을 안전하게 보관하고 필요한 담당자에게만 전달하세요. 계속할까요?")!=QMessageBox.Yes:
+            return
+        path,_=QFileDialog.getSaveFileName(self,"현재 페이지 주문 CSV 저장",
+            f"MOAMOA_주문_{self.order_page}페이지.csv","CSV 파일 (*.csv)")
+        if not path:
+            return
+        if not path.lower().endswith(".csv"):
+            path += ".csv"
+        try:
+            rows=build_order_export_rows(self._orders)
+            with open(path,"w",newline="",encoding="utf-8-sig") as handle:
+                writer=csv.writer(handle)
+                writer.writerows(rows)
+            QMessageBox.information(self,"내보내기 완료",f"현재 페이지 주문 {len(rows)-1:,}건을 저장했습니다.\\n{path}")
+            self.log_line(f"주문 CSV 내보내기 완료 · {len(rows)-1}건")
+        except Exception as exc:
+            QMessageBox.critical(self,"내보내기 실패",str(exc))
 
     def view_selected_order(self):
         row=self.order_table.currentRow()
