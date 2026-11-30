@@ -634,6 +634,11 @@ class AdminUsersService:
             raise RuntimeError("주문 목록을 가져오려면 admin-users Edge Function 최신 버전을 배포해야 합니다.")
         return {"orders":data.get("orders",[]),"page":data["page"],
                 "per_page":data.get("perPage",per_page),"total":data["total"]}
+    def list_order_history(self,order_id):
+        value=str(order_id or "").strip()
+        if not value:
+            raise RuntimeError("주문 ID가 필요합니다.")
+        return self.request({"action":"list_order_history","order_id":value}).get("logs",[])
     def update_order(self,order_id,status,tracking_company="",tracking_number="",admin_note=""):
         return self.request({"action":"update_order","id":str(order_id),"status":str(status),
                              "tracking_company":str(tracking_company),"tracking_number":str(tracking_number),
