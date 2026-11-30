@@ -30,7 +30,9 @@ SQL Editor에서 다음 확인 쿼리를 실행합니다.
 ```sql
 select to_regclass('public.user_data') as user_data,
        to_regclass('public.moamoa_gacha_draws') as gacha_draws,
-       to_regclass('public.moamoa_attendance') as attendance;
+       to_regclass('public.moamoa_attendance') as attendance,
+       to_regclass('public.moamoa_products') as products,
+       to_regclass('public.moamoa_orders') as orders;
 
 select routine_name
 from information_schema.routines
@@ -39,7 +41,7 @@ where routine_schema = 'public'
 order by routine_name;
 ```
 
-세 테이블 이름과 두 함수가 모두 조회되어야 합니다. 실제 사용자 계정으로 무료 뽑기 1회, 같은 계정의 재시도, 출석 1회, 같은 날짜 재시도를 각각 확인합니다. 두 번째 뽑기/출석 요청은 기존 결과를 반환해야 하며 중복 지급이 없어야 합니다.
+다섯 테이블 이름과 두 함수가 모두 조회되어야 합니다. 상품 카탈로그는 비활성 상품이 익명 사용자에게 노출되지 않는지 확인하고, 주문 테이블은 anon/authenticated 권한으로 직접 조회할 수 없는지 확인합니다. 실제 사용자 계정으로 무료 뽑기 1회, 같은 계정의 재시도, 출석 1회, 같은 날짜 재시도를 각각 확인합니다. 두 번째 뽑기/출석 요청은 기존 결과를 반환해야 하며 중복 지급이 없어야 합니다.
 
 ## 2. Edge Functions 배포
 
