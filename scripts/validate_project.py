@@ -182,7 +182,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.37.9"' not in manager_source:
+if 'APP_VERSION = "1.38.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "ensure_public_supabase_key(saved_key)" not in manager_source or 'self.store.save(self.cfg)' not in manager_source:
     fail("Manager must clear previously saved server-only Supabase keys at startup.")
@@ -212,7 +212,12 @@ if "def export_orders_page_csv(self):" not in manager_source or "현재 페이�
     fail("Manager must provide a permission-gated current-page order CSV export.")
 if "build_order_export_rows" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
     fail("Order CSV export must use the tested formula-safe row builder.")
-if "def activate_product(self):" not in manager_source or "def next_order_page(self):" not in manager_source or "list_orders_page(requested_page,200,status)" not in manager_source:
+if "def activate_product(self):" not in manager_source or "def next_order_page(self):" not in manager_source or "list_orders_page(" not in manager_source:
+    fail("Manager must provide explicit product reactivation and paginated order browsing.")
+if "self.order_search_input" not in manager_source or "clear_order_filters" not in manager_source:
+    fail("Manager must provide order search and filter reset controls.")
+if 'body.search' not in commerce_fn or 'body.from_date' not in commerce_fn or 'body.to_date' not in commerce_fn:
+    fail("Admin API must validate and apply order search and date range filters.")
     fail("Manager must provide explicit product reactivation and paginated order browsing.")
 commerce_sql_path = ROOT / "supabase-moamoa-commerce.sql"
 commerce_fn = (ROOT / "supabase" / "functions" / "admin-users" / "index.ts").read_text(encoding="utf-8")
