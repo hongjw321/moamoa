@@ -928,6 +928,9 @@ class Manager(QMainWindow):
             if isinstance(item,dict):
                 amount=int(item.get("line_total_krw") or 0)
                 lines.append(f"{item.get('name','상품')} × {item.get('quantity',0)} · {amount:,}원")
+                selected_options=item.get("options") if isinstance(item.get("options"),list) else []
+                if selected_options:
+                    lines.append("  옵션: "+", ".join(str(option.get("group_name","옵션"))+": "+str(option.get("choice_name","")) for option in selected_options if isinstance(option,dict)))
         lines.extend([
             "",
             "총 주문 금액: "+format(int(order.get("total_amount_krw") or 0),",")+"원",
