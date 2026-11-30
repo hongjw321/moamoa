@@ -38,6 +38,14 @@ Deno.serve(async (req) => {
     });
     const body = await req.json();
     const action = String(body.action || "");
+    if (action === "get_my_tier_summary") {
+      const { data, error } = await admin.rpc("moamoa_member_tier_summary", { p_user_id: user.id });
+      if (error) {
+        console.error("Member tier summary failed:", error.message);
+        return reply({ error: "회원 등급 정보를 불러오지 못했습니다." }, 500);
+      }
+      return reply(data || { tier: "일반", total_spend_krw: 0, paid_order_count: 0 });
+    }
     if (action === "validate_coupon") {
       const code = String(body.code || "").trim().toUpperCase();
       const subtotal = Number(body.subtotal_amount_krw);
