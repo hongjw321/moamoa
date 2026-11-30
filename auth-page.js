@@ -11,7 +11,7 @@
  if(!window.MOAMOA_CLOUD||!window.MOAMOA_CLOUD.configured){notice.textContent="아직 클라우드 연결 설정이 필요해요. supabase-config.js에 프로젝트 URL과 anon key를 입력하면 사용할 수 있어요.";notice.classList.add("warning");form.querySelectorAll("input,button").forEach(x=>x.disabled=true);$("resetPassword").disabled=true;}
  else{notice.textContent="클라우드 서비스 연결 준비 완료";notice.classList.add("connected");}
  apiAuthRecoveryListener();
- function apiAuthRecoveryListener(){const api=client();if(api){api.auth.onAuthStateChange(event=>{if(event==="PASSWORD_RECOVERY")setMode("recovery");});}if(new URLSearchParams(location.hash.slice(1)).get("type")==="recovery")setMode("recovery");}
+ function apiAuthRecoveryListener(){const api=client();if(api){api.auth.onAuthStateChange(event=>{if(event==="PASSWORD_RECOVERY")setMode("recovery");});}document.addEventListener("moamoa:password-recovery",()=>setMode("recovery"));if((window.MOAMOA_CLOUD&&window.MOAMOA_CLOUD.passwordRecovery)||new URLSearchParams(location.hash.slice(1)).get("type")==="recovery")setMode("recovery");}
  form.addEventListener("submit",async e=>{
   e.preventDefault();const api=client();if(!api){showMessage("Supabase 설정을 먼저 완료해주세요.",true);return;}
   const email=$("email").value.trim(),password=$("password").value;if((mode==="signup"||mode==="recovery")&&(!/(?=.*[A-Za-z])(?=.*\d).{8,}/.test(password))){showMessage("비밀번호는 영문과 숫자를 포함해 8자 이상 입력해주세요.",true);$("password").focus();return;}const redirectUrl="https://hongjw321.github.io/moamoa/auth.html";submit.disabled=true;showMessage("처리 중이에요...");
