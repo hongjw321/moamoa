@@ -43,7 +43,7 @@
       owned:[...new Set((Array.isArray(source.owned)?source.owned:[]).filter(x=>typeof x==="string"&&validIds.includes(x)))],
       history:(Array.isArray(source.history)?source.history:[]).filter(x=>x&&typeof x==="object").slice(-500).map(x=>({id:String(x.id||"").slice(0,40),name:String(x.name||"친구").slice(0,40),date:String(x.date||"").slice(0,40)})),
       attendance:[...new Set((Array.isArray(source.attendance)?source.attendance:[]).filter(x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)))].slice(-366),
-      cart:(Array.isArray(source.cart)?source.cart:[]).filter(x=>x&&typeof x.id==="string"&&(validProducts.includes(x.id)||/^[0-9a-f-]{36}$/i.test(x.id))).map(x=>({id:x.id,qty:Math.max(1,Math.min(99,Math.floor(Number(x.qty)||1)))}))
+      cart:(Array.isArray(source.cart)?source.cart:[]).filter(x=>x&&typeof x.id==="string"&&(validProducts.includes(x.id)||/^[0-9a-f-]{36}$/i.test(x.id))).map(x=>({id:x.id,qty:Math.max(1,Math.min(99,Math.floor(Number(x.qty)||1))),options:Object.fromEntries(Object.entries(x.options&&typeof x.options==="object"&&!Array.isArray(x.options)?x.options:{}).filter(([k,v])=>typeof k==="string"&&typeof v==="string"&&k.length<=30&&v.length<=40).slice(0,8))}))
     };
   }
   const readLocal=()=>{try{return normalizePayload(JSON.parse(localStorage.getItem(storageKey))||emptyPayload())}catch{return emptyPayload()}};
@@ -53,7 +53,7 @@
     const seen=new Set();
     const mergedHistory=history.filter(x=>{const k=[x.id,x.date,x.name].join("|");if(seen.has(k))return false;seen.add(k);return true;});
     const cartMap=new Map();
-    [...(b.cart||[]),...(a.cart||[])].forEach(x=>{const old=cartMap.get(x.id);cartMap.set(x.id,{id:x.id,qty:Math.max(Number(old&&old.qty)||0,Number(x.qty)||0)});});
+    [...(b.cart||[]),...(a.cart||[])].forEach(x=>{const options=x.options||{},key=x.id+"|"+JSON.stringify(options),old=cartMap.get(key);cartMap.set(key,{id:x.id,qty:Math.max(Number(old&&old.qty)||0,Number(x.qty)||0),options});});
     return normalizePayload({used:a.used||b.used,owned:[...b.owned,...a.owned],history:mergedHistory,attendance:[...b.attendance,...a.attendance],cart:[...cartMap.values()]});
   }
   async function saveCloud(){
