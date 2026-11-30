@@ -268,10 +268,11 @@ Deno.serve(async (req) => {
       const monthlyPayments=new Map<string,number>();
       for(const payment of paymentResult.data||[]){
         const month=String(payment.paid_at||"").slice(0,7);
-        if(month)monthlyPayments.set(month,(monthlyPayments.get(month)||0)+Number(payment.amount_krw||0));
+        const key=String(payment.supplier_id||"")+"|"+month;
+        if(month)monthlyPayments.set(key,(monthlyPayments.get(key)||0)+Number(payment.amount_krw||0));
       }
       const monthly=Array.from(monthlyMap.values()).map((row:any)=>({
-        ...row,paid_krw:monthlyPayments.get(row.month)||0
+        ...row,paid_krw:monthlyPayments.get(String(row.supplier_id||"")+"|"+row.month)||0
       })).sort((a:any,b:any)=>b.month.localeCompare(a.month)||String(a.supplier_name).localeCompare(String(b.supplier_name)));
       const payments=(paymentResult.data||[]).map((payment:any)=>{
         const job=jobsById.get(payment.fulfillment_job_id) as any;
