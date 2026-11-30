@@ -91,6 +91,7 @@ GitHub Pages와 Supabase를 사용하는 캐릭터 수집 서비스 및 Windows 
 - `supabase-admin-capabilities.sql`: 관리자 세부 권한
 - `supabase-admin-security-events.sql`: 중앙 보안 이벤트
 - `supabase-moamoa-server-validation.sql`: 회원 무료 뽑기·출석체크 서버 검증 및 기존 사용 기록 이관
+- `supabase-moamoa-commerce.sql`: 공개 상품 카탈로그(RLS) 및 service_role 전용 주문 원장
 
 `supabase-moamoa-server-validation.sql`은 테이블·인덱스·권한·함수 생성 및 기존 기록 이관을 중복 실행에 안전하도록 작성했습니다. 최신 파일 전체를 다시 실행해도 기존 서버 기록을 덮어쓰지 않습니다. 다른 SQL 스크립트는 각 파일의 설명과 현재 DB 스키마를 확인한 뒤 적용합니다.
 
@@ -138,6 +139,7 @@ GitHub Pages와 Supabase를 사용하는 캐릭터 수집 서비스 및 Windows 
 
 ## 운영 전 최종 체크리스트
 - [ ] `supabase-moamoa-server-validation.sql` 적용 및 기존 뽑기/출석 기록 이관 확인
+- [ ] `supabase-moamoa-commerce.sql` 적용 및 상품 목록 공개 조회/주문 테이블 접근 제한 확인
 - [ ] 최신 `admin-users` 및 `delete-account` Edge Function 배포
 - [ ] 최고 관리자 이메일과 일반 관리자 권한 확인
 - [ ] 회원가입·이메일 인증·로그인·비밀번호 재설정 테스트
