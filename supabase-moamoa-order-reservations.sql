@@ -67,6 +67,9 @@ begin
   perform pg_advisory_xact_lock(hashtextextended(p_idempotency_key, 0));
   select * into v_existing from public.moamoa_orders where idempotency_key = p_idempotency_key;
   if found then
+    if v_existing.user_id is distinct from p_user_id then
+      raise exception '다른 회원의 주문 요청 키는 사용할 수 없습니다.' using errcode='42501';
+    end if;
     return jsonb_build_object(
       'success', true, 'replayed', true,
       'order', jsonb_build_object('id',v_existing.id,'order_number',v_existing.order_number,
