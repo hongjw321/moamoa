@@ -653,7 +653,7 @@ Deno.serve(async (req) => {
         recorded_shipping_cost:recordedShipping,recorded_payment_fees:recordedPaymentFees,recorded_other_costs:recordedOtherCosts,
         recorded_expenses:recordedExpenses,provisional_remaining_after_recorded_costs:provisionalRemaining,
         provisional_remaining_margin_pct:totalSales>0?Math.round(provisionalRemaining/totalSales*1000)/10:null,
-        orders_without_expenses:ordersWithoutExpenses,orders:orderExpenseRows.slice(0,500),monthly,
+        orders_without_expenses:ordersWithoutExpenses,orders:orderExpenseRows.slice(0,500),order_detail_truncated:orderExpenseRows.length>500,monthly,
         missing_cost_jobs:missingCostJobs,orders_without_fulfillment:ordersWithoutJobs,orders_with_incomplete_cost:ordersWithIncompleteCost,
         order_count:orders.length,average_order:orders.length?Math.round(totalSales/orders.length):0,
         products:[...products.values()].sort((a,b)=>b.quantity-a.quantity).slice(0,100),daily:[...daily.values()].sort((a,b)=>a.date.localeCompare(b.date)),
