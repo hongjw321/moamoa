@@ -19,7 +19,7 @@ Supabase Dashboard에서 해당 프로젝트를 선택하고 **SQL Editor**를 �
 4. `supabase-admin-capabilities.sql` — 세부 관리자 권한
 5. `supabase-admin-security-events.sql` — 보안 이벤트
 6. `supabase-moamoa-server-validation.sql` — 서버 승인 무료 뽑기 및 한국 시간 기준 출석 원장
-7. `supabase-moamoa-commerce.sql` — 상품 카탈로그/재고 및 관리자 전용 주문 원장
+7. `supabase-moamoa-commerce.sql` — 상품 카탈로그/재고, 관리자 전용 주문 원장 및 공개 읽기 전용 상품 이미지 버킷
 
 재실행 가능하도록 작성된 스크립트라도 운영 DB에 적용하기 전에는 Supabase 백업 또는 복구 지점을 확보하고, 결과 메시지에 오류가 없는지 확인합니다. 기존 데이터 이관은 중복을 건너뛰도록 설계되어 있습니다.
 
@@ -49,7 +49,7 @@ Supabase Dashboard > Edge Functions에서 다음 함수를 배포합니다.
 
 ### admin-users
 - 소스: `supabase/functions/admin-users/index.ts`
-- 상품·주문 관리 기능을 사용하려면 최신 Edge Function을 재배포해야 합니다. 일반 관리자에게는 `products_manage`, `orders_read`, `orders_manage` 권한을 필요한 범위만 선택해 부여합니다.
+- 상품·주문 관리 및 상품 이미지 업로드 기능을 사용하려면 최신 Edge Function을 재배포해야 합니다. 이미지 업로드는 `products_manage` 권한으로만 가능하며 JPG/PNG/WebP 최대 3MB를 허용합니다. Storage 버킷은 공개 읽기 전용이며 업로드는 service_role을 사용하는 관리자 함수만 수행합니다. 일반 관리자에게는 `products_manage`, `orders_read`, `orders_manage` 권한을 필요한 범위만 선택해 부여합니다.
 - 관리자 프로그램 v1.31.0의 회원별 활동 이력 조회(`list_member_activity_logs`)를 사용하려면 이 Edge Function을 최신 저장소 코드로 다시 배포해야 합니다. 별도 SQL 변경은 없으며 `activity_logs_read` 권한을 서버에서 검사합니다.
 - JWT verification: 활성화
 - 필수 Secrets:
