@@ -368,3 +368,15 @@ footer .footer-links{flex-basis:100%;margin-top:8px}
 /* Polished focus visibility across all interactive controls */
 :where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #e99ab7;outline-offset:3px}
 button:disabled,.btn:disabled{cursor:not-allowed;filter:grayscale(.15);opacity:.62}
+
+/* MOAMOA shop discovery and stock clarity */
+.shop-toolbar{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,190px) minmax(140px,170px);gap:10px;margin:0 0 10px}
+.shop-toolbar input,.shop-toolbar select{width:100%;min-height:48px;border:1px solid #efd4e0;border-radius:14px;background:#fffafd;padding:0 14px;color:#765568;font:inherit}
+.shop-toolbar input:focus,.shop-toolbar select:focus{outline:3px solid #f9d9e5;border-color:#e88eaa}
+.shop-toolbar-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 18px;color:#9a7587;font-size:13px}
+.shop-toolbar-meta small{color:#b18c9c}
+.goods-stock{display:inline-flex;align-items:center;min-height:22px;padding:2px 9px;border-radius:99px;background:#eff8f1;color:#538365;font-size:11px;font-weight:700}
+.goods-stock.is-soldout{background:#fff0f2;color:#bf6577}
+.shop-empty{grid-column:1/-1}
+.qty-control button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:760px){.shop-toolbar{grid-template-columns:1fr}.shop-toolbar-meta{align-items:flex-start;flex-direction:column;gap:4px}}
