@@ -239,8 +239,8 @@ class Manager(QMainWindow):
         self.inventory_filter=QCheckBox("품절·재고 부족 상품만 보기")
         self.inventory_filter.stateChanged.connect(self.render_products)
         pl.addWidget(self.inventory_filter)
-        self.product_table=QTableWidget(0,9)
-        self.product_table.setHorizontalHeaderLabels(["상품 코드","상품명","판매가","판매 방식","제작업체","제작 원가","재고","판매 상태","상품 ID"])
+        self.product_table=QTableWidget(0,10)
+        self.product_table.setHorizontalHeaderLabels(["상품 코드","상품명","판매가","판매 방식","제작업체","제작 원가","예상 마진*","재고","판매 상태","상품 ID"])
         self.product_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.product_table.setSelectionBehavior(QTableWidget.SelectRows)
         self.product_table.setEditTriggers(QTableWidget.NoEditTriggers)
@@ -322,7 +322,8 @@ class Manager(QMainWindow):
         fl.addWidget(self.fulfillment_table)
         fulfillment_actions=QHBoxLayout()
         fulfillment_actions.addWidget(self.button("선택 작업 상태 변경",self.update_selected_fulfillment,True))
-        fulfillment_actions.addWidget(self.button("업체 발주서 CSV 저장",self.export_selected_fulfillment))
+        fulfillment_actions.addWidget(self.button("선택 발주서 CSV",self.export_selected_fulfillment))
+        fulfillment_actions.addWidget(self.button("업체별 대기 주문 일괄 CSV",self.export_supplier_batch_orders))
         fulfillment_actions.addWidget(self.button("제작 작업 새로고침",self.load_fulfillment_jobs))
         fl.addLayout(fulfillment_actions)
         self.sales_tabs.addTab(fulfillment,"제작·직배송")
@@ -485,6 +486,35 @@ class Manager(QMainWindow):
             QMessageBox.information(self,"발주서 저장 완료","제작업체 전달용 CSV를 저장했습니다. 실제 발주 전 고객 주소와 수량을 확인해 주세요.")
         except Exception as exc: QMessageBox.warning(self,"발주서 저장 실패",str(exc))
 
+
+    def export_supplier_batch_orders(self):
+        job=self.selected_fulfillment_job()
+        if not job or not job.get("supplier_id"):
+            QMessageBox.information(self,"제작업체 선택","제작업체가 연결된 작업을 선택해 주세요."); return
+        supplier_id=job.get("supplier_id")
+        supplier=job.get("moamoa_suppliers") or {}
+        pending=[item for item in self._fulfillment_jobs
+                 if item.get("supplier_id")==supplier_id and item.get("status") in ("needs_supplier","awaiting_supplier")]
+        if not pending:
+            QMessageBox.information(self,"발주 대기","선택한 업체에 발주할 대기 주문이 없습니다."); return
+        if QMessageBox.question(self,"업체별 일괄 발주서",
+            f"{supplier.get('name','선택 업체')}의 발주 대기 {len(pending)}건을 CSV로 저장합니다.\\n고객 이름·연락처·주소가 포함되므로 해당 업체에만 안전하게 전달해 주세요. 계속할까요?")!=QMessageBox.Yes: return
+        path,_=QFileDialog.getSaveFileName(self,"업체별 발주 대기 CSV 저장",
+            f"MOAMOA_supplier_batch_{supplier.get('name','supplier')}.csv","CSV 파일 (*.csv)")
+        if not path: return
+        rows=[["업체명","주문번호","상품명","업체 상품 코드","수량","수령인","연락처","우편번호","배송 주소","주문 메모"]]
+        for item in pending:
+            order=item.get("moamoa_orders") or {}
+            address=" ".join(str(order.get(key) or "").strip() for key in ("shipping_address","shipping_address_detail")).strip()
+            rows.append([supplier.get("name",""),order.get("order_number",""),item.get("product_name",""),
+                item.get("supplier_sku",""),item.get("quantity",1),order.get("customer_name",""),
+                order.get("customer_phone",""),order.get("shipping_postcode",""),address,""])
+        try:
+            with open(path,"w",encoding="utf-8-sig",newline="") as file: csv.writer(file).writerows(rows)
+            QMessageBox.information(self,"일괄 발주서 저장 완료",
+                f"{len(pending)}건의 업체별 발주서를 저장했습니다. 실제 발주 후 각 주문의 상태를 '업체 발주 완료'로 변경해 주세요.")
+        except Exception as exc: QMessageBox.warning(self,"발주서 저장 실패",str(exc))
+
     def load_sales_summary(self):
         if not self.require_ops_login(self.sales_summary_status): return
         from_date=self.sales_from_date.text().strip(); to_date=self.sales_to_date.text().strip()
@@ -573,8 +603,8 @@ class Manager(QMainWindow):
             mode="주문제작·직배송" if row.get("fulfillment_mode","made_to_order")=="made_to_order" else "재고 판매"
             supplier=next((s.get("name","") for s in getattr(self,"_suppliers",[]) if s.get("id")==row.get("supplier_id")),"미지정")
             vals=[row.get("sku",""),row.get("name",""),f"{int(row.get('price_krw',0) or 0):,}원",mode,supplier,
-                  f"{int(row.get('supplier_cost_krw',0) or 0):,}원",("해당 없음" if mode.startswith("주문제작") else str(stock)),
-                  "판매 중" if row.get("is_active") else "중지",row.get("id","")]
+                  f"{int(row.get('supplier_cost_krw',0) or 0):,}원",f"{int(row.get('price_krw',0) or 0)-int(row.get('supplier_cost_krw',0) or 0):,}원",("해당 없음" if mode.startswith("주문제작") else str(stock)),
+                  "판매 중" if row.get("is_active") else "중지",row.get("id","")
             for j,value in enumerate(vals): self.product_table.setItem(i,j,QTableWidgetItem(str(value)))
         self.products_status.setText(f"상품 {len(visible)}개 표시 · 전체 {len(products)}개")
 
