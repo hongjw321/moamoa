@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import services
-from services import AdminUsersService, SettingsStore, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run
+from services import AdminUsersService, SettingsStore, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run
 
 
 class DummyStore:
@@ -18,6 +18,30 @@ def record(user_id):
     return {"user_id": user_id, "payload": {"items": []}}
 
 
+
+
+class SupabaseClientKeySafetyTests(unittest.TestCase):
+    def _jwt(self, role):
+        import base64
+        header=base64.urlsafe_b64encode(b'{"alg":"HS256","typ":"JWT"}').decode().rstrip("=")
+        payload=base64.urlsafe_b64encode(json.dumps({"role":role}).encode()).decode().rstrip("=")
+        return header+"."+payload+".signature"
+
+    def test_accepts_legacy_anon_jwt_and_publishable_key(self):
+        self.assertEqual(ensure_public_supabase_key(self._jwt("anon")),self._jwt("anon"))
+        self.assertEqual(ensure_public_supabase_key("sb_publishable_example"),"sb_publishable_example")
+
+    def test_rejects_service_role_jwt(self):
+        with self.assertRaisesRegex(RuntimeError,"service_role"):
+            ensure_public_supabase_key(self._jwt("service_role"))
+
+    def test_rejects_new_secret_key_prefix(self):
+        with self.assertRaisesRegex(RuntimeError,"Secret Key"):
+            ensure_public_supabase_key("sb_secret_example")
+
+    def test_rejects_empty_key(self):
+        with self.assertRaises(RuntimeError):
+            ensure_public_supabase_key("  ")
 
 class ErrorFingerprintTests(unittest.TestCase):
     def test_groups_dynamic_email_and_numeric_values(self):
