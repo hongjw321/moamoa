@@ -159,6 +159,22 @@
     if(data?.error)throw new Error(data.error);
     return data||{};
   }
+  async function getTossPaymentConfig(){
+    if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
+      throw new Error("로그인이 필요합니다.");
+    const {data,error}=await client.functions.invoke("storefront-orders",{body:{action:"get_payment_config"}});
+    if(error)throw new Error(data?.error||error.message||"결제 설정을 불러오지 못했습니다.");
+    if(data?.error)throw new Error(data.error);
+    return data||{};
+  }
+  async function confirmTossPayment(payload){
+    if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
+      throw new Error("로그인이 필요합니다.");
+    const {data,error}=await client.functions.invoke("storefront-orders",{body:{action:"confirm_payment",...payload}});
+    if(error)throw new Error(data?.error||error.message||"결제 승인 확인에 실패했습니다.");
+    if(data?.error)throw new Error(data.error);
+    return data||{};
+  }
   async function listMyOrders(){
     if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
       throw new Error("주문 내역을 보려면 로그인해 주세요.");
@@ -176,6 +192,8 @@
     return data||{};
   }
   window.MOAMOA_CLOUD.createStoreOrder=createStoreOrder;
+  window.MOAMOA_CLOUD.getTossPaymentConfig=getTossPaymentConfig;
+  window.MOAMOA_CLOUD.confirmTossPayment=confirmTossPayment;
   window.MOAMOA_CLOUD.listMyOrders=listMyOrders;
   window.MOAMOA_CLOUD.cancelMyOrder=cancelMyOrder;
   window.MOAMOA_CLOUD.signOut=()=>client.auth.signOut();
