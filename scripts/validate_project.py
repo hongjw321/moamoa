@@ -204,6 +204,11 @@ if not (ROOT / "orders.html").exists() or not (ROOT / "orders.js").exists():
 manager_source = (ROOT / "manager" / "main.py").read_text(encoding="utf-8")
 if 'def view_selected_order(self):' not in manager_source or 'dialog.setTextFormat(Qt.PlainText)' not in manager_source:
     fail("Manager order detail view must render customer data as plain text.")
+orders_ui = (ROOT / "orders.js").read_text(encoding="utf-8")
+if 'processing:"결제 승인 확인 중"' not in orders_ui or 'order.payment_status!=="processing"' not in orders_ui:
+    fail("Customer order history must show and protect payment processing state.")
+if 'order.get("payment_status")=="processing"' not in manager_source or "결제 승인 확인 중" not in manager_source:
+    fail("Manager must show and protect payment processing orders.")
 
 # Successful payment return must restore the signed-in session and confirm the
 # PG result through the authenticated server function; browser state is not proof.
