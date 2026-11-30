@@ -302,8 +302,8 @@ class Manager(QMainWindow):
         self.sales_tabs.addTab(orders,"주문·배송")
         suppliers=QWidget(); spl=QVBoxLayout(suppliers)
         self.suppliers_status=QLabel("외부 제작업체를 등록하고 상품에 연결하세요."); spl.addWidget(self.suppliers_status)
-        self.suppliers_table=QTableWidget(0,8)
-        self.suppliers_table.setHorizontalHeaderLabels(["업체명","담당자","이메일","연락처","주문 방식","제작 기간","배송 기간","정산 조건"])
+        self.suppliers_table=QTableWidget(0,9)
+        self.suppliers_table.setHorizontalHeaderLabels(["업체명","담당자","이메일","연락처","주문 방식","API 연동 단계","제작 기간","배송 기간","정산 조건"])
         self.suppliers_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.suppliers_table.setSelectionBehavior(QTableWidget.SelectRows)
         self.suppliers_table.setEditTriggers(QTableWidget.NoEditTriggers)
@@ -407,8 +407,10 @@ class Manager(QMainWindow):
             self._suppliers=rows or []
             self.suppliers_table.setRowCount(len(self._suppliers))
             for i,item in enumerate(self._suppliers):
+                integration_labels={"not_started":"미신청","applied":"승인 대기","approved_dev":"개발 API 승인","mapping":"상품·옵션 매핑","test_passed":"테스트 완료","production_approved":"운영 승인"}
                 values=[item.get("name",""),item.get("contact_name",""),item.get("email",""),item.get("phone",""),
-                        item.get("order_method","manual"),f"{int(item.get('production_lead_days',0))}일",
+                        item.get("order_method","manual"),integration_labels.get(item.get("integration_status","not_started"),"미신청"),
+                        f"{int(item.get('production_lead_days',0))}일",
                         f"{int(item.get('shipping_lead_days',0))}일",f"{int(item.get('settlement_terms_days',0))}일" if int(item.get("settlement_terms_days",0))>0 else "미설정"]
                 for j,value in enumerate(values): self.suppliers_table.setItem(i,j,QTableWidgetItem(str(value)))
             self.suppliers_status.setText(f"등록 제작업체 {len(self._suppliers)}개 · 상품 편집에서 업체를 연결할 수 있습니다.")
@@ -436,6 +438,11 @@ class Manager(QMainWindow):
         current=methods.index(supplier.get("order_method","manual")) if supplier.get("order_method","manual") in methods else 0
         method_label,ok=QInputDialog.getItem(self,"발주 방식","현재 연결 수준에 맞게 선택하세요. API는 실제 연동 개발 후 사용합니다.",labels,current,False)
         if not ok: return
+        integration_methods=["not_started","applied","approved_dev","mapping","test_passed","production_approved"]
+        integration_labels=["미신청","승인 대기","개발 API 승인","상품·옵션 매핑","테스트 완료","운영 승인"]
+        current_integration=integration_methods.index(supplier.get("integration_status","not_started")) if supplier.get("integration_status","not_started") in integration_methods else 0
+        integration_label,ok=QInputDialog.getItem(self,"외부 API 연동 단계","업체의 실제 승인·테스트 진행 상황만 선택하세요. 운영 승인은 POD SHOP의 최종 승인 후에만 설정합니다.",integration_labels,current_integration,False)
+        if not ok: return
         production,ok=QInputDialog.getInt(self,"제작업체 정보","평균 제작 기간 (일)",int(supplier.get("production_lead_days",5)),0,365)
         if not ok: return
         shipping,ok=QInputDialog.getInt(self,"제작업체 정보","평균 배송 기간 (일)",int(supplier.get("shipping_lead_days",3)),0,90)
@@ -446,7 +453,8 @@ class Manager(QMainWindow):
         if not ok: return
         payload={"name":name.strip(),"contact_name":contact.strip(),"email":email.strip(),"phone":phone.strip(),
                  "website":website.strip(),"order_method":methods[labels.index(method_label)],
-                 "production_lead_days":production,"shipping_lead_days":shipping,"settlement_terms_days":settlement_terms,"notes":notes,
+                 "production_lead_days":production,"shipping_lead_days":shipping,"settlement_terms_days":settlement_terms,
+                 "integration_status":integration_methods[integration_labels.index(integration_label)],"notes":notes,
                  "is_active":bool(supplier.get("is_active",True))}
         if supplier.get("id"): payload["id"]=supplier["id"]
         self.run_async(lambda:self.admin_users.save_supplier(payload),
