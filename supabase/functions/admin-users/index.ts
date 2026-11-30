@@ -264,7 +264,7 @@ Deno.serve(async (req) => {
       }
       let before: Record<string, unknown> | null = null;
       if (id) {
-        const { data: current, error: currentError } = await admin.from("moamoa_products").select("id,sku,name,price_krw,stock_quantity,is_active").eq("id", id).maybeSingle();
+        const { data: current, error: currentError } = await admin.from("moamoa_products").select("id,sku,name,price_krw,stock_quantity,fulfillment_mode,supplier_id,supplier_sku,supplier_cost_krw,is_active").eq("id", id).maybeSingle();
         if (currentError) throw currentError;
         if (!current) return reply({ error: "수정할 상품을 찾을 수 없습니다." }, 404);
         before = current;
@@ -278,12 +278,15 @@ Deno.serve(async (req) => {
         fulfillment_mode: fulfillmentMode, supplier_id: supplierId, supplier_sku: supplierSku,
         supplier_cost_krw: supplierCost, image_url: imageUrl, is_active: isActive, updated_at: new Date().toISOString() };
       const result = id
-        ? await admin.from("moamoa_products").update(values).eq("id", id).select("id,sku,name,price_krw,stock_quantity,is_active").maybeSingle()
-        : await admin.from("moamoa_products").insert(values).select("id,sku,name,price_krw,stock_quantity,is_active").single();
+        ? await admin.from("moamoa_products").update(values).eq("id", id).select("id,sku,name,price_krw,stock_quantity,fulfillment_mode,supplier_id,supplier_sku,supplier_cost_krw,is_active").maybeSingle()
+        : await admin.from("moamoa_products").insert(values).select("id,sku,name,price_krw,stock_quantity,fulfillment_mode,supplier_id,supplier_sku,supplier_cost_krw,is_active").single();
       if (result.error) throw result.error;
       if (!result.data) return reply({ error: "수정할 상품을 찾을 수 없습니다." }, 404);
       await audit(id ? "상품 수정" : "상품 등록", null, { product_id: result.data.id, sku, before,
-        after: { sku: result.data.sku, name: result.data.name, price_krw: result.data.price_krw, stock_quantity: result.data.stock_quantity, is_active: result.data.is_active } });
+        after: { sku: result.data.sku, name: result.data.name, price_krw: result.data.price_krw,
+          stock_quantity: result.data.stock_quantity, fulfillment_mode: result.data.fulfillment_mode,
+          supplier_id: result.data.supplier_id, supplier_sku: result.data.supplier_sku,
+          supplier_cost_krw: result.data.supplier_cost_krw, is_active: result.data.is_active } });
       return reply({ saved: true, product: result.data });
     }
 
