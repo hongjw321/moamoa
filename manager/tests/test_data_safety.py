@@ -419,6 +419,22 @@ class CommerceAdminServiceTests(unittest.TestCase):
         self.assertTrue(service.save_product(product)["saved"])
         self.assertEqual(calls,[{"action":"save_product",**product}])
 
+    def test_product_image_upload_encodes_file_and_returns_public_url(self):
+        import tempfile
+        from pathlib import Path
+        service=AdminUsersService({},DummyStore())
+        calls=[]
+        service.request=lambda payload: calls.append(payload) or {
+            "uploaded":True,"image_url":"https://example.supabase.co/storage/v1/object/public/moamoa-product-images/products/test.png"}
+        with tempfile.TemporaryDirectory() as folder:
+            image=Path(folder)/"sample.png"
+            image.write_bytes(b"\\x89PNG\\r\\n\\x1a\\n"+b"test-image-data")
+            url=service.upload_product_image(image)
+        self.assertTrue(url.startswith("https://"))
+        self.assertEqual(calls[0]["action"],"upload_product_image")
+        self.assertEqual(calls[0]["content_type"],"image/png")
+        self.assertTrue(calls[0]["file_base64"])
+
     def test_product_archive_uses_soft_archive_action(self):
         service=AdminUsersService({},DummyStore())
         calls=[]
