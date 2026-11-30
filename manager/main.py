@@ -215,6 +215,7 @@ class Manager(QMainWindow):
         for key,label in [("pending_payment","결제 대기"),("paid","결제 완료"),("preparing","상품 준비"),("shipped","배송 중"),("delivered","배송 완료"),("cancelled","취소")]:
             self.order_status_filter.addItem(label,key)
         ol.addWidget(self.order_status_filter)
+        self.order_status_filter.currentIndexChanged.connect(self.reset_order_page)
         self.order_table=QTableWidget(0,7)
         self.order_table.setHorizontalHeaderLabels(["주문 번호","주문일","주문자","이메일","상품","금액","상태"])
         self.order_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
@@ -224,7 +225,15 @@ class Manager(QMainWindow):
         ol.addWidget(self.order_detail_button)
         self.order_update_button=self.button("선택 주문 배송 상태 변경",self.update_selected_order,True)
         ol.addWidget(self.order_update_button)
-        ol.addWidget(self.button("주문 새로고침",self.load_orders))
+        order_paging=QHBoxLayout()
+        self.order_page=1; self.order_total_pages=1
+        self.order_page_status=QLabel("페이지 정보 대기 중")
+        order_paging.addWidget(self.order_page_status); order_paging.addStretch()
+        self.order_prev_button=self.button("이전 페이지",self.previous_order_page)
+        self.order_next_button=self.button("다음 페이지",self.next_order_page)
+        order_paging.addWidget(self.order_prev_button); order_paging.addWidget(self.order_next_button)
+        order_paging.addWidget(self.button("주문 새로고침",self.load_orders))
+        ol.addLayout(order_paging)
         self.sales_tabs.addTab(orders,"주문·배송")
         layout.addWidget(self.sales_tabs)
         self._products=[]; self._orders=[]
@@ -305,9 +314,24 @@ class Manager(QMainWindow):
         self.run_async(lambda:self.admin_users.save_product(payload),
                        lambda result,error: self.load_products() if not error else QMessageBox.warning(self,"판매 재개 실패",str(error)))
 
+    def reset_order_page(self):
+        self.order_page=1
+        self.load_orders()
+
+    def previous_order_page(self):
+        if self.order_page>1:
+            self.order_page-=1
+            self.load_orders()
+
+    def next_order_page(self):
+        if self.order_page<self.order_total_pages:
+            self.order_page+=1
+            self.load_orders()
+
     def load_orders(self):
         if not self.require_ops_login(self.orders_status): return
         status=self.order_status_filter.currentData()
+        requested_page=self.order_page
         def done(result,error):
             if error: self.orders_status.setText(str(error)); return
             self._orders=result.get("orders",[]); self.order_table.setRowCount(len(self._orders))
@@ -319,8 +343,17 @@ class Manager(QMainWindow):
                 vals=[row.get("order_number",""),str(row.get("created_at",""))[:19],row.get("customer_name",""),
                       row.get("customer_email",""),summary,str(row.get("total_amount_krw",0)),order_status_label]
                 for j,value in enumerate(vals): self.order_table.setItem(i,j,QTableWidgetItem(str(value)))
-            self.orders_status.setText("주문 "+str(result.get("total",len(self._orders)))+"건")
-        self.run_async(lambda:self.admin_users.list_orders_page(1,200,status),done)
+            total=max(0,int(result.get("total",len(self._orders)) or 0))
+            per_page=max(1,int(result.get("per_page",200) or 200))
+            self.order_total_pages=max(1,(total+per_page-1)//per_page)
+            self.order_page=min(max(1,int(result.get("page",requested_page) or requested_page)),self.order_total_pages)
+            first=(self.order_page-1)*per_page+1 if total else 0
+            last=min(self.order_page*per_page,total)
+            self.orders_status.setText(f"주문 {first:,}~{last:,}건 표시 · 전체 {total:,}건")
+            self.order_page_status.setText(f"{self.order_page} / {self.order_total_pages} 페이지")
+            self.order_prev_button.setEnabled(self.order_page>1)
+            self.order_next_button.setEnabled(self.order_page<self.order_total_pages)
+        self.run_async(lambda:self.admin_users.list_orders_page(requested_page,200,status),done)
 
     def view_selected_order(self):
         row=self.order_table.currentRow()
