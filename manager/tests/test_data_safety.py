@@ -34,6 +34,7 @@ class OrderExportSafetyTests(unittest.TestCase):
         self.assertTrue(rows[1][3].startswith("'+"))
         self.assertTrue(rows[1][5].startswith("'@"))
         self.assertIn("-상품 x 2",rows[1][8])
+        self.assertTrue(rows[1][8].startswith("'"))
         self.assertEqual(rows[1][9],"1200")
 
     def test_ignores_malformed_order_rows(self):
