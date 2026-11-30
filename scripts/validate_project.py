@@ -175,7 +175,7 @@ shop_page = (ROOT / "shop.html").read_text(encoding="utf-8")
 for required in ("visibleShopProducts", "shopSearch", "shopSort", "shopStock", "goods-stock", "재고 부족"):
     if required not in shop_source and required not in shop_page:
         fail(f"Shop catalogue missing search/sort/stock feature: {required}")
-if 'moamoa-shell-v13' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
+if 'moamoa-shell-v14' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
     fail("Service worker cache must be bumped for the order reservation experience.")
 order_sql = (ROOT / "supabase-moamoa-order-reservations.sql").read_text(encoding="utf-8")
 storefront_fn = (ROOT / "supabase" / "functions" / "storefront-orders" / "index.ts").read_text(encoding="utf-8")
@@ -196,3 +196,6 @@ if ERRORS:
     print("\\n".join(ERRORS))
     sys.exit(1)
 print(f"MOAMOA release validation passed: {len(pages)} HTML pages, {len(nav_signatures)} core navigation layouts, manifest and offline shell.")
+
+if not (ROOT / "orders.html").exists() or not (ROOT / "orders.js").exists():
+    fail("Customer order history page and script must be present.")
