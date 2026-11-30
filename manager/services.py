@@ -128,6 +128,35 @@ def summarize_error_logs(rows, limit=10):
         limit=10
     return summaries[:limit]
 
+def build_inventory_alerts(products, low_stock_threshold=5):
+    """Summarize active products that are out of stock or at/below the low-stock threshold."""
+    try:
+        threshold=max(0,int(low_stock_threshold))
+    except (TypeError,ValueError):
+        threshold=5
+    alerts=[]
+    for product in products if isinstance(products,list) else []:
+        if not isinstance(product,dict) or not product.get("is_active"):
+            continue
+        try:
+            stock=int(product.get("stock_quantity",0))
+        except (TypeError,ValueError):
+            continue
+        if stock<0:
+            continue
+        if stock==0:
+            level="품절"
+        elif stock<=threshold:
+            level="재고 부족"
+        else:
+            continue
+        alerts.append({"id":str(product.get("id") or ""),"sku":str(product.get("sku") or ""),
+                       "name":str(product.get("name") or "이름 없는 상품"),
+                       "stock_quantity":stock,"level":level})
+    alerts.sort(key=lambda row:(0 if row["level"]=="품절" else 1,row["stock_quantity"],row["name"]))
+    return alerts
+
+
 def build_order_export_rows(orders):
     """Build a privacy-conscious CSV export and neutralize spreadsheet formulas."""
     def cell(value):
