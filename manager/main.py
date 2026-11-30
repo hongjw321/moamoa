@@ -443,8 +443,10 @@ class Manager(QMainWindow):
         choices=transitions.get(job.get("status"),[])
         if not choices: QMessageBox.information(self,"상태 변경","현재 상태에서 변경 가능한 작업이 없습니다."); return
         labels={"awaiting_supplier":"업체 발주 대기","submitted":"업체 발주 완료 (직접 발주 후 기록)","accepted":"업체 접수","producing":"제작 중","ready_to_ship":"출고 준비","shipped":"업체 출고","delivered":"배송 완료","issue":"문제 발생","cancelled":"취소"}
-        selected,ok=QInputDialog.getItem(self,"제작·직배송 상태","변경할 상태",choices,0,False)
+        display_choices=[labels.get(value,value) for value in choices]
+        selected_label,ok=QInputDialog.getItem(self,"제작·직배송 상태","변경할 상태",display_choices,0,False)
         if not ok: return
+        selected=choices[display_choices.index(selected_label)]
         reference,ok=QInputDialog.getText(self,"업체 주문 정보","업체 주문번호 (없으면 비워두기)",text=str(job.get("supplier_order_reference","")))
         if not ok: return
         carrier=str(job.get("tracking_company","")); tracking=str(job.get("tracking_number",""))
@@ -578,6 +580,7 @@ class Manager(QMainWindow):
 
     def load_products(self):
         if not self.require_ops_login(self.products_status): return
+        if not getattr(self,"_suppliers",[]): self.load_suppliers()
         def done(rows,error):
             if error: self.products_status.setText(str(error)); return
             self._products=rows or []
