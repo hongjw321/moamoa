@@ -12,9 +12,9 @@ from PySide6.QtGui import QDesktopServices, QFont, QPixmap, QPainter, QColor, QP
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
-from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, calculate_member_tier
+from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.50.4"
+APP_VERSION = "1.51.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -314,6 +314,32 @@ class Manager(QMainWindow):
         supplier_actions.addWidget(self.button("업체 새로고침",self.load_suppliers))
         spl.addLayout(supplier_actions)
         self.sales_tabs.addTab(suppliers,"제작업체")
+        settlement=QWidget(); sl=QVBoxLayout(settlement)
+        self.supplier_settlement_status=QLabel("제작업체별 지급 예정·실제 지급·미지급 내역을 조회하세요."); self.supplier_settlement_status.setWordWrap(True); sl.addWidget(self.supplier_settlement_status)
+        sl.addWidget(QLabel("업체별 정산 현황"))
+        self.supplier_settlement_table=QTableWidget(0,7)
+        self.supplier_settlement_table.setHorizontalHeaderLabels(["제작업체","작업 수","주문 수","지급 예정","지급 완료","미지급 잔액","원가 미등록"])
+        self.supplier_settlement_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.supplier_settlement_table.setSelectionBehavior(QTableWidget.SelectRows); self.supplier_settlement_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.supplier_settlement_table.itemSelectionChanged.connect(self.filter_supplier_settlement_jobs)
+        sl.addWidget(self.supplier_settlement_table)
+        sl.addWidget(QLabel("선택 업체 제작 작업별 정산"))
+        self.supplier_settlement_jobs_table=QTableWidget(0,9)
+        self.supplier_settlement_jobs_table.setHorizontalHeaderLabels(["주문번호","상품","수량","상태","개당 원가","지급 예정","지급 완료","미지급","발주일"])
+        self.supplier_settlement_jobs_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.supplier_settlement_jobs_table.setSelectionBehavior(QTableWidget.SelectRows); self.supplier_settlement_jobs_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        sl.addWidget(self.supplier_settlement_jobs_table)
+        sl.addWidget(QLabel("선택 업체 실제 지급 이력"))
+        self.supplier_payments_table=QTableWidget(0,7)
+        self.supplier_payments_table.setHorizontalHeaderLabels(["지급일","주문번호","상품","지급액","거래/이체 참조","메모","기록 관리자"])
+        self.supplier_payments_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.supplier_payments_table.setEditTriggers(QTableWidget.NoEditTriggers); sl.addWidget(self.supplier_payments_table)
+        settlement_actions=QHBoxLayout()
+        settlement_actions.addWidget(self.button("정산 현황 새로고침",self.load_supplier_settlements,True))
+        settlement_actions.addWidget(self.button("선택 작업 지급 내역 등록",self.record_selected_supplier_payment))
+        settlement_actions.addWidget(self.button("정산 보고서 CSV",self.export_supplier_settlement_csv))
+        sl.addLayout(settlement_actions)
+        self.sales_tabs.addTab(settlement,"업체 정산")
         fulfillment=QWidget(); fl=QVBoxLayout(fulfillment)
         self.fulfillment_status=QLabel("결제 완료 후 제작업체 발주 대기 작업이 여기에 표시됩니다."); fl.addWidget(self.fulfillment_status)
         self.fulfillment_table=QTableWidget(0,10)
