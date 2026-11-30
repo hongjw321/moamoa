@@ -10,9 +10,9 @@ from PySide6.QtGui import QDesktopServices, QFont
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
-from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run
+from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run
 
-APP_VERSION = "1.37.0"
+APP_VERSION = "1.37.1"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -47,6 +47,15 @@ class Manager(QMainWindow):
         self.setWindowTitle("MOAMOA MANAGER")
         self.resize(1180, 760); self.setMinimumSize(680, 500)
         self.store=SettingsStore(); self.cfg=self.store.load()
+        self.invalid_saved_supabase_key=False
+        saved_key=str(self.cfg.get("supabase_anon_key","") or "").strip()
+        if saved_key:
+            try:
+                ensure_public_supabase_key(saved_key)
+            except RuntimeError:
+                self.cfg["supabase_anon_key"]=""
+                self.store.save(self.cfg)
+                self.invalid_saved_supabase_key=True
         self.github=GitHubService(self.store); self.supabase=SupabaseService(self.cfg); self.admin_users=AdminUsersService(self.cfg,self.store)
         self.admin_info={}
         self.workers=[]
@@ -2758,6 +2767,10 @@ class Manager(QMainWindow):
         self.log_line(f"GitHub Actions {len(runs)}건을 불러왔습니다.")
     def settings_page(self):
         w=QWidget(); l=QVBoxLayout(w); l.addWidget(self.title_block("환경 설정","연결 정보는 이 PC에만 저장됩니다. GitHub 토큰은 Windows 자격 증명 저장소에 보관합니다."))
+        if self.invalid_saved_supabase_key:
+            warning=QLabel("보안 안내: 이전에 저장된 Supabase 비밀 키 또는 service_role 키를 감지해 이 PC의 설정에서 제거했습니다. 공개 publishable/anon 키를 다시 입력해 주세요.")
+            warning.setWordWrap(True); warning.setStyleSheet("color:#B94470;font-weight:700;background:#FFF0F6;padding:10px;border-radius:8px;")
+            l.addWidget(warning)
         form=QFormLayout(); self.url=QLineEdit(self.cfg.get("supabase_url","")); self.url.setPlaceholderText("https://xxxx.supabase.co")
         self.anon=QLineEdit(self.cfg.get("supabase_anon_key","")); self.anon.setEchoMode(QLineEdit.Password); self.anon.setPlaceholderText("Supabase publishable / anon key")
         self.repo=QLineEdit(self.cfg.get("github_repo","hongjw321/moamoa"))
@@ -2769,14 +2782,22 @@ class Manager(QMainWindow):
         l.addStretch(); return w
     def save_settings(self):
         cfg=self.store.load()
-        cfg.update({"supabase_url":self.url.text().strip().rstrip("/"),"supabase_anon_key":self.anon.text().strip(),"github_repo":self.repo.text().strip()})
+        raw_key=self.anon.text().strip()
+        try:
+            safe_key=ensure_public_supabase_key(raw_key) if raw_key else ""
+        except RuntimeError as exc:
+            QMessageBox.warning(self,"Supabase 키 확인",str(exc)+"\n설정은 저장되지 않았습니다.")
+            return False
+        cfg.update({"supabase_url":self.url.text().strip().rstrip("/"),"supabase_anon_key":safe_key,"github_repo":self.repo.text().strip()})
         self.store.save(cfg)
         if self.token.text().strip(): self.store.save_github_token(self.token.text().strip())
         self.token.clear(); self.cfg=cfg; self.supabase=SupabaseService(cfg); self.github=GitHubService(self.store)
+        self.invalid_saved_supabase_key=False
         QMessageBox.information(self,"저장 완료","설정을 이 PC에 저장했습니다. GitHub 토큰은 Windows 자격 증명 저장소에 저장했습니다.")
         self.log_line("설정 저장 완료")
+        return True
     def test_settings(self):
-        self.save_settings(); self.refresh_dashboard()
+        if self.save_settings(): self.refresh_dashboard()
     def closeEvent(self,event):
         event.accept()
 
