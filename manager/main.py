@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, calculate_member_tier
 
-APP_VERSION = "1.50.2"
+APP_VERSION = "1.50.3"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -339,6 +339,11 @@ class Manager(QMainWindow):
         sales_filters.addWidget(self.button("매출 통계 조회",self.load_sales_summary,True)); st.addLayout(sales_filters)
         self.sales_totals_label=QLabel("확정 매출 0원 · 주문 0건 · 평균 0원"); self.sales_totals_label.setWordWrap(True); st.addWidget(self.sales_totals_label)
         self.sales_profit_label=QLabel("잠정 수익성: 집계 전"); self.sales_profit_label.setWordWrap(True); st.addWidget(self.sales_profit_label)
+        self.sales_expense_label=QLabel("배송·결제·기타 비용: 집계 전"); self.sales_expense_label.setWordWrap(True); st.addWidget(self.sales_expense_label)
+        st.addWidget(QLabel("주문별 실제 비용 관리 (주문을 선택한 뒤 비용을 등록하거나 수정하세요)"))
+        self.sales_orders_table=QTableWidget(0,7); self.sales_orders_table.setHorizontalHeaderLabels(["주문번호","주문일","주문자","실제 배송비","결제 수수료","기타 비용","비용 등록 상태"])
+        self.sales_orders_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch); self.sales_orders_table.setSelectionBehavior(QTableWidget.SelectRows); self.sales_orders_table.setEditTriggers(QTableWidget.NoEditTriggers); st.addWidget(self.sales_orders_table)
+        st.addWidget(self.button("선택 주문 비용 등록·수정",self.edit_selected_order_expenses,True))
         charts=QHBoxLayout()
         self.sales_daily_chart=MiniBarChart("일자별 매출 추이")
         self.sales_product_chart=MiniBarChart("상품별 판매 수량 TOP 12")
@@ -603,6 +608,24 @@ class Manager(QMainWindow):
                 f"할인 {int(result.get('total_discount',0)):,}원 · 원가 미등록 작업 {int(result.get('missing_cost_jobs',0)):,}건 · 제작 작업 미연결 주문 {int(result.get('orders_without_fulfillment',0)):,}건\n"
                 "※ 제작원가 등록분만 반영한 잠정치입니다. 배송비·PG 수수료·세금·기타 운영비는 미반영이며, 미등록 원가는 0원으로 간주하지 않습니다."
             )
+            remaining=int(result.get("provisional_remaining_after_recorded_costs",0))
+            remaining_margin=result.get("provisional_remaining_margin_pct")
+            remaining_margin_text=f"{float(remaining_margin):.1f}%" if remaining_margin is not None else "산출 불가"
+            self.sales_expense_label.setText(
+                f"등록된 배송비 {int(result.get('recorded_shipping_cost',0)):,}원 · 결제 수수료 {int(result.get('recorded_payment_fees',0)):,}원 · 기타 비용 {int(result.get('recorded_other_costs',0)):,}원\n"
+                f"등록 비용 차감 후 잠정 잔여액 {remaining:,}원 · 잠정 잔여율 {remaining_margin_text} · 비용 미등록 주문 {int(result.get('orders_without_expenses',0)):,}건\n"
+                "※ 실제 등록된 비용만 차감한 값이며, 미등록 비용은 0원으로 확정한 것이 아닙니다."
+            )
+            expense_orders=result.get("orders",[])
+            self.sales_orders_table.setRowCount(len(expense_orders))
+            for row,order in enumerate(expense_orders):
+                values=[order.get("order_number",""),str(order.get("created_at",""))[:10],order.get("customer_name",""),
+                        f"{int(order.get('shipping_cost_krw',0)):,}원",f"{int(order.get('payment_fee_krw',0)):,}원",f"{int(order.get('other_cost_krw',0)):,}원",
+                        "등록됨" if order.get("recorded_expense") else "미등록"]
+                for col,value in enumerate(values):
+                    cell=QTableWidgetItem(str(value))
+                    if col==0: cell.setData(Qt.UserRole,order)
+                    self.sales_orders_table.setItem(row,col,cell)
             products=result.get("products",[]); self.sales_product_table.setRowCount(len(products))
             self.sales_daily_chart.set_data([(str(item.get("date",""))[-5:],item.get("sales",0)) for item in result.get("daily",[])])
             self.sales_product_chart.set_data([(str(item.get("name","상품"))[:8],item.get("quantity",0)) for item in products[:12]])
@@ -617,6 +640,30 @@ class Manager(QMainWindow):
             note=" · 조회 상한 20,000건 도달" if result.get("truncated") else ""
             self.sales_summary_status.setText(f"집계 완료 · {result.get('from_date') or '전체 기간'} ~ {result.get('to_date') or '현재'}{note}")
         self.run_async(lambda:self.admin_users.get_sales_summary(from_date,to_date),done)
+
+    def edit_selected_order_expenses(self):
+        row=self.sales_orders_table.currentRow()
+        item=self.sales_orders_table.item(row,0) if row>=0 else None
+        order=item.data(Qt.UserRole) if item else None
+        if not isinstance(order,dict):
+            QMessageBox.information(self,"주문 선택","비용을 등록할 주문을 먼저 선택해 주세요."); return
+        def ask_amount(title,key):
+            return QInputDialog.getInt(self,title,f"{title} (원)",int(order.get(key,0) or 0),0,2000000000)
+        shipping,ok=ask_amount("실제 배송비","shipping_cost_krw")
+        if not ok:return
+        payment,ok=ask_amount("실제 결제 수수료","payment_fee_krw")
+        if not ok:return
+        other,ok=ask_amount("기타 주문 비용","other_cost_krw")
+        if not ok:return
+        note,ok=QInputDialog.getText(self,"비용 메모","예: 택배 정산 내역 / PG 정산 내역",text=str(order.get("note","")))
+        if not ok:return
+        payload={"order_id":order.get("id"),"shipping_cost_krw":shipping,"payment_fee_krw":payment,
+                 "other_cost_krw":other,"note":note.strip()}
+        def done(result,error):
+            if error: QMessageBox.warning(self,"비용 저장 실패",str(error)); return
+            self.load_sales_summary()
+            QMessageBox.information(self,"저장 완료","주문별 실제 비용을 저장했습니다.")
+        self.run_async(lambda:self.admin_users.save_order_expenses(payload),done)
 
     def set_sales_last_30_days(self):
         today=datetime.now().date(); self.sales_to_date.setText(today.isoformat())
