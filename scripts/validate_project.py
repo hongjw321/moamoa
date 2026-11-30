@@ -225,6 +225,8 @@ if "def show_member_tier(self):" not in manager_source or "def calculate_member_
 if 'action === "member_purchase_summary"' not in commerce_fn:
     fail("Admin API must provide member purchase tier summaries.")
 if "target_tier" not in commerce_fn or "target_tier" not in manager_source or "moamoa_member_tier" not in (ROOT / "supabase" / "migrations" / "20261130090000_coupon_checkout.sql").read_text(encoding="utf-8"):
+if "getMyTierSummary" not in (ROOT / "cloud-sync.js").read_text(encoding="utf-8") or "tierSummary" not in (ROOT / "mypage.html").read_text(encoding="utf-8"):
+    fail("Customer membership tier display is missing.")
     fail("Tier-restricted coupon support is missing.")
 if "def show_coupon_performance(self):" not in manager_source or "def show_repeat_purchase_summary(self):" not in manager_source:
     fail("Manager marketing and repeat purchase analytics are missing.")
