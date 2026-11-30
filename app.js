@@ -79,7 +79,7 @@ if($('searchCharacter'))$('searchCharacter').addEventListener('input',renderColl
 if($('rarityFilter'))$('rarityFilter').addEventListener('change',renderCollection);
 
 
-let reservedOrderForPayment=null,tossWidgets=null,tossPaymentReady=false;
+let reservedOrderForPayment=null,tossWidgets=null,tossPaymentReady=false;let appliedCoupon=null;
 let products=[
 {id:'case',name:'모아모아 폰케이스',price:24900,img:'assets/goods-case.svg',desc:'매일 함께하는 포근한 캐릭터 케이스',tag:'BEST'},
 {id:'keyring',name:'캐릭터 아크릴 키링',price:12900,img:'assets/goods-keyring.svg',desc:'가방과 파우치에 달아주는 작은 친구',tag:'POPULAR'},
@@ -185,6 +185,37 @@ if($("detailAdd"))$("detailAdd").addEventListener("click",()=>{
 document.querySelectorAll("[data-dialog-close]").forEach(button=>button.addEventListener("click",()=>{
  closeShopDialog(button.closest("dialog"));
 }));
+function currentCartSubtotal(){
+ return data.cart.reduce((sum,item)=>{const product=products.find(p=>p.id===item.id);return sum+(product?product.price*item.qty:0)},0);
+}
+function renderCouponPreview(){
+ const box=$("couponDiscountSummary"),remove=$("removeCoupon");
+ if(!box)return;
+ if(!appliedCoupon){box.hidden=true;if(remove)remove.disabled=true;return;}
+ box.hidden=false;if(remove)remove.disabled=false;
+ box.textContent="상품 합계 "+money(appliedCoupon.subtotal_amount_krw)+" · "+appliedCoupon.code+" 할인 −"+money(appliedCoupon.discount_amount_krw)+" · 결제 예정 "+money(appliedCoupon.total_amount_krw);
+}
+if($("applyCoupon"))$("applyCoupon").addEventListener("click",async()=>{
+ const code=$("couponCode").value.trim().toUpperCase(),feedback=$("couponFeedback"),button=$("applyCoupon");
+ const subtotal=currentCartSubtotal(),cloud=window.MOAMOA_CLOUD;
+ if(!code){feedback.textContent="쿠폰 코드를 입력해 주세요.";return;}
+ if(!subtotal){feedback.textContent="장바구니에 상품을 먼저 담아 주세요.";return;}
+ button.disabled=true;button.textContent="확인 중...";
+ try{
+  const result=await cloud.validateStoreCoupon(code,subtotal);
+  if(!result.valid)throw new Error("사용할 수 없는 쿠폰입니다.");
+  appliedCoupon=result;
+  $("couponCode").value=result.code;
+  feedback.textContent="쿠폰이 적용됐어요! 할인 금액을 확인해 주세요.";
+  renderCouponPreview();
+ }catch(error){
+  appliedCoupon=null;renderCouponPreview();
+  feedback.textContent=error?.message||"쿠폰을 적용하지 못했어요.";
+ }finally{button.disabled=false;button.textContent="쿠폰 적용";}
+});
+if($("removeCoupon"))$("removeCoupon").addEventListener("click",()=>{
+ appliedCoupon=null;$("couponCode").value="";$("couponFeedback").textContent="쿠폰 적용을 해제했어요.";renderCouponPreview();
+});
 if($("cartCheckout"))$("cartCheckout").addEventListener("click",()=>{
  const cloud=window.MOAMOA_CLOUD;
  if(!cloud?.user||!cloud?.ready){
@@ -193,7 +224,10 @@ if($("cartCheckout"))$("cartCheckout").addEventListener("click",()=>{
  }
  if(!shopHasLiveCatalogue){alert("실시간 상품 정보를 불러온 뒤 주문할 수 있어요.");return;}
  const summary=data.cart.map(item=>{const p=products.find(x=>x.id===item.id);return p?p.name+" × "+item.qty:"";}).filter(Boolean);
- $("checkoutSummary").textContent=summary.join(" / ")+" · "+money(data.cart.reduce((sum,item)=>{const p=products.find(x=>x.id===item.id);return sum+(p?p.price*item.qty:0)},0));
+ const subtotal=currentCartSubtotal();
+ $("checkoutSummary").textContent=summary.join(" / ")+" · 상품 합계 "+money(subtotal);
+ appliedCoupon=null;
+ $("couponCode").value="";$("couponFeedback").textContent="사용 가능한 쿠폰 코드를 입력해 주세요.";renderCouponPreview();
  if($("orderEmail")&&!$("orderEmail").value)$("orderEmail").value=cloud.user.email||"";
  showShopDialog($("checkoutDialog"));
 });
@@ -218,7 +252,7 @@ if($("checkoutForm"))$("checkoutForm").addEventListener("submit",async event=>{
  button.disabled=true;button.textContent="재고와 주문 정보를 확인하고 있어요...";
  feedback.textContent="";
  try{
-  const result=await cloud.createStoreOrder({idempotency_key:crypto.randomUUID(),customer,items});
+  const result=await cloud.createStoreOrder({idempotency_key:crypto.randomUUID(),customer,items,coupon_code:appliedCoupon?.code||null});
   if(!result?.success||!result.order?.order_number)throw new Error("주문 결과를 확인할 수 없습니다.");
   data.cart=[];persist();renderShop();
   reservedOrderForPayment={order_number:result.order.order_number,amount:Number(result.order.total_amount_krw),customer};
@@ -226,7 +260,10 @@ if($("checkoutForm"))$("checkoutForm").addEventListener("submit",async event=>{
   const expiry=new Date(result.order.reservation_expires_at);
   $("orderSuccessNumber").textContent=result.order.order_number;
   $("orderSuccessExpiry").textContent=expiry.toLocaleString("ko-KR")+"까지";
-  $("orderSuccessAmount").textContent="결제 예정 금액: "+money(reservedOrderForPayment.amount);
+  $("orderSuccessAmount").textContent=(Number(result.order.discount_amount_krw)>0
+   ?"상품 합계 "+money(result.order.subtotal_amount_krw)+" · "+String(result.order.coupon_code||"쿠폰")+" 할인 −"+money(result.order.discount_amount_krw)+" · "
+   :"")+"결제 예정 금액: "+money(reservedOrderForPayment.amount);
+  appliedCoupon=null;
   $("startTossPayment").hidden=false;$("tossPaymentArea").hidden=true;
   $("orderSuccess").hidden=false;$("checkoutFormFields").hidden=true;
   $("orderSubmit").hidden=true;
@@ -282,6 +319,7 @@ if($("checkoutDialog"))$("checkoutDialog").addEventListener("close",()=>{
  if($("checkoutFormFields"))$("checkoutFormFields").hidden=false;
  if($("orderSubmit"))$("orderSubmit").hidden=false;
  if($("orderFeedback"))$("orderFeedback").textContent="";
+ appliedCoupon=null;if($("couponCode"))$("couponCode").value="";if($("couponFeedback"))$("couponFeedback").textContent="사용 가능한 쿠폰 코드를 입력해 주세요.";renderCouponPreview();
 });
 function localDateKey(date=new Date()){
  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
