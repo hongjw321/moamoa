@@ -252,13 +252,34 @@ Deno.serve(async (req) => {
         return row;
       }).sort((a:any,b:any)=>b.unpaid_krw-a.unpaid_krw);
       const jobsById=new Map(jobs.map((job:any)=>[job.id,job]));
+      const monthlyMap=new Map<string,any>();
+      for(const job of jobs){
+        const date=job.submitted_at||job.created_at;
+        const month=date?String(date).slice(0,7):"미발주";
+        const key=(job.supplier_id||"unknown")+"|"+month;
+        const row=monthlyMap.get(key)||{supplier_id:job.supplier_id,supplier_name:job.supplier_name,month,
+          payable_krw:0,paid_krw:0,unpaid_krw:0,overdue_krw:0,job_count:0};
+        row.job_count++;
+        row.payable_krw+=Number(job.payable_krw)||0;
+        row.unpaid_krw+=Number(job.unpaid_krw)||0;
+        if(Number(job.days_overdue)>0)row.overdue_krw+=Number(job.unpaid_krw)||0;
+        monthlyMap.set(key,row);
+      }
+      const monthlyPayments=new Map<string,number>();
+      for(const payment of paymentResult.data||[]){
+        const month=String(payment.paid_at||"").slice(0,7);
+        if(month)monthlyPayments.set(month,(monthlyPayments.get(month)||0)+Number(payment.amount_krw||0));
+      }
+      const monthly=Array.from(monthlyMap.values()).map((row:any)=>({
+        ...row,paid_krw:monthlyPayments.get(row.month)||0
+      })).sort((a:any,b:any)=>b.month.localeCompare(a.month)||String(a.supplier_name).localeCompare(String(b.supplier_name)));
       const payments=(paymentResult.data||[]).map((payment:any)=>{
         const job=jobsById.get(payment.fulfillment_job_id) as any;
         return {...payment,supplier_name:suppliers.find((supplier:any)=>supplier.id===payment.supplier_id)?.name||"업체",
           order_number:job?.order_number||"",product_name:job?.product_name||""};
       });
       await audit("제작업체별 정산 현황 조회",null,{supplier_count:suppliers.length,job_count:jobs.length,payment_count:payments.length});
-      return reply({suppliers,jobs,payments,
+      return reply({suppliers,jobs,payments,monthly,
         jobs_limited:(jobResult.data||[]).length>=1000,payments_limited:(paymentResult.data||[]).length>=2000});
     }
 
