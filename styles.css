@@ -473,3 +473,5 @@ button:disabled,.btn:disabled{cursor:not-allowed;filter:grayscale(.15);opacity:.
 .tier-summary-stats div{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#8c7180}
 .tier-summary-stats b{color:#80536b;text-align:right}
 @media(max-width:650px){.tier-summary{grid-template-columns:1fr}.tier-summary-stats{border-top:1px solid #f0d8e3;padding-top:12px}}
+
+.tier-summary[hidden]{display:none}
