@@ -343,7 +343,7 @@ Deno.serve(async (req) => {
 
     if (action === "list_coupons") {
       const {data,error}=await admin.from("moamoa_coupons")
-        .select("id,code,description,discount_type,discount_value,min_order_amount,max_discount_amount,usage_limit,usage_count,starts_at,ends_at,is_active,created_at,updated_at")
+        .select("id,code,description,discount_type,discount_value,min_order_amount,max_discount_amount,usage_limit,usage_count,target_tier,starts_at,ends_at,is_active,created_at,updated_at")
         .order("created_at",{ascending:false}).limit(500);
       if(error)throw error;
       const coupons=data||[];
@@ -364,15 +364,16 @@ Deno.serve(async (req) => {
       const value=Number(body.discount_value), minimum=Number(body.min_order_amount||0);
       const maximum=body.max_discount_amount===null||body.max_discount_amount===""?null:Number(body.max_discount_amount);
       const limit=body.usage_limit===null||body.usage_limit===""?null:Number(body.usage_limit);
+      const targetTier=String(body.target_tier||"all");
       const starts=String(body.starts_at||"").trim()||new Date().toISOString(), ends=String(body.ends_at||"").trim()||null;
       const validDate=(v:string)=>!Number.isNaN(Date.parse(v));
-      if(!/^[A-Z0-9][A-Z0-9_-]{2,39}$/.test(code)||description.length>500||!["percent","fixed"].includes(type)||
+      if(!/^[A-Z0-9][A-Z0-9_-]{2,39}$/.test(code)||description.length>500||!["all","일반","실버","골드","VIP"].includes(targetTier)||!["percent","fixed"].includes(type)||
         !Number.isSafeInteger(value)||value<1||(type==="percent"&&value>100)||!Number.isSafeInteger(minimum)||minimum<0||
         (maximum!==null&&(!Number.isSafeInteger(maximum)||maximum<0))||(limit!==null&&(!Number.isSafeInteger(limit)||limit<1))||
         !validDate(starts)||(ends!==null&&(!validDate(ends)||Date.parse(ends)<=Date.parse(starts))))
         return reply({error:"쿠폰 코드, 할인 값, 금액, 사용 한도 또는 운영 기간을 확인해 주세요."},400);
       const values={code,description,discount_type:type,discount_value:value,min_order_amount:minimum,
-        max_discount_amount:maximum,usage_limit:limit,starts_at:new Date(starts).toISOString(),
+        max_discount_amount:maximum,usage_limit:limit,target_tier:targetTier,starts_at:new Date(starts).toISOString(),
         ends_at:ends?new Date(ends).toISOString():null,is_active:body.is_active===true,updated_at:new Date().toISOString()};
       const result=id?await admin.from("moamoa_coupons").update(values).eq("id",id).select("id,code").maybeSingle()
         :await admin.from("moamoa_coupons").insert(values).select("id,code").single();
