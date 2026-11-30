@@ -120,12 +120,12 @@ else:
     for function_name in ("draw_free_character", "claim_daily_attendance"):
         helper_name = "moamoa_" + function_name
         wrapper_matches = list(re.finditer(
-            rf"create or replace function public\\.{function_name}\\(\\)([\\s\\S]*?)\\$function\\$;",
+            rf"create or replace function public\.{function_name}\(\)([\s\S]*?)\$function\$;",
             server_sql, re.IGNORECASE
         ))
         wrapper_match = wrapper_matches[-1] if wrapper_matches else None
         helper_match = re.search(
-            rf"create or replace function private\\.{helper_name}\\(\\)([\\s\\S]*?)\\$function\\$;",
+            rf"create or replace function private\.{helper_name}\(\)([\s\S]*?)\$function\$;",
             server_sql, re.IGNORECASE
         )
         if not wrapper_match or not helper_match:
