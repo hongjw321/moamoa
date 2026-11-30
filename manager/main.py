@@ -2,6 +2,7 @@ import sys
 import json
 import csv
 import hashlib
+import re
 from urllib.parse import quote
 import hmac
 import os
@@ -13,7 +14,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, calculate_member_tier
 
-APP_VERSION = "1.48.0"
+APP_VERSION = "1.48.1"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -649,7 +650,7 @@ class Manager(QMainWindow):
             try: stock=int(row.get("stock_quantity",0) or 0)
             except (TypeError,ValueError): stock=0
             stock_label=("주문제작" if row.get("fulfillment_mode","made_to_order")=="made_to_order" else ("품절" if stock<=0 else ("재고 부족" if stock<=5 else "정상"))) if row.get("is_active") else "판매 중지"
-            mode="주문제작·직배송" if row.get("fulfillment_mode","made_to_order")=="made_to_order" else "재고 판매"
+            mode="주문제작·업체연동대기" if row.get("fulfillment_mode","made_to_order")=="made_to_order" else "재고 판매"
             supplier=next((s.get("name","") for s in getattr(self,"_suppliers",[]) if s.get("id")==row.get("supplier_id")),"미지정")
             vals=[row.get("sku",""),row.get("name",""),f"{int(row.get('price_krw',0) or 0):,}원",mode,supplier,
                   f"{int(row.get('supplier_cost_krw',0) or 0):,}원",f"{int(row.get('price_krw',0) or 0)-int(row.get('supplier_cost_krw',0) or 0):,}원",("해당 없음" if mode.startswith("주문제작") else str(stock)),
@@ -679,9 +680,9 @@ class Manager(QMainWindow):
         if not ok: return
         price,ok=QInputDialog.getInt(self,"상품 정보","판매가 (원)",int(product.get("price_krw",0)),0,2000000000)
         if not ok: return
-        mode_items=["주문 후 제작 · 외부업체 직배송","직접 재고 보유 (선택)"]
+        mode_items=["주문 후 제작 · 업체 승인/연동 대기","직접 재고 보유 (선택)"]
         current_mode=0 if product.get("fulfillment_mode","made_to_order")=="made_to_order" else 1
-        mode,ok=QInputDialog.getItem(self,"상품 판매 방식","재고를 직접 보유하지 않는 주문제작 방식을 권장합니다.",mode_items,current_mode,False)
+        mode,ok=QInputDialog.getItem(self,"상품 판매 방식","재고를 직접 보유하지 않는 방식을 권장합니다. 업체 승인과 공식 연동 전에는 실제 발주·제작·배송이 진행되지 않습니다.",mode_items,current_mode,False)
         if not ok: return
         fulfillment_mode="made_to_order" if mode_items.index(mode)==0 else "stocked"
         stock=0
@@ -704,9 +705,26 @@ class Manager(QMainWindow):
         if not ok: return
         image_url,ok=QInputDialog.getText(self,"상품 정보","이미지 URL (선택)",text=str(product.get("image_url","")))
         if not ok: return
+        sku=sku.strip().upper()
+        name=name.strip()
+        supplier_sku=supplier_sku.strip()
+        description=description.strip()
+        image_url=image_url.strip()
+        if not re.fullmatch(r"[A-Z0-9][A-Z0-9_-]{1,39}",sku):
+            QMessageBox.warning(self,"상품 코드 확인","상품 코드는 영문 대문자·숫자로 시작하고, 영문 대문자·숫자·하이픈·밑줄만 사용해 2~40자로 입력해 주세요.")
+            return
+        if not name or len(name)>120:
+            QMessageBox.warning(self,"상품명 확인","상품명은 필수이며 120자 이내로 입력해 주세요.")
+            return
+        if len(description)>3000 or len(supplier_sku)>120:
+            QMessageBox.warning(self,"상품 정보 확인","상품 설명은 3,000자, 업체 상품 코드는 120자 이내로 입력해 주세요.")
+            return
+        if image_url and not image_url.lower().startswith("https://"):
+            QMessageBox.warning(self,"이미지 주소 확인","이미지 주소는 https://로 시작해야 합니다.")
+            return
         payload={"sku":sku,"name":name,"price_krw":price,"stock_quantity":stock,"description":description,
-                 "fulfillment_mode":fulfillment_mode,"supplier_id":supplier_id,"supplier_sku":supplier_sku.strip(),
-                 "supplier_cost_krw":supplier_cost,"image_url":image_url.strip(),"is_active":bool(product.get("is_active",True))}
+                 "fulfillment_mode":fulfillment_mode,"supplier_id":supplier_id,"supplier_sku":supplier_sku,
+                 "supplier_cost_krw":supplier_cost,"image_url":image_url,"is_active":bool(product.get("is_active",True))}
         if product.get("id"): payload["id"]=product["id"]
         def save_payload():
             def saved(result,error):
