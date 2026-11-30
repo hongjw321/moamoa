@@ -167,7 +167,16 @@
     if(data?.error)throw new Error(data.error);
     return Array.isArray(data?.orders)?data.orders:[];
   }
+  async function cancelMyOrder(orderId){
+    if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
+      throw new Error("로그인이 필요합니다.");
+    const {data,error}=await client.functions.invoke("storefront-orders",{body:{action:"cancel_my_order",order_id:orderId}});
+    if(error)throw new Error(data?.error||error.message||"주문을 취소하지 못했습니다.");
+    if(data?.error)throw new Error(data.error);
+    return data||{};
+  }
   window.MOAMOA_CLOUD.createStoreOrder=createStoreOrder;
   window.MOAMOA_CLOUD.listMyOrders=listMyOrders;
+  window.MOAMOA_CLOUD.cancelMyOrder=cancelMyOrder;
   window.MOAMOA_CLOUD.signOut=()=>client.auth.signOut();
 })();
