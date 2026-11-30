@@ -106,8 +106,8 @@ function renderShop(){
  if($('cartTotal'))$('cartTotal').textContent=money(total);
  if($('cartCheckout'))$('cartCheckout').disabled=true;
 }
-if($('productList'))$('productList').addEventListener('click',e=>{const add=e.target.closest('[data-add]');if(add){const id=add.dataset.add,entry=data.cart.find(x=>x.id===id);if(entry)entry.qty++;else data.cart.push({id,qty:1});persist();add.textContent='담았어요!';setTimeout(()=>{if(add.isConnected)add.textContent='장바구니 담기'},900)}});
-if($('cartItems'))$('cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-qty]');if(!b)return;const item=data.cart.find(x=>x.id===b.dataset.qty);if(!item)return;item.qty+=Number(b.dataset.delta);if(item.qty<=0)data.cart=data.cart.filter(x=>x.id!==item.id);persist()});
+if($('productList'))$('productList').addEventListener('click',e=>{const add=e.target.closest('[data-add]');if(add){const id=add.dataset.add,entry=data.cart.find(x=>x.id===id);const product=products.find(p=>p.id===id);if(product&&Number.isFinite(product.stock)&&product.stock>=0&&entry&&entry.qty>=product.stock){add.textContent='재고 부족';return;}if(entry)entry.qty++;else data.cart.push({id,qty:1});persist();add.textContent='담았어요!';setTimeout(()=>{if(add.isConnected)add.textContent='장바구니 담기'},900)}});
+if($('cartItems'))$('cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-qty]');if(!b)return;const item=data.cart.find(x=>x.id===b.dataset.qty);if(!item)return;const product=products.find(p=>p.id===item.id);const next=item.qty+Number(b.dataset.delta);if(next>item.qty&&product&&Number.isFinite(product.stock)&&next>product.stock)return;item.qty=next;if(item.qty<=0)data.cart=data.cart.filter(x=>x.id!==item.id);persist()});
 
 function localDateKey(date=new Date()){
  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
