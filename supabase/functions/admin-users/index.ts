@@ -536,15 +536,17 @@ Deno.serve(async (req) => {
       const fromDate=String(body.from_date||"").trim(), toDate=String(body.to_date||"").trim();
       const validDate=(value:string)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value;};
       if((fromDate&&!validDate(fromDate))||(toDate&&!validDate(toDate))||(fromDate&&toDate&&fromDate>toDate))return reply({error:"매출 조회 기간은 올바른 YYYY-MM-DD 형식으로 입력해 주세요."},400);
-      let query=admin.from("moamoa_orders").select("id,items,total_amount_krw,status,created_at").in("status",["paid","preparing","shipped","delivered"]);
+      let query=admin.from("moamoa_orders").select("id,items,subtotal_amount_krw,discount_amount_krw,total_amount_krw,status,created_at").in("status",["paid","preparing","shipped","delivered"]);
       if(fromDate)query=query.gte("created_at",fromDate+"T00:00:00.000Z");
       if(toDate){const next=new Date(toDate+"T00:00:00.000Z");next.setUTCDate(next.getUTCDate()+1);query=query.lt("created_at",next.toISOString());}
       const orders:any[]=[];const pageSize=1000;let offset=0;
       while(offset<20000){const {data,error}=await query.order("created_at",{ascending:false}).range(offset,offset+pageSize-1);if(error)throw error;const batch=data||[];orders.push(...batch);if(batch.length<pageSize)break;offset+=pageSize;}
       const truncated=orders.length>=20000;
       const products=new Map<string,{name:string;sku:string;quantity:number;sales:number}>(),daily=new Map<string,{date:string;order_count:number;sales:number}>();
-      let totalSales=0;
+      let totalSales=0,totalSubtotal=0,totalDiscount=0;
       for(const order of orders){const amount=Math.max(0,Number(order.total_amount_krw)||0);totalSales+=amount;
+        totalSubtotal+=Math.max(0,Number(order.subtotal_amount_krw)||0);
+        totalDiscount+=Math.max(0,Number(order.discount_amount_krw)||0);
         const day=String(order.created_at||"").slice(0,10)||"날짜 미상";const dayRow=daily.get(day)||{date:day,order_count:0,sales:0};dayRow.order_count++;dayRow.sales+=amount;daily.set(day,dayRow);
         const items=Array.isArray(order.items)?order.items:[];for(const item of items){if(!item||typeof item!=="object")continue;
           const key=String(item.product_id||item.sku||item.name||item.product_name||"unknown"),quantity=Math.max(0,Math.min(100000,Math.floor(Number(item.quantity)||0)));
@@ -553,8 +555,40 @@ Deno.serve(async (req) => {
           row.quantity+=quantity;row.sales+=unitPrice*quantity;products.set(key,row);
         }
       }
-      await audit("매출 통계 조회",null,{order_count:orders.length,from_date:fromDate||null,to_date:toDate||null,truncated});
-      return reply({total_sales:totalSales,order_count:orders.length,average_order:orders.length?Math.round(totalSales/orders.length):0,
+      // Supplier production costs are read from fulfillment jobs. Unknown costs stay
+      // explicitly unregistered; they are never silently treated as zero.
+      const orderIds=orders.map((order:any)=>order.id).filter(Boolean);
+      const costsByOrder=new Map<string,{cost:number;jobs:number;missing:number}>();
+      for(let start=0;start<orderIds.length;start+=500){
+        const batchIds=orderIds.slice(start,start+500);
+        const {data:jobs,error:jobsError}=await admin.from("moamoa_fulfillment_jobs")
+          .select("order_id,quantity,supplier_unit_cost_krw").in("order_id",batchIds);
+        if(jobsError)throw jobsError;
+        for(const job of jobs||[]){
+          const entry=costsByOrder.get(job.order_id)||{cost:0,jobs:0,missing:0};
+          const qty=Math.max(0,Math.floor(Number(job.quantity)||0));
+          const unit=Number(job.supplier_unit_cost_krw);
+          entry.jobs++;
+          if(Number.isFinite(unit)&&unit>0)entry.cost+=Math.round(unit)*qty;
+          else entry.missing++;
+          costsByOrder.set(job.order_id,entry);
+        }
+      }
+      let supplierCostKnown=0,missingCostJobs=0,ordersWithoutJobs=0,ordersWithIncompleteCost=0;
+      for(const order of orders){
+        const entry=costsByOrder.get(order.id);
+        if(!entry){ordersWithoutJobs++;continue;}
+        supplierCostKnown+=entry.cost;missingCostJobs+=entry.missing;
+        if(entry.missing>0)ordersWithIncompleteCost++;
+      }
+      const provisionalGrossProfit=totalSales-supplierCostKnown;
+      await audit("매출 및 잠정 수익성 통계 조회",null,{order_count:orders.length,from_date:fromDate||null,to_date:toDate||null,truncated,
+        supplier_cost_known_krw:supplierCostKnown,missing_cost_jobs:missingCostJobs,orders_without_fulfillment:ordersWithoutJobs});
+      return reply({total_sales:totalSales,total_subtotal:totalSubtotal,total_discount:totalDiscount,
+        supplier_cost_known:supplierCostKnown,provisional_gross_profit:provisionalGrossProfit,
+        provisional_gross_margin_pct:totalSales>0?Math.round(provisionalGrossProfit/totalSales*1000)/10:null,
+        missing_cost_jobs:missingCostJobs,orders_without_fulfillment:ordersWithoutJobs,orders_with_incomplete_cost:ordersWithIncompleteCost,
+        order_count:orders.length,average_order:orders.length?Math.round(totalSales/orders.length):0,
         products:[...products.values()].sort((a,b)=>b.quantity-a.quantity).slice(0,100),daily:[...daily.values()].sort((a,b)=>a.date.localeCompare(b.date)),
         from_date:fromDate||null,to_date:toDate||null,truncated});
     }
