@@ -217,7 +217,7 @@ Deno.serve(async (req) => {
       const jobs=(jobResult.data||[]).map((job:any)=>{
         const paid=paidByJob.get(job.id)||0,unitCost=Number(job.supplier_unit_cost_krw)||0;
         const qty=Number(job.quantity)||0,hasPayments=paid>0;
-        const payableStatus=eligible.has(job.status)||hasPayments;
+        const payableStatus=eligible.has(job.status)||hasPayments||(job.status==="issue"&&!!job.submitted_at);
         const costRegistered=unitCost>0&&qty>0;
         const estimated=payableStatus&&costRegistered?unitCost*qty:0;
         const supplierName=job.moamoa_suppliers?.name||"업체 미지정";
