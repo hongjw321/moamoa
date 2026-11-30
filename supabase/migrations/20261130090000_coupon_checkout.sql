@@ -5,11 +5,31 @@ alter table public.moamoa_orders
   add column if not exists subtotal_amount_krw bigint not null default 0,
   add column if not exists discount_amount_krw bigint not null default 0,
   add column if not exists coupon_id uuid references public.moamoa_coupons(id) on delete set null,
-  add column if not exists coupon_code text not null default '';
+  add column if not exists coupon_code text not null default '',
+  add column if not exists target_tier text not null default 'all';
 
 update public.moamoa_orders
 set subtotal_amount_krw = total_amount_krw
 where subtotal_amount_krw = 0 and total_amount_krw > 0;
+
+do $
+begin
+  if not exists (select 1 from pg_constraint where conrelid='public.moamoa_coupons'::regclass and conname='moamoa_coupons_target_tier_check') then
+    alter table public.moamoa_coupons add constraint moamoa_coupons_target_tier_check
+      check (target_tier in ('all','일반','실버','골드','VIP'));
+  end if;
+end $;
+
+create or replace function public.moamoa_member_tier(p_user_id uuid)
+returns text language sql stable set search_path=pg_catalog,public as $
+  select case when coalesce(sum(total_amount_krw),0)>=300000 then 'VIP'
+    when coalesce(sum(total_amount_krw),0)>=150000 then '골드'
+    when coalesce(sum(total_amount_krw),0)>=50000 then '실버' else '일반' end
+  from public.moamoa_orders
+  where user_id=p_user_id and status in ('paid','preparing','shipped','delivered');
+$;
+revoke all on function public.moamoa_member_tier(uuid) from public,anon,authenticated;
+grant execute on function public.moamoa_member_tier(uuid) to service_role;
 
 create table if not exists public.moamoa_coupon_redemptions (
   id uuid primary key default gen_random_uuid(),
@@ -49,7 +69,7 @@ grant select on public.moamoa_orders to service_role;
 
 create or replace function public.preview_moamoa_coupon(p_code text,p_user_id uuid,p_subtotal bigint)
 returns jsonb language plpgsql set search_path=pg_catalog,public as $$
-declare v_coupon public.moamoa_coupons%rowtype; v_reserved integer:=0; v_discount bigint:=0;
+declare v_coupon public.moamoa_coupons%rowtype; v_reserved integer:=0; v_discount bigint:=0; v_member_tier text;
 begin
   if p_user_id is null then raise exception '로그인이 필요합니다.' using errcode='28000'; end if;
   if p_subtotal is null or p_subtotal<1 or p_subtotal>100000000 then
@@ -62,6 +82,10 @@ begin
   if not found or v_coupon.is_active is distinct from true or v_coupon.starts_at>now()
      or (v_coupon.ends_at is not null and v_coupon.ends_at<=now()) then
     raise exception '사용할 수 없는 쿠폰 코드입니다.' using errcode='P0001';
+  end if;
+  v_member_tier:=public.moamoa_member_tier(p_user_id);
+  if v_coupon.target_tier<>'all' and v_coupon.target_tier<>v_member_tier then
+    raise exception '이 쿠폰은 % 등급 회원 전용입니다.',v_coupon.target_tier using errcode='P0001';
   end if;
   if p_subtotal<v_coupon.min_order_amount then
     raise exception '최소 주문 금액을 충족하지 못했습니다.' using errcode='P0001';
@@ -82,7 +106,7 @@ begin
   end if;
   v_discount:=greatest(0,least(v_discount,p_subtotal));
   return jsonb_build_object('valid',true,'coupon_id',v_coupon.id,'code',v_coupon.code,
-    'discount_type',v_coupon.discount_type,'discount_value',v_coupon.discount_value,
+    'discount_type',v_coupon.discount_type,'discount_value',v_coupon.discount_value,'member_tier',v_member_tier,
     'subtotal_amount_krw',p_subtotal,'discount_amount_krw',v_discount,
     'total_amount_krw',p_subtotal-v_discount);
 end;
@@ -118,7 +142,7 @@ declare
   v_product_id uuid; v_qty integer; v_subtotal bigint:=0; v_discount bigint:=0; v_total bigint:=0;
   v_snapshot jsonb:='[]'::jsonb; v_order_id uuid; v_order_number text;
   v_expires timestamptz:=now()+interval '15 minutes'; v_coupon public.moamoa_coupons%rowtype;
-  v_coupon_code text:=nullif(upper(trim(coalesce(p_coupon_code,''))),''); v_reserved integer:=0;
+  v_coupon_code text:=nullif(upper(trim(coalesce(p_coupon_code,''))),''); v_reserved integer:=0; v_member_tier text;
 begin
   if p_idempotency_key is null or length(p_idempotency_key)<16 or length(p_idempotency_key)>120 then
     raise exception '주문 요청 키가 올바르지 않습니다.' using errcode='22023';
@@ -172,6 +196,10 @@ begin
     if not found or v_coupon.is_active is distinct from true or v_coupon.starts_at>now()
        or (v_coupon.ends_at is not null and v_coupon.ends_at<=now()) then
       raise exception '사용할 수 없는 쿠폰 코드입니다.' using errcode='P0001';
+    end if;
+    v_member_tier:=public.moamoa_member_tier(p_user_id);
+    if v_coupon.target_tier<>'all' and v_coupon.target_tier<>v_member_tier then
+      raise exception '이 쿠폰은 % 등급 회원 전용입니다.',v_coupon.target_tier using errcode='P0001';
     end if;
     update public.moamoa_coupon_redemptions set status='released',updated_at=now()
       where coupon_id=v_coupon.id and user_id=p_user_id and status='reserved' and reserved_until<=now();
@@ -236,7 +264,7 @@ begin
   end if;
   return jsonb_build_object('success',true,'replayed',false,'order',
     jsonb_build_object('id',v_order_id,'order_number',v_order_number,'status','pending_payment',
-      'subtotal_amount_krw',v_subtotal,'discount_amount_krw',v_discount,'coupon_code',coalesce(v_coupon_code,''),
+      'subtotal_amount_krw',v_subtotal,'discount_amount_krw',v_discount,'coupon_code',coalesce(v_coupon_code,''),'member_tier',v_member_tier,
       'total_amount_krw',v_total,'reservation_expires_at',v_expires));
 end;
 $$;
