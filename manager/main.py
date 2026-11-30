@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts
 
-APP_VERSION = "1.34.0"
+APP_VERSION = "1.35.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -252,10 +252,22 @@ class Manager(QMainWindow):
         payload={"sku":sku,"name":name,"price_krw":price,"stock_quantity":stock,"description":description,
                  "image_url":image_url.strip(),"is_active":True}
         if product.get("id"): payload["id"]=product["id"]
-        def done(result,error):
-            if error: QMessageBox.warning(self,"상품 저장 실패",str(error)); return
-            self.load_products()
-        self.run_async(lambda:self.admin_users.save_product(payload),done)
+        def save_payload():
+            def saved(result,error):
+                if error: QMessageBox.warning(self,"상품 저장 실패",str(error)); return
+                self.load_products()
+            self.run_async(lambda:self.admin_users.save_product(payload),saved)
+        if QMessageBox.question(self,"상품 이미지","내 PC에서 상품 이미지를 선택해 업로드할까요?\nJPG, PNG, WebP / 최대 3MB",
+                                QMessageBox.Yes|QMessageBox.No,QMessageBox.Yes)==QMessageBox.Yes:
+            file_path,_=QFileDialog.getOpenFileName(self,"상품 이미지 선택","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
+            if file_path:
+                def uploaded(result,error):
+                    if error: QMessageBox.warning(self,"이미지 업로드 실패",str(error)); return
+                    payload["image_url"]=result
+                    save_payload()
+                self.run_async(lambda:self.admin_users.upload_product_image(file_path),uploaded)
+                return
+        save_payload()
 
     def new_product(self): self.product_prompt()
     def edit_product(self):
