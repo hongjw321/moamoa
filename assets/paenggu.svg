@@ -1,6 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" rx="64" fill="url(#bg)"/><defs>
-<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#dff5ff"/><stop offset="1" stop-color="#b5e2f1"/></linearGradient>
-<linearGradient id="body" x2=".85" y2="1"><stop stop-color="#f7fdff"/><stop offset="1" stop-color="#b8dfea"/></linearGradient>
-<radialGradient id="shine"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="12"/></filter>
-</defs><circle cx="470" cy="115" r="66" fill="#fff" opacity=".24"/><circle cx="105" cy="440" r="90" fill="#fff" opacity=".18"/><ellipse cx="300" cy="500" rx="150" ry="27" fill="#8b6680" opacity=".18" filter="url(#shadow)"/><ellipse cx="300" cy="360" rx="160" ry="170" fill="url(#body)" stroke="#fff" stroke-width="10"/><ellipse cx="300" cy="390" rx="105" ry="125" fill="#fff"/><path d="M170 355 Q90 320 100 410 Q130 450 185 415" fill="#8dc9df" stroke="#fff" stroke-width="8"/><path d="M430 355 Q510 320 500 410 Q470 450 415 415" fill="#8dc9df" stroke="#fff" stroke-width="8"/><circle cx="250" cy="315" r="12" fill="#425c6b"/><circle cx="350" cy="315" r="12" fill="#425c6b"/><path d="M275 345 L325 345 L300 375Z" fill="#f2b85f"/><path d="M255 420 Q300 440 345 420" fill="none" stroke="#b6dce8" stroke-width="7" stroke-linecap="round"/><ellipse cx="215" cy="360" rx="22" ry="12" fill="#f3b7c7"/><ellipse cx="385" cy="360" rx="22" ry="12" fill="#f3b7c7"/><ellipse cx="235" cy="205" rx="85" ry="50" fill="url(#shine)" opacity=".48"/><path d="M150 475 Q300 530 450 475" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/><circle cx="455" cy="430" r="9" fill="#8dc9df" opacity=".6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-labelledby="title"><title id="title">팽구 - 모아모아 3D 스타일 캐릭터</title><defs>
+ <linearGradient id="bg" x2=".9" y2="1"><stop stop-color="#e9f9ff"/><stop offset="1" stop-color="#b8e4f2"/></linearGradient>
+ <radialGradient id="body" cx="28%" cy="16%" r="90%"><stop stop-color="#ffffff"/><stop offset=".52" stop-color="#d6eff7"/><stop offset="1" stop-color="#9fcbd9"/></radialGradient>
+ <radialGradient id="gloss"><stop stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="200%"><feGaussianBlur stdDeviation="15"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="5"/></filter></defs>
+ <rect width="600" height="600" rx="64" fill="url(#bg)"/>
+ <circle cx="485" cy="115" r="72" fill="#fff" opacity=".23"/><circle cx="100" cy="450" r="90" fill="#fff" opacity=".2"/>
+ <path d="M0 480Q140 430 300 480T600 470V600H0Z" fill="#fff" opacity=".28"/>
+ <ellipse cx="300" cy="510" rx="158" ry="28" fill="#70556b" opacity=".23" filter="url(#shadow)"/>
+ <path d="M175 340Q85 280 95 405Q125 475 202 420M425 340Q515 280 505 405Q475 475 398 420" fill="url(#body)" stroke="#fff" stroke-width="10"/>
+ <ellipse cx="300" cy="390" rx="158" ry="151" fill="url(#body)" stroke="#fff" stroke-width="11"/>
+ <ellipse cx="300" cy="365" rx="105" ry="135" fill="#f9ffff" opacity=".98"/>
+ <ellipse cx="195" cy="440" rx="42" ry="48" fill="url(#body)" opacity=".95"/><ellipse cx="405" cy="440" rx="42" ry="48" fill="url(#body)" opacity=".95"/>
+ <ellipse cx="250" cy="330" rx="13" ry="17" fill="#453b45"/><ellipse cx="350" cy="330" rx="13" ry="17" fill="#453b45"/><circle cx="254" cy="324" r="4.5" fill="#fff"/><circle cx="354" cy="324" r="4.5" fill="#fff"/><path d="M278 355h44l-22 28z" fill="#f3b64e"/>
+ <path d="M286 383q14 15 28 0" fill="none" stroke="#886577" stroke-width="6" stroke-linecap="round"/>
+ <ellipse cx="218" cy="378" rx="27" ry="15" fill="#f39db8" opacity=".72"/><ellipse cx="382" cy="378" rx="27" ry="15" fill="#f39db8" opacity=".72"/>
+ <ellipse cx="238" cy="265" rx="95" ry="58" fill="url(#gloss)" opacity=".58"/>
+ <path d="M190 480q110 55 220 0" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".23"/>
+ <circle cx="455" cy="430" r="9" fill="#fff" opacity=".7"/><path d="M118 160l8 20 20 8-20 8-8 20-8-20-20-8 20-8z" fill="#fff" opacity=".65"/>
+ <text x="300" y="565" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#80586d" opacity=".65">MOAMOA FRIENDS</text></svg>
