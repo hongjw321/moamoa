@@ -702,3 +702,9 @@ input::placeholder,textarea::placeholder{color:#b79aaa;opacity:1}
 .detail-gallery-thumb img{width:100%;height:100%;object-fit:cover;border-radius:8px}
 .detail-options{background:#fff7fa;border:1px solid #f3dce6;border-radius:14px;padding:12px 14px;margin:12px 0;color:#79566a}
 .detail-options p{margin:7px 0;font-size:13px;line-height:1.55}
+
+.product-option-field{display:block;margin:10px 0;color:#79566a;font-size:13px;font-weight:700}
+.product-option-field em{font-style:normal;color:#d65b88;font-size:11px}
+.product-option-field small{font-weight:500;color:#a78393}
+.product-option-field select{display:block;width:100%;margin-top:6px;min-height:42px;border:1px solid #ecd5e0;border-radius:10px;background:#fff;color:#78465c;padding:8px 10px}
+.order-item-options{display:block;margin-top:3px;color:#98798b;font-size:12px;line-height:1.45}
