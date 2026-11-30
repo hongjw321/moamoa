@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.52.0"
+APP_VERSION = "1.53.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -334,6 +334,12 @@ class Manager(QMainWindow):
         self.supplier_payments_table.setHorizontalHeaderLabels(["지급일","주문번호","상품","지급액","거래/이체 참조","메모","기록 관리자"])
         self.supplier_payments_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.supplier_payments_table.setEditTriggers(QTableWidget.NoEditTriggers); sl.addWidget(self.supplier_payments_table)
+        sl.addWidget(QLabel("월별 업체 정산 흐름"))
+        self.supplier_monthly_table=QTableWidget(0,6)
+        self.supplier_monthly_table.setHorizontalHeaderLabels(["발주 접수 월","신규 지급 예정","해당 월 실제 지급","해당 월 작업 미지급","연체 잔액","작업 수"])
+        self.supplier_monthly_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.supplier_monthly_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        sl.addWidget(self.supplier_monthly_table)
         settlement_actions=QHBoxLayout()
         settlement_actions.addWidget(self.button("정산 현황 새로고침",self.load_supplier_settlements,True))
         settlement_actions.addWidget(self.button("선택 작업 지급 내역 등록",self.record_selected_supplier_payment))
@@ -507,6 +513,13 @@ class Manager(QMainWindow):
             values=[item.get("paid_at",""),item.get("order_number",""),item.get("product_name",""),
                 f"{int(item.get('amount_krw',0)):,}원",item.get("payment_reference",""),item.get("note",""),item.get("actor_email","")]
             for col,value in enumerate(values): self.supplier_payments_table.setItem(row,col,QTableWidgetItem(str(value)))
+        monthly=[x for x in data.get("monthly",[]) if not supplier_id or x.get("supplier_id")==supplier_id]
+        self.supplier_monthly_table.setRowCount(len(monthly))
+        for row,item in enumerate(monthly):
+            values=[item.get("month",""),f"{int(item.get('payable_krw',0)):,}원",
+                f"{int(item.get('paid_krw',0)):,}원",f"{int(item.get('unpaid_krw',0)):,}원",
+                f"{int(item.get('overdue_krw',0)):,}원",f"{int(item.get('job_count',0)):,}건"]
+            for col,value in enumerate(values): self.supplier_monthly_table.setItem(row,col,QTableWidgetItem(str(value)))
 
     def selected_supplier_settlement_job(self):
         row=self.supplier_settlement_jobs_table.currentRow()
