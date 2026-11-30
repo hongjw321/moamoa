@@ -10,9 +10,9 @@ from PySide6.QtGui import QDesktopServices, QFont
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
-from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows
+from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts
 
-APP_VERSION = "1.37.6"
+APP_VERSION = "1.37.7"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -196,8 +196,9 @@ class Manager(QMainWindow):
         self.sales_tabs=QTabWidget()
         products=QWidget(); pl=QVBoxLayout(products)
         self.products_status=QLabel("상품 목록을 불러오세요."); pl.addWidget(self.products_status)
-        self.product_table=QTableWidget(0,6)
-        self.product_table.setHorizontalHeaderLabels(["상품 코드","상품명","판매가","재고","상태","상품 ID"])
+        self.inventory_alert_status=QLabel("재고 알림: 확인 전"); self.inventory_alert_status.setWordWrap(True); pl.addWidget(self.inventory_alert_status)
+        self.product_table=QTableWidget(0,7)
+        self.product_table.setHorizontalHeaderLabels(["상품 코드","상품명","판매가","재고","판매 상태","재고 상태","상품 ID"])
         self.product_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.product_table.setSelectionBehavior(QTableWidget.SelectRows)
         self.product_table.setEditTriggers(QTableWidget.NoEditTriggers)
@@ -250,9 +251,15 @@ class Manager(QMainWindow):
             if error: self.products_status.setText(str(error)); return
             self._products=rows or []; self.product_table.setRowCount(len(self._products))
             for i,row in enumerate(self._products):
-                vals=[row.get("sku",""),row.get("name",""),str(row.get("price_krw",0)),str(row.get("stock_quantity",0)),
-                      "판매 중" if row.get("is_active") else "중지",row.get("id","")]
+                stock=int(row.get("stock_quantity",0) or 0)
+                stock_label=("품절" if stock<=0 else ("재고 부족" if stock<=5 else "정상")) if row.get("is_active") else "판매 중지"
+                vals=[row.get("sku",""),row.get("name",""),str(row.get("price_krw",0)),str(stock),
+                      "판매 중" if row.get("is_active") else "중지",stock_label,row.get("id","")]
                 for j,value in enumerate(vals): self.product_table.setItem(i,j,QTableWidgetItem(str(value)))
+            alerts=build_inventory_alerts(self._products,5)
+            out_count=sum(1 for item in alerts if item["level"]=="품절")
+            low_count=len(alerts)-out_count
+            self.inventory_alert_status.setText(f"재고 알림 · 품절 {out_count}개 / 재고 부족 {low_count}개 (재고 1~5개)")
             self.products_status.setText("상품 "+str(len(self._products))+"개")
         self.run_async(self.admin_users.list_products,done)
 
