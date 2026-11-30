@@ -703,13 +703,43 @@ class Manager(QMainWindow):
         if not ok: return
         description,ok=QInputDialog.getMultiLineText(self,"상품 정보","상품 설명",str(product.get("description","")))
         if not ok: return
-        image_url,ok=QInputDialog.getText(self,"상품 정보","이미지 URL (선택)",text=str(product.get("image_url","")))
+        image_url,ok=QInputDialog.getText(self,"상품 정보","대표 이미지 URL (선택)",text=str(product.get("image_url","")))
+        if not ok: return
+        category,ok=QInputDialog.getText(self,"상품 카테고리","카테고리 (예: 폰케이스, 키링, 그립톡)",text=str(product.get("category","기타")))
+        if not ok: return
+        gallery_text,ok=QInputDialog.getMultiLineText(self,"상품 이미지 갤러리","추가 이미지 URL을 JSON 배열로 입력 (최대 8개)",json.dumps(product.get("gallery_urls") or [],ensure_ascii=False,indent=2))
+        if not ok: return
+        options_text,ok=QInputDialog.getMultiLineText(self,"상품 선택 옵션","옵션 그룹을 JSON 배열로 입력 (최대 8개). 예: [{\"name\":\"색상\",\"required\":true,\"choices\":[{\"name\":\"핑크\",\"price_delta_krw\":0}]}]",json.dumps(product.get("option_groups") or [],ensure_ascii=False,indent=2))
         if not ok: return
         sku=sku.strip().upper()
         name=name.strip()
         supplier_sku=supplier_sku.strip()
         description=description.strip()
         image_url=image_url.strip()
+        category=category.strip() or "기타"
+        try:
+            gallery_urls=json.loads(gallery_text or "[]")
+            option_groups=json.loads(options_text or "[]")
+        except Exception:
+            QMessageBox.warning(self,"상품 옵션 형식","이미지 갤러리와 선택 옵션은 올바른 JSON 배열이어야 합니다.")
+            return
+        if not isinstance(gallery_urls,list) or len(gallery_urls)>8 or any(not isinstance(url,str) or not url.startswith("https://") for url in gallery_urls):
+            QMessageBox.warning(self,"이미지 갤러리 확인","추가 이미지는 https:// 주소로 최대 8개까지 입력해 주세요.")
+            return
+        if not isinstance(option_groups,list) or len(option_groups)>8:
+            QMessageBox.warning(self,"상품 옵션 확인","옵션 그룹은 최대 8개까지 JSON 배열로 입력해 주세요.")
+            return
+        for group in option_groups:
+            if not isinstance(group,dict) or not isinstance(group.get("name"),str) or not 1<=len(group["name"].strip())<=30 or not isinstance(group.get("choices"),list) or not 1<=len(group["choices"])<=20:
+                QMessageBox.warning(self,"상품 옵션 확인","각 옵션은 이름과 1~20개의 선택 항목이 필요합니다.")
+                return
+            for choice in group["choices"]:
+                if not isinstance(choice,dict) or not isinstance(choice.get("name"),str) or not 1<=len(choice["name"].strip())<=40 or type(choice.get("price_delta_krw",0)) is not int or not 0<=choice.get("price_delta_krw",0)<=1000000:
+                    QMessageBox.warning(self,"상품 옵션 확인","선택 항목은 이름과 0~1,000,000원 사이의 정수 추가금이 필요합니다.")
+                    return
+        if not 1<=len(category)<=50:
+            QMessageBox.warning(self,"카테고리 확인","카테고리는 1~50자로 입력해 주세요.")
+            return
         if not re.fullmatch(r"[A-Z0-9][A-Z0-9_-]{1,39}",sku):
             QMessageBox.warning(self,"상품 코드 확인","상품 코드는 영문 대문자·숫자로 시작하고, 영문 대문자·숫자·하이픈·밑줄만 사용해 2~40자로 입력해 주세요.")
             return
@@ -724,7 +754,8 @@ class Manager(QMainWindow):
             return
         payload={"sku":sku,"name":name,"price_krw":price,"stock_quantity":stock,"description":description,
                  "fulfillment_mode":fulfillment_mode,"supplier_id":supplier_id,"supplier_sku":supplier_sku,
-                 "supplier_cost_krw":supplier_cost,"image_url":image_url,"is_active":bool(product.get("is_active",True))}
+                 "supplier_cost_krw":supplier_cost,"image_url":image_url,"is_active":bool(product.get("is_active",True)),
+                 "category":category,"gallery_urls":gallery_urls,"option_groups":option_groups}
         if product.get("id"): payload["id"]=product["id"]
         def save_payload():
             def saved(result,error):
