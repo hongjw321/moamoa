@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run
 
-APP_VERSION = "1.37.3"
+APP_VERSION = "1.37.4"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -192,7 +192,7 @@ class Manager(QMainWindow):
         self.log.append(text); self.status.setText(text)
     def sales_page(self):
         root=QWidget(); layout=QVBoxLayout(root)
-        layout.addWidget(self.title_block("상품·주문 관리","상품과 재고, 주문 및 배송을 관리합니다. PG 결제 승인·취소는 별도 연동 전까지 제공하지 않습니다."))
+        layout.addWidget(self.title_block("상품·주문 관리","상품·재고·주문·배송을 관리합니다. 현재 결제는 테스트 승인만 지원하며 실결제·환불은 비활성화되어 있습니다."))
         self.sales_tabs=QTabWidget()
         products=QWidget(); pl=QVBoxLayout(products)
         self.products_status=QLabel("상품 목록을 불러오세요."); pl.addWidget(self.products_status)
@@ -206,6 +206,7 @@ class Manager(QMainWindow):
         tools.addWidget(self.button("새 상품 등록",self.new_product,True))
         tools.addWidget(self.button("선택 상품 수정",self.edit_product))
         tools.addWidget(self.button("판매 중지",self.archive_product))
+        tools.addWidget(self.button("판매 재개",self.activate_product))
         tools.addWidget(self.button("새로고침",self.load_products))
         pl.addLayout(tools); self.sales_tabs.addTab(products,"상품·재고")
         orders=QWidget(); ol=QVBoxLayout(orders)
@@ -291,6 +292,18 @@ class Manager(QMainWindow):
         if QMessageBox.question(self,"판매 중지","선택한 상품의 판매를 중지할까요?")!=QMessageBox.Yes: return
         self.run_async(lambda:self.admin_users.archive_product(product["id"]),
                        lambda result,error: self.load_products() if not error else QMessageBox.warning(self,"오류",str(error)))
+
+    def activate_product(self):
+        product=self.selected_product()
+        if not product:
+            QMessageBox.information(self,"상품 선택","판매를 재개할 상품을 먼저 선택해 주세요."); return
+        if product.get("is_active"):
+            QMessageBox.information(self,"판매 상태","이미 판매 중인 상품입니다."); return
+        if QMessageBox.question(self,"판매 재개","선택한 상품을 다시 판매하시겠습니까?")!=QMessageBox.Yes: return
+        payload={key:product.get(key) for key in ("id","sku","name","description","price_krw","stock_quantity","image_url")}
+        payload["is_active"]=True
+        self.run_async(lambda:self.admin_users.save_product(payload),
+                       lambda result,error: self.load_products() if not error else QMessageBox.warning(self,"판매 재개 실패",str(error)))
 
     def load_orders(self):
         if not self.require_ops_login(self.orders_status): return
