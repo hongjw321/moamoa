@@ -182,18 +182,41 @@ def build_inventory_export_rows(products, low_stock_threshold=5):
 
 
 def build_sales_export_rows(summary):
-    """Build formula-safe CSV rows for daily sales and product performance."""
+    """Build a formula-safe monthly settlement and order-expense CSV."""
     def cell(value):
         text=str(value if value is not None else "")
         if text.lstrip().startswith(("=","+","-","@")): return "'"+text
         return text
     result=summary if isinstance(summary,dict) else {}
-    rows=[["구분","날짜/상품","상품 코드","주문 건수/판매 수량","매출(원)"]]
-    daily=result.get("daily",[]) if isinstance(result.get("daily"),list) else []
-    products=result.get("products",[]) if isinstance(result.get("products"),list) else []
-    for item in daily:
-        if isinstance(item,dict): rows.append(["일자별",cell(item.get("date")), "", str(item.get("order_count",0)), str(item.get("sales",0))])
-    for item in products:
+    rows=[["MOAMOA 월간 매출·정산 보고서"],["조회 시작일",cell(result.get("from_date") or "")],
+          ["조회 종료일",cell(result.get("to_date") or "")],["전체 조회 제한 여부","일부 제한" if result.get("truncated") else "전체 조회"],
+          [],["요약 항목","금액/건수"]]
+    for label,key in [("확정 주문 매출","total_sales"),("제작원가 등록분","supplier_cost_known"),
+                      ("잠정 매출총이익","provisional_gross_profit"),("등록 배송비","recorded_shipping_cost"),
+                      ("등록 결제 수수료","recorded_payment_fees"),("등록 기타 비용","recorded_other_costs"),
+                      ("등록 비용 차감 후 잠정 잔여액","provisional_remaining_after_recorded_costs"),
+                      ("비용 미등록 주문","orders_without_expenses"),("원가 미등록 작업","missing_cost_jobs"),
+                      ("제작 작업 미연결 주문","orders_without_fulfillment")]:
+        rows.append([label,str(result.get(key,0) if result.get(key) is not None else "")])
+    rows.extend([[],["월별 정산","주문 건수","매출(원)","제작원가 등록분(원)","배송비(원)","결제 수수료(원)","기타 비용(원)","잠정 잔여액(원)","비용 미등록 주문","원가 미확인 작업"]])
+    for item in result.get("monthly",[]) if isinstance(result.get("monthly"),list) else []:
+        if isinstance(item,dict):
+            rows.append([cell(item.get("month")),str(item.get("order_count",0)),str(item.get("sales",0)),
+                str(item.get("supplier_cost_known",0)),str(item.get("shipping_cost",0)),str(item.get("payment_fees",0)),
+                str(item.get("other_costs",0)),str(item.get("provisional_remaining",0)),
+                str(item.get("orders_without_expenses",0)),str(int(item.get("missing_supplier_cost_jobs",0))+int(item.get("orders_without_fulfillment",0)))])
+    rows.extend([[],["주문별 비용 내역","주문번호","주문일","주문자","주문 매출(원)","제작원가 등록분(원)","배송비(원)","결제 수수료(원)","기타 비용(원)","비용 등록","미확인 제작원가 작업","메모"]])
+    for item in result.get("orders",[]) if isinstance(result.get("orders"),list) else []:
+        if isinstance(item,dict):
+            rows.append(["주문",cell(item.get("order_number")),cell(item.get("created_at")),cell(item.get("customer_name")),
+                str(item.get("total_amount_krw",0)),str(item.get("supplier_cost_known_krw",0)),
+                str(item.get("shipping_cost_krw",0)),str(item.get("payment_fee_krw",0)),str(item.get("other_cost_krw",0)),
+                "등록" if item.get("recorded_expense") else "미등록",str(item.get("supplier_cost_missing_jobs",0)),cell(item.get("note"))])
+    rows.extend([[],["일자별 매출","날짜","주문 건수","매출(원)"]])
+    for item in result.get("daily",[]) if isinstance(result.get("daily"),list) else []:
+        if isinstance(item,dict): rows.append(["일자별",cell(item.get("date")),str(item.get("order_count",0)),str(item.get("sales",0))])
+    rows.extend([[],["상품별 판매","상품명","상품 코드","판매 수량","매출(원)"]])
+    for item in result.get("products",[]) if isinstance(result.get("products"),list) else []:
         if isinstance(item,dict): rows.append(["상품별",cell(item.get("name")),cell(item.get("sku")),str(item.get("quantity",0)),str(item.get("sales",0))])
     return rows
 
