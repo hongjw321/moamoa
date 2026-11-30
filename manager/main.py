@@ -622,7 +622,7 @@ class Manager(QMainWindow):
             rows=rows or []; table.setRowCount(len(rows))
             for i,log in enumerate(rows):
                 details=log.get("details") or {}; before=details.get("before") or {}; after=details.get("after") or {}; changes=[]
-                for key,label in [("name","상품명"),("price_krw","판매가"),("stock_quantity","재고"),("is_active","판매 상태")]:
+                for key,label in [("name","상품명"),("price_krw","판매가"),("stock_quantity","재고"),("fulfillment_mode","판매 방식"),("supplier_id","제작업체 ID"),("supplier_sku","업체 상품 코드"),("supplier_cost_krw","제작 원가"),("is_active","판매 상태")]:
                     if key in before or key in after:
                         left=before.get(key,"-"); right=after.get(key,"-")
                         if left!=right: changes.append(f"{label}: {left} → {right}")
