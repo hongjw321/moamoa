@@ -11,7 +11,7 @@
   window.MOAMOA_CLOUD.client=client;
   // Public catalogue is readable only for active products under the products table RLS policy.
   client.from("moamoa_products")
-    .select("id,sku,name,description,price_krw,stock_quantity,image_url")
+    .select("id,sku,name,description,price_krw,stock_quantity,fulfillment_mode,image_url")
     .eq("is_active",true).order("updated_at",{ascending:false}).limit(100)
     .then(({data,error})=>{
       if(error){console.warn("MOAMOA public catalogue unavailable:",error.message);return;}
