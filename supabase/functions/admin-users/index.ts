@@ -621,11 +621,28 @@ Deno.serve(async (req) => {
         const payment=Number(expense?.payment_fee_krw)||0;
         const other=Number(expense?.other_cost_krw)||0;
         recordedShipping+=shipping;recordedPaymentFees+=payment;recordedOtherCosts+=other;
+        const supplier=costsByOrder.get(order.id);
         return {id:order.id,order_number:order.order_number,customer_name:order.customer_name,
           created_at:order.created_at,total_amount_krw:Number(order.total_amount_krw)||0,
-          shipping_cost_krw:shipping,payment_fee_krw:payment,other_cost_krw:other,
+          supplier_cost_known_krw:supplier?.cost||0,supplier_cost_missing_jobs:supplier?.missing||0,
+          has_fulfillment_jobs:!!supplier,shipping_cost_krw:shipping,payment_fee_krw:payment,other_cost_krw:other,
           recorded_expense:!!expense,note:expense?.note||"",updated_at:expense?.updated_at||null};
       });
+      const monthlyMap=new Map<string,any>();
+      for(const row of orderExpenseRows){
+        const month=String(row.created_at||"").slice(0,7)||"날짜 미상";
+        const entry=monthlyMap.get(month)||{month,order_count:0,sales:0,supplier_cost_known:0,shipping_cost:0,payment_fees:0,other_costs:0,orders_without_expenses:0,missing_supplier_cost_jobs:0,orders_without_fulfillment:0};
+        entry.order_count++;entry.sales+=row.total_amount_krw;entry.supplier_cost_known+=row.supplier_cost_known_krw;
+        entry.shipping_cost+=row.shipping_cost_krw;entry.payment_fees+=row.payment_fee_krw;entry.other_costs+=row.other_cost_krw;
+        if(!row.recorded_expense)entry.orders_without_expenses++;
+        entry.missing_supplier_cost_jobs+=row.supplier_cost_missing_jobs;
+        if(!row.has_fulfillment_jobs)entry.orders_without_fulfillment++;
+        monthlyMap.set(month,entry);
+      }
+      const monthly=Array.from(monthlyMap.values()).sort((a,b)=>a.month.localeCompare(b.month)).map((entry:any)=>({
+        ...entry,recorded_expenses:entry.shipping_cost+entry.payment_fees+entry.other_costs,
+        provisional_remaining:entry.sales-entry.supplier_cost_known-entry.shipping_cost-entry.payment_fees-entry.other_costs
+      }));
       const recordedExpenses=recordedShipping+recordedPaymentFees+recordedOtherCosts;
       const provisionalRemaining=totalSales-supplierCostKnown-recordedExpenses;
       await audit("매출 및 주문별 비용·잠정 수익성 통계 조회",null,{order_count:orders.length,from_date:fromDate||null,to_date:toDate||null,truncated,
@@ -636,7 +653,7 @@ Deno.serve(async (req) => {
         recorded_shipping_cost:recordedShipping,recorded_payment_fees:recordedPaymentFees,recorded_other_costs:recordedOtherCosts,
         recorded_expenses:recordedExpenses,provisional_remaining_after_recorded_costs:provisionalRemaining,
         provisional_remaining_margin_pct:totalSales>0?Math.round(provisionalRemaining/totalSales*1000)/10:null,
-        orders_without_expenses:ordersWithoutExpenses,orders:orderExpenseRows.slice(0,500),
+        orders_without_expenses:ordersWithoutExpenses,orders:orderExpenseRows.slice(0,500),monthly,
         missing_cost_jobs:missingCostJobs,orders_without_fulfillment:ordersWithoutJobs,orders_with_incomplete_cost:ordersWithIncompleteCost,
         order_count:orders.length,average_order:orders.length?Math.round(totalSales/orders.length):0,
         products:[...products.values()].sort((a,b)=>b.quantity-a.quantity).slice(0,100),daily:[...daily.values()].sort((a,b)=>a.date.localeCompare(b.date)),
