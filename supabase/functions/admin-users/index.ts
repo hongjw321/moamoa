@@ -194,7 +194,7 @@ Deno.serve(async (req) => {
 
     if (action === "list_products") {
       const { data, error } = await admin.from("moamoa_products")
-        .select("id,sku,name,description,price_krw,stock_quantity,fulfillment_mode,supplier_id,supplier_sku,supplier_cost_krw,image_url,is_active,created_at,updated_at")
+        .select("id,sku,name,description,price_krw,stock_quantity,fulfillment_mode,supplier_id,supplier_sku,supplier_cost_krw,image_url,category,gallery_urls,option_groups,is_active,created_at,updated_at")
         .order("updated_at", { ascending: false }).limit(500);
       if (error) throw error;
       return reply({ products: data || [] });
@@ -252,8 +252,18 @@ Deno.serve(async (req) => {
       const supplierSku = String(body.supplier_sku || "").trim().slice(0, 120);
       const supplierCost = Number(body.supplier_cost_krw ?? 0);
       const imageUrl = String(body.image_url || "").trim();
+      const category = String(body.category || "기타").trim();
+      const galleryUrls = Array.isArray(body.gallery_urls) ? body.gallery_urls : [];
+      const optionGroups = Array.isArray(body.option_groups) ? body.option_groups : [];
+      const validGallery = galleryUrls.length <= 8 && galleryUrls.every((url: unknown) => typeof url === "string" && url.length <= 2048 && /^https:\/\//i.test(url));
+      const validOptions = optionGroups.length <= 8 && optionGroups.every((group: any) =>
+        group && typeof group === "object" && typeof group.name === "string" && group.name.trim().length >= 1 && group.name.length <= 30 &&
+        typeof group.required === "boolean" && Array.isArray(group.choices) && group.choices.length >= 1 && group.choices.length <= 20 &&
+        group.choices.every((choice: any) => choice && typeof choice.name === "string" && choice.name.trim().length >= 1 && choice.name.length <= 40 &&
+          Number.isSafeInteger(choice.price_delta_krw ?? 0) && (choice.price_delta_krw ?? 0) >= 0 && (choice.price_delta_krw ?? 0) <= 1000000));
       const isActive = body.is_active !== false;
-      if (!/^[A-Z0-9][A-Z0-9_-]{1,39}$/.test(sku) || !name || name.length > 120 ||
+      if (!/^[A-Z0-9][A-Z0-9_-]{1,39}$/.test(sku) || !name || name.length > 120 || category.length < 1 || category.length > 50 ||
+          !validGallery || !validOptions ||
           description.length > 3000 || !Number.isSafeInteger(price) || price < 0 ||
           !Number.isSafeInteger(stock) || stock < 0 || stock > 10000000 ||
           !["made_to_order","stocked"].includes(fulfillmentMode) ||
@@ -264,7 +274,7 @@ Deno.serve(async (req) => {
       }
       let before: Record<string, unknown> | null = null;
       if (id) {
-        const { data: current, error: currentError } = await admin.from("moamoa_products").select("id,sku,name,price_krw,stock_quantity,fulfillment_mode,supplier_id,supplier_sku,supplier_cost_krw,is_active").eq("id", id).maybeSingle();
+        const { data: current, error: currentError } = await admin.from("moamoa_products").select("id,sku,name,category,gallery_urls,option_groups,price_krw,stock_quantity,fulfillment_mode,supplier_id,supplier_sku,supplier_cost_krw,is_active").eq("id", id).maybeSingle();
         if (currentError) throw currentError;
         if (!current) return reply({ error: "수정할 상품을 찾을 수 없습니다." }, 404);
         before = current;
@@ -274,7 +284,7 @@ Deno.serve(async (req) => {
         if (supplierError) throw supplierError;
         if (!supplier) return reply({ error: "활성 상태의 제작업체를 선택해 주세요." }, 400);
       }
-      const values = { sku, name, description, price_krw: price, stock_quantity: stock,
+      const values = { sku, name, description, category, gallery_urls: galleryUrls, option_groups: optionGroups, price_krw: price, stock_quantity: stock,
         fulfillment_mode: fulfillmentMode, supplier_id: supplierId, supplier_sku: supplierSku,
         supplier_cost_krw: supplierCost, image_url: imageUrl, is_active: isActive, updated_at: new Date().toISOString() };
       const result = id
@@ -283,7 +293,7 @@ Deno.serve(async (req) => {
       if (result.error) throw result.error;
       if (!result.data) return reply({ error: "수정할 상품을 찾을 수 없습니다." }, 404);
       await audit(id ? "상품 수정" : "상품 등록", null, { product_id: result.data.id, sku, before,
-        after: { sku: result.data.sku, name: result.data.name, price_krw: result.data.price_krw,
+        after: { sku: result.data.sku, name: result.data.name, category: result.data.category, gallery_urls: result.data.gallery_urls, option_groups: result.data.option_groups, price_krw: result.data.price_krw,
           stock_quantity: result.data.stock_quantity, fulfillment_mode: result.data.fulfillment_mode,
           supplier_id: result.data.supplier_id, supplier_sku: result.data.supplier_sku,
           supplier_cost_krw: result.data.supplier_cost_krw, is_active: result.data.is_active } });
