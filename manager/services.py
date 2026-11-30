@@ -676,6 +676,10 @@ class AdminUsersService:
             raise RuntimeError("주문 목록을 가져오려면 admin-users Edge Function 최신 버전을 배포해야 합니다.")
         return {"orders":data.get("orders",[]),"page":data["page"],
                 "per_page":data.get("perPage",per_page),"total":data["total"]}
+    def get_coupon_performance(self,from_date="",to_date=""):
+        return self.request({"action":"coupon_performance_summary","from_date":str(from_date or ""),"to_date":str(to_date or "")})
+    def get_repeat_purchase_summary(self,from_date="",to_date=""):
+        return self.request({"action":"repeat_purchase_summary","from_date":str(from_date or ""),"to_date":str(to_date or "")})
     def get_sales_summary(self,from_date="",to_date=""):
         return self.request({"action":"sales_summary","from_date":str(from_date or ""),"to_date":str(to_date or "")})
     def list_member_orders(self,user_id):
