@@ -182,7 +182,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.48.1"' not in manager_source:
+if 'APP_VERSION = "1.49.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 for marker in ("def load_suppliers(self):", "def load_fulfillment_jobs(self):",
                "def update_selected_fulfillment(self):", "def export_selected_fulfillment(self):", "def export_supplier_batch_orders(self):", "def show_fulfillment_history(self):",
@@ -285,7 +285,7 @@ shop_page = (ROOT / "shop.html").read_text(encoding="utf-8")
 for required in ("visibleShopProducts", "shopSearch", "shopSort", "shopStock", "goods-stock", "재고 부족"):
     if required not in shop_source and required not in shop_page:
         fail(f"Shop catalogue missing search/sort/stock feature: {required}")
-if 'moamoa-shell-v21' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
+if 'moamoa-shell-v22' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
     fail("Service worker cache must be bumped for the order reservation experience.")
 order_sql = (ROOT / "supabase-moamoa-order-reservations.sql").read_text(encoding="utf-8")
 storefront_fn = (ROOT / "supabase" / "functions" / "storefront-orders" / "index.ts").read_text(encoding="utf-8")
@@ -352,6 +352,17 @@ if 'shopHasLiveCatalogue=true;' not in shop_source or 'if(!rows.length)return;' 
     fail("Shop must treat an empty live catalogue as authoritative instead of showing demo goods.")
 if '현재 판매 중인 상품이 없습니다.' not in shop_source:
     fail("Shop must show a clear empty-state message when no live products are active.")
+
+for required in ('category','gallery_urls','option_groups'):
+    if required not in admin_fn or required not in catalogue_source:
+        fail(f"Product catalogue API is missing {required} metadata.")
+shop_html = (ROOT / "shop.html").read_text(encoding="utf-8")
+if 'detailGallery' not in shop_html or 'detailOptions' not in shop_html:
+    fail("Shop product details must include image gallery and option information.")
+if 'shopCategory' not in shop_source or 'shopCategoryFilter' not in shop_source:
+    fail("Shop must support filtering the live product catalogue by category.")
+if 'gallery_urls' not in manager_source or 'option_groups' not in manager_source:
+    fail("Manager must support editing product image galleries and option groups.")
 
 if ERRORS:
     print("\\n".join(ERRORS))
