@@ -38,6 +38,23 @@ Deno.serve(async (req) => {
     });
     const body = await req.json();
     const action = String(body.action || "");
+    if (action === "validate_coupon") {
+      const code = String(body.code || "").trim().toUpperCase();
+      const subtotal = Number(body.subtotal_amount_krw);
+      if (!/^[A-Z0-9][A-Z0-9_-]{2,39}$/.test(code) ||
+          !Number.isSafeInteger(subtotal) || subtotal < 1 || subtotal > 100000000) {
+        return reply({ error: "쿠폰 코드 또는 상품 금액을 확인해 주세요." }, 400);
+      }
+      const { data, error } = await admin.rpc("preview_moamoa_coupon", {
+        p_code: code, p_user_id: user.id, p_subtotal: subtotal,
+      });
+      if (error) {
+        const expected = new Set(["P0001", "22023", "28000"]);
+        return reply({ error: expected.has(error.code) ? error.message : "쿠폰을 확인하지 못했습니다." },
+          expected.has(error.code) ? 409 : 500);
+      }
+      return reply(data || { valid: false });
+    }
     if (action === "get_payment_config") {
       const clientKey = Deno.env.get("TOSS_CLIENT_KEY") || "";
       // Keep this rollout test-only. A live key is deliberately rejected here.
@@ -188,6 +205,7 @@ Deno.serve(async (req) => {
           quantity: Number(item?.quantity),
         })),
         p_user_id: user.id,
+        p_coupon_code: String(body.coupon_code || "").trim().toUpperCase() || null,
       });
       if (error) {
         console.error("MOAMOA create order failed:", error.code, error.message);
@@ -212,7 +230,7 @@ Deno.serve(async (req) => {
     }
     if (action === "list_my_orders") {
       const { data, error } = await admin.from("moamoa_orders")
-        .select("id,order_number,items,total_amount_krw,status,payment_status,tracking_company,tracking_number,created_at,reservation_expires_at")
+        .select("id,order_number,items,subtotal_amount_krw,discount_amount_krw,coupon_code,total_amount_krw,status,payment_status,tracking_company,tracking_number,created_at,reservation_expires_at")
         .eq("user_id", user.id).order("created_at", { ascending: false }).limit(100);
       if (error) throw error;
       return reply({ orders: data || [] });
