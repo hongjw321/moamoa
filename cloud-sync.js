@@ -15,7 +15,7 @@
     .eq("is_active",true).order("updated_at",{ascending:false}).limit(100)
     .then(({data,error})=>{
       if(error){console.warn("MOAMOA public catalogue unavailable:",error.message);return;}
-      if(Array.isArray(data)&&data.length)
+      if(Array.isArray(data))
         document.dispatchEvent(new CustomEvent("moamoa:products-ready",{detail:{products:data}}));
     }).catch(error=>console.warn("MOAMOA public catalogue load failed:",error));
   let saving=false,saveQueued=false,mergeInProgress=false,authGeneration=0,loadingUserId=null;
