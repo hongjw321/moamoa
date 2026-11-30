@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
     const allowedCapabilities = new Set([
       "members_read", "members_edit", "members_ban", "members_delete",
       "data_read", "data_restore", "announcements_manage", "activity_logs_read", "error_logs_read", "security_logs_read", "products_manage", "orders_read", "orders_manage",
-      "coupons_manage", "promotions_manage", "fulfillment_manage",
+      "coupons_manage", "promotions_manage",
     ]);
     const adminCapabilities: string[] = isSuperAdmin
       ? [...allowedCapabilities, "admins_manage"]
@@ -350,6 +350,37 @@ Deno.serve(async (req) => {
         metadata: { supplier_order_reference: reference, tracking_company: trackingCompany, tracking_number: trackingNumber }
       });
       if (eventError) throw eventError;
+
+      // Keep the customer's order page in sync with the supplier's actual shipment.
+      // For multi-item orders, only mark the whole order shipped/delivered when every
+      // fulfillment job has reached that milestone.
+      if (["submitted","accepted","producing","ready_to_ship"].includes(nextStatus)) {
+        const { error: preparingError } = await admin.from("moamoa_orders")
+          .update({ status: "preparing", updated_at: now })
+          .eq("id", current.order_id).eq("status", "paid");
+        if (preparingError) throw preparingError;
+      }
+      if (["shipped","delivered"].includes(nextStatus)) {
+        const { data: allJobs, error: jobsError } = await admin.from("moamoa_fulfillment_jobs")
+          .select("status,tracking_company,tracking_number").eq("order_id", current.order_id);
+        if (jobsError) throw jobsError;
+        const jobs = allJobs || [];
+        const allShipped = jobs.length > 0 && jobs.every((job: {status:string}) => ["shipped","delivered"].includes(job.status));
+        const allDelivered = jobs.length > 0 && jobs.every((job: {status:string}) => job.status === "delivered");
+        if (allDelivered) {
+          const { error: orderError } = await admin.from("moamoa_orders")
+            .update({ status: "delivered", updated_at: now })
+            .eq("id", current.order_id).eq("status", "shipped");
+          if (orderError) throw orderError;
+        } else if (allShipped) {
+          const firstTracking = jobs.find((job: {tracking_number:string}) => !!job.tracking_number);
+          const { error: orderError } = await admin.from("moamoa_orders")
+            .update({ status: "shipped", tracking_company: firstTracking?.tracking_company || trackingCompany,
+              tracking_number: firstTracking?.tracking_number || trackingNumber, updated_at: now })
+            .eq("id", current.order_id).in("status", ["paid","preparing"]);
+          if (orderError) throw orderError;
+        }
+      }
       await audit("외부 제작·배송 상태 변경", null, { fulfillment_job_id: id, order_id: current.order_id,
         product_name: current.product_name, from: current.status, to: nextStatus });
       return reply({ updated: true, id, status: nextStatus });
