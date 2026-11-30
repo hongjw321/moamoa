@@ -14,6 +14,26 @@
   $('accountDanger').hidden=false;
   $('accountAction').hidden=true;
   $('accountStatus').textContent='로그인됨 · 계정 정보와 수집 기록을 관리할 수 있어요.';
+  loadTierSummary();
+ }
+ async function loadTierSummary(){
+  const box=$('tierSummary');
+  if(!box)return;
+  try{
+   const result=await cloud().getMyTierSummary();
+   const tier=String(result.tier||'일반');
+   const labels={일반:'일반 회원',실버:'실버 회원',골드:'골드 회원',VIP:'VIP 회원'};
+   const descriptions={일반:'실버 등급까지 구매 실적을 쌓아보세요.',실버:'골드 등급까지 조금만 더 모아봐요!',골드:'VIP 등급에 도전해 보세요!',VIP:'최고 등급 혜택을 누리고 있어요!'};
+   $('tierName').textContent=labels[tier]||'일반 회원';
+   $('tierDescription').textContent=descriptions[tier]||descriptions.일반;
+   $('tierSpend').textContent=Number(result.total_spend_krw||0).toLocaleString('ko-KR')+'원';
+   $('tierOrders').textContent=Number(result.paid_order_count||0).toLocaleString('ko-KR')+'건';
+   $('tierNext').textContent=result.next_tier?Number(result.remaining_to_next_krw||0).toLocaleString('ko-KR')+'원 ('+result.next_tier+'까지)':'최고 등급 달성';
+   box.hidden=false;
+  }catch(error){
+   box.hidden=true;
+   console.warn('MOAMOA tier summary unavailable:',error);
+  }
  }
  async function load(){
   const api=cloud()&&cloud().client;
@@ -56,6 +76,6 @@
   location.href='index.html';
  });
  document.addEventListener('moamoa:cloud-ready',e=>fill(e.detail.user));
- document.addEventListener('moamoa:signed-out',()=>{ $('profilePanel').hidden=true;$('accountDanger').hidden=true;$('accountAction').hidden=false;$('accountStatus').textContent='로그인하면 회원 정보와 수집 기록을 계정에 연결할 수 있어요.';});
+ document.addEventListener('moamoa:signed-out',()=>{ $('tierSummary').hidden=true; $('profilePanel').hidden=true;$('accountDanger').hidden=true;$('accountAction').hidden=false;$('accountStatus').textContent='로그인하면 회원 정보와 수집 기록을 계정에 연결할 수 있어요.';});
  load();
 })();
