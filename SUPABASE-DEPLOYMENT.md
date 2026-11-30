@@ -105,3 +105,12 @@ Supabase Dashboard > Authentication > URL Configuration에서:
 ## 현재 자동화 한계
 
 GitHub Actions는 홈페이지 코드 검사·Pages 배포·Windows 관리자 EXE 빌드를 수행합니다. 이 워크플로는 Supabase Dashboard의 SQL Editor나 Edge Functions를 대신 조작하지 않습니다. 따라서 위 SQL 적용과 Edge Function 배포는 프로젝트 소유자가 Supabase Dashboard에서 수행하고, 결과를 실제 테스트로 확인해야 합니다.
+
+
+## 6. 주문 예약 및 쇼핑몰 주문 API
+1. `supabase-moamoa-order-reservations.sql`을 적용합니다. 이 SQL은 주문 멱등성 키, 15분 재고 예약, 예약 만료 시 재고 복구 함수를 추가합니다.
+2. Supabase Database Extensions에서 `pg_cron`이 활성화되고 `moamoa-expire-order-reservations` 작업이 매분 실행되는지 확인합니다.
+3. `supabase/functions/storefront-orders/index.ts`를 `storefront-orders` 함수로 배포하고 JWT verification을 활성화합니다.
+4. 주문 API는 로그인한 사용자만 호출할 수 있으며 주문 내역은 JWT의 사용자 ID로 제한됩니다.
+5. 테스트 상품을 등록한 뒤 별도 테스트 계정으로 주문을 생성하고, 재고 차감·멱등성 재호출·15분 만료 후 재고 복구를 검증합니다.
+6. 결제 PG가 연결되기 전 주문은 결제 대기 예약이며, 결제 승인·실제 판매·환불은 활성화되지 않습니다.
