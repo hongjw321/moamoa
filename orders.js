@@ -19,7 +19,7 @@
     const items=Array.isArray(order.items)?order.items:[];
     const expiry=order.reservation_expires_at?new Date(order.reservation_expires_at):null;
     const reservation=order.status==="pending_payment"&&expiry
-      ?'<p class="order-expiry">재고 예약 만료: '+esc(expiry.toLocaleString("ko-KR"))+'</p>':"";
+      ?'<p class="order-expiry">재고 예약 만료: '+esc(expiry.toLocaleString("ko-KR"))+'</p><button class="btn outline order-cancel" data-cancel-order="'+esc(order.id)+'" type="button">주문 취소</button>':"";
     const tracking=order.tracking_number?'<p>배송 정보: '+esc(order.tracking_company)+' '+esc(order.tracking_number)+'</p>':"";
     return '<article class="order-card"><div class="order-card-head"><b>'+esc(order.order_number)+'</b><span class="order-status">'+esc(statusLabels[order.status]||order.status)+'</span></div><small>'+esc(new Date(order.created_at).toLocaleString("ko-KR"))+'</small><div class="order-items">'+items.map(item=>'<div><span>'+esc(item.name)+' × '+esc(item.quantity)+'</span><b>'+money(item.line_total_krw)+'</b></div>').join("")+'</div><div class="order-card-total"><span>주문 금액</span><b>'+money(order.total_amount_krw)+'</b></div><p class="order-payment">결제 상태: '+esc(paymentLabels[order.payment_status]||order.payment_status)+'</p>'+reservation+tracking+'</article>';
    }).join(""):'<div class="empty-state">아직 주문 내역이 없어요. <a href="shop.html">모아모아 샵 둘러보기</a></div>';
@@ -27,6 +27,13 @@
  }
  document.addEventListener("moamoa:cloud-ready",load);
  document.addEventListener("moamoa:signed-out",load);
+ list.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-cancel-order]");if(!button)return;
+  if(!confirm("이 주문을 취소하고 예약된 재고를 복구할까요?"))return;
+  button.disabled=true;button.textContent="취소 처리 중...";
+  try{await window.MOAMOA_CLOUD.cancelMyOrder(button.dataset.cancelOrder);await load();}
+  catch(error){status.textContent=error.message||"주문 취소에 실패했어요.";button.disabled=false;button.textContent="주문 취소";}
+ });
  document.getElementById("ordersRefresh")?.addEventListener("click",load);
  window.addEventListener("load",()=>setTimeout(load,0));
 })();
