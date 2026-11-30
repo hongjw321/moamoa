@@ -641,6 +641,21 @@ class CommerceAdminServiceTests(unittest.TestCase):
         service.get_sales_summary("2026-11-01","2026-11-30")
         self.assertEqual(calls,[{"action":"sales_summary","from_date":"2026-11-01","to_date":"2026-11-30"}])
 
+    def test_supplier_settlement_summary_uses_authorized_read_action(self):
+        service=AdminUsersService({},DummyStore())
+        calls=[]
+        service.request=lambda payload: calls.append(payload) or {"suppliers":[],"jobs":[],"payments":[]}
+        service.get_supplier_settlement_summary()
+        self.assertEqual(calls,[{"action":"supplier_settlement_summary"}])
+
+    def test_supplier_payment_records_only_the_requested_completed_transfer(self):
+        service=AdminUsersService({},DummyStore())
+        calls=[]
+        service.request=lambda payload: calls.append(payload) or {"saved":True}
+        service.record_supplier_payment("job-123",2500,"2026-12-01","TXN-1","정산")
+        self.assertEqual(calls,[{"action":"record_supplier_payment","fulfillment_job_id":"job-123",
+            "amount_krw":2500,"paid_at":"2026-12-01","payment_reference":"TXN-1","note":"정산"}])
+
     def test_member_and_product_history_use_distinct_secure_actions(self):
         service=AdminUsersService({},DummyStore())
         calls=[]
