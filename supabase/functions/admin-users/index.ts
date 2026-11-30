@@ -139,7 +139,7 @@ Deno.serve(async (req) => {
       list_suppliers: "products_manage", save_supplier: "products_manage",
       upload_product_image: "products_manage",
       list_orders: "orders_read", list_order_history: "orders_read", update_order: "orders_manage",
-      list_fulfillment_jobs: "orders_read", update_fulfillment_job: "orders_manage",
+      list_fulfillment_jobs: "orders_read", list_fulfillment_events: "orders_read", update_fulfillment_job: "orders_manage",
       sales_summary: "orders_read", repeat_purchase_summary: "orders_read", coupon_performance_summary: "coupons_manage", list_member_orders: "orders_read", list_product_history: "products_manage",
       member_purchase_summary: "members_read",
       list_coupons: "coupons_manage", save_coupon: "coupons_manage", set_coupon_active: "coupons_manage", list_coupon_redemptions: "coupons_manage",
@@ -308,6 +308,19 @@ Deno.serve(async (req) => {
       return reply({ jobs: data || [] });
     }
 
+    if (action === "list_fulfillment_events") {
+      const jobId = String(body.job_id || "").trim();
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(jobId)) {
+        return reply({ error: "올바른 제작 작업 ID가 필요합니다." }, 400);
+      }
+      const { data, error } = await admin.from("moamoa_fulfillment_events")
+        .select("id,event_type,message,metadata,created_at")
+        .eq("fulfillment_job_id", jobId).order("created_at", { ascending: false }).limit(100);
+      if (error) throw error;
+      await audit("제작·배송 작업 이력 조회", null, { fulfillment_job_id: jobId, count: (data || []).length });
+      return reply({ events: data || [], limited: true });
+    }
+
     if (action === "update_fulfillment_job") {
       const id = String(body.id || "").trim();
       const nextStatus = String(body.status || "").trim();
@@ -362,7 +375,7 @@ Deno.serve(async (req) => {
       if (!changed) return reply({ error: "작업 상태가 먼저 변경됐습니다. 새로고침해 주세요." }, 409);
       const { error: eventError } = await admin.from("moamoa_fulfillment_events").insert({
         fulfillment_job_id: id, event_type: nextStatus, message: note || ("상태 변경: " + nextStatus),
-        metadata: { supplier_id: nextSupplierId, supplier_order_reference: reference, tracking_company: trackingCompany, tracking_number: trackingNumber }
+        metadata: { actor_email: actorEmail, supplier_id: nextSupplierId, supplier_order_reference: reference, tracking_company: trackingCompany, tracking_number: trackingNumber }
       });
       if (eventError) throw eventError;
 
