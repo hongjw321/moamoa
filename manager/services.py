@@ -190,6 +190,7 @@ def build_sales_export_rows(summary):
     result=summary if isinstance(summary,dict) else {}
     rows=[["MOAMOA 월간 매출·정산 보고서"],["조회 시작일",cell(result.get("from_date") or "")],
           ["조회 종료일",cell(result.get("to_date") or "")],["전체 조회 제한 여부","일부 제한" if result.get("truncated") else "전체 조회"],
+          ["주문별 상세 내역","최대 500건 제한" if result.get("order_detail_truncated") else "전체 조회"],
           [],["요약 항목","금액/건수"]]
     for label,key in [("확정 주문 매출","total_sales"),("제작원가 등록분","supplier_cost_known"),
                       ("잠정 매출총이익","provisional_gross_profit"),("등록 배송비","recorded_shipping_cost"),
