@@ -90,6 +90,11 @@ class SalesAndInventoryExportTests(unittest.TestCase):
         self.assertEqual(payment_rows[0][6], "'+TXN")
         self.assertEqual(payment_rows[0][7], "'@memo")
 
+    def test_supplier_settlement_csv_includes_monthly_summary(self):
+        rows=build_supplier_settlement_export_rows({"monthly":[{"month":"2026-11","supplier_name":"Vendor",
+            "payable_krw":10000,"paid_krw":3000,"unpaid_krw":7000,"overdue_krw":1000,"job_count":2}]})
+        self.assertIn(["월별","2026-11","Vendor","10000","3000","7000","1000","2"],rows)
+
     def test_supplier_settlement_csv_includes_due_date_and_overdue_age(self):
         rows=build_supplier_settlement_export_rows({"jobs":[{"supplier_name":"Vendor","order_number":"MOA-1",
             "product_name":"Case","quantity":1,"status":"delivered","payable_krw":1000,"paid_krw":0,
