@@ -217,3 +217,18 @@ grant execute on function public.claim_daily_attendance() to authenticated;
 -- Public API roles must never be able to truncate application tables.
 -- Keep the intended SELECT and owner-scoped user_data grants unchanged.
 REVOKE TRUNCATE ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
+
+-- Minimize public Data API grants. Only catalogue SELECT and owner-scoped user_data writes are needed.
+REVOKE ALL ON TABLE
+  public.admin_accounts,
+  public.admin_error_logs,
+  public.admin_security_events,
+  public.member_activity_logs,
+  public.moamoa_attendance,
+  public.moamoa_gacha_draws,
+  public.moamoa_orders
+FROM anon, authenticated;
+REVOKE ALL ON TABLE public.announcements, public.moamoa_products, public.user_data
+FROM anon, authenticated;
+GRANT SELECT ON TABLE public.announcements, public.moamoa_products TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.user_data TO authenticated;
