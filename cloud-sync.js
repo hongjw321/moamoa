@@ -123,6 +123,7 @@
   window.MOAMOA_CLOUD.drawFreeCharacter=drawFreeCharacter;
   window.MOAMOA_CLOUD.claimDailyAttendance=claimDailyAttendance;
   client.auth.onAuthStateChange((event,session)=>{
+    if(event==="PASSWORD_RECOVERY"){window.MOAMOA_CLOUD.passwordRecovery=true;document.dispatchEvent(new CustomEvent("moamoa:password-recovery"));}
     window.MOAMOA_CLOUD.authReady=true;
     window.MOAMOA_CLOUD.hasSession=!!(session&&session.user);
     if(session&&session.user){setTimeout(()=>loadUser(session.user),0);}
