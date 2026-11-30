@@ -536,6 +536,13 @@ class SupplierFulfillmentServiceTests(unittest.TestCase):
         self.assertEqual(calls[0]["status"],"awaiting_supplier")
         service.update_fulfillment_job("job-2","submitted")
         self.assertNotIn("supplier_id",calls[1])
+    def test_fulfillment_history_uses_selected_job_id(self):
+        service=AdminUsersService({},DummyStore())
+        calls=[]
+        service.request=lambda payload: calls.append(payload) or {"events":[{"event_type":"queued"}]}
+        result=service.list_fulfillment_events("job-3")
+        self.assertEqual(result,[{"event_type":"queued"}])
+        self.assertEqual(calls,[{"action":"list_fulfillment_events","job_id":"job-3"}])
 
 class CommerceAdminServiceTests(unittest.TestCase):
     def test_product_save_payload_is_forwarded_to_admin_api(self):
