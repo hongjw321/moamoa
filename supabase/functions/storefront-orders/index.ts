@@ -70,6 +70,19 @@ Deno.serve(async (req) => {
       }
       return reply(data || { success: false }, 200);
     }
+    if (action === "cancel_my_order") {
+      const orderId = String(body.order_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(orderId)) return reply({ error: "주문 번호가 올바르지 않습니다." }, 400);
+      const { data, error } = await admin.rpc("cancel_moamoa_order", {
+        p_order_id: orderId, p_user_id: user.id,
+      });
+      if (error) {
+        const expected = new Set(["P0001", "P0002", "42501"]);
+        return reply({ error: expected.has(error.code) ? error.message : "주문을 취소하지 못했습니다." },
+          expected.has(error.code) ? 409 : 500);
+      }
+      return reply(data || { cancelled: false });
+    }
     if (action === "list_my_orders") {
       const { data, error } = await admin.from("moamoa_orders")
         .select("id,order_number,items,total_amount_krw,status,payment_status,tracking_company,tracking_number,created_at,reservation_expires_at")
