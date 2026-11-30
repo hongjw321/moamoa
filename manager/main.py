@@ -292,8 +292,10 @@ class Manager(QMainWindow):
             for i,row in enumerate(self._orders):
                 items=row.get("items") if isinstance(row.get("items"),list) else []
                 summary=", ".join(str(x.get("name","상품")) for x in items[:3] if isinstance(x,dict))
+                order_status_labels={"pending_payment":"결제 대기","paid":"결제 완료","preparing":"상품 준비 중","shipped":"배송 중","delivered":"배송 완료","cancelled":"취소","refunded":"환불"}
+                order_status_label="결제 승인 확인 중" if row.get("payment_status")=="processing" else order_status_labels.get(row.get("status"),row.get("status",""))
                 vals=[row.get("order_number",""),str(row.get("created_at",""))[:19],row.get("customer_name",""),
-                      row.get("customer_email",""),summary,str(row.get("total_amount_krw",0)),row.get("status","")]
+                      row.get("customer_email",""),summary,str(row.get("total_amount_krw",0)),order_status_label]
                 for j,value in enumerate(vals): self.order_table.setItem(i,j,QTableWidgetItem(str(value)))
             self.orders_status.setText("주문 "+str(result.get("total",len(self._orders)))+"건")
         self.run_async(lambda:self.admin_users.list_orders_page(1,200,status),done)
@@ -307,8 +309,8 @@ class Manager(QMainWindow):
         lines=[
             "주문 번호: "+str(order.get("order_number","-")),
             "주문 시각: "+str(order.get("created_at","-")),
-            "주문 상태: "+str(order.get("status","-")),
-            "결제 상태: "+str(order.get("payment_status","-")),
+            "주문 상태: "+("결제 승인 확인 중" if order.get("payment_status")=="processing" else {"pending_payment":"결제 대기","paid":"결제 완료","preparing":"상품 준비 중","shipped":"배송 중","delivered":"배송 완료","cancelled":"취소","refunded":"환불"}.get(order.get("status"),str(order.get("status","-")))),
+            "결제 상태: "+{"unverified":"결제 확인 전","pending":"결제 진행 중","processing":"결제 승인 확인 중","paid":"결제 완료","failed":"결제 실패","cancelled":"결제 취소","refunded":"환불"}.get(order.get("payment_status"),str(order.get("payment_status","-"))),
             "",
             "[주문자]",
             "이름: "+str(order.get("customer_name","-")),
@@ -348,6 +350,8 @@ class Manager(QMainWindow):
         row=self.order_table.currentRow()
         if row<0 or row>=len(self._orders): QMessageBox.information(self,"주문 선택","주문을 먼저 선택해 주세요."); return
         order=self._orders[row]
+        if order.get("payment_status")=="processing":
+            QMessageBox.information(self,"결제 승인 확인 중","PG 결제 승인 결과를 확인 중인 주문입니다. 확인이 끝날 때까지 취소할 수 없습니다."); return
         transitions={"pending_payment":["cancelled"],"paid":["preparing"],"preparing":["shipped"],"shipped":["delivered"]}
         choices=transitions.get(order.get("status"),[])
         if not choices: QMessageBox.information(self,"상태 변경","현재 상태에서 가능한 변경이 없습니다."); return
