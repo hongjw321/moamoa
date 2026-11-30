@@ -144,10 +144,14 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.33.0"' not in manager_source:
+if 'APP_VERSION = "1.34.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "table=QTableWidget(len(safe_rows),3)" not in manager_source or "def export_member_activity_csv(self):" not in manager_source:
     fail("Member activity history table and CSV export must be available.")
+if "def sales_page(self):" not in manager_source or "def load_products(self):" not in manager_source or "def load_orders(self):" not in manager_source:
+    fail("Manager product and order administration screens must be available.")
+if "products_manage" not in manager_source or "orders_manage" not in manager_source:
+    fail("Manager sales screens must be capability-gated.")
 
 if ERRORS:
     print("\\n".join(ERRORS))
