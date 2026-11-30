@@ -454,3 +454,14 @@ button:disabled,.btn:disabled{cursor:not-allowed;filter:grayscale(.15);opacity:.
 .promotion-area .promotion-item a:hover{text-decoration:underline}
 @media(max-width:650px){.promotion-area .promotion-item{grid-template-columns:76px minmax(0,1fr)}.promotion-area .promotion-item img{width:76px;height:70px}}
 
+
+.coupon-entry{display:grid;gap:7px;padding:14px;border:1px solid #f0d9e4;border-radius:15px;background:#fffafd}
+.coupon-entry>label{font-size:13px;font-weight:800;color:#8c6176}
+.coupon-entry-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px}
+.coupon-entry-row input{min-width:0;min-height:42px;border:1px solid #ecd5e0;border-radius:11px;padding:9px 11px;font:inherit;text-transform:uppercase}
+.coupon-entry-row .btn{padding:8px 12px;white-space:nowrap}
+.coupon-feedback{min-height:18px;margin:0;color:#9a7184;font-size:12px}
+.coupon-discount-summary{padding:10px 12px;border-radius:11px;background:#fff0f6;color:#9b5475;font-size:12px;line-height:1.7;font-weight:700}
+.order-discount,.order-subtotal{display:flex;justify-content:space-between;gap:10px;color:#9a7184;font-size:13px;margin-top:8px}
+.order-discount b{color:#d05c89}
+@media(max-width:420px){.coupon-entry-row{grid-template-columns:1fr 1fr}.coupon-entry-row input{grid-column:1/-1}.coupon-entry-row .btn{width:100%}}
