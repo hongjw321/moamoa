@@ -11,7 +11,7 @@
  else{notice.textContent="클라우드 서비스 연결 준비 완료";notice.classList.add("connected");}
  form.addEventListener("submit",async e=>{
   e.preventDefault();const api=client();if(!api){showMessage("Supabase 설정을 먼저 완료해주세요.",true);return;}
-  const email=$("email").value.trim(),password=$("password").value;if(mode==="signup"&&(!/(?=.*[A-Za-z])(?=.*\d).{8,}/.test(password)))throw new Error("비밀번호는 영문과 숫자를 포함해 8자 이상 입력해주세요.");const redirectUrl="https://hongjw321.github.io/moamoa/auth.html";submit.disabled=true;showMessage("처리 중이에요...");
+  const email=$("email").value.trim(),password=$("password").value;if(mode==="signup"&&(!/(?=.*[A-Za-z])(?=.*\d).{8,}/.test(password))){showMessage("비밀번호는 영문과 숫자를 포함해 8자 이상 입력해주세요.",true);$("password").focus();return;}const redirectUrl="https://hongjw321.github.io/moamoa/auth.html";submit.disabled=true;showMessage("처리 중이에요...");
   try{
    if(mode==="signup"){
     const fullName=$("fullName").value.trim(),nickname=$("nickname").value.trim(),phone=$("phone").value.trim(),address=$("address").value.trim();if(!fullName||!nickname)throw new Error("이름과 닉네임을 입력해주세요.");if(!$("signupConsent").checked)throw new Error("이용약관과 개인정보 처리방침에 동의해주세요.");const {data,error}=await api.auth.signUp({email,password,options:{emailRedirectTo:redirectUrl,data:{full_name:fullName,nickname,phone,address,terms_accepted_at:new Date().toISOString(),policy_version:"2026-11-28"}}});if(error)throw error;
