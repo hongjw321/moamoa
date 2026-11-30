@@ -646,3 +646,41 @@ footer a{color:#ad7a91;text-decoration:none;font-size:12px}
 .shop-toolbar-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:-4px 0 14px;color:#997889;font-size:12px}
 .shop-toolbar-meta small{font-size:10px}
 @media(max-width:650px){.shop-toolbar-meta{align-items:flex-start;flex-direction:column;gap:4px}.goods-detail-trigger img{height:230px}}
+
+
+/* MOAMOA global light appearance: ignore device dark-mode preference */
+:root{
+  color-scheme:light!important;
+  supported-color-schemes:light;
+  --moa-page:#fff9fc;
+  --moa-surface:#ffffff;
+  --moa-text:#78465c;
+  --moa-muted:#a78393;
+  --moa-border:#f5d9e4;
+}
+html{
+  color-scheme:light!important;
+  background:#fff9fc;
+  scrollbar-color:#efbfd0 #fff5f8;
+}
+body{
+  color-scheme:light!important;
+  background:linear-gradient(180deg,#f7f4ff 0%,#fff3f7 38%,#fff 100%)!important;
+  color:#78465c!important;
+}
+input,textarea,select,button{
+  color-scheme:light!important;
+}
+input,textarea,select{
+  background-color:#fff!important;
+  color:#78465c!important;
+  border-color:#ecd5e0;
+}
+input::placeholder,textarea::placeholder{
+  color:#b79aaa;
+  opacity:1;
+}
+dialog,.shop-dialog{
+  color-scheme:light!important;
+}
+::selection{background:#ffdce8;color:#75465b}
