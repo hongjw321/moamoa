@@ -323,6 +323,7 @@ class Manager(QMainWindow):
         fl.addWidget(self.fulfillment_table)
         fulfillment_actions=QHBoxLayout()
         fulfillment_actions.addWidget(self.button("선택 작업 상태 변경",self.update_selected_fulfillment,True))
+        fulfillment_actions.addWidget(self.button("선택 작업 이력",self.show_fulfillment_history))
         fulfillment_actions.addWidget(self.button("선택 발주서 CSV",self.export_selected_fulfillment))
         fulfillment_actions.addWidget(self.button("업체별 대기 주문 일괄 CSV",self.export_supplier_batch_orders))
         fulfillment_actions.addWidget(self.button("제작 작업 새로고침",self.load_fulfillment_jobs))
@@ -447,6 +448,31 @@ class Manager(QMainWindow):
     def selected_fulfillment_job(self):
         row=self.fulfillment_table.currentRow()
         return self._fulfillment_jobs[row] if 0<=row<len(self._fulfillment_jobs) else None
+
+    def show_fulfillment_history(self):
+        job=self.selected_fulfillment_job()
+        if not job: QMessageBox.information(self,"작업 선택","이력을 확인할 제작 작업을 선택해 주세요."); return
+        def done(rows,error):
+            if error: QMessageBox.warning(self,"제작·배송 이력",str(error)); return
+            dialog=QDialog(self); dialog.setWindowTitle("제작·배송 이력 · "+str(job.get("product_name",""))); dialog.resize(760,440)
+            layout=QVBoxLayout(dialog); table=QTableWidget(0,4)
+            table.setHorizontalHeaderLabels(["기록 일시","상태","내용","관리자"])
+            table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+            table.setEditTriggers(QTableWidget.NoEditTriggers)
+            labels={"queued":"발주 대기 생성","awaiting_supplier":"업체 발주 대기","submitted":"업체 발주 완료",
+                    "accepted":"업체 접수","producing":"제작 중","ready_to_ship":"출고 준비",
+                    "shipped":"업체 출고","delivered":"배송 완료","issue":"문제 발생","cancelled":"취소"}
+            rows=rows or []; table.setRowCount(len(rows))
+            for i,item in enumerate(rows):
+                metadata=item.get("metadata") or {}
+                values=[str(item.get("created_at",""))[:19],labels.get(item.get("event_type"),item.get("event_type","")),
+                        item.get("message",""),metadata.get("actor_email","시스템")]
+                for j,value in enumerate(values): table.setItem(i,j,QTableWidgetItem(str(value)))
+            layout.addWidget(table)
+            if not rows: layout.addWidget(QLabel("기록된 작업 이력이 없습니다."))
+            close=QPushButton("닫기"); close.clicked.connect(dialog.accept); layout.addWidget(close)
+            dialog.exec()
+        self.run_async(lambda:self.admin_users.list_fulfillment_events(job["id"]),done)
 
     def update_selected_fulfillment(self):
         job=self.selected_fulfillment_job()
