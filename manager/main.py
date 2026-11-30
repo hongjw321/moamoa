@@ -245,6 +245,7 @@ class Manager(QMainWindow):
         self.product_table.setSelectionBehavior(QTableWidget.SelectRows)
         self.product_table.setEditTriggers(QTableWidget.NoEditTriggers)
         pl.addWidget(self.product_table)
+        pl.addWidget(QLabel("* 예상 마진 = 판매가 - 업체 제작 원가이며 결제 수수료·쿠폰·배송비는 제외한 단순 추정치입니다."))
         tools=QHBoxLayout()
         tools.addWidget(self.button("새 상품 등록",self.new_product,True))
         tools.addWidget(self.button("선택 상품 수정",self.edit_product))
@@ -640,7 +641,9 @@ class Manager(QMainWindow):
             stock,ok=QInputDialog.getInt(self,"상품 정보","보유 재고 수량",int(product.get("stock_quantity",0)),0,10000000)
             if not ok: return
         supplier_choices=["업체 미지정"]+[str(s.get("name","업체")) for s in getattr(self,"_suppliers",[]) if s.get("is_active",True)]
-        supplier,ok=QInputDialog.getItem(self,"제작업체 연결","이 상품을 제작할 외부 업체",supplier_choices,0,False)
+        current_supplier=next((s.get("name") for s in getattr(self,"_suppliers",[]) if s.get("id")==product.get("supplier_id") and s.get("is_active",True)), "업체 미지정")
+        supplier_index=supplier_choices.index(current_supplier) if current_supplier in supplier_choices else 0
+        supplier,ok=QInputDialog.getItem(self,"제작업체 연결","이 상품을 제작할 외부 업체",supplier_choices,supplier_index,False)
         if not ok: return
         supplier_id=None
         if supplier!="업체 미지정":
