@@ -182,7 +182,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.49.0"' not in manager_source:
+if 'APP_VERSION = "1.50.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 for marker in ("def load_suppliers(self):", "def load_fulfillment_jobs(self):",
                "def update_selected_fulfillment(self):", "def export_selected_fulfillment(self):", "def export_supplier_batch_orders(self):", "def show_fulfillment_history(self):",
@@ -285,7 +285,7 @@ shop_page = (ROOT / "shop.html").read_text(encoding="utf-8")
 for required in ("visibleShopProducts", "shopSearch", "shopSort", "shopStock", "goods-stock", "재고 부족"):
     if required not in shop_source and required not in shop_page:
         fail(f"Shop catalogue missing search/sort/stock feature: {required}")
-if 'moamoa-shell-v22' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
+if 'moamoa-shell-v23' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
     fail("Service worker cache must be bumped for the order reservation experience.")
 order_sql = (ROOT / "supabase-moamoa-order-reservations.sql").read_text(encoding="utf-8")
 storefront_fn = (ROOT / "supabase" / "functions" / "storefront-orders" / "index.ts").read_text(encoding="utf-8")
@@ -363,6 +363,17 @@ if 'shopCategory' not in shop_source or 'shopCategoryFilter' not in shop_source:
     fail("Shop must support filtering the live product catalogue by category.")
 if 'gallery_urls' not in manager_source or 'option_groups' not in manager_source:
     fail("Manager must support editing product image galleries and option groups.")
+
+option_order_sql = (ROOT / "supabase-moamoa-product-options-orders.sql").read_text(encoding="utf-8")
+for required in ("v_option_snapshot", "price_delta_krw", "필수 옵션을 선택해 주세요", "'options',v_option_snapshot"):
+    if required not in option_order_sql:
+        fail(f"Order option validation is missing: {required}")
+for required in ("options: Array.isArray(item?.options)", "p_items: items.map"):
+    if required not in (ROOT / "supabase" / "functions" / "storefront-orders" / "index.ts").read_text(encoding="utf-8"):
+        fail(f"Storefront order API missing option support: {required}")
+for required in ("addProductToCart", "selectedOptionPrice", "cartLinePrice", "data-option-group"):
+    if required not in shop_source:
+        fail(f"Shop cart is missing product option selection: {required}")
 
 if ERRORS:
     print("\\n".join(ERRORS))
