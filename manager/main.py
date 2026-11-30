@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts
 
-APP_VERSION = "1.35.0"
+APP_VERSION = "1.36.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -210,6 +210,8 @@ class Manager(QMainWindow):
         self.order_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.order_table.setSelectionBehavior(QTableWidget.SelectRows)
         self.order_table.setEditTriggers(QTableWidget.NoEditTriggers); ol.addWidget(self.order_table)
+        self.order_detail_button=self.button("선택 주문 상세 정보",self.view_selected_order)
+        ol.addWidget(self.order_detail_button)
         self.order_update_button=self.button("선택 주문 배송 상태 변경",self.update_selected_order,True)
         ol.addWidget(self.order_update_button)
         ol.addWidget(self.button("주문 새로고침",self.load_orders))
@@ -295,6 +297,52 @@ class Manager(QMainWindow):
                 for j,value in enumerate(vals): self.order_table.setItem(i,j,QTableWidgetItem(str(value)))
             self.orders_status.setText("주문 "+str(result.get("total",len(self._orders)))+"건")
         self.run_async(lambda:self.admin_users.list_orders_page(1,200,status),done)
+
+    def view_selected_order(self):
+        row=self.order_table.currentRow()
+        if row<0 or row>=len(self._orders):
+            QMessageBox.information(self,"주문 선택","상세 정보를 확인할 주문을 먼저 선택해 주세요."); return
+        order=self._orders[row]
+        items=order.get("items") if isinstance(order.get("items"),list) else []
+        lines=[
+            "주문 번호: "+str(order.get("order_number","-")),
+            "주문 시각: "+str(order.get("created_at","-")),
+            "주문 상태: "+str(order.get("status","-")),
+            "결제 상태: "+str(order.get("payment_status","-")),
+            "",
+            "[주문자]",
+            "이름: "+str(order.get("customer_name","-")),
+            "이메일: "+str(order.get("customer_email","-")),
+            "전화번호: "+str(order.get("customer_phone","-")),
+            "",
+            "[배송지]",
+            "우편번호: "+str(order.get("shipping_postcode","-")),
+            "주소: "+str(order.get("shipping_address","-")),
+            "상세 주소: "+str(order.get("shipping_address_detail","-")),
+            "배송 요청: "+str(order.get("customer_note","-")),
+            "",
+            "[상품]"
+        ]
+        for item in items:
+            if isinstance(item,dict):
+                amount=int(item.get("line_total_krw") or 0)
+                lines.append(f"{item.get('name','상품')} × {item.get('quantity',0)} · {amount:,}원")
+        lines.extend([
+            "",
+            "총 주문 금액: "+format(int(order.get("total_amount_krw") or 0),",")+"원",
+            "택배사: "+str(order.get("tracking_company") or "-"),
+            "운송장: "+str(order.get("tracking_number") or "-"),
+            "관리자 메모: "+str(order.get("admin_note") or "-"),
+            "",
+            "※ 개인정보가 포함되어 있습니다. 필요한 업무 담당자만 확인하고 외부에 공유하지 마세요."
+        ])
+        dialog=QMessageBox(self)
+        dialog.setWindowTitle("주문 상세 정보")
+        dialog.setIcon(QMessageBox.Information)
+        dialog.setTextFormat(Qt.PlainText)
+        dialog.setText(chr(10).join(lines))
+        dialog.setStandardButtons(QMessageBox.Ok)
+        dialog.exec()
 
     def update_selected_order(self):
         row=self.order_table.currentRow()
