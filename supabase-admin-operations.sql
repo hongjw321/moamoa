@@ -84,3 +84,13 @@ for each row execute function public.moamoa_capture_auth_activity();
 -- Trigger execution does not require callers to have direct EXECUTE permission.
 alter function public.moamoa_capture_auth_activity() set search_path = pg_catalog, public;
 revoke all on function public.moamoa_capture_auth_activity() from public, anon, authenticated;
+
+-- Security hardening (2026-11-30): user-facing SECURITY DEFINER RPCs.
+-- Keep authenticated access, reject anonymous execution, and pin a safe search_path.
+alter function public.claim_daily_attendance() set search_path = pg_catalog, public;
+revoke all on function public.claim_daily_attendance() from public, anon;
+grant execute on function public.claim_daily_attendance() to authenticated;
+
+alter function public.draw_free_character() set search_path = pg_catalog, public;
+revoke all on function public.draw_free_character() from public, anon;
+grant execute on function public.draw_free_character() to authenticated;
