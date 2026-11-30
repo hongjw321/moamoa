@@ -9,7 +9,7 @@ from PySide6.QtCore import Qt, QThread, Signal, QUrl, QTimer
 from PySide6.QtGui import QDesktopServices, QFont
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
-    QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView)
+    QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts
 
 APP_VERSION = "1.32.0"
@@ -1060,29 +1060,81 @@ class Manager(QMainWindow):
                 QMessageBox.warning(self,"활동 이력 조회 실패",str(error))
                 return
             rows=rows or []
-            if not rows:
-                detail="조회된 활동 기록이 없습니다."
-            else:
-                lines=[]
-                for entry in rows[:100]:
-                    stamp=str(entry.get("created_at") or "-")[:19].replace("T"," ")
-                    action=str(entry.get("action") or "활동")[:120]
-                    details=entry.get("details") if isinstance(entry.get("details"),dict) else {}
-                    safe_details={key:value for key,value in details.items()
-                                  if key not in ("phone","address","password","access_token","refresh_token")}
-                    extra=json.dumps(safe_details,ensure_ascii=False)[:220]
-                    lines.append(f"{stamp} · {action}"+(f" · {extra}" if extra and extra!="{}" else ""))
-                detail="\\n".join(lines)
-            self.member_status.setText(f"{email} 활동 이력 {len(rows)}건 조회 완료 · 최근 최대 100건")
-            box=QMessageBox(self)
-            box.setWindowTitle("회원 활동 이력")
-            box.setIcon(QMessageBox.Information)
-            box.setText(f"{email} 회원의 최근 활동 기록")
-            box.setInformativeText(detail)
-            box.setStandardButtons(QMessageBox.Ok)
-            box.setMinimumWidth(720)
-            box.exec()
+            safe_rows=[]
+            sensitive=("phone","address","password","access_token","refresh_token","authorization","email","token","secret")
+            for entry in rows[:100]:
+                if not isinstance(entry,dict): continue
+                details=entry.get("details") if isinstance(entry.get("details"),dict) else {}
+                safe_details={str(key):value for key,value in details.items()
+                              if not any(term in str(key).lower() for term in sensitive)}
+                safe_rows.append({
+                    "created_at":str(entry.get("created_at") or "-"),
+                    "action":str(entry.get("action") or "활동")[:120],
+                    "details":json.dumps(safe_details,ensure_ascii=False,default=str)[:1000]
+                })
+            self._member_activity_rows=safe_rows
+            self._member_activity_email=email
+            self.member_status.setText(f"{email} 활동 이력 {len(safe_rows)}건 조회 완료 · 최근 최대 100건")
+            dialog=QDialog(self)
+            dialog.setWindowTitle("회원 활동 이력")
+            dialog.resize(980,560)
+            layout=QVBoxLayout(dialog)
+            heading=QLabel(f"{email} 회원의 최근 활동 기록 · 최대 100건")
+            heading.setWordWrap(True)
+            layout.addWidget(heading)
+            table=QTableWidget(len(safe_rows),3)
+            table.setHorizontalHeaderLabels(["발생 시각","활동","상세 정보"])
+            table.setEditTriggers(QTableWidget.NoEditTriggers)
+            table.setSelectionBehavior(QTableWidget.SelectRows)
+            table.setAlternatingRowColors(True)
+            table.setWordWrap(True)
+            table.setSortingEnabled(False)
+            for index,entry in enumerate(safe_rows):
+                stamp=entry["created_at"][:19].replace("T"," ")
+                table.setItem(index,0,QTableWidgetItem(stamp))
+                table.setItem(index,1,QTableWidgetItem(entry["action"]))
+                table.setItem(index,2,QTableWidgetItem(entry["details"] or "-"))
+            table.setColumnWidth(0,175)
+            table.setColumnWidth(1,180)
+            table.horizontalHeader().setSectionResizeMode(2,QHeaderView.Stretch)
+            table.verticalHeader().setVisible(False)
+            layout.addWidget(table)
+            tools=QHBoxLayout()
+            count=QLabel(f"총 {len(safe_rows)}건")
+            tools.addWidget(count)
+            tools.addStretch()
+            export_button=QPushButton("CSV 내보내기")
+            export_button.clicked.connect(self.export_member_activity_csv)
+            close_button=QPushButton("닫기")
+            close_button.clicked.connect(dialog.accept)
+            tools.addWidget(export_button)
+            tools.addWidget(close_button)
+            layout.addLayout(tools)
+            dialog.exec()
         self.run_async(lambda:self.admin_users.list_member_activity_logs(user_id),done)
+
+    def export_member_activity_csv(self):
+        rows=getattr(self,"_member_activity_rows",[])
+        if not rows:
+            QMessageBox.information(self,"내보낼 기록 없음","먼저 회원 활동 이력을 조회해 주세요.")
+            return
+        email=getattr(self,"_member_activity_email","member")
+        safe_email="".join(ch for ch in email if ch.isalnum() or ch in "@._-")[:80] or "member"
+        path,_=QFileDialog.getSaveFileName(
+            self,"회원 활동 이력 CSV 저장",
+            f"MOAMOA_회원활동_{safe_email}.csv","CSV 파일 (*.csv)")
+        if not path: return
+        if not path.lower().endswith(".csv"): path += ".csv"
+        try:
+            with open(path,"w",newline="",encoding="utf-8-sig") as file:
+                writer=csv.writer(file)
+                writer.writerow(["발생 시각","활동","상세 정보"])
+                for entry in rows:
+                    writer.writerow([entry["created_at"],entry["action"],entry["details"]])
+            self.log_line(f"회원 활동 이력 CSV 내보내기 완료 · {len(rows)}건")
+            QMessageBox.information(self,"내보내기 완료",f"회원 활동 이력 {len(rows)}건을 저장했습니다.\\n{path}")
+        except Exception as exc:
+            QMessageBox.warning(self,"내보내기 실패",str(exc))
 
     def batch_ban_members(self):
         selected=self.selected_member_ids()
