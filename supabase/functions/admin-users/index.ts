@@ -134,7 +134,8 @@ Deno.serve(async (req) => {
       delete_announcement: "announcements_manage", list_activity_logs: "activity_logs_read",
       list_error_logs: "error_logs_read", list_security_events: "security_logs_read",
       list_member_activity_logs: "activity_logs_read",
-      list_products: "products_manage", save_product: "products_manage", archive_product: "products_manage",\n      upload_product_image: "products_manage",
+      list_products: "products_manage", save_product: "products_manage", archive_product: "products_manage",
+      upload_product_image: "products_manage",
       list_orders: "orders_read", update_order: "orders_manage",
       list_gacha_draws: "data_read", list_attendance: "data_read",
     };
