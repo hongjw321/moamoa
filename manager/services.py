@@ -628,8 +628,9 @@ class AdminUsersService:
         return url
     def archive_product(self,product_id):
         return self.request({"action":"archive_product","id":str(product_id)})
-    def list_orders_page(self,page=1,per_page=100,status=""):
-        data=self.request({"action":"list_orders","page":int(page),"perPage":int(per_page),"status":str(status or "")})
+    def list_orders_page(self,page=1,per_page=100,status="",search="",from_date="",to_date=""):
+        data=self.request({"action":"list_orders","page":int(page),"perPage":int(per_page),"status":str(status or ""),
+                           "search":str(search or ""),"from_date":str(from_date or ""),"to_date":str(to_date or "")})
         if data.get("page") != int(page) or "total" not in data:
             raise RuntimeError("주문 목록을 가져오려면 admin-users Edge Function 최신 버전을 배포해야 합니다.")
         return {"orders":data.get("orders",[]),"page":data["page"],
