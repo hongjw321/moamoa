@@ -271,6 +271,14 @@ Deno.serve(async (req) => {
       if (nextStatus === "shipped" && (!trackingCompany || !trackingNumber)) {
         return reply({ error: "배송 처리에는 택배사와 운송장 번호가 필요합니다." }, 400);
       }
+      if (nextStatus === "cancelled") {
+        const { data: cancelled, error: cancelError } = await admin.rpc("cancel_moamoa_order", { p_order_id: id, p_user_id: null });
+        if (cancelError) throw cancelError;
+        if (!cancelled?.cancelled) return reply({ error: "주문 취소 결과를 확인할 수 없습니다." }, 409);
+        await audit("주문 상태 변경", null, { order_id: id, order_number: current.order_number,
+          from: current.status, to: nextStatus, stock_restored: true });
+        return reply({ updated: true, id, status: nextStatus, stock_restored: true });
+      }
       const patch: Record<string, unknown> = {
         status: nextStatus, tracking_company: trackingCompany,
         tracking_number: trackingNumber, admin_note: adminNote,
