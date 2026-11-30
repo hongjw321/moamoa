@@ -56,11 +56,26 @@ class SalesAndInventoryExportTests(unittest.TestCase):
             {"sku":"OK","name":"정상","stock_quantity":30,"is_active":True},
         ])
         self.assertEqual(len(rows),2); self.assertEqual(rows[1],["'=1+1","'@unsafe","0","품절"])
-    def test_sales_export_contains_daily_and_product_rows_with_safe_text(self):
-        rows=build_sales_export_rows({"daily":[{"date":"2026-11-30","order_count":2,"sales":5000}],
+    def test_sales_export_contains_monthly_settlement_daily_and_product_rows_with_safe_text(self):
+        rows=build_sales_export_rows({
+            "from_date":"2026-11-01","to_date":"2026-11-30","total_sales":5000,
+            "monthly":[{"month":"2026-11","order_count":2,"sales":5000,"supplier_cost_known":1000,
+                "shipping_cost":300,"payment_fees":100,"other_costs":50,"provisional_remaining":3550,
+                "orders_without_expenses":1,"missing_supplier_cost_jobs":1}],
+            "orders":[{"order_number":"=MOA-1","created_at":"2026-11-30","customer_name":"@customer",
+                "total_amount_krw":5000,"supplier_cost_known_krw":1000,"shipping_cost_krw":300,
+                "payment_fee_krw":100,"other_cost_krw":50,"recorded_expense":True,
+                "supplier_cost_missing_jobs":1,"note":"+memo"}],
+            "daily":[{"date":"2026-11-30","order_count":2,"sales":5000}],
             "products":[{"name":"=CMD()","sku":"+SKU","quantity":3,"sales":4500}]})
-        self.assertEqual(rows[1],["일자별","2026-11-30","","2","5000"])
-        self.assertEqual(rows[2],["상품별","'=CMD()","'+SKU","3","4500"])
+        self.assertIn(["일자별","2026-11-30","2","5000"],rows)
+        self.assertIn(["상품별","'=CMD()","'+SKU","3","4500"],rows)
+        self.assertIn(["2026-11","2","5000","1000","300","100","50","3550","1","1"],rows)
+        order_rows=[row for row in rows if row and row[0]=="주문"]
+        self.assertEqual(len(order_rows),1)
+        self.assertEqual(order_rows[0][1],"'=MOA-1")
+        self.assertEqual(order_rows[0][3],"'@customer")
+        self.assertEqual(order_rows[0][-1], "'+memo")
 
 class OrderExportSafetyTests(unittest.TestCase):
     def test_builds_export_and_neutralizes_spreadsheet_formulas(self):
