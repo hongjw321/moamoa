@@ -172,6 +172,16 @@
     if(data?.error)throw new Error(data.error);
     return data||{};
   }
+  async function validateStoreCoupon(code,subtotal){
+    if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
+      throw new Error("쿠폰을 적용하려면 로그인해 주세요.");
+    const {data,error}=await client.functions.invoke("storefront-orders",{
+      body:{action:"validate_coupon",code:String(code||""),subtotal_amount_krw:Number(subtotal)}
+    });
+    if(error)throw new Error(data?.error||error.message||"쿠폰 확인에 실패했습니다.");
+    if(data?.error)throw new Error(data.error);
+    return data||{};
+  }
   async function getTossPaymentConfig(){
     if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
       throw new Error("로그인이 필요합니다.");
@@ -206,6 +216,7 @@
   }
   window.MOAMOA_CLOUD.createStoreOrder=createStoreOrder;
   window.MOAMOA_CLOUD.getTossPaymentConfig=getTossPaymentConfig;
+  window.MOAMOA_CLOUD.validateStoreCoupon=validateStoreCoupon;
   window.MOAMOA_CLOUD.confirmTossPayment=confirmTossPayment;
   window.MOAMOA_CLOUD.listMyOrders=listMyOrders;
   window.MOAMOA_CLOUD.cancelMyOrder=cancelMyOrder;
