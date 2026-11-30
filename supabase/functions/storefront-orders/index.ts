@@ -63,7 +63,8 @@ Deno.serve(async (req) => {
           order.payment_transaction_id === paymentKey) {
         return reply({ confirmed: true, already_confirmed: true, order_number: order.order_number });
       }
-      if (order.status !== "pending_payment" || !["unverified", "pending"].includes(order.payment_status)) {
+      if (order.status !== "pending_payment" ||
+          !["unverified", "pending", "processing"].includes(order.payment_status)) {
         return reply({ error: "결제 가능한 주문 상태가 아닙니다." }, 409);
       }
       if (Number(order.total_amount_krw) !== amount) {
@@ -72,27 +73,73 @@ Deno.serve(async (req) => {
       if (!order.reservation_expires_at || Date.parse(order.reservation_expires_at) <= Date.now()) {
         return reply({ error: "재고 예약 시간이 만료되었습니다. 주문을 다시 진행해 주세요." }, 409);
       }
+      if (order.payment_status === "processing" && order.payment_transaction_id !== paymentKey) {
+        return reply({ error: "다른 결제 요청의 승인 여부를 확인 중입니다. 잠시 후 다시 확인해 주세요." }, 409);
+      }
       const secretKey = Deno.env.get("TOSS_SECRET_KEY") || "";
+      // Atomically claim the reservation before calling the PG. The expiry job
+      // and customer/admin cancellation must not release stock during confirmation.
+      if (order.payment_status !== "processing") {
+        const { data: claimed, error: claimError } = await admin.from("moamoa_orders")
+          .update({ payment_status: "processing", payment_transaction_id: paymentKey, updated_at: new Date().toISOString() })
+          .eq("id", order.id).eq("status", "pending_payment")
+          .in("payment_status", ["unverified", "pending"])
+          .gt("reservation_expires_at", new Date().toISOString())
+          .select("id").maybeSingle();
+        if (claimError) throw claimError;
+        if (!claimed) {
+          const { data: latest } = await admin.from("moamoa_orders")
+            .select("status,payment_status,payment_transaction_id")
+            .eq("id", order.id).maybeSingle();
+          if (latest?.status === "paid" && latest?.payment_status === "paid" &&
+              latest?.payment_transaction_id === paymentKey) {
+            return reply({ confirmed: true, already_confirmed: true, order_number: order.order_number });
+          }
+          if (latest?.status !== "pending_payment" || latest?.payment_status !== "processing" ||
+              latest?.payment_transaction_id !== paymentKey) {
+            return reply({ error: "주문 예약이 만료되었거나 상태가 변경되었습니다. 주문 내역을 확인해 주세요." }, 409);
+          }
+        }
+      }
       if (!secretKey.startsWith("test_")) {
         return reply({ error: "테스트용 토스페이먼츠 시크릿 키가 서버에 설정되지 않았습니다." }, 503);
       }
+      const auth = "Basic " + btoa(secretKey + ":");
       const tossResponse = await fetch("https://api.tosspayments.com/v1/payments/confirm", {
         method: "POST",
-        headers: {
-          "Authorization": "Basic " + btoa(secretKey + ":"),
-          "Content-Type": "application/json",
-        },
+        headers: { "Authorization": auth, "Content-Type": "application/json" },
         body: JSON.stringify({ paymentKey, orderId, amount }),
+        signal: AbortSignal.timeout(15000),
       });
-      const tossResult = await tossResponse.json().catch(() => ({}));
+      let tossResult = await tossResponse.json().catch(() => ({}));
       if (!tossResponse.ok) {
-        console.error("MOAMOA Toss test confirmation failed:", tossResponse.status, tossResult.code || "unknown");
-        return reply({ error: "토스페이먼츠 테스트 결제 승인을 확인하지 못했습니다. 결제 정보를 확인한 뒤 다시 시도해 주세요." },
-          tossResponse.status >= 500 ? 502 : 409);
+        // A retry may reach Toss after the first confirmation succeeded but the
+        // response was lost. Reconcile by paymentKey before deciding anything.
+        const lookup = await fetch("https://api.tosspayments.com/v1/payments/" + encodeURIComponent(paymentKey), {
+          method: "GET", headers: { "Authorization": auth }, signal: AbortSignal.timeout(10000),
+        });
+        const lookupResult = await lookup.json().catch(() => ({}));
+        if (!lookup.ok) {
+          console.error("MOAMOA Toss test confirmation unresolved:", tossResponse.status, tossResult.code || "unknown");
+          // Keep payment_status=processing so expiry/cancel cannot release stock
+          // while the PG outcome is unknown. Retry the same paymentKey to reconcile.
+          return reply({ error: "결제 승인 여부를 확인 중입니다. 새 주문을 만들지 말고 잠시 후 같은 주문을 다시 확인해 주세요." }, 503);
+        }
+        if (lookupResult.status !== "DONE" || lookupResult.orderId !== orderId ||
+            Number(lookupResult.totalAmount) !== amount || lookupResult.paymentKey !== paymentKey) {
+          const { error: releaseError } = await admin.from("moamoa_orders")
+            .update({ payment_status: "unverified", payment_transaction_id: "", updated_at: new Date().toISOString() })
+            .eq("id", order.id).eq("status", "pending_payment")
+            .eq("payment_status", "processing").eq("payment_transaction_id", paymentKey);
+          if (releaseError) throw releaseError;
+          return reply({ error: "토스페이먼츠 결제가 승인되지 않았습니다. 주문 내역에서 상태를 확인해 주세요." }, 409);
+        }
+        tossResult = lookupResult;
       }
       if (tossResult.status !== "DONE" || tossResult.orderId !== orderId ||
           Number(tossResult.totalAmount) !== amount || tossResult.paymentKey !== paymentKey) {
-        return reply({ error: "PG 승인 결과와 주문 정보가 일치하지 않습니다." }, 409);
+        // Do not release stock on a mismatched PG response; it needs reconciliation.
+        return reply({ error: "PG 승인 결과와 주문 정보가 일치하지 않습니다. 주문 내역을 확인해 주세요." }, 409);
       }
       const { data: changed, error: updateError } = await admin.from("moamoa_orders")
         .update({
@@ -100,7 +147,7 @@ Deno.serve(async (req) => {
           payment_transaction_id: paymentKey, updated_at: new Date().toISOString(),
         })
         .eq("id", order.id).eq("status", "pending_payment")
-        .in("payment_status", ["unverified", "pending"]).select("id").maybeSingle();
+        .eq("payment_status", "processing").eq("payment_transaction_id", paymentKey).select("id").maybeSingle();
       if (updateError) throw updateError;
       if (!changed) {
         const { data: latest } = await admin.from("moamoa_orders")
@@ -110,7 +157,10 @@ Deno.serve(async (req) => {
             latest?.payment_transaction_id === paymentKey) {
           return reply({ confirmed: true, already_confirmed: true, order_number: order.order_number });
         }
-        return reply({ error: "주문 상태가 변경되어 결제 결과를 자동 반영하지 못했습니다. 고객센터에 문의해 주세요." }, 409);
+        // Leave the order in processing when PG said DONE but the DB update
+        // did not complete. This prevents an unpaid-expiry job from releasing
+        // inventory for a potentially paid order.
+        return reply({ error: "결제는 승인됐지만 주문 반영이 지연되고 있습니다. 새 주문을 만들지 말고 고객센터에 문의해 주세요." }, 503);
       }
       return reply({ confirmed: true, order_number: order.order_number, amount });
     }
