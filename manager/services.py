@@ -128,6 +128,33 @@ def summarize_error_logs(rows, limit=10):
         limit=10
     return summaries[:limit]
 
+def build_order_export_rows(orders):
+    """Build a privacy-conscious CSV export and neutralize spreadsheet formulas."""
+    def cell(value):
+        text=str(value if value is not None else "")
+        if text.lstrip(" \\t\\r\\n").startswith(("=","+","-","@")):
+            return "'"+text
+        return text
+    headers=["주문번호","주문일","주문자","이메일","연락처","배송지","상세주소","배송요청","상품","총금액(원)","주문상태","결제상태","택배사","운송장"]
+    labels={"pending_payment":"결제 대기","paid":"결제 완료","preparing":"상품 준비 중","shipped":"배송 중","delivered":"배송 완료","cancelled":"취소","refunded":"환불"}
+    rows=[headers]
+    for order in orders if isinstance(orders,list) else []:
+        if not isinstance(order,dict):
+            continue
+        items=order.get("items") if isinstance(order.get("items"),list) else []
+        summary=[]
+        for item in items:
+            if isinstance(item,dict):
+                summary.append(f"{item.get('name','상품')} x {item.get('quantity',0)}")
+        status="결제 승인 확인 중" if order.get("payment_status")=="processing" else labels.get(order.get("status"),order.get("status",""))
+        rows.append([cell(order.get("order_number")),cell(order.get("created_at")),cell(order.get("customer_name")),
+            cell(order.get("customer_email")),cell(order.get("customer_phone")),cell(order.get("shipping_address")),
+            cell(order.get("shipping_address_detail")),cell(order.get("customer_note")),cell(", ".join(summary)),
+            cell(order.get("total_amount_krw")),cell(status),cell(order.get("payment_status")),
+            cell(order.get("tracking_company")),cell(order.get("tracking_number"))])
+    return rows
+
+
 def merge_operational_logs(sources):
     """Normalize heterogeneous local/server audit streams into a newest-first timeline."""
     from datetime import datetime, timezone
