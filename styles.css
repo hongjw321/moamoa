@@ -594,3 +594,22 @@ footer a{color:#ad7a91;text-decoration:none;font-size:12px}
 .gacha-friend-row b,.gacha-friend-row small{display:block}.gacha-friend-row b{font:17px Jua}.gacha-friend-row small{font-size:9px;color:#b18598;margin-top:4px}
 @media(max-width:850px){.collection-welcome{grid-template-columns:1fr}.collection-faces{max-width:580px}.gacha-friend-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.collection-welcome{padding:18px}.collection-welcome h2{font-size:23px}.collection-faces{gap:5px}.collection-faces img{border-width:2px;border-radius:12px}.gacha-friends{padding:15px}.gacha-friend-row{grid-template-columns:repeat(2,minmax(0,1fr))}.gacha-friend-row a{display:grid;grid-template-columns:72px 1fr;grid-template-rows:auto auto;gap:3px 10px;text-align:left;align-items:center}.gacha-friend-row img{grid-row:1/3;width:72px;margin:0}.gacha-friend-row b{align-self:end}.gacha-friend-row small{align-self:start}}
+
+
+/* My page collection dashboard */
+.mypage-collection{margin:20px 0 18px;padding:22px;border:1px solid var(--line);border-radius:23px;background:linear-gradient(130deg,#fff,#fff5f8 65%,#f5f1ff);box-shadow:0 8px 22px #bb809514}
+.mypage-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.mypage-section-head h3{font:24px Jua;margin:5px 0;color:#795069}.mypage-section-head p{font-size:11px;color:#a18494;margin:0}
+.mypage-owned-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mypage-owned-card{display:flex;align-items:center;gap:12px;min-width:0;padding:10px;border:1px solid #f3dfe8;border-radius:17px;background:#fff;color:inherit;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.mypage-owned-card:hover{transform:translateY(-3px);box-shadow:0 9px 20px #bb80951c}
+.mypage-owned-card img{width:66px;height:66px;flex:0 0 66px;object-fit:cover;border-radius:13px;background:#f8f0fa}
+.mypage-owned-card span{min-width:0;flex:1}.mypage-owned-card b,.mypage-owned-card small{display:block}.mypage-owned-card b{font:18px Jua}.mypage-owned-card small{font-size:10px;color:#aa8798;margin-top:5px}.mypage-owned-card i{font-style:normal;color:#d985a2}
+.mypage-owned-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 12px;border:1px dashed #edcfdb;border-radius:17px;background:#fff9fb;text-align:center}
+.mypage-owned-empty>span{font-size:30px;color:#e78eaa}.mypage-owned-empty b{font:19px Jua}.mypage-owned-empty small{font-size:11px;color:#a78393}.mypage-owned-empty .btn{margin-top:4px}
+.mypage-shortcuts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 20px}
+.mypage-shortcuts a{display:flex;align-items:center;gap:11px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#fff;text-decoration:none;color:inherit}
+.mypage-shortcuts a>span{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:13px;background:#fff0f5;color:#d97899;font-size:20px}
+.mypage-shortcuts a div{min-width:0;flex:1}.mypage-shortcuts b,.mypage-shortcuts small{display:block}.mypage-shortcuts b{font:16px Jua}.mypage-shortcuts small{font-size:9px;color:#a78393;margin-top:4px}.mypage-shortcuts i{font-style:normal;color:#d985a2}
+@media(max-width:700px){.mypage-collection{padding:16px}.mypage-section-head{align-items:flex-start;flex-direction:column}.mypage-owned-grid{grid-template-columns:1fr 1fr}.mypage-owned-card{gap:8px;padding:8px}.mypage-owned-card img{width:54px;height:54px;flex-basis:54px}.mypage-owned-card b{font-size:16px}.mypage-shortcuts{grid-template-columns:1fr}.mypage-shortcuts a{padding:11px}}
+@media(max-width:390px){.mypage-owned-grid{grid-template-columns:1fr}}
