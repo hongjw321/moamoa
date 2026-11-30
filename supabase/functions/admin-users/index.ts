@@ -236,13 +236,40 @@ Deno.serve(async (req) => {
       const page = Math.max(1, Math.min(10000, Math.floor(Number(body.page) || 1)));
       const perPage = Math.max(1, Math.min(200, Math.floor(Number(body.perPage) || 100)));
       const status = String(body.status || "").trim();
+      const search = String(body.search || "").trim().slice(0, 100);
+      const fromDate = String(body.from_date || "").trim();
+      const toDate = String(body.to_date || "").trim();
+      const validDate = (value: string) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const parsed = new Date(value + "T00:00:00.000Z");
+        return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+      };
+      if (search && !/^[\p{L}\p{N}\s@._-]+$/u.test(search)) {
+        return reply({ error: "검색어에는 한글·영문·숫자·공백·@ . _ - 만 사용할 수 있습니다." }, 400);
+      }
+      if ((fromDate && !validDate(fromDate)) || (toDate && !validDate(toDate))) {
+        return reply({ error: "날짜는 YYYY-MM-DD 형식의 올바른 날짜로 입력해 주세요." }, 400);
+      }
+      if (fromDate && toDate && fromDate > toDate) {
+        return reply({ error: "시작일은 종료일보다 늦을 수 없습니다." }, 400);
+      }
       let query = admin.from("moamoa_orders")
         .select("id,order_number,user_id,customer_name,customer_email,customer_phone,shipping_postcode,shipping_address,shipping_address_detail,items,total_amount_krw,status,payment_provider,payment_status,tracking_company,tracking_number,customer_note,admin_note,created_at,updated_at", { count: "exact" });
       if (status) query = query.eq("status", status);
+      if (search) {
+        const pattern = `%${search}%`;
+        query = query.or(`order_number.ilike.${pattern},customer_name.ilike.${pattern},customer_email.ilike.${pattern}`);
+      }
+      if (fromDate) query = query.gte("created_at", fromDate + "T00:00:00.000Z");
+      if (toDate) {
+        const nextDate = new Date(toDate + "T00:00:00.000Z");
+        nextDate.setUTCDate(nextDate.getUTCDate() + 1);
+        query = query.lt("created_at", nextDate.toISOString());
+      }
       const start = (page - 1) * perPage;
       const { data, error, count } = await query.order("created_at", { ascending: false }).range(start, start + perPage - 1);
       if (error) throw error;
-      await audit("주문 목록 조회", null, { count: (data || []).length, page });
+      await audit("주문 목록 조회", null, { count: (data || []).length, page, has_search: !!search, from_date: fromDate || null, to_date: toDate || null });
       return reply({ orders: data || [], page, perPage, total: count ?? 0 });
     }
 
