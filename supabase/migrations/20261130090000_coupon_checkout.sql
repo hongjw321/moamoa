@@ -5,29 +5,30 @@ alter table public.moamoa_orders
   add column if not exists subtotal_amount_krw bigint not null default 0,
   add column if not exists discount_amount_krw bigint not null default 0,
   add column if not exists coupon_id uuid references public.moamoa_coupons(id) on delete set null,
-  add column if not exists coupon_code text not null default '',
-  add column if not exists target_tier text not null default 'all';
+  add column if not exists coupon_code text not null default '';
 
 update public.moamoa_orders
 set subtotal_amount_krw = total_amount_krw
 where subtotal_amount_krw = 0 and total_amount_krw > 0;
 
-do $
+alter table public.moamoa_coupons add column if not exists target_tier text not null default 'all';
+
+do $tier$
 begin
   if not exists (select 1 from pg_constraint where conrelid='public.moamoa_coupons'::regclass and conname='moamoa_coupons_target_tier_check') then
     alter table public.moamoa_coupons add constraint moamoa_coupons_target_tier_check
       check (target_tier in ('all','일반','실버','골드','VIP'));
   end if;
-end $;
+end $tier$;
 
 create or replace function public.moamoa_member_tier(p_user_id uuid)
-returns text language sql stable set search_path=pg_catalog,public as $
+returns text language sql stable set search_path=pg_catalog,public as $tier$
   select case when coalesce(sum(total_amount_krw),0)>=300000 then 'VIP'
     when coalesce(sum(total_amount_krw),0)>=150000 then '골드'
     when coalesce(sum(total_amount_krw),0)>=50000 then '실버' else '일반' end
   from public.moamoa_orders
   where user_id=p_user_id and status in ('paid','preparing','shipped','delivered');
-$;
+$tier$;
 revoke all on function public.moamoa_member_tier(uuid) from public,anon,authenticated;
 grant execute on function public.moamoa_member_tier(uuid) to service_role;
 
