@@ -138,7 +138,7 @@ Deno.serve(async (req) => {
       list_products: "products_manage", save_product: "products_manage", archive_product: "products_manage",
       upload_product_image: "products_manage",
       list_orders: "orders_read", list_order_history: "orders_read", update_order: "orders_manage",
-      sales_summary: "orders_read", list_member_orders: "orders_read", list_product_history: "products_manage",
+      sales_summary: "orders_read", repeat_purchase_summary: "orders_read", coupon_performance_summary: "coupons_manage", list_member_orders: "orders_read", list_product_history: "products_manage",
       member_purchase_summary: "members_read",
       list_coupons: "coupons_manage", save_coupon: "coupons_manage", set_coupon_active: "coupons_manage", list_coupon_redemptions: "coupons_manage",
       list_promotions: "promotions_manage", save_promotion: "promotions_manage", set_promotion_active: "promotions_manage",
@@ -284,6 +284,62 @@ Deno.serve(async (req) => {
       if (error) throw error;
       await audit("주문 목록 조회", null, { count: (data || []).length, page, has_search: !!search, from_date: fromDate || null, to_date: toDate || null });
       return reply({ orders: data || [], page, perPage, total: count ?? 0 });
+    }
+
+    if (action === "coupon_performance_summary") {
+      const fromDate=String(body.from_date||"").trim(),toDate=String(body.to_date||"").trim();
+      const validDate=(value:string)=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value;};
+      if((fromDate&&!validDate(fromDate))||(toDate&&!validDate(toDate))||(fromDate&&toDate&&fromDate>toDate))
+        return reply({error:"쿠폰 성과 조회 기간을 확인해 주세요."},400);
+      let query=admin.from("moamoa_coupon_redemptions")
+        .select("coupon_code,discount_amount_krw,status,created_at").eq("status","redeemed");
+      if(fromDate)query=query.gte("created_at",fromDate+"T00:00:00.000Z");
+      if(toDate){const next=new Date(toDate+"T00:00:00.000Z");next.setUTCDate(next.getUTCDate()+1);query=query.lt("created_at",next.toISOString());}
+      const {data,error}=await query.order("created_at",{ascending:false}).limit(20000);
+      if(error)throw error;
+      const grouped=new Map<string,{coupon_code:string;redemptions:number;discount_krw:number}>();
+      let totalDiscount=0;
+      for(const row of data||[]){
+        const code=String(row.coupon_code||"쿠폰");
+        const discount=Math.max(0,Number(row.discount_amount_krw)||0);
+        totalDiscount+=discount;
+        const item=grouped.get(code)||{coupon_code:code,redemptions:0,discount_krw:0};
+        item.redemptions++;item.discount_krw+=discount;grouped.set(code,item);
+      }
+      const rows=[...grouped.values()].sort((a,b)=>b.redemptions-a.redemptions);
+      await audit("쿠폰 성과 통계 조회",null,{redemptions:(data||[]).length,discount_krw:totalDiscount,from_date:fromDate||null,to_date:toDate||null});
+      return reply({redemptions:(data||[]).length,total_discount_krw:totalDiscount,coupons:rows,
+        from_date:fromDate||null,to_date:toDate||null,truncated:(data||[]).length>=20000});
+    }
+    if (action === "repeat_purchase_summary") {
+      const fromDate=String(body.from_date||"").trim(),toDate=String(body.to_date||"").trim();
+      const validDate=(value:string)=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value;};
+      if((fromDate&&!validDate(fromDate))||(toDate&&!validDate(toDate))||(fromDate&&toDate&&fromDate>toDate))
+        return reply({error:"재구매 분석 조회 기간을 확인해 주세요."},400);
+      let query=admin.from("moamoa_orders").select("user_id,total_amount_krw,status,created_at")
+        .in("status",["paid","preparing","shipped","delivered"]);
+      if(fromDate)query=query.gte("created_at",fromDate+"T00:00:00.000Z");
+      if(toDate){const next=new Date(toDate+"T00:00:00.000Z");next.setUTCDate(next.getUTCDate()+1);query=query.lt("created_at",next.toISOString());}
+      const {data,error}=await query.order("created_at",{ascending:false}).limit(20000);
+      if(error)throw error;
+      const customers=new Map<string,{orders:number;sales:number}>();
+      let totalSales=0;
+      for(const row of data||[]){
+        const amount=Math.max(0,Number(row.total_amount_krw)||0);totalSales+=amount;
+        if(!row.user_id)continue;
+        const item=customers.get(row.user_id)||{orders:0,sales:0};
+        item.orders++;item.sales+=amount;customers.set(row.user_id,item);
+      }
+      const repeat=[...customers.values()].filter(item=>item.orders>=2);
+      const uniqueCustomers=customers.size,repeatCustomers=repeat.length;
+      const repeatOrderCount=repeat.reduce((sum,item)=>sum+item.orders,0);
+      const repeatSales=repeat.reduce((sum,item)=>sum+item.sales,0);
+      await audit("재구매 분석 조회",null,{unique_customers:uniqueCustomers,repeat_customers:repeatCustomers,from_date:fromDate||null,to_date:toDate||null});
+      return reply({total_order_count:(data||[]).length,total_sales_krw:totalSales,
+        unique_customers:uniqueCustomers,repeat_customers:repeatCustomers,
+        repeat_rate:uniqueCustomers?Math.round(repeatCustomers/uniqueCustomers*1000)/10:0,
+        repeat_order_count:repeatOrderCount,repeat_sales_krw:repeatSales,
+        from_date:fromDate||null,to_date:toDate||null,truncated:(data||[]).length>=20000});
     }
 
     if (action === "sales_summary") {
