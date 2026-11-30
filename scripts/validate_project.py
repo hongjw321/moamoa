@@ -189,7 +189,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.53.0"' not in manager_source:
+if 'APP_VERSION = "1.54.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "sales_monthly_table" not in manager_source or "monthly_rows=result.get(\"monthly\",[])" not in manager_source or "월별 정산" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
     fail("Manager must show monthly settlement and export monthly expense details.")
@@ -201,6 +201,10 @@ if "supplier_settlement_table" not in manager_source or "record_selected_supplie
     fail("Manager must provide supplier-level payable, paid and outstanding settlement management.")
 if "get_supplier_settlement_summary" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8") or "build_supplier_settlement_export_rows" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
     fail("Supplier settlement service and CSV export are required.")
+if 'self.suppliers_table=QTableWidget(0,9)' not in manager_source or "integration_status" not in manager_source or 'integration_status: integrationStatus' not in commerce_fn:
+    fail("Manager and API must persist and display supplier API onboarding status.")
+if "moamoa_suppliers_integration_status_check" not in (ROOT / "supabase" / "migrations" / "20261201150000_supplier_integration_status.sql").read_text(encoding="utf-8"):
+    fail("Supplier API onboarding status migration and constraint are required.")
 
 if 'self.fulfillment_table=QTableWidget(0,10)' not in manager_source or '예상 제작 원가 합계' not in manager_source or '일정 지연 {late}건' not in manager_source:
     fail("Manager fulfillment dashboard must show estimated supplier costs and genuinely overdue jobs.")
