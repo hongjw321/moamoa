@@ -199,6 +199,11 @@ def build_supplier_settlement_export_rows(summary):
             rows.append(["작업",cell(item.get("supplier_name")),cell(item.get("order_number")),cell(item.get("product_name")),
                 str(item.get("quantity",0)),cell(item.get("status")),str(item.get("payable_krw",0)),
                 str(item.get("paid_krw",0)),str(item.get("unpaid_krw",0)),cell(item.get("due_date") or "미설정"),str(item.get("days_overdue",0))])
+    rows.extend([[],["월별 정산 흐름","업체","신규 지급 예정(원)","해당 월 실제 지급(원)","해당 월 작업 미지급(원)","연체 잔액(원)","작업 수"]])
+    for item in data.get("monthly",[]) if isinstance(data.get("monthly"),list) else []:
+        if isinstance(item,dict):
+            rows.append(["월별",cell(item.get("month")),cell(item.get("supplier_name")),str(item.get("payable_krw",0)),
+                str(item.get("paid_krw",0)),str(item.get("unpaid_krw",0)),str(item.get("overdue_krw",0)),str(item.get("job_count",0))])
     rows.extend([[],["실제 지급 내역","지급일","업체","주문번호","상품","지급액(원)","거래/이체 참조","메모"]])
     for item in data.get("payments",[]) if isinstance(data.get("payments"),list) else []:
         if isinstance(item,dict):
