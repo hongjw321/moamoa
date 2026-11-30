@@ -54,8 +54,8 @@ create or replace function public.draw_free_character()
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = pg_catalog, public
+as $
 declare
   v_user_id uuid := auth.uid();
   v_character text;
@@ -87,8 +87,8 @@ create or replace function public.claim_daily_attendance()
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = pg_catalog, public
+as $
 declare
   v_user_id uuid := auth.uid();
   v_date date := (now() at time zone 'Asia/Seoul')::date;
