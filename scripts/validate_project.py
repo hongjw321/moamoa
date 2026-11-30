@@ -182,7 +182,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.46.0"' not in manager_source:
+if 'APP_VERSION = "1.47.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "ensure_public_supabase_key(saved_key)" not in manager_source or 'self.store.save(self.cfg)' not in manager_source:
     fail("Manager must clear previously saved server-only Supabase keys at startup.")
