@@ -103,7 +103,7 @@ if not delete_fn_path.is_file():
     fail("delete-account Edge Function source is missing")
 else:
     delete_fn = delete_fn_path.read_text(encoding="utf-8")
-    for required in ("auth.getUser(token)", 'confirmation !== "DELETE_MY_ACCOUNT"', "admin.deleteUser(user.id)"):
+    for required in ("auth.getUser(token)", 'confirmation !== "DELETE_MY_ACCOUNT"', "admin.deleteUser(user.id)", "member_activity_logs", "update({ email: null })", "SUPABASE_SECRET_KEYS"):
         if required not in delete_fn:
             fail(f"delete-account Edge Function missing security check: {required}")
     if "SUPABASE_SERVICE_ROLE_KEY" not in delete_fn:
