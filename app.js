@@ -14,7 +14,7 @@ function normalizeLocalData(value){
   owned:[...new Set((Array.isArray(source.owned)?source.owned:[]).filter(x=>typeof x==='string'&&people.some(p=>p.id===x)))],
   history:(Array.isArray(source.history)?source.history:[]).filter(x=>x&&typeof x==='object').slice(-500).map(x=>({id:String(x.id||'').slice(0,40),name:String(x.name||'친구').slice(0,40),date:String(x.date||'').slice(0,40)})),
   attendance:[...new Set((Array.isArray(source.attendance)?source.attendance:[]).filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)))].slice(-366),
-  cart:(Array.isArray(source.cart)?source.cart:[]).filter(x=>x&&typeof x.id==='string'&&['case','keyring','grip','sticker'].includes(x.id)).map(x=>({id:x.id,qty:Math.max(1,Math.min(99,Math.floor(Number(x.qty)||1)))}))
+  cart:(Array.isArray(source.cart)?source.cart:[]).filter(x=>x&&typeof x.id==='string'&&( ['case','keyring','grip','sticker'].includes(x.id)||/^[0-9a-f-]{36}$/i.test(x.id))).map(x=>({id:x.id,qty:Math.max(1,Math.min(99,Math.floor(Number(x.qty)||1)))}))
  };
 }
 function loadLocalData(){
@@ -73,21 +73,32 @@ const hamburger=$('hamb');if(hamburger)hamburger.addEventListener('click',()=>{c
 function renderCollection(){
  const q=($('searchCharacter')?.value||'').trim().toLowerCase(),rarity=$('rarityFilter')?.value||'all';
  const list=people.filter(p=>(rarity==='all'||p.rarity===rarity)&&(!q||[p.name,p.animal,p.personality,p.desc].join(' ').toLowerCase().includes(q)));
- $('characters').innerHTML=list.length?list.map(p=>{let own=data.owned.includes(p.id);return `<a class="character character-link ${own?'':'locked'}" href="character.html?id=${p.id}"><img src="${p.img}" alt="${p.name}"><h3>${own?p.name:'???'}</h3><p>${own?p.animal+' 친구':'아직 만나지 못한 친구'}</p><span class="chip">${own?p.rarity:'미획득'}</span><small>${own?'상세 프로필 보기':'프로필 미리보기'}</small></a>`}).join(''):'<p class="empty-state">검색 조건에 맞는 친구가 없어요.</p>';
+ $('characters').innerHTML=list.length?list.map(p=>{let own=data.owned.includes(p.id);return `<a class="character character-link ${own?'':'locked'}" href="character.html?id=${p.id}"><img src="${escapeHTML(p.img)}" alt="${escapeHTML(p.name)}"><h3>${own?p.name:'???'}</h3><p>${own?p.animal+' 친구':'아직 만나지 못한 친구'}</p><span class="chip">${own?p.rarity:'미획득'}</span><small>${own?'상세 프로필 보기':'프로필 미리보기'}</small></a>`}).join(''):'<p class="empty-state">검색 조건에 맞는 친구가 없어요.</p>';
 }
 if($('searchCharacter'))$('searchCharacter').addEventListener('input',renderCollection);
 if($('rarityFilter'))$('rarityFilter').addEventListener('change',renderCollection);
 
 
-const products=[
+let products=[
 {id:'case',name:'모아모아 폰케이스',price:24900,img:'assets/goods-case.svg',desc:'매일 함께하는 포근한 캐릭터 케이스',tag:'BEST'},
 {id:'keyring',name:'캐릭터 아크릴 키링',price:12900,img:'assets/goods-keyring.svg',desc:'가방과 파우치에 달아주는 작은 친구',tag:'POPULAR'},
 {id:'grip',name:'말랑 그립톡',price:9900,img:'assets/goods-grip.svg',desc:'손에 착 감기는 귀여운 포인트 아이템',tag:'NEW'},
 {id:'sticker',name:'모아모아 스티커 팩',price:6900,img:'assets/goods-sticker.svg',desc:'다이어리와 소지품을 꾸미는 스티커',tag:'SMALL GIFT'}
 ];
 const money=n=>'₩ '+Number(n).toLocaleString('ko-KR');
+document.addEventListener('moamoa:products-ready',event=>{
+ const rows=event.detail&&Array.isArray(event.detail.products)?event.detail.products:[];
+ if(!rows.length)return;
+ products=rows.map(row=>({
+  id:String(row.id),name:String(row.name||'MOAMOA 상품'),price:Number(row.price_krw)||0,
+  img:row.image_url||'assets/moamoa-app-icon.svg',desc:String(row.description||'모아모아 공식 굿즈'),
+  tag:String(row.sku||'MOAMOA GOODS'),stock:Math.max(0,Number(row.stock_quantity)||0)
+ }));
+ data.cart=data.cart.filter(item=>products.some(product=>product.id===item.id));
+ renderShop();
+});
 function renderShop(){
- $('productList').innerHTML=products.map(p=>`<article class="goods-card"><img src="${p.img}" alt="${p.name}"><div class="goods-info"><span class="goods-tag">${p.tag}</span><h3>${p.name}</h3><p>${p.desc}</p><b>${money(p.price)}</b><button class="btn pink" data-add="${p.id}">장바구니 담기</button></div></article>`).join('');
+ $('productList').innerHTML=products.map(p=>`<article class="goods-card"><img src="${p.img}" alt="${p.name}"><div class="goods-info"><span class="goods-tag">${escapeHTML(p.tag)}</span><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.desc)}</p><b>${money(p.price)}</b><button class="btn pink" data-add="${escapeHTML(p.id)}" ${p.stock===0?"disabled":""}>${p.stock===0?"품절":"장바구니 담기"}</button></div></article>`).join('');
  const entries=data.cart.map(x=>({...x,product:products.find(p=>p.id===x.id)})).filter(x=>x.product);
  const count=entries.reduce((n,x)=>n+x.qty,0),total=entries.reduce((n,x)=>n+x.qty*x.product.price,0);
  if($('cartCount'))$('cartCount').textContent=count;
