@@ -164,3 +164,45 @@ comment on function public.create_moamoa_order(text,jsonb,jsonb,uuid)
   is 'Atomic idempotent MOAMOA order creation with a 15-minute stock reservation; service_role only.';
 comment on function public.expire_moamoa_order_reservations()
   is 'Release stock for unpaid MOAMOA orders after their reservation expires.';
+
+create or replace function public.cancel_moamoa_order(
+  p_order_id uuid,
+  p_user_id uuid default null
+) returns jsonb
+language plpgsql
+security invoker
+set search_path = public, pg_temp
+as $$
+declare
+  v_order public.moamoa_orders%rowtype;
+  v_item jsonb;
+begin
+  select * into v_order from public.moamoa_orders where id=p_order_id for update;
+  if not found then
+    raise exception '주문을 찾을 수 없습니다.' using errcode='P0002';
+  end if;
+  if p_user_id is not null and v_order.user_id is distinct from p_user_id then
+    raise exception '본인 주문만 취소할 수 있습니다.' using errcode='42501';
+  end if;
+  if v_order.status <> 'pending_payment' then
+    raise exception '결제 대기 상태의 주문만 취소할 수 있습니다.' using errcode='P0001';
+  end if;
+  update public.moamoa_orders
+    set status='cancelled',payment_status='cancelled',updated_at=now(),
+        admin_note=case when p_user_id is null
+          then concat_ws(E'\\n',nullif(admin_note,''),'관리자 취소')
+          else admin_note end
+    where id=p_order_id;
+  for v_item in select value from jsonb_array_elements(v_order.items)
+  loop
+    update public.moamoa_products
+      set stock_quantity=stock_quantity+(v_item->>'quantity')::integer,updated_at=now()
+      where id=(v_item->>'product_id')::uuid;
+  end loop;
+  return jsonb_build_object('cancelled',true,'id',v_order.id,'order_number',v_order.order_number);
+end;
+$$;
+revoke all on function public.cancel_moamoa_order(uuid,uuid) from public, anon, authenticated;
+grant execute on function public.cancel_moamoa_order(uuid,uuid) to service_role;
+comment on function public.cancel_moamoa_order(uuid,uuid)
+  is 'Cancel an unpaid MOAMOA order and restore reserved inventory atomically.';
