@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import services
-from services import AdminUsersService, SettingsStore, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, calculate_member_tier
+from services import AdminUsersService, SettingsStore, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
 
 class DummyStore:
@@ -76,6 +76,19 @@ class SalesAndInventoryExportTests(unittest.TestCase):
         self.assertEqual(order_rows[0][1],"'=MOA-1")
         self.assertEqual(order_rows[0][3],"'@customer")
         self.assertEqual(order_rows[0][-1], "'+memo")
+
+    def test_supplier_settlement_export_includes_balances_and_sanitizes_payment_notes(self):
+        rows=build_supplier_settlement_export_rows({
+            "suppliers":[{"supplier_name":"=Vendor","job_count":2,"order_count":1,"payable_krw":5000,"paid_krw":2000,"unpaid_krw":3000,"missing_cost_jobs":1}],
+            "jobs":[{"supplier_name":"@Vendor","order_number":"=MOA-2","product_name":"+Case","quantity":2,"status":"producing","payable_krw":5000,"paid_krw":2000,"unpaid_krw":3000}],
+            "payments":[{"paid_at":"2026-12-01","supplier_name":"=Vendor","order_number":"MOA-2","product_name":"Case","amount_krw":2000,"payment_reference":"+TXN","note":"@memo"}]})
+        self.assertIn(["'=Vendor","2","1","5000","2000","3000","1"],rows)
+        job_rows=[row for row in rows if row and row[0]=="작업"]
+        self.assertEqual(job_rows[0][1],"'@Vendor")
+        self.assertEqual(job_rows[0][2],"'=MOA-2")
+        payment_rows=[row for row in rows if row and row[0]=="지급"]
+        self.assertEqual(payment_rows[0][6], "'+TXN")
+        self.assertEqual(payment_rows[0][7], "'@memo")
 
 class OrderExportSafetyTests(unittest.TestCase):
     def test_builds_export_and_neutralizes_spreadsheet_formulas(self):
