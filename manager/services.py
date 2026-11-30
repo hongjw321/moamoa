@@ -696,6 +696,10 @@ class AdminUsersService:
         return self.request({"action":"save_coupon",**coupon})
     def set_coupon_active(self,coupon_id,is_active):
         return self.request({"action":"set_coupon_active","id":str(coupon_id),"is_active":bool(is_active)})
+    def list_coupon_redemptions(self,coupon_id):
+        value=str(coupon_id or "").strip()
+        if not value: raise RuntimeError("쿠폰 ID가 필요합니다.")
+        return self.request({"action":"list_coupon_redemptions","coupon_id":value}).get("redemptions",[])
     def list_promotions(self):
         return self.request({"action":"list_promotions"}).get("promotions",[])
     def save_promotion(self,promotion):
