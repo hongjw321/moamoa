@@ -694,3 +694,11 @@ input,textarea,select,button,dialog,.shop-dialog{color-scheme:light!important}
 input,textarea,select{background-color:#fff!important;color:#78465c!important;border-color:#ecd5e0}
 input::placeholder,textarea::placeholder{color:#b79aaa;opacity:1}
 ::selection{background:#ffdce8;color:#75465b}
+
+/* Product catalogue metadata */
+.shop-toolbar #shopCategory{min-width:145px}
+.detail-gallery{display:flex;gap:8px;overflow-x:auto;margin:12px 0}
+.detail-gallery-thumb{border:1px solid #f0d6e1;background:#fff;border-radius:12px;padding:3px;width:64px;height:64px;flex:0 0 auto}
+.detail-gallery-thumb img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.detail-options{background:#fff7fa;border:1px solid #f3dce6;border-radius:14px;padding:12px 14px;margin:12px 0;color:#79566a}
+.detail-options p{margin:7px 0;font-size:13px;line-height:1.55}
