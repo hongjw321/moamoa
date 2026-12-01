@@ -94,10 +94,46 @@ For split shipments, update per-item fulfillment jobs and only advance the custo
 - How are supplier production cost, shipping cost, and required account balance/payment handled?
 - What are rate limits, cancellation cutoffs, and address-change rules?
 
-## 7. Release gates
 
-- Gate A: supplier approval and written API access confirmed.
-- Gate B: development credentials stored as Supabase secrets; read-only product and option discovery tested.
+## 8. Current onboarding status (2026-12-01)
+
+- MOAMOA operator reports that POD SHOP account approval was received.
+- This is currently treated as account approval only. Developer API access, API credentials, and development/production environment permissions have not yet been verified.
+- The live Supabase project currently has no rows in `moamoa_suppliers`; the POD SHOP supplier record has not yet been registered in the manager.
+- Do not mark the supplier as `approved_dev`, `test_passed`, or `production_approved` until the corresponding access and tests are independently confirmed.
+
+### Important API documentation discrepancy to resolve
+
+The current public POD SHOP shop-integration page advertises a simplified D2C flow using:
+- Bearer API key
+- `POST /v1/orders`
+- `POST /webhooks/register`
+- `order.fulfilled` and `shipment.updated` webhook events
+
+The detailed developer guide currently documents a different Admin API flow using:
+- Basic Client ID / Client Key to obtain an access token
+- `/ac/api/external/channel-products`
+- `/ac/api/external/orders`
+- a separate User API token flow
+
+These must not be mixed. Before writing the production adapter, POD SHOP must confirm which API specification and base URL are enabled for this approved MOAMOA account, and provide the matching development API reference. The public overview is not sufficient to infer request schemas or authentication details.
+
+### Immediate onboarding checklist
+
+1. Sign in to the approved POD SHOP admin account.
+2. Look for Developer / API / 자사몰 연동 settings and check whether a development key can be issued.
+3. Record the API product/version, development base URL, credential type, and channel/store identifier.
+4. Ask POD SHOP whether API access is enabled by the account approval or requires a separate developer/API approval.
+5. Confirm a read-only product catalogue test is available without creating a billable production order.
+6. Store issued credentials only in Supabase Edge Function secrets; never paste secret values into GitHub or chat.
+7. Register POD SHOP as an active supplier in MOAMOA only after the operator confirms the supplier contact and account details.
+
+No real order submission, production charge, or live-mode activation is permitted until the operator explicitly approves it.
+
+## 9. Release gates
+
+- Gate A: supplier account approval and written API access confirmed.
+- Gate B: the API specification/version and development credentials are confirmed and stored as Supabase secrets; read-only product discovery tested.
 - Gate C: product mappings verified and projectId workflow tested in development.
 - Gate D: order submission tested only with a supplier-approved test/sandbox order.
 - Gate E: webhook + polling reconciliation and duplicate-submission tests pass.
