@@ -18,15 +18,14 @@ Windows desktop administration app for the MOAMOA GitHub Pages project.
 - Never enter Supabase service_role/secret keys in this app.
 
 ## Current working features
-- v1.37.9: Preview local product images before upload and show order-specific admin status-change history from audit logs.
-- v1.37.8: Add a quick filter for out-of-stock and low-stock products while preserving correct row-to-product selection.
-- v1.37.7: Add an active-product stock health summary and mark out-of-stock/low-stock items in the product table (low stock = 1–5).
-- v1.37.6: Fix the order-export service import and neutralize formula-like product names in exported item summaries.
-- v1.37.5: Add current-page order CSV export with a privacy confirmation and spreadsheet-formula injection protection.
-- v1.37.4: Add explicit product reactivation and paginated order browsing; show the displayed order range separately from the total count.
-- v1.37.3: Preserve a product’s existing active/archived status when editing it, so editing a discontinued product cannot silently put it back on sale.
-- v1.37.2: Reject Supabase Secret Keys and legacy service_role JWTs at both the settings-store and UI layers; clear previously stored server-only keys on startup and test that rejected keys are never written to disk.
-- Current version: 1.37.9.
+- Current version: 1.54.0.
+- Supplier fulfillment: internal jobs are queued when a MOAMOA order is paid; they are not transmitted to a supplier until a verified supplier API adapter is enabled.
+- Supplier operations: product-to-supplier mapping, production/shipping lead times, expected unit cost, manual order-sheet CSV export, production stages, tracking numbers and delivery status.
+- Supplier settlement: payable/paid/outstanding balances, settlement terms, overdue tracking, monthly summaries and manual payment records (records do not initiate bank transfers).
+- POD SHOP onboarding: account approval is tracked separately from developer/API approval, sandbox verification and production approval. API credentials are not stored in the manager.
+- Sales reporting: provisional gross margin, known supplier costs and per-order shipping/payment/other expense entry; incomplete cost data is clearly flagged.
+- Product options: multiple gallery images and option groups with server-validated extra prices.
+- Order safeguards: supplier-managed orders cannot be advanced manually through the customer order screen; fulfillment progress must be updated in the supplier operations tab.
 - Latest Windows build must be produced from the same commit as the website/manager source; check the workflow run SHA before distributing an executable.
 - Supabase Auth connectivity and GitHub repository / Actions deployment status.
 - Authenticated admin API health check, including server-validated administrator role.
