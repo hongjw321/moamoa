@@ -766,3 +766,8 @@ input::placeholder,textarea::placeholder{color:#b79aaa;opacity:1}
 .collection-animal-group .character h3{font:17px Jua}
 @media(max-width:900px){.collection-animal-group>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.collection-animal-group>div{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-animal-group{padding:11px}}
+
+.moa-hero-real-art img{width:100%;height:auto;object-fit:contain;border-radius:24px;filter:drop-shadow(0 15px 22px #9b6a7b24)}
+.moamoa-reference-group{max-width:920px;margin:10px auto 26px;padding:12px;background:linear-gradient(135deg,#fff7fa,#fff);border:1px solid #f2dce5;border-radius:24px;box-shadow:0 12px 32px #9b6a7b12}
+.moamoa-reference-group img{display:block;width:100%;height:auto;border-radius:16px}
+@media(max-width:640px){.moamoa-reference-group{padding:6px;border-radius:16px}.moamoa-reference-group img{border-radius:12px}}
