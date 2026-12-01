@@ -60,7 +60,7 @@ declare
   v_user_id uuid := auth.uid();
   v_character text;
   v_drawn_at timestamptz;
-  v_characters text[] := array['tori','mongi','paenggu','nabi','ppiyak','mochi','dori','coco','mongsil','rangi','hamji','kkurung'];
+  v_characters text[] := array['tori','mongi','paenggu','nabi','ppiyak','mochi','dori','coco','mongsil','rangi','hamji','kkurung','kkungdi'];
 begin
   if v_user_id is null then
     raise exception '로그인이 필요합니다.' using errcode = '28000';
