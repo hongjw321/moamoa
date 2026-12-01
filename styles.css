@@ -755,3 +755,14 @@ input::placeholder,textarea::placeholder{color:#b79aaa;opacity:1}
 @keyframes moamoaFriendPop{0%{opacity:0;transform:scale(.45) rotate(-9deg)}70%{opacity:1;transform:scale(1.08) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
 @media(max-width:650px){.gacha-mode-switch{grid-template-columns:1fr}.gacha-mode.upcoming{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){.gacha[aria-busy="true"] .machine,.gacha[aria-busy="true"] .balls i,.result:not([hidden]),#resultImage img,.gacha-stage-message{animation:none!important}}
+
+/* Group the encyclopedia by animal family and character variety */
+.collection-animal-group{grid-column:1/-1;padding:16px;margin:4px 0 10px;border:1px solid var(--line);border-radius:20px;background:#fff}
+.collection-animal-group>h3{font:23px Jua;margin:0 0 14px;color:#81536a}
+.collection-animal-group>h3 span{margin-right:8px}
+.collection-animal-group>h3 small{font:10px 'Noto Sans KR',sans-serif;color:#c18da2;margin-left:7px}
+.collection-animal-group>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.collection-animal-group .character{min-width:0}
+.collection-animal-group .character h3{font:17px Jua}
+@media(max-width:900px){.collection-animal-group>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.collection-animal-group>div{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-animal-group{padding:11px}}
