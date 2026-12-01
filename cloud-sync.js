@@ -36,7 +36,7 @@
   const emptyPayload=()=>({used:false,owned:[],history:[],attendance:[],cart:[]});
   function normalizePayload(value){
     const source=value&&typeof value==="object"&&!Array.isArray(value)?value:{};
-    const validIds=["tori","mongi","paenggu","nabi","ppiyak","mochi"];
+    const validIds=["tori","mongi","paenggu","nabi","ppiyak","mochi","dori","coco","mongsil","rangi","hamji","kkurung","kkungdi"];
     const validProducts=["case","keyring","grip","sticker"];
     return {
       used:!!source.used,
@@ -118,10 +118,12 @@
     const originalPersist=persist;
     persist=function(){originalPersist();if(!mergeInProgress)queueSave();};
   }
-  async function drawFreeCharacter(){
+  async function drawFreeCharacter(animal="전체"){
     if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
       throw new Error("계정 동기화가 완료된 뒤 다시 시도해 주세요.");
-    const {data,error}=await client.rpc("draw_free_character");
+    const {data,error}=animal&&animal!=="전체"
+      ?await client.rpc("draw_free_character_for_animal",{p_animal:animal})
+      :await client.rpc("draw_free_character");
     if(error)throw error;
     return data||{};
   }
