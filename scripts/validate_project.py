@@ -313,7 +313,7 @@ shop_page = (ROOT / "shop.html").read_text(encoding="utf-8")
 for required in ("visibleShopProducts", "shopSearch", "shopSort", "shopStock", "goods-stock", "재고 부족"):
     if required not in shop_source and required not in shop_page:
         fail(f"Shop catalogue missing search/sort/stock feature: {required}")
-if 'moamoa-shell-v26' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
+if 'moamoa-shell-v27' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
     fail("Service worker cache must be bumped for the order reservation experience.")
 order_sql = (ROOT / "supabase-moamoa-order-reservations.sql").read_text(encoding="utf-8")
 storefront_fn = (ROOT / "supabase" / "functions" / "storefront-orders" / "index.ts").read_text(encoding="utf-8")
@@ -402,6 +402,15 @@ for required in ("options: Array.isArray(item?.options)", "p_items: items.map"):
 for required in ("addProductToCart", "selectedOptionPrice", "cartLinePrice", "data-option-group"):
     if required not in shop_source:
         fail(f"Shop cart is missing product option selection: {required}")
+
+if 'draw_free_character_for_animal' not in (ROOT / "cloud-sync.js").read_text(encoding="utf-8"):
+    fail("Animal-specific gacha must call the server RPC.")
+if '"kkungdi"' not in (ROOT / "cloud-sync.js").read_text(encoding="utf-8"):
+    fail("Cloud collection allowlist must include all 13 character IDs.")
+if "renderGachaRoster" not in app_js or "gachaAnimalSelect" not in (ROOT / "gacha.html").read_text(encoding="utf-8"):
+    fail("Gacha page must provide dynamic animal groups and selection controls.")
+if "moamoa_draw_free_character_for_animal" not in (ROOT / "supabase-moamoa-gacha-modes.sql").read_text(encoding="utf-8"):
+    fail("Animal-specific gacha SQL migration is missing.")
 
 if ERRORS:
     print("\\n".join(ERRORS))
