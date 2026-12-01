@@ -33,12 +33,12 @@ else{
   <div class="detail-info">
    <div class="detail-kickers"><span class="eyebrow">MOAMOA CHARACTER PROFILE</span><span class="chip">${character.rarity} 등급</span></div>
    <h1>${character.name}</h1><p class="detail-animal">${character.personality}</p><p class="detail-desc">${character.story}</p><p class="character-tagline">“${character.tagline||character.desc}”</p>
-   <dl class="profile-facts"><div><dt>성격</dt><dd>${character.personality}</dd></div><div><dt>좋아하는 것</dt><dd>${character.favorite}</dd></div><div><dt>대표 컬러</dt><dd>${character.color}</dd></div><div><dt>대표 소품</dt><dd>${character.accessory||"모아모아의 소중한 보물"}</dd></div><div><dt>수집 상태</dt><dd><span class="collection-state ${owned?'is-owned':'is-locked'}">${owned?'내 컬렉션에 있어요':'아직 만나지 못했어요'}</span></dd></div></dl>
+   <dl class="profile-facts"><div><dt>종류</dt><dd>${character.variety||character.animal}</dd></div><div><dt>성격</dt><dd>${character.personality}</dd></div><div><dt>좋아하는 것</dt><dd>${character.favorite}</dd></div><div><dt>대표 컬러</dt><dd>${character.color}</dd></div><div><dt>대표 소품</dt><dd>${character.accessory||"모아모아의 소중한 보물"}</dd></div><div><dt>수집 상태</dt><dd><span class="collection-state ${owned?'is-owned':'is-locked'}">${owned?'내 컬렉션에 있어요':'아직 만나지 못했어요'}</span></dd></div></dl>
    <div class="profile-progress"><div><span>모아모아 친구 수집</span><b>${ownedCount} / ${people.length}</b></div><div class="progress-track"><i style="width:${ownedCount/people.length*100}%"></i></div></div>
    <a class="btn ${owned?'light':'pink'}" href="${owned?'collection.html':'gacha.html'}">${owned?'내 도감 확인하기':'무료 뽑기 도전하기'}</a>
   </div>
  </article>
- <section class="related-friends"><div class="heading"><div><span class="eyebrow">MEET MORE FRIENDS</span><h2>다른 친구들도 만나볼까요?</h2><p>모아모아 마을의 열두 친구를 모두 만나보세요.</p></div><a class="back-link" href="collection.html">전체 도감 보기 →</a></div>
+ <section class="related-friends"><div class="heading"><div><span class="eyebrow">MEET MORE FRIENDS</span><h2>다른 친구들도 만나볼까요?</h2><p>모아모아 마을의 열세 친구를 모두 만나보세요.</p></div><a class="back-link" href="collection.html">전체 도감 보기 →</a></div>
  <div class="related-grid">${recommendations.map(item=>`<a class="related-card" href="character.html?id=${item.id}"><img src="${item.img}" alt="${item.name} 캐릭터 일러스트"><div><span class="chip">${item.rarity}</span><h3>${item.name}</h3><p>${item.desc}</p></div><span class="related-arrow">↗</span></a>`).join('')}</div></section>`;
 }
 
