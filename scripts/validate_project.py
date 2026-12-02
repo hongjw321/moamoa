@@ -429,13 +429,21 @@ else:
     if len(all_ids) != len(set(all_ids)):
         fail("Character bible contains duplicate character IDs.")
     for item in new_characters:
-        for field in ("id","name","animal","variety","rarity","appearance","personality","accessory","favorite","tagline","art_direction"):
+        for field in ("id","name","animal","variety","rarity","appearance","personality","accessory","favorite","tagline","art_direction","art_prompt","asset_path","description","story"):
             if not item.get(field):
                 fail(f"New character {item.get('id','?')} is missing {field}.")
         if item.get("gacha_status") != "inactive_until_art_and_review":
             fail(f"New character {item.get('id','?')} must remain inactive until artwork review.")
+        if item.get("asset_status") != "concept_only":
+            fail(f"New character {item.get('id','?')} must remain concept-only until final art is approved.")
         if "transparent capsule window embedded in the center of the belly" not in item.get("art_direction", ""):
             fail(f"New character {item.get('id','?')} is missing the signature belly capsule art direction.")
+        if "MANDATORY BRAND FEATURE" not in item.get("art_prompt", "") or "unobstructed" not in item.get("art_prompt", ""):
+            fail(f"New character {item.get('id','?')} art prompt must enforce the unobstructed belly capsule window.")
+        if item.get("asset_path") != f"assets/characters/{item.get('id')}.webp":
+            fail(f"New character {item.get('id','?')} has an invalid future asset path.")
+        if "을(를)" in item.get("story", ""):
+            fail(f"New character {item.get('id','?')} story contains an unpolished Korean particle placeholder.")
 
 # Gacha draws and animal-specific draws must share a private, server-authoritative catalog.
 catalog_sql = (ROOT / "supabase-moamoa-server-validation.sql").read_text(encoding="utf-8")
