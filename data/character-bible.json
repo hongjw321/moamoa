@@ -169,11 +169,13 @@
       "accessory": "분홍 봉투 가방",
       "favorite": "당근 밀크티",
       "tagline": "오늘도 마음을 전하러 갈게!",
-      "description": "귀가 길게 늘어진 포근한 크림색 토끼 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "조용하고 다정한 편지 배달부 모아모아 마을에서 당근 밀크티을(를) 가장 좋아해요.",
+      "description": "귀가 길게 늘어진 포근한 크림색 토끼. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "조용하고 다정한 편지 배달부예요. 모아모아 마을에서 가장 좋아하는 간식은 당근 밀크티예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/lopi.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 로피, a 롭이어 토끼 (토끼). Appearance: 귀가 길게 늘어진 포근한 크림색 토끼. Personality and expression: 조용하고 다정한 편지 배달부. Signature accessory: 분홍 봉투 가방; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "lioni",
@@ -186,11 +188,13 @@
       "accessory": "작은 왕관 핀",
       "favorite": "당근 케이크",
       "tagline": "내 갈기가 멋지지?",
-      "description": "목 주변에 풍성한 갈기털이 난 살구빛 토끼 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "용감하지만 칭찬에 약한 꼬마 대장 모아모아 마을에서 당근 케이크을(를) 가장 좋아해요.",
+      "description": "목 주변에 풍성한 갈기털이 난 살구빛 토끼. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "용감하지만 칭찬에 약한 꼬마 대장예요. 모아모아 마을에서 가장 좋아하는 간식은 당근 케이크예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/lioni.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 라이니, a 라이언헤드 토끼 (토끼). Appearance: 목 주변에 풍성한 갈기털이 난 살구빛 토끼. Personality and expression: 용감하지만 칭찬에 약한 꼬마 대장. Signature accessory: 작은 왕관 핀; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "rexu",
@@ -203,11 +207,13 @@
       "accessory": "체크 리본",
       "favorite": "사과 파이",
       "tagline": "차근차근 모아보자!",
-      "description": "벨벳처럼 짧고 보송한 회갈색 토끼 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "차분하고 꼼꼼한 정리왕 모아모아 마을에서 사과 파이을(를) 가장 좋아해요.",
+      "description": "벨벳처럼 짧고 보송한 회갈색 토끼. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "차분하고 꼼꼼한 정리왕예요. 모아모아 마을에서 가장 좋아하는 간식은 사과 파이예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/rexu.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 렉시, a 렉스 토끼 (토끼). Appearance: 벨벳처럼 짧고 보송한 회갈색 토끼. Personality and expression: 차분하고 꼼꼼한 정리왕. Signature accessory: 체크 리본; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "anggi",
@@ -220,11 +226,13 @@
       "accessory": "작은 달 장식",
       "favorite": "바닐라 솜사탕",
       "tagline": "구름 위에서 만나자!",
-      "description": "긴 솜털이 구름처럼 퍼지는 순백 토끼 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "꿈꾸기를 좋아하는 몽상가 모아모아 마을에서 바닐라 솜사탕을(를) 가장 좋아해요.",
+      "description": "긴 솜털이 구름처럼 퍼지는 순백 토끼. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "꿈꾸기를 좋아하는 몽상가예요. 모아모아 마을에서 가장 좋아하는 간식은 바닐라 솜사탕예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/anggi.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 앙기, a 앙고라 토끼 (토끼). Appearance: 긴 솜털이 구름처럼 퍼지는 순백 토끼. Personality and expression: 꿈꾸기를 좋아하는 몽상가. Signature accessory: 작은 달 장식; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "ruru",
@@ -237,11 +245,13 @@
       "accessory": "작은 안경",
       "favorite": "참치 샌드위치",
       "tagline": "이 책 같이 읽을래?",
-      "description": "은빛이 감도는 푸른 회색 털과 초록빛 눈 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "도도하지만 속정 깊은 책벌레 모아모아 마을에서 참치 샌드위치을(를) 가장 좋아해요.",
+      "description": "은빛이 감도는 푸른 회색 털과 초록빛 눈. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "도도하지만 속정 깊은 책벌레예요. 모아모아 마을에서 가장 좋아하는 간식은 참치 샌드위치예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/ruru.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 루루, a 러시안 블루 (고양이). Appearance: 은빛이 감도는 푸른 회색 털과 초록빛 눈. Personality and expression: 도도하지만 속정 깊은 책벌레. Signature accessory: 작은 안경; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "sami",
@@ -254,11 +264,13 @@
       "accessory": "방울 목걸이",
       "favorite": "생선 쿠키",
       "tagline": "내가 마을을 안내해 줄게!",
-      "description": "크림색 몸과 짙은 초코 포인트 귀·발·꼬리 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "수다스럽고 친구를 잘 챙기는 안내자 모아모아 마을에서 생선 쿠키을(를) 가장 좋아해요.",
+      "description": "크림색 몸과 짙은 초코 포인트 귀·발·꼬리. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "수다스럽고 친구를 잘 챙기는 안내자예요. 모아모아 마을에서 가장 좋아하는 간식은 생선 쿠키예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/sami.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 사미, a 샴 고양이 (고양이). Appearance: 크림색 몸과 짙은 초코 포인트 귀·발·꼬리. Personality and expression: 수다스럽고 친구를 잘 챙기는 안내자. Signature accessory: 방울 목걸이; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "mimi",
@@ -271,11 +283,13 @@
       "accessory": "하늘색 멜빵",
       "favorite": "우유 푸딩",
       "tagline": "작아도 어디든 갈 수 있어!",
-      "description": "짧은 다리와 동그란 얼굴의 치즈빛 고양이 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "호기심 많고 장난기 넘치는 꼬마 모아모아 마을에서 우유 푸딩을(를) 가장 좋아해요.",
+      "description": "짧은 다리와 동그란 얼굴의 치즈빛 고양이. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "호기심 많고 장난기 넘치는 꼬마예요. 모아모아 마을에서 가장 좋아하는 간식은 우유 푸딩예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/mimi.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 미미, a 먼치킨 (고양이). Appearance: 짧은 다리와 동그란 얼굴의 치즈빛 고양이. Personality and expression: 호기심 많고 장난기 넘치는 꼬마. Signature accessory: 하늘색 멜빵; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "bomi",
@@ -288,11 +302,13 @@
       "accessory": "눈꽃 머플러",
       "favorite": "블루베리 아이스크림",
       "tagline": "차가운 날에도 마음은 따뜻해!",
-      "description": "눈처럼 하얀 털과 둥근 귀를 가진 아기 북극곰 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "시원하고 상냥한 눈꽃 친구 모아모아 마을에서 블루베리 아이스크림을(를) 가장 좋아해요.",
+      "description": "눈처럼 하얀 털과 둥근 귀를 가진 아기 북극곰. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "시원하고 상냥한 눈꽃 친구예요. 모아모아 마을에서 가장 좋아하는 간식은 블루베리 아이스크림예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/bomi.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 보미, a 북극곰 (곰). Appearance: 눈처럼 하얀 털과 둥근 귀를 가진 아기 북극곰. Personality and expression: 시원하고 상냥한 눈꽃 친구. Signature accessory: 눈꽃 머플러; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "heukki",
@@ -305,11 +321,13 @@
       "accessory": "초록 배낭",
       "favorite": "도토리 빵",
       "tagline": "내가 앞장설게!",
-      "description": "윤기 나는 밤색이 섞인 검은 털의 아기 곰 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "든든하고 책임감 강한 수호자 모아모아 마을에서 도토리 빵을(를) 가장 좋아해요.",
+      "description": "윤기 나는 밤색이 섞인 검은 털의 아기 곰. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "든든하고 책임감 강한 수호자예요. 모아모아 마을에서 가장 좋아하는 간식은 도토리 빵예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/heukki.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 흑키, a 아메리카 흑곰 (곰). Appearance: 윤기 나는 밤색이 섞인 검은 털의 아기 곰. Personality and expression: 든든하고 책임감 강한 수호자. Signature accessory: 초록 배낭; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "dali",
@@ -322,11 +340,13 @@
       "accessory": "초승달 모자",
       "favorite": "꿀 호떡",
       "tagline": "별이 참 많다, 그치?",
-      "description": "가슴의 반달 무늬가 선명한 먹색 곰 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "느긋한 별 관찰자 모아모아 마을에서 꿀 호떡을(를) 가장 좋아해요.",
+      "description": "가슴의 반달 무늬가 선명한 먹색 곰. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "느긋한 별 관찰자예요. 모아모아 마을에서 가장 좋아하는 간식은 꿀 호떡예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/dali.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 달이, a 반달가슴곰 (곰). Appearance: 가슴의 반달 무늬가 선명한 먹색 곰. Personality and expression: 느긋한 별 관찰자. Signature accessory: 초승달 모자; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "pandae",
@@ -339,11 +359,13 @@
       "accessory": "작은 리본 넥타이",
       "favorite": "대나무 롤케이크",
       "tagline": "오늘은 내가 주인공!",
-      "description": "크림빛 털과 진한 귀·눈가 무늬의 곰 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "엉뚱한 춤을 좋아하는 무대 체질 모아모아 마을에서 대나무 롤케이크을(를) 가장 좋아해요.",
+      "description": "크림빛 털과 진한 귀·눈가 무늬의 곰. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "엉뚱한 춤을 좋아하는 무대 체질예요. 모아모아 마을에서 가장 좋아하는 간식은 대나무 롤케이크예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/pandae.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 판대, a 판다 베어 테마 (곰). Appearance: 크림빛 털과 진한 귀·눈가 무늬의 곰. Personality and expression: 엉뚱한 춤을 좋아하는 무대 체질. Signature accessory: 작은 리본 넥타이; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "kingu",
@@ -356,11 +378,13 @@
       "accessory": "주황 니트 조끼",
       "favorite": "레몬 셔벗",
       "tagline": "한 걸음씩 같이 가자!",
-      "description": "목의 주황빛 포인트가 매력인 통통한 펭귄 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "의젓한 척하지만 겁이 많은 친구 모아모아 마을에서 레몬 셔벗을(를) 가장 좋아해요.",
+      "description": "목의 주황빛 포인트가 매력인 통통한 펭귄. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "의젓한 척하지만 겁이 많은 친구예요. 모아모아 마을에서 가장 좋아하는 간식은 레몬 셔벗예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/kingu.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 킹구, a 킹펭귄 (펭귄). Appearance: 목의 주황빛 포인트가 매력인 통통한 펭귄. Personality and expression: 의젓한 척하지만 겁이 많은 친구. Signature accessory: 주황 니트 조끼; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "adeli",
@@ -373,11 +397,13 @@
       "accessory": "노란 고글",
       "favorite": "작은 새우 크래커",
       "tagline": "얼음 미끄럼틀 타러 가자!",
-      "description": "눈 주위 흰 테두리가 또렷한 작은 펭귄 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "활발하고 장난을 좋아하는 탐험가 모아모아 마을에서 작은 새우 크래커을(를) 가장 좋아해요.",
+      "description": "눈 주위 흰 테두리가 또렷한 작은 펭귄. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "활발하고 장난을 좋아하는 탐험가예요. 모아모아 마을에서 가장 좋아하는 간식은 작은 새우 크래커예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/adeli.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 아델리, a 아델리펭귄 (펭귄). Appearance: 눈 주위 흰 테두리가 또렷한 작은 펭귄. Personality and expression: 활발하고 장난을 좋아하는 탐험가. Signature accessory: 노란 고글; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "bluey",
@@ -390,11 +416,13 @@
       "accessory": "별 모양 마이크",
       "favorite": "바다 포도 젤리",
       "tagline": "작게 불러도 들리겠지?",
-      "description": "작고 동그란 푸른빛 깃털의 아기 펭귄 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "부끄럼 많지만 노래를 잘하는 친구 모아모아 마을에서 바다 포도 젤리을(를) 가장 좋아해요.",
+      "description": "작고 동그란 푸른빛 깃털의 아기 펭귄. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "부끄럼 많지만 노래를 잘하는 친구예요. 모아모아 마을에서 가장 좋아하는 간식은 바다 포도 젤리예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/bluey.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 블루, a 쇠푸른펭귄 (펭귄). Appearance: 작고 동그란 푸른빛 깃털의 아기 펭귄. Personality and expression: 부끄럼 많지만 노래를 잘하는 친구. Signature accessory: 별 모양 마이크; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "gentu",
@@ -407,11 +435,13 @@
       "accessory": "빨간 스카프",
       "favorite": "고등어 모양 쿠키",
       "tagline": "슝슝 배달 왔어요!",
-      "description": "머리 위 흰 띠와 주황 부리가 돋보이는 펭귄 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "빠르고 씩씩한 배달 대장 모아모아 마을에서 고등어 모양 쿠키을(를) 가장 좋아해요.",
+      "description": "머리 위 흰 띠와 주황 부리가 돋보이는 펭귄. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "빠르고 씩씩한 배달 대장예요. 모아모아 마을에서 가장 좋아하는 간식은 고등어 모양 쿠키예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/gentu.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 젠투, a 젠투펭귄 (펭귄). Appearance: 머리 위 흰 띠와 주황 부리가 돋보이는 펭귄. Personality and expression: 빠르고 씩씩한 배달 대장. Signature accessory: 빨간 스카프; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "pome",
@@ -424,11 +454,13 @@
       "accessory": "하트 헤어핀",
       "favorite": "치즈 비스킷",
       "tagline": "나 예쁘게 나왔어?",
-      "description": "복슬복슬한 오렌지색 털의 작은 강아지 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "애교 많고 관심받기를 좋아하는 스타 모아모아 마을에서 치즈 비스킷을(를) 가장 좋아해요.",
+      "description": "복슬복슬한 오렌지색 털의 작은 강아지. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "애교 많고 관심받기를 좋아하는 스타예요. 모아모아 마을에서 가장 좋아하는 간식은 치즈 비스킷예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/pome.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 포미, a 포메라니안 (강아지). Appearance: 복슬복슬한 오렌지색 털의 작은 강아지. Personality and expression: 애교 많고 관심받기를 좋아하는 스타. Signature accessory: 하트 헤어핀; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "malt",
@@ -441,11 +473,13 @@
       "accessory": "민트 리본",
       "favorite": "우유 뼈다귀",
       "tagline": "우리 같이 있자!",
-      "description": "새하얀 실크 털과 까만 동그란 눈의 강아지 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "순하고 친구 곁을 잘 지키는 단짝 모아모아 마을에서 우유 뼈다귀을(를) 가장 좋아해요.",
+      "description": "새하얀 실크 털과 까만 동그란 눈의 강아지. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "순하고 친구 곁을 잘 지키는 단짝예요. 모아모아 마을에서 가장 좋아하는 간식은 우유 뼈다귀예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/malt.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 말티, a 말티즈 (강아지). Appearance: 새하얀 실크 털과 까만 동그란 눈의 강아지. Personality and expression: 순하고 친구 곁을 잘 지키는 단짝. Signature accessory: 민트 리본; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "shiba",
@@ -458,11 +492,13 @@
       "accessory": "체크 손수건",
       "favorite": "고구마 말랭이",
       "tagline": "산책은 매일 해야지!",
-      "description": "살구빛 털과 동그란 꼬리의 꼬마 시바 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "씩씩하고 솔직한 산책 마니아 모아모아 마을에서 고구마 말랭이을(를) 가장 좋아해요.",
+      "description": "살구빛 털과 동그란 꼬리의 꼬마 시바. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "씩씩하고 솔직한 산책 마니아예요. 모아모아 마을에서 가장 좋아하는 간식은 고구마 말랭이예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/shiba.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 시바, a 시바견 (강아지). Appearance: 살구빛 털과 동그란 꼬리의 꼬마 시바. Personality and expression: 씩씩하고 솔직한 산책 마니아. Signature accessory: 체크 손수건; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "puddi",
@@ -475,11 +511,13 @@
       "accessory": "진주 목걸이",
       "favorite": "딸기 마카롱",
       "tagline": "오늘의 스타일 완성!",
-      "description": "폭신한 초코 브라운 컬의 작은 푸들 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "똑똑하고 섬세한 꾸미기 장인 모아모아 마을에서 딸기 마카롱을(를) 가장 좋아해요.",
+      "description": "폭신한 초코 브라운 컬의 작은 푸들. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "똑똑하고 섬세한 꾸미기 장인예요. 모아모아 마을에서 가장 좋아하는 간식은 딸기 마카롱예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/puddi.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 푸디, a 푸들 (강아지). Appearance: 폭신한 초코 브라운 컬의 작은 푸들. Personality and expression: 똑똑하고 섬세한 꾸미기 장인. Signature accessory: 진주 목걸이; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "reddi",
@@ -492,11 +530,13 @@
       "accessory": "초록 잎사귀 모자",
       "favorite": "대나무 꿀 쿠키",
       "tagline": "높은 곳도 문제없어!",
-      "description": "붉은 갈색 털과 줄무늬 꼬리의 레서판다 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "호기심 많은 나무 타기 선수 모아모아 마을에서 대나무 꿀 쿠키을(를) 가장 좋아해요.",
+      "description": "붉은 갈색 털과 줄무늬 꼬리의 레서판다. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "호기심 많은 나무 타기 선수예요. 모아모아 마을에서 가장 좋아하는 간식은 대나무 꿀 쿠키예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/reddi.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 레디, a 레서판다 (판다). Appearance: 붉은 갈색 털과 줄무늬 꼬리의 레서판다. Personality and expression: 호기심 많은 나무 타기 선수. Signature accessory: 초록 잎사귀 모자; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "browni",
@@ -509,11 +549,13 @@
       "accessory": "체크 담요 망토",
       "favorite": "코코아 마들렌",
       "tagline": "조금 더 쉬었다 가자.",
-      "description": "부드러운 코코아색과 크림색 무늬의 판다 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "느긋하고 포근한 낮잠 전문가 모아모아 마을에서 코코아 마들렌을(를) 가장 좋아해요.",
+      "description": "부드러운 코코아색과 크림색 무늬의 판다. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "느긋하고 포근한 낮잠 전문가예요. 모아모아 마을에서 가장 좋아하는 간식은 코코아 마들렌예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/browni.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 브라우니, a 브라운 판다 테마 (판다). Appearance: 부드러운 코코아색과 크림색 무늬의 판다. Personality and expression: 느긋하고 포근한 낮잠 전문가. Signature accessory: 체크 담요 망토; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "qini",
@@ -526,11 +568,13 @@
       "accessory": "작은 관찰 노트",
       "favorite": "죽순 샐러드",
       "tagline": "새로운 걸 발견했어!",
-      "description": "짙은 갈색과 밝은 털 무늬가 대비되는 판다 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "조용히 관찰하고 기록하는 탐험가 모아모아 마을에서 죽순 샐러드을(를) 가장 좋아해요.",
+      "description": "짙은 갈색과 밝은 털 무늬가 대비되는 판다. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "조용히 관찰하고 기록하는 탐험가예요. 모아모아 마을에서 가장 좋아하는 간식은 죽순 샐러드예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/qini.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 치니, a 친링 판다 (판다). Appearance: 짙은 갈색과 밝은 털 무늬가 대비되는 판다. Personality and expression: 조용히 관찰하고 기록하는 탐험가. Signature accessory: 작은 관찰 노트; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "silvi",
@@ -543,11 +587,13 @@
       "accessory": "하늘색 목도리",
       "favorite": "유칼립투스 쿠키",
       "tagline": "나무 그늘에서 쉬어가.",
-      "description": "은회색 털과 복슬한 귀를 가진 코알라 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "차분하고 다정한 나무 친구 모아모아 마을에서 유칼립투스 쿠키을(를) 가장 좋아해요.",
+      "description": "은회색 털과 복슬한 귀를 가진 코알라. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "차분하고 다정한 나무 친구예요. 모아모아 마을에서 가장 좋아하는 간식은 유칼립투스 쿠키예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/silvi.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 실비, a 실버 그레이 코알라 (코알라). Appearance: 은회색 털과 복슬한 귀를 가진 코알라. Personality and expression: 차분하고 다정한 나무 친구. Signature accessory: 하늘색 목도리; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "goldi",
@@ -560,11 +606,13 @@
       "accessory": "해 모양 브로치",
       "favorite": "허니 토스트",
       "tagline": "오늘은 좋은 일이 생길 거야!",
-      "description": "햇살처럼 따뜻한 골드 크림색 털의 코알라 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "밝고 긍정적인 행운 수집가 모아모아 마을에서 허니 토스트을(를) 가장 좋아해요.",
+      "description": "햇살처럼 따뜻한 골드 크림색 털의 코알라. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "밝고 긍정적인 행운 수집가예요. 모아모아 마을에서 가장 좋아하는 간식은 허니 토스트예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/goldi.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 골디, a 골든 코알라 테마 (코알라). Appearance: 햇살처럼 따뜻한 골드 크림색 털의 코알라. Personality and expression: 밝고 긍정적인 행운 수집가. Signature accessory: 해 모양 브로치; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "babyko",
@@ -577,11 +625,13 @@
       "accessory": "작은 턱받이",
       "favorite": "바나나 퓨레",
       "tagline": "꼬옥 안아줘…",
-      "description": "머리가 크고 팔다리가 짧은 아기 코알라 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "졸음 많고 꼭 안기는 걸 좋아함 모아모아 마을에서 바나나 퓨레을(를) 가장 좋아해요.",
+      "description": "머리가 크고 팔다리가 짧은 아기 코알라. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "졸음 많고 꼭 안기는 걸 좋아함예요. 모아모아 마을에서 가장 좋아하는 간식은 바나나 퓨레예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/babyko.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 꼬아, a 아기 코알라 (코알라). Appearance: 머리가 크고 팔다리가 짧은 아기 코알라. Personality and expression: 졸음 많고 꼭 안기는 걸 좋아함. Signature accessory: 작은 턱받이; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "nari",
@@ -594,11 +644,13 @@
       "accessory": "하늘색 망토",
       "favorite": "솔방울 쿠키",
       "tagline": "바람 타고 같이 날자!",
-      "description": "옆구리의 비막과 폭신한 꼬리가 특징인 다람쥐 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "바람을 타고 다니는 자유로운 친구 모아모아 마을에서 솔방울 쿠키을(를) 가장 좋아해요.",
+      "description": "옆구리의 비막과 폭신한 꼬리가 특징인 다람쥐. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "바람을 타고 다니는 자유로운 친구예요. 모아모아 마을에서 가장 좋아하는 간식은 솔방울 쿠키예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/nari.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 나리, a 날다람쥐 (다람쥐). Appearance: 옆구리의 비막과 폭신한 꼬리가 특징인 다람쥐. Personality and expression: 바람을 타고 다니는 자유로운 친구. Signature accessory: 하늘색 망토; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "chipi",
@@ -611,11 +663,13 @@
       "accessory": "도토리 파우치",
       "favorite": "해바라기씨 빵",
       "tagline": "차곡차곡 모으는 중!",
-      "description": "등의 선명한 줄무늬와 작은 볼주머니의 다람쥐 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "부지런하고 수집을 잘하는 꼬마 모아모아 마을에서 해바라기씨 빵을(를) 가장 좋아해요.",
+      "description": "등의 선명한 줄무늬와 작은 볼주머니의 다람쥐. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "부지런하고 수집을 잘하는 꼬마예요. 모아모아 마을에서 가장 좋아하는 간식은 해바라기씨 빵예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/chipi.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 치피, a 줄무늬다람쥐 (다람쥐). Appearance: 등의 선명한 줄무늬와 작은 볼주머니의 다람쥐. Personality and expression: 부지런하고 수집을 잘하는 꼬마. Signature accessory: 도토리 파우치; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "poki",
@@ -628,11 +682,13 @@
       "accessory": "보라색 귀마개",
       "favorite": "베리 스콘",
       "tagline": "눈밭 탐험 출발!",
-      "description": "겨울빛 크림 털과 둥근 꼬리의 다람쥐 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "추위에 강하고 모험심 넘치는 친구 모아모아 마을에서 베리 스콘을(를) 가장 좋아해요.",
+      "description": "겨울빛 크림 털과 둥근 꼬리의 다람쥐. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "추위에 강하고 모험심 넘치는 친구예요. 모아모아 마을에서 가장 좋아하는 간식은 베리 스콘예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/poki.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 포키, a 북극땅다람쥐 (다람쥐). Appearance: 겨울빛 크림 털과 둥근 꼬리의 다람쥐. Personality and expression: 추위에 강하고 모험심 넘치는 친구. Signature accessory: 보라색 귀마개; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "meri",
@@ -645,11 +701,13 @@
       "accessory": "분홍 뜨개 목도리",
       "favorite": "우유 크림빵",
       "tagline": "마음까지 포근해져라!",
-      "description": "가늘고 풍성한 크림색 곱슬털의 양 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "상냥하고 포근한 뜨개질 친구 모아모아 마을에서 우유 크림빵을(를) 가장 좋아해요.",
+      "description": "가늘고 풍성한 크림색 곱슬털의 양. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "상냥하고 포근한 뜨개질 친구예요. 모아모아 마을에서 가장 좋아하는 간식은 우유 크림빵예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/meri.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 메리, a 메리노 양 (양). Appearance: 가늘고 풍성한 크림색 곱슬털의 양. Personality and expression: 상냥하고 포근한 뜨개질 친구. Signature accessory: 분홍 뜨개 목도리; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "dodo",
@@ -662,11 +720,13 @@
       "accessory": "노란 꽃 머리핀",
       "favorite": "건초 쿠키",
       "tagline": "초원 끝까지 달려보자!",
-      "description": "짧고 깨끗한 흰 털과 동그란 얼굴의 양 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "활발하고 씩씩한 들판 달리기 선수 모아모아 마을에서 건초 쿠키을(를) 가장 좋아해요.",
+      "description": "짧고 깨끗한 흰 털과 동그란 얼굴의 양. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "활발하고 씩씩한 들판 달리기 선수예요. 모아모아 마을에서 가장 좋아하는 간식은 건초 쿠키예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/dodo.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 도도, a 도싯 양 (양). Appearance: 짧고 깨끗한 흰 털과 동그란 얼굴의 양. Personality and expression: 활발하고 씩씩한 들판 달리기 선수. Signature accessory: 노란 꽃 머리핀; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "blacky",
@@ -679,11 +739,13 @@
       "accessory": "작은 헤드폰",
       "favorite": "블랙베리 타르트",
       "tagline": "내 노래 들어볼래?",
-      "description": "짙은 얼굴과 다리, 풍성한 흰 털의 양 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "시크해 보이지만 부끄럼 많은 음악가 모아모아 마을에서 블랙베리 타르트을(를) 가장 좋아해요.",
+      "description": "짙은 얼굴과 다리, 풍성한 흰 털의 양. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "시크해 보이지만 부끄럼 많은 음악가예요. 모아모아 마을에서 가장 좋아하는 간식은 블랙베리 타르트예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/blacky.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 블래키, a 검은얼굴 양 (양). Appearance: 짙은 얼굴과 다리, 풍성한 흰 털의 양. Personality and expression: 시크해 보이지만 부끄럼 많은 음악가. Signature accessory: 작은 헤드폰; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "siber",
@@ -696,11 +758,13 @@
       "accessory": "파란 털모자",
       "favorite": "꿀 고구마",
       "tagline": "추워도 함께라면 괜찮아!",
-      "description": "두툼한 크림빛 털과 굵은 검은 줄무늬의 호랑이 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "든든하고 침착한 눈숲의 길잡이 모아모아 마을에서 꿀 고구마을(를) 가장 좋아해요.",
+      "description": "두툼한 크림빛 털과 굵은 검은 줄무늬의 호랑이. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "든든하고 침착한 눈숲의 길잡이예요. 모아모아 마을에서 가장 좋아하는 간식은 꿀 고구마예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/siber.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 시베, a 시베리아호랑이 (호랑이). Appearance: 두툼한 크림빛 털과 굵은 검은 줄무늬의 호랑이. Personality and expression: 든든하고 침착한 눈숲의 길잡이. Signature accessory: 파란 털모자; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "baekho",
@@ -713,11 +777,13 @@
       "accessory": "은빛 방울",
       "favorite": "눈꽃 젤리",
       "tagline": "소원을 조용히 지켜줄게.",
-      "description": "새하얀 털과 옅은 회색 줄무늬, 맑은 눈의 호랑이 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "고요하고 신비로운 수호자 모아모아 마을에서 눈꽃 젤리을(를) 가장 좋아해요.",
+      "description": "새하얀 털과 옅은 회색 줄무늬, 맑은 눈의 호랑이. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "고요하고 신비로운 수호자예요. 모아모아 마을에서 가장 좋아하는 간식은 눈꽃 젤리예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/baekho.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 백호, a 백호 테마 (호랑이). Appearance: 새하얀 털과 옅은 회색 줄무늬, 맑은 눈의 호랑이. Personality and expression: 고요하고 신비로운 수호자. Signature accessory: 은빛 방울; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "goldt",
@@ -730,11 +796,13 @@
       "accessory": "금빛 팔찌",
       "favorite": "망고 푸딩",
       "tagline": "반짝반짝 웃어보자!",
-      "description": "황금빛 털과 부드러운 갈색 줄무늬의 호랑이 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "장난기 많고 친구를 잘 웃기는 분위기 메이커 모아모아 마을에서 망고 푸딩을(를) 가장 좋아해요.",
+      "description": "황금빛 털과 부드러운 갈색 줄무늬의 호랑이. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "장난기 많고 친구를 잘 웃기는 분위기 메이커예요. 모아모아 마을에서 가장 좋아하는 간식은 망고 푸딩예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/goldt.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 골랑, a 골든 타이거 테마 (호랑이). Appearance: 황금빛 털과 부드러운 갈색 줄무늬의 호랑이. Personality and expression: 장난기 많고 친구를 잘 웃기는 분위기 메이커. Signature accessory: 금빛 팔찌; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "winter",
@@ -747,11 +815,13 @@
       "accessory": "눈송이 귀마개",
       "favorite": "해바라기씨 쿠키",
       "tagline": "추우면 내 옆으로 와.",
-      "description": "겨울에는 털빛이 밝아지는 동글동글 햄스터 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "조심스럽지만 정이 많은 친구 모아모아 마을에서 해바라기씨 쿠키을(를) 가장 좋아해요.",
+      "description": "겨울에는 털빛이 밝아지는 동글동글 햄스터. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "조심스럽지만 정이 많은 친구예요. 모아모아 마을에서 가장 좋아하는 간식은 해바라기씨 쿠키예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/winter.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 윈터, a 윈터화이트 햄스터 (햄스터). Appearance: 겨울에는 털빛이 밝아지는 동글동글 햄스터. Personality and expression: 조심스럽지만 정이 많은 친구. Signature accessory: 눈송이 귀마개; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "robo",
@@ -764,11 +834,13 @@
       "accessory": "빨간 운동화",
       "favorite": "귀리 바",
       "tagline": "누가 제일 빠른지 해보자!",
-      "description": "눈썹처럼 보이는 흰 눈 위 무늬가 있는 작은 햄스터 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "빠르고 호기심 많은 꼬마 선수 모아모아 마을에서 귀리 바을(를) 가장 좋아해요.",
+      "description": "눈썹처럼 보이는 흰 눈 위 무늬가 있는 작은 햄스터. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "빠르고 호기심 많은 꼬마 선수예요. 모아모아 마을에서 가장 좋아하는 간식은 귀리 바예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/robo.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 로보, a 로보로브스키 햄스터 (햄스터). Appearance: 눈썹처럼 보이는 흰 눈 위 무늬가 있는 작은 햄스터. Personality and expression: 빠르고 호기심 많은 꼬마 선수. Signature accessory: 빨간 운동화; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     },
     {
       "id": "camp",
@@ -781,11 +853,13 @@
       "accessory": "초록 앞치마",
       "favorite": "당근 큐브",
       "tagline": "작은 씨앗부터 심어보자!",
-      "description": "회갈색 등과 밝은 배색의 동그란 햄스터 배 한가운데에는 모아모아의 투명 캡슐 창이 있어요.",
-      "story": "차분하고 꼼꼼한 정원사 모아모아 마을에서 당근 큐브을(를) 가장 좋아해요.",
+      "description": "회갈색 등과 밝은 배색의 동그란 햄스터. 배 한가운데에는 모아모아의 시그니처인 투명 캡슐 창이 선명하게 보여요.",
+      "story": "차분하고 꼼꼼한 정원사예요. 모아모아 마을에서 가장 좋아하는 간식은 당근 큐브예요.",
       "art_direction": "premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, pastel studio lighting, transparent capsule window embedded in the center of the belly, capsule clearly visible and unobstructed",
       "asset_status": "concept_only",
-      "gacha_status": "inactive_until_art_and_review"
+      "gacha_status": "inactive_until_art_and_review",
+      "asset_path": "assets/characters/camp.webp",
+      "art_prompt": "Create one original MOAMOA premium collectible character: 캠피, a 캠벨 햄스터 (햄스터). Appearance: 회갈색 등과 밝은 배색의 동그란 햄스터. Personality and expression: 차분하고 꼼꼼한 정원사. Signature accessory: 초록 앞치마; keep it small and place it away from the belly. Premium collectible 3D figure, soft plush fur, rounded cute proportions, glossy expressive eyes, refined sculpted details, gentle pastel studio lighting. MANDATORY BRAND FEATURE: a clearly visible transparent rounded gacha capsule window embedded in the exact center of the character's belly, with a small colorful capsule visible inside. The belly capsule window must be unobstructed and fully visible. Never cover it with paws, clothing, accessories, bags, scarves, props, fur tufts, or shadows. Full-body front-facing three-quarter view, centered single character, consistent collectible toy scale, clean transparent background, no text, no logo, no watermark, no extra characters."
     }
   ]
 }
