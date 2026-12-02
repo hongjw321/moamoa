@@ -412,6 +412,31 @@ if "renderGachaRoster" not in app_js or "gachaAnimalSelect" not in (ROOT / "gach
 if "moamoa_draw_free_character_for_animal" not in (ROOT / "supabase-moamoa-gacha-modes.sql").read_text(encoding="utf-8"):
     fail("Animal-specific gacha SQL migration is missing.")
 
+# Character bible must contain 13 preserved IDs and 37 fully described new concepts.
+character_bible_path = ROOT / "data" / "character-bible.json"
+if not character_bible_path.is_file():
+    fail("MOAMOA character bible is missing.")
+else:
+    character_bible = json.loads(character_bible_path.read_text(encoding="utf-8"))
+    existing_characters = character_bible.get("existing_characters", [])
+    new_characters = character_bible.get("new_characters", [])
+    expected_existing = {"tori","mongi","paenggu","nabi","ppiyak","mochi","dori","coco","mongsil","rangi","hamji","kkurung","kkungdi"}
+    if {item.get("id") for item in existing_characters} != expected_existing:
+        fail("Character bible must preserve all 13 existing character IDs.")
+    if len(new_characters) != 37 or len(existing_characters) + len(new_characters) != 50:
+        fail("Character bible must define 37 new concepts and 50 total characters.")
+    all_ids = [item.get("id") for item in existing_characters + new_characters]
+    if len(all_ids) != len(set(all_ids)):
+        fail("Character bible contains duplicate character IDs.")
+    for item in new_characters:
+        for field in ("id","name","animal","variety","rarity","appearance","personality","accessory","favorite","tagline","art_direction"):
+            if not item.get(field):
+                fail(f"New character {item.get('id','?')} is missing {field}.")
+        if item.get("gacha_status") != "inactive_until_art_and_review":
+            fail(f"New character {item.get('id','?')} must remain inactive until artwork review.")
+        if "transparent capsule window embedded in the center of the belly" not in item.get("art_direction", ""):
+            fail(f"New character {item.get('id','?')} is missing the signature belly capsule art direction.")
+
 # Gacha draws and animal-specific draws must share a private, server-authoritative catalog.
 catalog_sql = (ROOT / "supabase-moamoa-server-validation.sql").read_text(encoding="utf-8")
 animal_gacha_sql = (ROOT / "supabase-moamoa-gacha-modes.sql").read_text(encoding="utf-8")
