@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "status": "expansion_plan_not_yet_playable",
+  "design_rules": [
+    "Every character must have a clearly visible transparent gacha capsule window embedded in the belly.",
+    "Keep all existing character IDs and collection records unchanged.",
+    "Do not activate a new character until its final artwork, name, variety, rarity, and character page are ready.",
+    "Use the private Supabase catalog as the authoritative list of characters eligible for server-side draws."
+  ],
+  "target_total": 50,
+  "groups": [
+    {
+      "animal_group": "토끼",
+      "target_count": 5,
+      "existing": [
+        {
+          "id": "tori",
+          "name": "토리",
+          "variety": "드워프 토끼"
+        }
+      ],
+      "planned_varieties": [
+        "롭이어 토끼",
+        "라이언헤드 토끼",
+        "렉스 토끼",
+        "앙고라 토끼"
+      ]
+    },
+    {
+      "animal_group": "고양이",
+      "target_count": 6,
+      "existing": [
+        {
+          "id": "nabi",
+          "name": "나비",
+          "variety": "크림 브라운 고양이"
+        },
+        {
+          "id": "kkurung",
+          "name": "꾸룽",
+          "variety": "스모키 그레이 고양이"
+        },
+        {
+          "id": "kkungdi",
+          "name": "꿍디",
+          "variety": "화이트 블루아이 고양이"
+        }
+      ],
+      "planned_varieties": [
+        "러시안 블루",
+        "샴 고양이",
+        "먼치킨"
+      ]
+    },
+    {
+      "animal_group": "곰",
+      "target_count": 5,
+      "existing": [
+        {
+          "id": "mongi",
+          "name": "몽이",
+          "variety": "브라운 베어"
+        }
+      ],
+      "planned_varieties": [
+        "북극곰",
+        "아메리카 흑곰",
+        "반달가슴곰",
+        "판다 베어 테마"
+      ]
+    },
+    {
+      "animal_group": "펭귄",
+      "target_count": 5,
+      "existing": [
+        {
+          "id": "paenggu",
+          "name": "팽구",
+          "variety": "황제펭귄"
+        }
+      ],
+      "planned_varieties": [
+        "킹펭귄",
+        "아델리펭귄",
+        "쇠푸른펭귄",
+        "젠투펭귄"
+      ]
+    },
+    {
+      "animal_group": "강아지",
+      "target_count": 5,
+      "existing": [
+        {
+          "id": "coco",
+          "name": "코코",
+          "variety": "웰시코기"
+        }
+      ],
+      "planned_varieties": [
+        "포메라니안",
+        "말티즈",
+        "시바견",
+        "푸들"
+      ]
+    },
+    {
+      "animal_group": "판다",
+      "target_count": 4,
+      "existing": [
+        {
+          "id": "ppiyak",
+          "name": "판이",
+          "variety": "자이언트 판다"
+        }
+      ],
+      "planned_varieties": [
+        "레서판다",
+        "브라운 판다 테마",
+        "친링 판다"
+      ]
+    },
+    {
+      "animal_group": "코알라",
+      "target_count": 4,
+      "existing": [
+        {
+          "id": "mochi",
+          "name": "코아",
+          "variety": "코알라"
+        }
+      ],
+      "planned_varieties": [
+        "실버 그레이 코알라",
+        "골든 코알라 테마",
+        "아기 코알라"
+      ]
+    },
+    {
+      "animal_group": "다람쥐",
+      "target_count": 4,
+      "existing": [
+        {
+          "id": "dori",
+          "name": "도리",
+          "variety": "붉은다람쥐"
+        }
+      ],
+      "planned_varieties": [
+        "날다람쥐",
+        "줄무늬다람쥐",
+        "북극땅다람쥐"
+      ]
+    },
+    {
+      "animal_group": "양",
+      "target_count": 4,
+      "existing": [
+        {
+          "id": "mongsil",
+          "name": "몽실",
+          "variety": "복슬 양"
+        }
+      ],
+      "planned_varieties": [
+        "메리노 양",
+        "도싯 양",
+        "검은얼굴 양"
+      ]
+    },
+    {
+      "animal_group": "호랑이",
+      "target_count": 4,
+      "existing": [
+        {
+          "id": "rangi",
+          "name": "랑이",
+          "variety": "벵골호랑이"
+        }
+      ],
+      "planned_varieties": [
+        "시베리아호랑이",
+        "백호 테마",
+        "골든 타이거 테마"
+      ]
+    },
+    {
+      "animal_group": "햄스터",
+      "target_count": 4,
+      "existing": [
+        {
+          "id": "hamji",
+          "name": "햄찌",
+          "variety": "골든 햄스터"
+        }
+      ],
+      "planned_varieties": [
+        "윈터화이트 햄스터",
+        "로보로브스키 햄스터",
+        "캠벨 햄스터"
+      ]
+    }
+  ],
+  "current_active_character_ids": [
+    "tori",
+    "mongi",
+    "paenggu",
+    "nabi",
+    "ppiyak",
+    "mochi",
+    "dori",
+    "coco",
+    "mongsil",
+    "rangi",
+    "hamji",
+    "kkurung",
+    "kkungdi"
+  ]
+}
