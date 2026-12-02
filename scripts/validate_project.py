@@ -412,6 +412,27 @@ if "renderGachaRoster" not in app_js or "gachaAnimalSelect" not in (ROOT / "gach
 if "moamoa_draw_free_character_for_animal" not in (ROOT / "supabase-moamoa-gacha-modes.sql").read_text(encoding="utf-8"):
     fail("Animal-specific gacha SQL migration is missing.")
 
+# Gacha draws and animal-specific draws must share a private, server-authoritative catalog.
+catalog_sql = (ROOT / "supabase-moamoa-server-validation.sql").read_text(encoding="utf-8")
+animal_gacha_sql = (ROOT / "supabase-moamoa-gacha-modes.sql").read_text(encoding="utf-8")
+for required in ("private.moamoa_character_catalog", "foreign key (character_id)", "where is_active", "array_agg(character_id"):
+    if required not in catalog_sql.lower():
+        fail(f"Server gacha catalog migration is missing: {required}")
+if "where is_active and animal_group=p_animal" not in animal_gacha_sql:
+    fail("Animal-specific draw must select from the active private character catalog.")
+roadmap_path = ROOT / "data" / "character-expansion-roadmap.json"
+if not roadmap_path.is_file():
+    fail("Character expansion roadmap is missing.")
+else:
+    roadmap = json.loads(roadmap_path.read_text(encoding="utf-8"))
+    groups = roadmap.get("groups", [])
+    if sum(int(group.get("target_count", 0)) for group in groups) != 50 or len(groups) != 11:
+        fail("Character roadmap must define 11 animal groups and 50 target characters.")
+    if len(roadmap.get("current_active_character_ids", [])) != 13:
+        fail("Character roadmap must preserve the 13 existing character IDs.")
+    if not any("transparent gacha capsule window" in rule for rule in roadmap.get("design_rules", [])):
+        fail("Character roadmap must preserve the signature belly capsule-window design.")
+
 if ERRORS:
     print("\\n".join(ERRORS))
     sys.exit(1)
