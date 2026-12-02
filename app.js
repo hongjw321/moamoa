@@ -94,12 +94,23 @@ function renderHomeFriendRoster(){
  const animalIcons={'토끼':'🐰','곰':'🐻','펭귄':'🐧','고양이':'🐱','판다':'🐼','코알라':'🐨','다람쥐':'🐿️','웰시코기':'🐶','양':'🐑','호랑이':'🐯','햄스터':'🐹','회색 고양이':'🐈'};
  root.innerHTML=people.map(p=>'<a class="home-friend-chip" href="character.html?id='+encodeURIComponent(p.id)+'" aria-label="'+escapeHTML(p.name)+' '+escapeHTML(p.animal)+' 캐릭터 상세 보기"><span class="home-friend-avatar" aria-hidden="true">'+(animalIcons[p.animal]||'♡')+'</span><span class="home-friend-name">'+escapeHTML(p.name)+'</span><small>'+escapeHTML(p.animal)+'</small></a>').join('');
 }
+function renderAnimalFilterOptions(){
+ const select=$('animalFilter');if(!select)return;
+ const previous=select.value||'all';
+ const options=[...getAnimalGroups().entries()].map(([group,members])=>'<option value="'+escapeHTML(group)+'">'+(animalGroupIcons[group]||'🐾')+' '+escapeHTML(group)+' 도감 ('+members.length+'종)</option>').join('');
+ select.innerHTML='<option value="all">모든 동물 도감 ('+people.length+'종)</option>'+options;
+ select.value=previous==='all'||getAnimalGroups().has(previous)?previous:'all';
+}
 function renderCollection(){
+ renderAnimalFilterOptions();
  const q=($('searchCharacter')?.value||'').trim().toLowerCase(),rarity=$('rarityFilter')?.value||'all',animal=$('animalFilter')?.value||'all';
  const list=people.filter(p=>(rarity==='all'||p.rarity===rarity)&&(animal==='all'||getAnimalGroup(p)===animal)&&(!q||[p.name,p.animal,p.variety,p.personality,p.desc].join(' ').toLowerCase().includes(q)));
  const groups=new Map();list.forEach(person=>{const group=getAnimalGroup(person);if(!groups.has(group))groups.set(group,[]);groups.get(group).push(person);});
  const icons=animalGroupIcons;
- $('characters').innerHTML=list.length?[...groups.entries()].map(([group,members])=>'<section class="collection-animal-group"><h3><span>'+icons[group]+'</span>'+escapeHTML(group)+' 도감 <small>'+members.length+'종</small></h3><div>'+members.map(p=>{const own=data.owned.includes(p.id);return '<a class="character character-link '+(own?'':'locked')+'" href="character.html?id='+encodeURIComponent(p.id)+'"><img src="'+escapeHTML(p.img)+'" alt="'+escapeHTML(p.name)+'"><h3>'+(own?escapeHTML(p.name):'???')+'</h3><p>'+(own?escapeHTML(p.variety):'아직 만나지 못한 친구')+'</p><span class="chip">'+(own?escapeHTML(p.rarity):'미획득')+'</span><small>'+(own?'상세 프로필 보기':'프로필 미리보기')+'</small></a>';}).join('')+'</div></section>').join(''):'<p class="empty-state">검색 조건에 맞는 친구가 없어요.</p>';
+ $('characters').innerHTML=list.length?[...groups.entries()].map(([group,members])=>{
+  const total=getAnimalGroups().get(group)||[],owned=total.filter(p=>data.owned.includes(p.id)).length,percent=total.length?Math.round(owned/total.length*100):0;
+  return '<section class="collection-animal-group"><h3><span>'+(icons[group]||'🐾')+'</span>'+escapeHTML(group)+' 도감 <small>'+members.length+'종 · '+owned+'/'+total.length+' 수집</small></h3><div class="animal-progress" role="img" aria-label="'+escapeHTML(group)+' 도감 '+owned+'종 수집, 전체 '+total.length+'종"><i style="width:'+percent+'%"></i></div><div>'+members.map(p=>{const own=data.owned.includes(p.id);return '<a class="character character-link '+(own?'':'locked')+'" href="character.html?id='+encodeURIComponent(p.id)+'"><img src="'+escapeHTML(p.img)+'" alt="'+escapeHTML(p.name)+'"><h3>'+(own?escapeHTML(p.name):'???')+'</h3><p>'+(own?escapeHTML(p.variety||p.animal):'아직 만나지 못한 친구')+'</p><span class="chip">'+(own?escapeHTML(p.rarity):'미획득')+'</span><small>'+(own?'상세 프로필 보기':'프로필 미리보기')+'</small></a>';}).join('')+'</div></section>';
+ }).join(''):'<p class="empty-state">검색 조건에 맞는 친구가 없어요.</p>';
 }
 if($('searchCharacter'))$('searchCharacter').addEventListener('input',renderCollection);
 if($('rarityFilter'))$('rarityFilter').addEventListener('change',renderCollection);if($('animalFilter'))$('animalFilter').addEventListener('change',renderCollection);
