@@ -801,3 +801,8 @@ input::placeholder,textarea::placeholder{color:#b79aaa;opacity:1}
 @keyframes moaSparkle{from{opacity:.45;transform:translateY(0)}to{opacity:1;transform:translateY(-2px)}}
 @keyframes moaResultCharacter{0%{opacity:0;transform:scale(.7) rotate(-6deg)}70%{opacity:1;transform:scale(1.06) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
 @media(prefers-reduced-motion:reduce){.gacha[aria-busy="true"] .machine,.gacha[aria-busy="true"] .balls i,.gacha .machine.is-revealing .slot:after,.gacha .machine.is-revealing .balls i,.gacha-stage-message:after,#resultImage img{animation:none!important}}
+
+.collection-animal-group .animal-progress{height:7px;margin:-5px 0 14px;overflow:hidden;border-radius:99px;background:#f7e8ee}
+.collection-animal-group .animal-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#f4a7c2,#c9a9ed);transition:width .35s ease}
+.collection-animal-group>h3 small{white-space:nowrap}
+@media(max-width:560px){.collection-animal-group>h3{font-size:20px}.collection-animal-group>h3 small{display:block;margin:4px 0 0 34px}}
