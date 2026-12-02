@@ -26,20 +26,27 @@ function renderGachaRoster(){const root=$('gachaFriendRoster');if(!root)return;c
 async function revealDrawResult(characterId){
  selected=people.find(p=>p.id===characterId);
  if(!selected)throw new Error('서버에서 올바르지 않은 캐릭터 결과를 받았어요.');
- const stage=document.querySelector('.gacha'),stageMessage=$('gachaStageMessage');
+ const stage=document.querySelector('.gacha'),stageMessage=$('gachaStageMessage'),machine=document.querySelector('.machine');
  if(stage){stage.classList.add('is-drawing');stage.setAttribute('aria-busy','true');}
+ if(machine){machine.classList.remove('is-revealing');}
  if(stageMessage){stageMessage.hidden=false;stageMessage.textContent='캡슐이 흔들리고 있어요… 두근두근!';}
- await new Promise(resolve=>setTimeout(resolve,1250));
- if(stageMessage)stageMessage.textContent='반짝! 새로운 친구가 나타났어요!';
+ await new Promise(resolve=>setTimeout(resolve,1450));
+ if(stage){stage.classList.remove('is-drawing');stage.classList.add('is-revealing');}
+ if(machine){machine.classList.add('is-revealing');}
+ if(stageMessage)stageMessage.textContent='톡! 캡슐이 나왔어요. 어떤 친구일까요?';
+ await new Promise(resolve=>setTimeout(resolve,650));
  data.used=true;
  if(!data.owned.includes(selected.id))data.owned.push(selected.id);
  data.history.push({id:selected.id,name:selected.name,date:new Date().toLocaleDateString('ko-KR')});
  persist();
- if(stage){stage.classList.remove('is-drawing');stage.removeAttribute('aria-busy');}
+ if(stage){stage.classList.remove('is-revealing');stage.removeAttribute('aria-busy');}
+ if(machine)machine.classList.remove('is-revealing');
  if(stageMessage)stageMessage.hidden=true;
  $('resultImage').innerHTML=`<img src="${selected.img}" alt="${selected.name}">`;
  $('resultName').textContent=selected.name;$('resultDesc').textContent=selected.desc;$('result').hidden=false;
+ $('result').scrollIntoView?.({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
 }
+
 let selectedGachaMode='random',selectedGachaAnimal='토끼';
 document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{if(button.disabled)return;selectedGachaMode=button.dataset.mode;document.querySelectorAll('[data-mode]').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));});const select=$('gachaAnimalSelect');if(select)select.disabled=selectedGachaMode!=='animal';const note=$('gachaModeNote');if(note)note.textContent=selectedGachaMode==='animal'?'선택한 동물 도감에 속한 친구만 등장해요.':'모든 동물 도감에서 한 친구가 무작위로 찾아와요.';}));
 if($('gachaAnimalSelect'))$('gachaAnimalSelect').addEventListener('change',event=>{selectedGachaAnimal=event.target.value;});
