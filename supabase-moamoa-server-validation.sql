@@ -2,13 +2,44 @@
 -- Safe to re-run: tables, indexes, grants, migrations and functions are idempotent.
 create extension if not exists pgcrypto;
 
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
+-- The private catalog is the single source of truth for eligible gacha characters.
+create table if not exists private.moamoa_character_catalog (
+  character_id text primary key,
+  animal_group text not null check (animal_group in ('토끼','곰','펭귄','고양이','판다','코알라','다람쥐','강아지','양','호랑이','햄스터')),
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+alter table private.moamoa_character_catalog enable row level security;
+revoke all on table private.moamoa_character_catalog from public, anon, authenticated;
+
+insert into private.moamoa_character_catalog(character_id, animal_group) values
+  ('tori','토끼'),('mongi','곰'),('paenggu','펭귄'),('nabi','고양이'),
+  ('ppiyak','판다'),('mochi','코알라'),('dori','다람쥐'),('coco','강아지'),
+  ('mongsil','양'),('rangi','호랑이'),('hamji','햄스터'),
+  ('kkurung','고양이'),('kkungdi','고양이')
+on conflict (character_id) do update set animal_group=excluded.animal_group;
+
 create table if not exists public.moamoa_gacha_draws (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  character_id text check (character_id in ('tori','mongi','paenggu','nabi','ppiyak','mochi')),
+  character_id text,
   is_legacy boolean not null default false,
   drawn_at timestamptz not null default now()
 );
 alter table public.moamoa_gacha_draws enable row level security;
+alter table public.moamoa_gacha_draws drop constraint if exists moamoa_gacha_draws_character_id_check;
+do $constraint$
+begin
+  if not exists (select 1 from pg_constraint where conname='moamoa_gacha_draws_character_id_fkey') then
+    alter table public.moamoa_gacha_draws
+      add constraint moamoa_gacha_draws_character_id_fkey
+      foreign key (character_id) references private.moamoa_character_catalog(character_id);
+  end if;
+end;
+$constraint$;
 revoke all on public.moamoa_gacha_draws from anon, authenticated;
 grant select on public.moamoa_gacha_draws to service_role;
 
@@ -30,7 +61,7 @@ select d.user_id,
      case when jsonb_typeof(d.payload->'history')='array'
           then d.payload->'history' else '[]'::jsonb end
    ) with ordinality as h(item, ord)
-   where h.item->>'id' in ('tori','mongi','paenggu','nabi','ppiyak','mochi')
+   where h.item->>'id' in ('tori','mongi','paenggu','nabi','ppiyak','mochi','dori','coco','mongsil','rangi','hamji','kkurung','kkungdi')
    order by h.ord desc limit 1),
   true, coalesce(d.updated_at, now())
 from public.user_data as d
@@ -60,12 +91,17 @@ declare
   v_user_id uuid := auth.uid();
   v_character text;
   v_drawn_at timestamptz;
-  v_characters text[] := array['tori','mongi','paenggu','nabi','ppiyak','mochi','dori','coco','mongsil','rangi','hamji','kkurung','kkungdi'];
+  v_characters text[];
 begin
   if v_user_id is null then
     raise exception '로그인이 필요합니다.' using errcode = '28000';
   end if;
-  v_character := v_characters[1 + floor(random() * array_length(v_characters,1))::integer];
+  select array_agg(character_id order by character_id) into v_characters
+  from private.moamoa_character_catalog where is_active;
+  if coalesce(cardinality(v_characters),0)=0 then
+    raise exception '현재 뽑을 수 있는 캐릭터가 없습니다.' using errcode='55000';
+  end if;
+  v_character := v_characters[1 + floor(random() * cardinality(v_characters))::integer];
   insert into public.moamoa_gacha_draws(user_id, character_id)
   values (v_user_id, v_character)
   on conflict (user_id) do nothing
@@ -252,12 +288,14 @@ as $function$
 declare v_user_id uuid := auth.uid(); v_character text; v_drawn_at timestamptz; v_characters text[];
 begin
  if v_user_id is null then raise exception '로그인이 필요합니다.' using errcode='28000'; end if;
- v_characters := case p_animal
- when '토끼' then array['tori'] when '곰' then array['mongi'] when '펭귄' then array['paenggu']
- when '고양이' then array['nabi','kkurung','kkungdi'] when '판다' then array['ppiyak']
- when '코알라' then array['mochi'] when '다람쥐' then array['dori'] when '강아지' then array['coco']
- when '양' then array['mongsil'] when '호랑이' then array['rangi'] when '햄스터' then array['hamji'] else null end;
- if v_characters is null or cardinality(v_characters)=0 then raise exception '선택할 수 없는 동물 도감입니다.' using errcode='22023'; end if;
+ if p_animal is null or p_animal not in ('토끼','곰','펭귄','고양이','판다','코알라','다람쥐','강아지','양','호랑이','햄스터') then
+   raise exception '선택할 수 없는 동물 도감입니다.' using errcode='22023';
+ end if;
+ select array_agg(character_id order by character_id) into v_characters
+ from private.moamoa_character_catalog where is_active and animal_group=p_animal;
+ if coalesce(cardinality(v_characters),0)=0 then
+   raise exception '선택한 동물 도감에 현재 뽑을 수 있는 친구가 없습니다.' using errcode='22023';
+ end if;
  v_character:=v_characters[1+floor(random()*cardinality(v_characters))::integer];
  insert into public.moamoa_gacha_draws(user_id,character_id) values(v_user_id,v_character)
  on conflict(user_id) do nothing returning character_id,drawn_at into v_character,v_drawn_at;
