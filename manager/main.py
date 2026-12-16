@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.67.0"
+APP_VERSION = "1.68.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -950,6 +950,65 @@ class Manager(QMainWindow):
         visible=getattr(self,"_visible_products",self._products)
         return visible[row] if 0<=row<len(visible) else None
 
+    def edit_product_option_choices(self, group):
+        """Add, edit, and remove individual choices in one product option group."""
+        choices=[dict(item) for item in (group.get("choices") or []) if isinstance(item,dict)]
+        while True:
+            labels=[f"{i+1}. {item.get('name','선택지')} (+{int(item.get('price_delta_krw',0) or 0):,}원)" for i,item in enumerate(choices)]
+            action,ok=QInputDialog.getItem(self,"옵션 선택 항목 관리","현재 선택 항목:\\n"+("\\n".join(labels) if labels else "선택 항목이 없습니다."),["선택 항목 추가","선택 항목 수정","선택 항목 삭제","완료"],0,False)
+            if not ok or action=="완료": break
+            if action=="선택 항목 추가":
+                if len(choices)>=20:
+                    QMessageBox.information(self,"선택 항목 제한","그룹당 선택 항목은 최대 20개입니다."); continue
+                name,ok=QInputDialog.getText(self,"선택 항목 추가","선택지 이름")
+                if not ok or not name.strip(): continue
+                price,ok=QInputDialog.getInt(self,"선택 항목 추가","추가금 (원)",0,0,1000000)
+                if ok: choices.append({"name":name.strip(),"price_delta_krw":price})
+            elif action in ("선택 항목 수정","선택 항목 삭제") and choices:
+                selected,ok=QInputDialog.getItem(self,"선택 항목 관리","대상 선택",labels,0,False)
+                if not ok: continue
+                index=labels.index(selected)
+                if action=="선택 항목 삭제":
+                    if QMessageBox.question(self,"선택 항목 삭제",f"'{choices[index].get('name')}' 항목을 삭제할까요?")==QMessageBox.Yes: choices.pop(index)
+                else:
+                    item=choices[index]
+                    name,ok=QInputDialog.getText(self,"선택 항목 수정","선택지 이름",text=str(item.get("name","")))
+                    if not ok or not name.strip(): continue
+                    price,ok=QInputDialog.getInt(self,"선택 항목 수정","추가금 (원)",int(item.get("price_delta_krw",0) or 0),0,1000000)
+                    if ok: choices[index]={"name":name.strip(),"price_delta_krw":price}
+        group["choices"]=choices
+        return group
+
+    def edit_product_gallery(self, existing=None):
+        """Manage existing gallery URLs and their display order without deleting remote files."""
+        urls=[url for url in (existing or []) if isinstance(url,str) and url.lower().startswith("https://")]
+        while urls:
+            labels=[f"{i+1}. {url}" for i,url in enumerate(urls)]
+            action,ok=QInputDialog.getItem(self,"상품 갤러리 관리","이미지 순서는 홈페이지 노출 순서입니다.",["이미지 주소 추가","선택 이미지 위로","선택 이미지 아래로","선택 이미지 제거","완료"],0,False)
+            if not ok or action=="완료": break
+            if action=="이미지 주소 추가":
+                if len(urls)>=8:
+                    QMessageBox.information(self,"갤러리 제한","추가 이미지는 최대 8장까지 등록할 수 있습니다."); continue
+                url,ok=QInputDialog.getText(self,"이미지 주소 추가","HTTPS 이미지 주소")
+                url=url.strip()
+                if ok and url.lower().startswith("https://"): urls.append(url)
+                elif ok: QMessageBox.warning(self,"주소 확인","https://로 시작하는 주소만 등록할 수 있습니다.")
+                continue
+            selected,ok=QInputDialog.getItem(self,"상품 갤러리 관리","변경할 이미지 선택",labels,0,False)
+            if not ok: continue
+            index=labels.index(selected)
+            if action=="선택 이미지 제거":
+                if QMessageBox.question(self,"이미지 제거","갤러리 목록에서 이 이미지를 제거할까요? 원본 파일은 저장소에서 삭제되지 않습니다.")==QMessageBox.Yes: urls.pop(index)
+            elif action=="선택 이미지 위로" and index>0: urls[index-1],urls[index]=urls[index],urls[index-1]
+            elif action=="선택 이미지 아래로" and index<len(urls)-1: urls[index+1],urls[index]=urls[index],urls[index+1]
+        if not urls:
+            action,ok=QInputDialog.getItem(self,"상품 갤러리 관리","갤러리에 등록된 이미지가 없습니다.",["이미지 주소 추가","완료"],0,False)
+            if ok and action=="이미지 주소 추가":
+                url,ok=QInputDialog.getText(self,"이미지 주소 추가","HTTPS 이미지 주소")
+                if ok and url.strip().lower().startswith("https://"): urls.append(url.strip())
+                elif ok: QMessageBox.warning(self,"주소 확인","https://로 시작하는 주소만 등록할 수 있습니다.")
+        return urls
+
     def edit_product_options(self, existing=None):
         """Guided product option editor; no manual JSON editing is required."""
         groups=[dict(group) for group in (existing or []) if isinstance(group,dict)]
@@ -986,7 +1045,9 @@ class Manager(QMainWindow):
                 if not 1<=len(name.strip())<=30:
                     QMessageBox.warning(self,"그룹 이름","그룹 이름은 1~30자로 입력해 주세요."); continue
                 required,ok=QInputDialog.getItem(self,"옵션 그룹 수정","필수 여부",["필수","선택"],0 if group.get("required") else 1,False)
-                if ok: groups[index]={"name":name.strip(),"required":required=="필수","choices":group.get("choices",[])}
+                if not ok: continue
+                group={"name":name.strip(),"required":required=="필수","choices":group.get("choices",[])}
+                groups[index]=self.edit_product_option_choices(group)
             elif action=="옵션 그룹 삭제" and groups:
                 labels=[f"{i+1}. {g.get('name','옵션')}" for i,g in enumerate(groups)]
                 selected,ok=QInputDialog.getItem(self,"옵션 그룹 삭제","삭제할 그룹",labels,0,False)
@@ -1029,7 +1090,7 @@ class Manager(QMainWindow):
         if not ok: return
         category,ok=QInputDialog.getText(self,"상품 카테고리","카테고리 (예: 폰케이스, 키링, 그립톡)",text=str(product.get("category","기타")))
         if not ok: return
-        gallery_urls=list(product.get("gallery_urls") or [])
+        gallery_urls=self.edit_product_gallery(product.get("gallery_urls") or [])
         option_groups=self.edit_product_options(product.get("option_groups") or [])
         sku=sku.strip().upper()
         name=name.strip()
