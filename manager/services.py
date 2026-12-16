@@ -181,6 +181,70 @@ def build_inventory_export_rows(products, low_stock_threshold=5):
     return rows
 
 
+def parse_product_catalog_import_rows(rows, suppliers=None, existing_products=None):
+    """Validate a product CSV and prepare safe, inactive new-product payloads."""
+    required={"상품 코드","상품명","카테고리","판매가(원)","판매 방식","재고","제작업체","업체 상품 코드","제작 원가(원)","대표 이미지 URL","상품 설명"}
+    supplier_map={}
+    for supplier in suppliers if isinstance(suppliers,list) else []:
+        if isinstance(supplier,dict) and supplier.get("id") and supplier.get("name") and supplier.get("is_active",True):
+            key=str(supplier["name"]).strip().casefold()
+            supplier_map.setdefault(key,[]).append(str(supplier["id"]))
+    existing={str(item.get("sku") or "").strip().upper() for item in (existing_products if isinstance(existing_products,list) else []) if isinstance(item,dict)}
+    seen=set()
+    products=[]; errors=[]
+    if not isinstance(rows,list):
+        return [],["CSV 행 데이터가 올바르지 않습니다."]
+    if len(rows)>200:
+        return [],["한 번에 최대 200개 상품까지만 등록할 수 있습니다."]
+    for number,row in enumerate(rows,2):
+        if not isinstance(row,dict):
+            errors.append(f"{number}행: 데이터 형식이 올바르지 않습니다."); continue
+        missing=required-set(row)
+        if missing:
+            errors.append(f"{number}행: 필수 열 누락 - {', '.join(sorted(missing))}"); continue
+        def value(key):
+            return str(row.get(key) or "").strip()
+        sku=value("상품 코드").upper()
+        name=value("상품명")
+        category=value("카테고리") or "기타"
+        mode=value("판매 방식")
+        supplier_name=value("제작업체")
+        image=value("대표 이미지 URL")
+        try:
+            price=int(value("판매가(원)"))
+            stock=int(value("재고") or "0")
+            cost=int(value("제작 원가(원)") or "0")
+        except (TypeError,ValueError,OverflowError):
+            errors.append(f"{number}행: 판매가·재고·제작 원가는 정수로 입력해 주세요."); continue
+        if not re.fullmatch(r"[A-Z0-9][A-Z0-9_-]{1,39}",sku):
+            errors.append(f"{number}행: 상품 코드 형식이 올바르지 않습니다."); continue
+        if sku in existing or sku in seen:
+            errors.append(f"{number}행: 상품 코드 {sku}가 기존 상품 또는 CSV 내부에서 중복됩니다."); continue
+        if not name or len(name)>120 or not 1<=len(category)<=50:
+            errors.append(f"{number}행: 상품명(1~120자) 또는 카테고리(1~50자)를 확인해 주세요."); continue
+        if not 0<=price<=2000000000 or not 0<=stock<=10000000 or not 0<=cost<=2000000000:
+            errors.append(f"{number}행: 판매가·재고·제작 원가 범위를 확인해 주세요."); continue
+        if mode not in ("주문제작","재고 판매"):
+            errors.append(f"{number}행: 판매 방식은 '주문제작' 또는 '재고 판매'여야 합니다."); continue
+        if len(value("업체 상품 코드"))>120 or len(value("상품 설명"))>3000:
+            errors.append(f"{number}행: 업체 상품 코드는 120자, 상품 설명은 3,000자 이내여야 합니다."); continue
+        if image and not image.lower().startswith("https://"):
+            errors.append(f"{number}행: 대표 이미지 주소는 https://로 시작해야 합니다."); continue
+        supplier_id=None
+        if supplier_name and supplier_name!="미지정":
+            matches=supplier_map.get(supplier_name.casefold(),[])
+            if len(matches)!=1:
+                errors.append(f"{number}행: 제작업체 '{supplier_name}'를 찾을 수 없거나 이름이 중복됩니다."); continue
+            supplier_id=matches[0]
+        products.append({"sku":sku,"name":name,"category":category,"price_krw":price,
+            "fulfillment_mode":"made_to_order" if mode=="주문제작" else "stocked",
+            "stock_quantity":stock,"supplier_id":supplier_id,"supplier_sku":value("업체 상품 코드"),
+            "supplier_cost_krw":cost,"image_url":image,"description":value("상품 설명"),
+            "gallery_urls":[],"option_groups":[],"is_active":False})
+        seen.add(sku)
+    return products,errors
+
+
 def build_product_catalog_export_rows(products, suppliers=None):
     """Build a complete, formula-safe product catalogue CSV."""
     def cell(value):
