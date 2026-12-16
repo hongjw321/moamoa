@@ -25,6 +25,7 @@
     if(/^#[0-9a-fA-F]{6}$/.test(theme.text||""))root.style.setProperty("--moa-editor-text",theme.text);
     setText($(".moamoa-brand b"),header.logo_text||"MOAMOA");
     setText($(".moamoa-brand small"),header.tagline||"Collect Your Little Friends!");
+    const logo=$(".moamoa-brand img"),logoUrl=safeUrl(header.logo_image_url);if(logo&&logoUrl)logo.src=logoUrl;
     const navLabels=header.menu_labels||["홈","가챠","캐릭터 도감","샵","이벤트"];
     const navLinks=Array.from(document.querySelectorAll("#nav a"));
     navLinks.slice(0,5).forEach((node,index)=>setText(node,navLabels[index]||["홈","가챠","캐릭터 도감","샵","이벤트"][index]));
