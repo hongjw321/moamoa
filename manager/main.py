@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.63.0"
+APP_VERSION = "1.64.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -240,6 +240,17 @@ class Manager(QMainWindow):
         products=QWidget(); pl=QVBoxLayout(products)
         self.products_status=QLabel("상품 목록을 불러오세요."); pl.addWidget(self.products_status)
         self.inventory_alert_status=QLabel("재고 알림: 확인 전"); self.inventory_alert_status.setWordWrap(True); pl.addWidget(self.inventory_alert_status)
+        product_filters=QHBoxLayout()
+        self.product_search_input=QLineEdit()
+        self.product_search_input.setPlaceholderText("상품 코드 · 상품명 · 카테고리 검색")
+        self.product_search_input.textChanged.connect(self.render_products)
+        self.product_status_filter=QComboBox()
+        for label,value in [("전체 상품","all"),("판매 중","active"),("판매 중지","inactive"),("주문제작","made_to_order"),("재고 판매","stocked")]:
+            self.product_status_filter.addItem(label,value)
+        self.product_status_filter.currentIndexChanged.connect(self.render_products)
+        product_filters.addWidget(self.product_search_input,2)
+        product_filters.addWidget(self.product_status_filter,1)
+        pl.addLayout(product_filters)
         self.inventory_filter=QCheckBox("품절·재고 부족 상품만 보기")
         self.inventory_filter.stateChanged.connect(self.render_products)
         pl.addWidget(self.inventory_filter)
@@ -256,6 +267,7 @@ class Manager(QMainWindow):
         tools.addWidget(self.button("판매 중지",self.archive_product))
         tools.addWidget(self.button("판매 재개",self.activate_product))
         tools.addWidget(self.button("상품 변경 이력",self.show_product_history))
+        tools.addWidget(self.button("상품 목록 CSV",self.export_product_catalog_csv))
         tools.addWidget(self.button("재고 알림 CSV",self.export_inventory_alerts))
         tools.addWidget(self.button("새로고침",self.load_products))
         pl.addLayout(tools); self.sales_tabs.addTab(products,"상품·제작")
@@ -845,6 +857,33 @@ class Manager(QMainWindow):
             self.sales_summary_status.setText("매출 통계 CSV 저장 완료 · "+path); QMessageBox.information(self,"내보내기 완료","매출 통계 CSV를 저장했습니다.")
         except Exception as exc: QMessageBox.warning(self,"내보내기 실패",str(exc))
 
+    def export_product_catalog_csv(self):
+        products=getattr(self,"_products",[])
+        if not products:
+            QMessageBox.information(self,"상품 목록 내보내기","내보낼 상품이 없습니다. 먼저 상품 목록을 새로고침해 주세요."); return
+        path,_=QFileDialog.getSaveFileName(self,"상품 목록 CSV 저장","moamoa_product_catalog.csv","CSV 파일 (*.csv)")
+        if not path:return
+        supplier_names={str(item.get("id")):item.get("name","") for item in getattr(self,"_suppliers",[]) if item.get("id")}
+        headers=["상품 코드","상품명","카테고리","판매가(원)","판매 방식","재고","제작업체","업체 상품 코드","제작 원가(원)","예상 마진(원)","판매 상태","대표 이미지 URL","추가 이미지 수","옵션 그룹 수","상품 설명"]
+        rows=[headers]
+        for item in products:
+            price=int(item.get("price_krw",0) or 0); cost=int(item.get("supplier_cost_krw",0) or 0)
+            values=[item.get("sku",""),item.get("name",""),item.get("category","기타"),price,
+                "주문제작" if item.get("fulfillment_mode","made_to_order")=="made_to_order" else "재고 판매",
+                item.get("stock_quantity",0),supplier_names.get(str(item.get("supplier_id") or ""),"미지정"),
+                item.get("supplier_sku",""),cost,price-cost,"판매 중" if item.get("is_active") else "판매 중지",
+                item.get("image_url",""),len(item.get("gallery_urls") or []),len(item.get("option_groups") or []),item.get("description","")]
+            safe=[]
+            for value in values:
+                if isinstance(value,str) and value.lstrip().startswith(("=","+","-","@")): value="'"+value
+                safe.append(value)
+            rows.append(safe)
+        try:
+            with open(path,"w",encoding="utf-8-sig",newline="") as file: csv.writer(file).writerows(rows)
+            self.products_status.setText(f"상품 목록 CSV 저장 완료 · {len(products)}개 상품")
+            QMessageBox.information(self,"내보내기 완료",f"상품 {len(products)}개의 목록을 CSV로 저장했습니다.")
+        except Exception as exc: QMessageBox.warning(self,"내보내기 실패",str(exc))
+
     def export_inventory_alerts(self):
         rows=build_inventory_export_rows(self._products,5)
         if len(rows)==1: QMessageBox.information(self,"재고 알림","현재 품절 또는 재고 부족 상품이 없습니다."); return
@@ -885,9 +924,16 @@ class Manager(QMainWindow):
         low_count=len(alerts)-out_count
         self.inventory_alert_status.setText(f"재고 알림 · 품절 {out_count}개 / 재고 부족 {low_count}개 (재고 1~5개)")
         visible=products
+        query=self.product_search_input.text().strip().casefold() if hasattr(self,"product_search_input") else ""
+        if query:
+            visible=[item for item in visible if query in " ".join(str(item.get(key) or "") for key in ("sku","name","category","description")).casefold()]
+        status=self.product_status_filter.currentData() if hasattr(self,"product_status_filter") else "all"
+        if status=="active": visible=[item for item in visible if item.get("is_active")]
+        elif status=="inactive": visible=[item for item in visible if not item.get("is_active")]
+        elif status in ("made_to_order","stocked"): visible=[item for item in visible if item.get("fulfillment_mode","made_to_order")==status]
         if hasattr(self,"inventory_filter") and self.inventory_filter.isChecked():
             alert_ids={item["id"] for item in alerts}
-            visible=[item for item in products if str(item.get("id") or "") in alert_ids]
+            visible=[item for item in visible if str(item.get("id") or "") in alert_ids]
         self._visible_products=visible
         self.product_table.setRowCount(len(visible))
         for i,row in enumerate(visible):
@@ -3486,7 +3532,10 @@ class Manager(QMainWindow):
         self.coupon_table.setAlternatingRowColors(True); cv.addWidget(self.coupon_table,1); self.marketing_tabs.addTab(coupon,"쿠폰 관리")
         promo=QWidget(); pv=QVBoxLayout(promo); pt=QHBoxLayout()
         pt.addWidget(self.button("프로모션 등록",self.create_promotion,True)); pt.addWidget(self.button("선택 프로모션 수정",self.edit_promotion))
-        pt.addWidget(self.button("선택 프로모션 활성 / 중지",self.toggle_promotion)); pt.addWidget(self.button("새로고침",self.load_promotions))
+        pt.addWidget(self.button("선택 프로모션 활성 / 중지",self.toggle_promotion))
+        pt.addWidget(self.button("선택 배너 위로",lambda:self.move_selected_promotion(-1)))
+        pt.addWidget(self.button("선택 배너 아래로",lambda:self.move_selected_promotion(1)))
+        pt.addWidget(self.button("새로고침",self.load_promotions))
         pv.addLayout(pt); self.promotion_table=QTableWidget(0,5)
         self.promotion_table.setHorizontalHeaderLabels(["배너 / 프로모션 제목","운영 시작","운영 종료","정렬 순서","상태"])
         self.promotion_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
@@ -3712,6 +3761,33 @@ class Manager(QMainWindow):
             if error:QMessageBox.warning(self,"프로모션 상태 변경 실패",error)
             else:self.load_promotions()
         self.run_async(lambda:self.admin_users.set_promotion_active(promo["id"],active),done)
+
+    def move_selected_promotion(self,direction):
+        promo=self.selected_marketing_row(self.promotion_table,getattr(self,"_promotions",[]))
+        if not promo:return
+        ordered=sorted(getattr(self,"_promotions",[]),key=lambda item:(int(item.get("sort_order",0) or 0),str(item.get("created_at",""))))
+        try:index=next(i for i,item in enumerate(ordered) if item.get("id")==promo.get("id"))
+        except StopIteration:return
+        target_index=index+(-1 if direction<0 else 1)
+        if target_index<0 or target_index>=len(ordered):
+            self.marketing_status.setText("이미 해당 방향의 첫 번째 또는 마지막 배너입니다."); return
+        neighbor=ordered[target_index]
+        current_order=int(promo.get("sort_order",0) or 0)
+        neighbor_order=int(neighbor.get("sort_order",0) or 0)
+        new_order=max(0,neighbor_order-1) if direction<0 else min(100000,neighbor_order+1)
+        payload={"id":promo.get("id"),"title":promo.get("title",""),"subtitle":promo.get("subtitle",""),
+            "description":promo.get("description",""),"image_url":promo.get("image_url",""),
+            "cta_label":promo.get("cta_label",""),"cta_url":promo.get("cta_url",""),
+            "starts_at":promo.get("starts_at",""),"ends_at":promo.get("ends_at") or "",
+            "sort_order":new_order,"is_active":bool(promo.get("is_active"))}
+        self.marketing_status.setText(f'배너 "{promo.get("title","")}"의 노출 순서를 변경하고 있습니다...')
+        def done(result,error):
+            if error:
+                self.marketing_status.setText("배너 순서 변경 실패: "+str(error))
+                QMessageBox.warning(self,"배너 순서 변경 실패",str(error)); return
+            self.load_promotions()
+            self.marketing_status.setText(f'배너 노출 순서를 변경했습니다. (이전 순서 {current_order} → {new_order})')
+        self.run_async(lambda:self.admin_users.save_promotion(payload),done)
 
     def require_ops_login(self,label):
         if not self.store.admin_session().get("access_token"):
