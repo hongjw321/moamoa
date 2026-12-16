@@ -18,7 +18,8 @@ Windows desktop administration app for the MOAMOA GitHub Pages project.
 - Never enter Supabase service_role/secret keys in this app.
 
 ## Current working features
-- Current version: 1.54.0.
+- Current version: 1.55.0.
+- Marketing manager: upload JPG/PNG/WebP banner artwork directly from the desktop app (max 3MB), then save it to the active homepage promotion/banner content. Files are stored in the existing public product-image bucket under a separate `promotions/` path; the admin API checks `promotions_manage`.
 - Supplier fulfillment: internal jobs are queued when a MOAMOA order is paid; they are not transmitted to a supplier until a verified supplier API adapter is enabled.
 - Supplier operations: product-to-supplier mapping, production/shipping lead times, expected unit cost, manual order-sheet CSV export, production stages, tracking numbers and delivery status.
 - Supplier settlement: payable/paid/outstanding balances, settlement terms, overdue tracking, monthly summaries and manual payment records (records do not initiate bank transfers).
