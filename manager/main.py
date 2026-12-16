@@ -128,6 +128,7 @@ class Manager(QMainWindow):
     def go(self, i):
         self.stack.setCurrentIndex(i); self.header.setText(["대시보드","회원 관리","데이터 관리","운영 관리","관리자 계정","GitHub 배포","환경 설정","판매 관리","마케팅 관리","홈페이지 꾸미기"][i])
         for n,(b,_) in enumerate(self.pages): b.setChecked(n==i)
+        if i==9 and hasattr(self,"site_design_status"): self.load_site_design()
     def apply_admin_permissions(self, info=None):
         """Apply server-returned capabilities to navigation and page controls.
         Server-side Edge Function checks remain the security boundary.
