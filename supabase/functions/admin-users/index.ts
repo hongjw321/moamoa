@@ -888,6 +888,7 @@ Deno.serve(async (req) => {
       const menuLabels=header.menu_labels;
       if((header.logo_text!==undefined&&(typeof header.logo_text!=="string"||header.logo_text.length>40))||
         (header.tagline!==undefined&&(typeof header.tagline!=="string"||header.tagline.length>100))||
+        (header.logo_image_url&&!/^https:\/\//i.test(header.logo_image_url))||
         (menuLabels!==undefined&&(!Array.isArray(menuLabels)||menuLabels.length!==5||menuLabels.some((x)=>typeof x!=="string"||x.length>40)))||
         Object.values(footer).some((x)=>typeof x!=="string"||x.length>160)||
         (popup.enabled!==undefined&&typeof popup.enabled!=="boolean")||
