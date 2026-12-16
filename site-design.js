@@ -57,8 +57,10 @@
       items.sort((a,b)=>a.sort-b.sort||a.key.localeCompare(b.key));
       items.forEach(item=>parent.appendChild(item.node));
     });
+    const headingSelectors={intro:".moa-intro-strip h2",showcase:".feature-new h2",products:".home-products h3",daily:".season-promo h2",promotions:"#homePromotions .heading h2"};
+    Object.entries(headingSelectors).forEach(([key,selector])=>setText($(selector),sections[key]?.title||""));
     const promoHeading=$("#homePromotions .heading h2");
-    setText(promoHeading,sections.promotions?.title||"지금 진행 중인 혜택");
+    if(!sections.promotions?.title)setText(promoHeading,"지금 진행 중인 혜택");
     document.dispatchEvent(new CustomEvent("moamoa:site-design-applied",{detail:{settings}}));
   }
   document.addEventListener("moamoa:site-design-ready",event=>apply(event.detail?.settings));
