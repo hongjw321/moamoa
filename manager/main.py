@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.61.0"
+APP_VERSION = "1.62.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3322,36 +3322,76 @@ class Manager(QMainWindow):
     def preview_site_design(self):
         try:payload=self.site_design_payload()
         except ValueError as exc:QMessageBox.warning(self,"입력 확인",str(exc));return
-        hero=payload["hero"]; theme=payload["theme"]
-        dialog=QDialog(self); dialog.setWindowTitle("홈페이지 디자인 미리보기"); dialog.resize(900,620)
-        layout=QVBoxLayout(dialog); mode=QComboBox(); mode.addItems(["PC 미리보기","모바일 미리보기"]); layout.addWidget(mode)
-        card=QFrame(); card.setStyleSheet("QFrame{background:"+theme["background"]+";border:1px solid #f0dce5;border-radius:20px;}")
-        inside=QVBoxLayout(card); inside.setContentsMargins(28,28,28,28)
-        eyebrow=QLabel(hero["eyebrow"]); eyebrow.setStyleSheet("color:"+theme["accent"]+";font-weight:700;font-size:12px;"); eyebrow.setWordWrap(True)
-        title=QLabel(hero["title"]); title.setTextFormat(Qt.PlainText); title.setStyleSheet("color:"+theme["text"]+";font-size:27px;font-weight:800;"); title.setWordWrap(True)
-        subtitle=QLabel(hero["subtitle"]); subtitle.setStyleSheet("color:"+theme["text"]+";font-size:13px;"); subtitle.setWordWrap(True)
-        cta=QPushButton(hero["button_label"] or "버튼 미리보기"); cta.setStyleSheet("QPushButton{background:"+theme["accent"]+";color:white;border:0;border-radius:12px;padding:12px 20px;font-weight:700;}")
-        inside.addWidget(eyebrow); inside.addSpacing(12); inside.addWidget(title); inside.addWidget(subtitle); inside.addSpacing(12); inside.addWidget(cta,0,Qt.AlignLeft)
-        if hero["image_url"]:
-            image_note=QLabel("대표 이미지가 저장되면 홈페이지 배너에 표시됩니다."); image_note.setStyleSheet("color:#9a8290;font-size:11px;"); inside.addWidget(image_note)
-        layout.addWidget(card,1)
-        page_preview=QGroupBox("서브페이지 문구 미리보기")
-        page_preview_form=QFormLayout(page_preview)
-        for key,fields in self.design_page_controls.items():
-            title_value=fields[1].text().strip() or fields[1].placeholderText() or key
-            subtitle_value=fields[2].text().strip() or fields[2].placeholderText()
-            eyebrow_value=fields[0].text().strip() or fields[0].placeholderText()
-            summary=QLabel(eyebrow_value+"  ·  "+title_value+"\n"+subtitle_value)
-            summary.setWordWrap(True)
-            page_preview_form.addRow(key.upper(),summary)
-        layout.addWidget(page_preview)
-        note=QLabel("미리보기는 저장 전 문구와 색상 확인용입니다. 실제 이미지와 반응형 배치는 홈페이지에서 확인할 수 있습니다.")
-        note.setObjectName("muted"); note.setWordWrap(True); layout.addWidget(note)
-        close=self.button("닫기",dialog.accept); layout.addWidget(close,0,Qt.AlignRight)
+        dialog=QDialog(self); dialog.setWindowTitle("미리보기에서 바로 편집"); dialog.resize(980,700)
+        root=QVBoxLayout(dialog)
+        top=QHBoxLayout(); top.addWidget(QLabel("편집할 페이지"))
+        target=QComboBox()
+        target.addItem("홈페이지 메인 배너","home")
+        page_labels={"gacha":"가챠","collection":"캐릭터 도감","character":"캐릭터 상세","shop":"샵","event":"이벤트","mypage":"마이페이지","orders":"주문 내역","auth":"로그인·회원가입","terms":"이용약관","privacy":"개인정보 처리방침","payment-success":"결제 완료"}
+        for key,label in page_labels.items():target.addItem(label,key)
+        top.addWidget(target,1); mode=QComboBox(); mode.addItems(["PC 화면","모바일 화면"]); top.addWidget(mode); root.addLayout(top)
+        body=QHBoxLayout()
+        edit_group=QGroupBox("선택한 페이지 바로 수정"); edit_form=QFormLayout(edit_group)
+        edit_eyebrow=QLineEdit(); edit_title=QLineEdit(); edit_subtitle=QLineEdit(); edit_image=QLineEdit()
+        edit_form.addRow("상단 문구",edit_eyebrow); edit_form.addRow("제목",edit_title); edit_form.addRow("설명",edit_subtitle); edit_form.addRow("이미지 HTTPS 주소",edit_image)
+        body.addWidget(edit_group,1)
+        preview_group=QGroupBox("실시간 미리보기"); preview_layout=QVBoxLayout(preview_group)
+        preview_card=QFrame(); preview_card.setMinimumHeight(300)
+        preview_inside=QVBoxLayout(preview_card); preview_inside.setContentsMargins(22,22,22,22)
+        preview_brand=QLabel("MOAMOA  ·  Collect Your Little Friends!"); preview_brand.setStyleSheet("font-weight:800;font-size:13px;")
+        preview_eyebrow=QLabel(); preview_eyebrow.setStyleSheet("font-size:11px;font-weight:800;")
+        preview_title=QLabel(); preview_title.setWordWrap(True); preview_title.setStyleSheet("font-size:25px;font-weight:900;")
+        preview_subtitle=QLabel(); preview_subtitle.setWordWrap(True)
+        preview_image=QLabel("대표 이미지 주소를 입력하면 저장 후 홈페이지에 표시됩니다."); preview_image.setWordWrap(True); preview_image.setMinimumHeight(55)
+        preview_inside.addWidget(preview_brand); preview_inside.addSpacing(12); preview_inside.addWidget(preview_eyebrow); preview_inside.addWidget(preview_title); preview_inside.addWidget(preview_subtitle); preview_inside.addStretch(); preview_inside.addWidget(preview_image)
+        preview_layout.addWidget(preview_card,1); body.addWidget(preview_group,2); root.addLayout(body,1)
+        note=QLabel("여기서 수정한 내용은 왼쪽 편집 화면에도 연결됩니다. 실제 홈페이지 반영은 '저장 및 홈페이지 반영'을 눌러야 완료됩니다.")
+        note.setObjectName("muted"); note.setWordWrap(True); root.addWidget(note)
+        buttons=QHBoxLayout(); buttons.addStretch(); buttons.addWidget(self.button("닫기",dialog.accept)); root.addLayout(buttons)
+        current={"fields":None,"key":None}
+        def bind_target(index):
+            key=target.itemData(index)
+            if key=="home":
+                fields=(self.design_eyebrow,self.design_title,self.design_subtitle,self.design_hero_image)
+                values=(fields[0].text(),fields[1].toPlainText(),fields[2].text(),fields[3].text())
+            else:
+                fields=self.design_page_controls.get(key)
+                if not fields:return
+                values=tuple(field.text() for field in fields)
+            current["fields"]=fields;current["key"]=key
+            for widget,value in zip((edit_eyebrow,edit_title,edit_subtitle,edit_image),values):widget.blockSignals(True);widget.setText(value);widget.blockSignals(False)
+            render()
+        def render():
+            key=current["key"] or "home"
+            theme=self.site_design_payload()["theme"]
+            bg,accent,fg=theme["background"],theme["accent"],theme["text"]
+            preview_card.setStyleSheet("QFrame{background:"+bg+";border:1px solid #f0dce5;border-radius:20px;}")
+            preview_brand.setStyleSheet("color:"+fg+";font-weight:800;font-size:13px;")
+            preview_eyebrow.setStyleSheet("color:"+accent+";font-size:11px;font-weight:800;")
+            preview_title.setStyleSheet("color:"+fg+";font-size:25px;font-weight:900;")
+            preview_subtitle.setStyleSheet("color:"+fg+";font-size:13px;")
+            preview_eyebrow.setText(edit_eyebrow.text() or "MOAMOA")
+            preview_title.setText(edit_title.text() or "페이지 제목 미리보기")
+            preview_subtitle.setText(edit_subtitle.text() or "페이지 설명 미리보기")
+            preview_image.setText(("이미지: "+edit_image.text()) if edit_image.text() else "대표 이미지가 설정되지 않았습니다.")
+            preview_brand.setVisible(key=="home")
+        def push_edits():
+            fields=current["fields"]
+            if not fields:return
+            vals=(edit_eyebrow.text(),edit_title.text(),edit_subtitle.text(),edit_image.text())
+            if current["key"]=="home":
+                fields[0].setText(vals[0]);fields[1].setPlainText(vals[1]);fields[2].setText(vals[2]);fields[3].setText(vals[3])
+            else:
+                for field,value in zip(fields,vals):field.setText(value)
+        def edited(_value=None):
+            push_edits();render()
+        for widget in (edit_eyebrow,edit_title,edit_subtitle,edit_image):widget.textEdited.connect(edited)
+        target.currentIndexChanged.connect(bind_target)
         def change_mode(index):
-            if index==1:dialog.resize(390,760); card.setMaximumWidth(360); card.setMinimumWidth(320)
-            else:dialog.resize(900,620); card.setMaximumWidth(16777215); card.setMinimumWidth(0)
+            if index==1:dialog.resize(430,760);preview_card.setMaximumWidth(360);edit_group.setMaximumWidth(390)
+            else:dialog.resize(980,700);preview_card.setMaximumWidth(16777215);edit_group.setMaximumWidth(16777215)
         mode.currentIndexChanged.connect(change_mode)
+        bind_target(0)
         dialog.exec()
 
     def upload_site_hero_image(self):
