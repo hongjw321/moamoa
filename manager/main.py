@@ -1097,7 +1097,8 @@ class Manager(QMainWindow):
                 payload["gallery_urls"]=gallery_urls+urls
                 save_payload()
             self.run_async(upload_all,gallery_done)
-        if QMessageBox.question(self,"상품 이미지","내 PC에서 상품 이미지를 선택해 업로드할까요?\nJPG, PNG, WebP / 최대 3MB",
+        gallery_paths,_=QFileDialog.getOpenFileNames(self,"추가 상품 이미지 선택 (선택 사항)","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
+        if QMessageBox.question(self,"상품 이미지","내 PC에서 대표 이미지를 선택해 업로드할까요?\nJPG, PNG, WebP / 최대 3MB",
                                 QMessageBox.Yes|QMessageBox.No,QMessageBox.Yes)==QMessageBox.Yes:
             file_path,_=QFileDialog.getOpenFileName(self,"상품 이미지 선택","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
             if file_path:
@@ -1125,10 +1126,9 @@ class Manager(QMainWindow):
                 def uploaded(result,error):
                     if error: QMessageBox.warning(self,"이미지 업로드 실패",str(error)); return
                     payload["image_url"]=result
-                    save_payload()
+                    upload_gallery_and_save(gallery_paths)
                 self.run_async(lambda:self.admin_users.upload_product_image(file_path),uploaded)
                 return
-        gallery_paths,_=QFileDialog.getOpenFileNames(self,"추가 상품 이미지 선택 (선택 사항)","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
         upload_gallery_and_save(gallery_paths)
 
     def new_product(self): self.product_prompt()
