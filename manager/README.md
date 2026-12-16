@@ -2,7 +2,14 @@
 
 Windows desktop administration app for the MOAMOA GitHub Pages project.
 
-## Version 1.70.0 updates
+## Version 1.72.0 updates
+- Added a product profitability CSV report with unit margin, sales margin rate, cost markup and flags for missing cost, unit loss and margins below 20%.
+- Report excludes payment fees, discounts and shipping; estimates are not realized net profit.
+
+# Version 1.71.0 updates
+- Added a header-only product CSV template export.
+
+# Version 1.70.0 updates
 - Bulk product CSV import uses the exported catalogue columns, validates SKU uniqueness, supplier references, numeric ranges and HTTPS image URLs before saving.
 - Import is capped at 200 rows and 5MB, previews the batch, aborts on any validation error, and registers new products as inactive for safe review.
 
