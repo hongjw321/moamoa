@@ -378,6 +378,36 @@ def build_sales_export_rows(summary):
     return rows
 
 
+def build_order_attention_alerts(orders, now=None):
+    """Return advisory aging/fulfilment alerts for the currently loaded order page."""
+    from datetime import datetime, timezone
+    current=now or datetime.now(timezone.utc)
+    if current.tzinfo is None: current=current.replace(tzinfo=timezone.utc)
+    alerts=[]
+    for order in orders if isinstance(orders,list) else []:
+        if not isinstance(order,dict): continue
+        try:
+            created=datetime.fromisoformat(str(order.get("created_at","")).replace("Z","+00:00"))
+            if created.tzinfo is None: created=created.replace(tzinfo=timezone.utc)
+            age_hours=max(0,(current-created).total_seconds()/3600)
+        except (TypeError,ValueError,OverflowError):
+            age_hours=None
+        status=str(order.get("status") or "")
+        reason=None
+        if status=="shipped" and not str(order.get("tracking_number") or "").strip():
+            reason="배송 중 상태지만 운송장 번호가 없습니다."
+        elif age_hours is not None and status=="pending_payment" and age_hours>=24:
+            reason="결제 대기 상태가 24시간을 넘었습니다."
+        elif age_hours is not None and status=="paid" and age_hours>=24:
+            reason="결제 완료 후 24시간 이상 준비가 시작되지 않았습니다."
+        elif age_hours is not None and status=="preparing" and age_hours>=48:
+            reason="상품 준비 상태가 48시간을 넘었습니다."
+        if reason:
+            alerts.append({"order_id":str(order.get("id") or ""),"order_number":str(order.get("order_number") or "주문번호 없음"),
+                "status":status,"age_hours":round(age_hours,1) if age_hours is not None else None,"reason":reason})
+    return alerts
+
+
 def build_order_export_rows(orders):
     """Build a privacy-conscious CSV export and neutralize spreadsheet formulas."""
     def cell(value):
