@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.70.0"
+APP_VERSION = "1.71.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -268,6 +268,7 @@ class Manager(QMainWindow):
         tools.addWidget(self.button("판매 중지",self.archive_product))
         tools.addWidget(self.button("판매 재개",self.activate_product))
         tools.addWidget(self.button("상품 변경 이력",self.show_product_history))
+        tools.addWidget(self.button("상품 CSV 양식 저장",self.export_product_import_template))
         tools.addWidget(self.button("상품 CSV 가져오기",self.import_product_catalog_csv))
         tools.addWidget(self.button("상품 목록 CSV",self.export_product_catalog_csv))
         tools.addWidget(self.button("재고 알림 CSV",self.export_inventory_alerts))
@@ -858,6 +859,20 @@ class Manager(QMainWindow):
             with open(path,"w",encoding="utf-8-sig",newline="") as file: csv.writer(file).writerows(build_sales_export_rows(summary))
             self.sales_summary_status.setText("매출 통계 CSV 저장 완료 · "+path); QMessageBox.information(self,"내보내기 완료","매출 통계 CSV를 저장했습니다.")
         except Exception as exc: QMessageBox.warning(self,"내보내기 실패",str(exc))
+
+    def export_product_import_template(self):
+        if not self.require_ops_login(self.products_status): return
+        path,_=QFileDialog.getSaveFileName(self,"상품 CSV 양식 저장","moamoa_product_import_template.csv","CSV 파일 (*.csv)")
+        if not path: return
+        if not path.lower().endswith(".csv"): path+=".csv"
+        headers=["상품 코드","상품명","카테고리","판매가(원)","판매 방식","재고","제작업체","업체 상품 코드","제작 원가(원)","대표 이미지 URL","상품 설명"]
+        try:
+            with open(path,"w",encoding="utf-8-sig",newline="") as handle:
+                csv.writer(handle).writerow(headers)
+            QMessageBox.information(self,"상품 CSV 양식 저장","빈 양식을 저장했습니다.\\n각 열에 상품 정보를 입력한 뒤 '상품 CSV 가져오기'로 등록하세요.\\n판매 방식은 주문제작 또는 재고 판매로 입력하고, 제작업체는 등록된 업체 이름과 정확히 일치해야 합니다.")
+            self.log_line("상품 CSV 가져오기 양식 저장 · "+path)
+        except Exception as exc:
+            QMessageBox.warning(self,"양식 저장 실패",str(exc))
 
     def import_product_catalog_csv(self):
         if not self.require_ops_login(self.products_status): return
