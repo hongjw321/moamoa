@@ -886,7 +886,7 @@ Deno.serve(async (req) => {
       for(const key of allowed){const item=sections[key]||{};if(typeof item.visible!=="boolean"||!Number.isSafeInteger(Number(item.sort))||Number(item.sort)<0||Number(item.sort)>10000||(item.title!==undefined&&(typeof item.title!=="string"||item.title.length>100)))return reply({error:"홈페이지 영역 설정을 확인해 주세요."},400);}
       const header=settings.header||{},footer=settings.footer||{},popup=settings.popup||{},pages=settings.pages||{};
       const pageKeys=["gacha","collection","character","shop","event","mypage","orders","auth","terms","privacy","payment-success"];
-      for(const key of pageKeys){const item=pages[key]||{};if(["eyebrow","title","subtitle"].some(field=>item[field]!==undefined&&(typeof item[field]!=="string"||item[field].length>(field==="eyebrow"?80:field==="title"?100:180))))return reply({error:"서브페이지 문구를 확인해 주세요."},400);}
+      for(const key of pageKeys){const item=pages[key]||{};if(["eyebrow","title","subtitle"].some(field=>item[field]!==undefined&&(typeof item[field]!=="string"||item[field].length>(field==="eyebrow"?80:field==="title"?100:180)))||(item.image_url!==undefined&&(typeof item.image_url!=="string"||item.image_url.length>2000||(item.image_url&&!/^https:\/\//i.test(item.image_url)))))return reply({error:"서브페이지 문구 또는 이미지 주소를 확인해 주세요."},400);}
       const menuLabels=header.menu_labels;
       if((header.logo_text!==undefined&&(typeof header.logo_text!=="string"||header.logo_text.length>40))||
         (header.tagline!==undefined&&(typeof header.tagline!=="string"||header.tagline.length>100))||
