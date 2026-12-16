@@ -267,6 +267,12 @@ if "def show_coupon_redemptions(self):" not in manager_source or "def list_coupo
     fail("Manager must provide coupon redemption history.")
 if "def marketing_page(self):" not in manager_source or "def coupon_form(self," not in manager_source or "def promotion_form(self," not in manager_source:
     fail("Manager must provide coupon and promotion administration.")
+if "def site_design_page(self):" not in manager_source or "def save_site_design(self):" not in manager_source or "site_design_manage" not in manager_source:
+    fail("Manager must provide capability-gated homepage design editing.")
+if "get_site_design" not in admin_fn or "save_site_design" not in admin_fn or "moamoa_site_settings" not in admin_fn:
+    fail("Admin API must provide protected homepage design settings.")
+if not (ROOT / "site-design.js").is_file() or "moamoa:site-design-ready" not in (ROOT / "site-design.js").read_text(encoding="utf-8"):
+    fail("Homepage design renderer is missing.")
 for action in ("list_coupons","save_coupon","set_coupon_active","list_coupon_redemptions","coupon_performance_summary","list_promotions","save_promotion","set_promotion_active","repeat_purchase_summary"):
     if f'action === "{action}"' not in commerce_fn: fail(f"Marketing API action missing: {action}")
 if 'const canManageOrdersAndRead = ["list_orders","list_order_history","list_fulfillment_jobs","list_fulfillment_events","sales_summary","supplier_settlement_summary"].includes(action)' not in commerce_fn:
