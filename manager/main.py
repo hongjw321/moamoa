@@ -9,12 +9,13 @@ import os
 from datetime import datetime, timezone, timedelta
 from PySide6.QtCore import Qt, QThread, Signal, QUrl, QTimer
 from PySide6.QtGui import QDesktopServices, QFont, QPixmap, QPainter, QColor, QPen, QBrush
+from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.62.0"
+APP_VERSION = "1.63.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3323,6 +3324,7 @@ class Manager(QMainWindow):
         try:payload=self.site_design_payload()
         except ValueError as exc:QMessageBox.warning(self,"입력 확인",str(exc));return
         dialog=QDialog(self); dialog.setWindowTitle("미리보기에서 바로 편집"); dialog.resize(980,700)
+        network=QNetworkAccessManager(dialog); image_state={"url":"","reply":None}
         root=QVBoxLayout(dialog)
         top=QHBoxLayout(); top.addWidget(QLabel("편집할 페이지"))
         target=QComboBox()
@@ -3342,12 +3344,12 @@ class Manager(QMainWindow):
         preview_eyebrow=QLabel(); preview_eyebrow.setStyleSheet("font-size:11px;font-weight:800;")
         preview_title=QLabel(); preview_title.setWordWrap(True); preview_title.setStyleSheet("font-size:25px;font-weight:900;")
         preview_subtitle=QLabel(); preview_subtitle.setWordWrap(True)
-        preview_image=QLabel("대표 이미지 주소를 입력하면 저장 후 홈페이지에 표시됩니다."); preview_image.setWordWrap(True); preview_image.setMinimumHeight(55)
+        preview_image=QLabel("대표 이미지가 설정되지 않았습니다."); preview_image.setWordWrap(True); preview_image.setAlignment(Qt.AlignCenter); preview_image.setMinimumHeight(150); preview_image.setMaximumHeight(260); preview_image.setStyleSheet("background:#fff;border:1px dashed #edcbd9;border-radius:14px;padding:8px;color:#9a8290;")
         preview_inside.addWidget(preview_brand); preview_inside.addSpacing(12); preview_inside.addWidget(preview_eyebrow); preview_inside.addWidget(preview_title); preview_inside.addWidget(preview_subtitle); preview_inside.addStretch(); preview_inside.addWidget(preview_image)
         preview_layout.addWidget(preview_card,1); body.addWidget(preview_group,2); root.addLayout(body,1)
         note=QLabel("여기서 수정한 내용은 왼쪽 편집 화면에도 연결됩니다. 실제 홈페이지 반영은 '저장 및 홈페이지 반영'을 눌러야 완료됩니다.")
         note.setObjectName("muted"); note.setWordWrap(True); root.addWidget(note)
-        buttons=QHBoxLayout(); buttons.addStretch(); buttons.addWidget(self.button("닫기",dialog.accept)); root.addLayout(buttons)
+        buttons=QHBoxLayout(); open_site=self.button("실제 홈페이지 열기",lambda:QDesktopServices.openUrl(QUrl("https://hongjw321.github.io/moamoa/")));buttons.addWidget(open_site);buttons.addStretch();buttons.addWidget(self.button("닫기",dialog.accept));root.addLayout(buttons)
         current={"fields":None,"key":None}
         def bind_target(index):
             key=target.itemData(index)
@@ -3375,7 +3377,32 @@ class Manager(QMainWindow):
             preview_eyebrow.setText(edit_eyebrow.text() or "MOAMOA")
             preview_title.setText(edit_title.text() or "페이지 제목 미리보기")
             preview_subtitle.setText(edit_subtitle.text() or "페이지 설명 미리보기")
-            preview_image.setText(("이미지: "+edit_image.text()) if edit_image.text() else "대표 이미지가 설정되지 않았습니다.")
+            image_url=edit_image.text().strip()
+            if not image_url:
+                preview_image.setPixmap(QPixmap());preview_image.setText("대표 이미지가 설정되지 않았습니다.");image_state["url"]=""
+            elif not re.fullmatch(r"https://[^\\s]+",image_url):
+                preview_image.setPixmap(QPixmap());preview_image.setText("HTTPS 이미지 주소를 입력하면 실제 이미지가 표시됩니다.");image_state["url"]=""
+            elif image_state["url"]!=image_url:
+                image_state["url"]=image_url
+                preview_image.setPixmap(QPixmap());preview_image.setText("이미지를 불러오는 중...")
+                request=QNetworkRequest(QUrl(image_url));request.setRawHeader(b"User-Agent",b"MOAMOA-Manager/1.63")
+                reply=network.get(request);image_state["reply"]=reply
+                def image_loaded(reply=reply,requested_url=image_url):
+                    try:
+                        if requested_url!=edit_image.text().strip():return
+                        if reply.error():
+                            preview_image.setPixmap(QPixmap());preview_image.setText("이미지를 불러오지 못했습니다. 주소와 공개 접근 권한을 확인해 주세요.");return
+                        data=bytes(reply.readAll())
+                        if len(data)>8*1024*1024:
+                            preview_image.setPixmap(QPixmap());preview_image.setText("미리보기 이미지가 8MB를 초과합니다.");return
+                        pixmap=QPixmap()
+                        if not pixmap.loadFromData(data):
+                            preview_image.setPixmap(QPixmap());preview_image.setText("지원하지 않는 이미지 형식입니다.");return
+                        preview_image.setPixmap(pixmap.scaled(620,240,Qt.KeepAspectRatio,Qt.SmoothTransformation))
+                        preview_image.setText("")
+                    finally:
+                        reply.deleteLater()
+                reply.finished.connect(image_loaded)
             preview_brand.setVisible(key=="home")
         def push_edits():
             fields=current["fields"]
