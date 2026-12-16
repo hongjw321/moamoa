@@ -18,8 +18,8 @@ Windows desktop administration app for the MOAMOA GitHub Pages project.
 - Never enter Supabase service_role/secret keys in this app.
 
 ## Current working features
-- Current version: 1.57.0.
-- Expanded homepage visual editor: shared logo/header/menu, footer, hero, section titles/order/visibility, theme colors, and optional popup. Includes PC/mobile preview and section move controls.
+- Current version: 1.58.0.
+- Expanded homepage visual editor: shared logo/header/menu, footer, hero, section titles/order/visibility, theme colors, and optional popup. Includes PC/mobile preview, section move controls, and one-click color theme presets.
 - Homepage design editor: edit hero copy, CTA, hero image, theme colors, and homepage section visibility/order from the Windows manager. Settings are stored in `moamoa_site_settings` and read publicly through a narrow RLS policy.
 - Marketing manager: upload JPG/PNG/WebP banner artwork directly from the desktop app (max 3MB), then save it to the active homepage promotion/banner content. Files are stored in the existing public product-image bucket under a separate `promotions/` path; the admin API checks `promotions_manage`.
 - Supplier fulfillment: internal jobs are queued when a MOAMOA order is paid; they are not transmitted to a supplier until a verified supplier API adapter is enabled.
