@@ -12,11 +12,16 @@
   };
   const setText=(node,value)=>{
     if(!node||typeof value!=="string")return;
-    node.replaceChildren();
-    value.split("\n").forEach((part,index)=>{
-      if(index)node.appendChild(document.createElement("br"));
-      node.appendChild(document.createTextNode(part));
-    });
+    if(node.matches(".moa-hero-copy h1")){
+      const parts=value.split("\n");
+      node.replaceChildren(document.createTextNode(parts.shift()||""));
+      if(parts.length){node.appendChild(document.createElement("br"));const em=document.createElement("em");em.textContent=parts.join(" ");node.appendChild(em);}
+      return;
+    }
+    const icons=Array.from(node.children).filter(child=>child.tagName==="IMG");
+    node.replaceChildren(...icons);
+    if(icons.length)node.appendChild(document.createTextNode(value));
+    else node.textContent=value;
   };
   function apply(settings){
     if(!settings||typeof settings!=="object")return;
