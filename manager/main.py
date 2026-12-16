@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.64.0"
+APP_VERSION = "1.65.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3263,6 +3263,11 @@ class Manager(QMainWindow):
             row.addWidget(visible); row.addWidget(QLabel("순서")); row.addWidget(order); row.addWidget(up); row.addWidget(down); row.addWidget(title,1)
             section_form.addRow(label,row); self.design_section_controls[key]=(visible,order,title)
         form.addWidget(sections)
+        history_group=QGroupBox("디자인 변경 이력 · 이 PC에 최대 20개 버전 보관")
+        history_row=QHBoxLayout(history_group)
+        history_row.addWidget(QLabel("저장에 성공한 디자인 설정을 이 PC에 보관합니다. 다른 PC와는 자동 동기화되지 않습니다."),1)
+        history_row.addWidget(self.button("변경 이력 보기 / 복원",self.show_site_design_history))
+        form.addWidget(history_group)
         actions=QHBoxLayout(); actions.addWidget(self.button("설정 불러오기",self.load_site_design)); actions.addWidget(self.button("미리보기",self.preview_site_design)); actions.addWidget(self.button("저장 및 홈페이지 반영",self.save_site_design,True)); form.addLayout(actions)
         form.addWidget(QLabel("회원가입·로그인·가챠·도감·주문 기능은 유지하고 홈페이지 디자인 설정만 변경합니다."))
         scroll.setWidget(body); root.addWidget(scroll,1)
@@ -3493,6 +3498,52 @@ class Manager(QMainWindow):
             fields[3].setText(url); self.site_design_status.setText("페이지 대표 이미지 업로드 완료. 저장하면 해당 페이지에 반영됩니다.")
         self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
 
+    def show_site_design_history(self):
+        revisions=self.store.load_site_design_revisions()
+        dialog=QDialog(self); dialog.setWindowTitle("홈페이지 디자인 변경 이력"); dialog.resize(860,480)
+        layout=QVBoxLayout(dialog)
+        note=QLabel("이 이력은 현재 PC에 저장된 기록입니다. 선택한 버전을 홈페이지에 다시 적용하면 현재 디자인이 덮어써집니다.")
+        note.setWordWrap(True); note.setObjectName("muted"); layout.addWidget(note)
+        table=QTableWidget(0,3); table.setHorizontalHeaderLabels(["저장 일시","구분","요약"])
+        table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        table.setSelectionBehavior(QTableWidget.SelectRows); table.setEditTriggers(QTableWidget.NoEditTriggers)
+        table.setRowCount(len(revisions))
+        for index,item in enumerate(revisions):
+            settings=item.get("settings") or {}; hero=settings.get("hero") or {}; theme=settings.get("theme") or {}
+            values=[item.get("created_at",""),item.get("label","저장"),str(hero.get("title",""))[:100]+f' · {theme.get("accent","")}']
+            for col,value in enumerate(values):
+                cell=QTableWidgetItem(str(value))
+                if col==0:cell.setData(Qt.UserRole,item)
+                table.setItem(index,col,cell)
+        layout.addWidget(table,1)
+        actions=QHBoxLayout()
+        restore=self.button("선택한 버전 복원",lambda:self.restore_site_design_revision(table,dialog),True)
+        restore.setEnabled(bool(revisions)); actions.addWidget(restore)
+        actions.addStretch(); actions.addWidget(self.button("닫기",dialog.accept)); layout.addLayout(actions)
+        if revisions:table.selectRow(0)
+        dialog.exec()
+
+    def restore_site_design_revision(self,table,dialog):
+        row=table.currentRow()
+        cell=table.item(row,0) if row>=0 else None
+        revision=cell.data(Qt.UserRole) if cell else None
+        settings=revision.get("settings") if isinstance(revision,dict) else None
+        if not isinstance(settings,dict):
+            QMessageBox.information(self,"버전 선택","복원할 디자인 버전을 선택해 주세요.");return
+        if not self.require_ops_login(self.site_design_status):return
+        title=str((settings.get("hero") or {}).get("title") or "제목 없음")
+        if QMessageBox.question(self,"디자인 버전 복원",
+            f'"{title}" 디자인을 홈페이지에 다시 적용할까요?\n현재 홈페이지 설정이 선택한 버전으로 바뀝니다.')!=QMessageBox.Yes:return
+        self.site_design_status.setText("선택한 디자인 버전을 홈페이지에 복원하는 중...")
+        def done(result,error):
+            if error:
+                self.site_design_status.setText("디자인 복원 실패: "+str(error))
+                QMessageBox.warning(self,"복원 실패",str(error));return
+            self.store.save_site_design_revision(settings,"이력 복원")
+            self.site_design_status.setText("디자인 버전을 홈페이지에 복원했습니다.")
+            dialog.accept(); self.load_site_design()
+        self.run_async(lambda:self.admin_users.save_site_design(settings),done)
+
     def save_site_design(self):
         if not self.require_ops_login(self.site_design_status):return
         try:payload=self.site_design_payload()
@@ -3500,7 +3551,8 @@ class Manager(QMainWindow):
         self.site_design_status.setText("홈페이지 디자인을 저장하는 중...")
         def done(result,error):
             if error:self.site_design_status.setText("저장 실패: "+str(error));return
-            self.site_design_status.setText("저장 완료! 홈페이지를 새로고침하면 변경된 디자인이 표시됩니다.")
+            self.store.save_site_design_revision(payload,"홈페이지 반영")
+            self.site_design_status.setText("저장 완료! 홈페이지를 새로고침하면 변경된 디자인이 표시됩니다. 이 PC에도 변경 이력을 보관했습니다.")
         self.run_async(lambda:self.admin_users.save_site_design(payload),done)
 
     def marketing_page(self):
