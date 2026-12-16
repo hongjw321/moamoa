@@ -3211,8 +3211,22 @@ class Manager(QMainWindow):
     def preview_site_design(self):
         try:payload=self.site_design_payload()
         except ValueError as exc:QMessageBox.warning(self,"입력 확인",str(exc));return
-        hero=payload["hero"]
-        QMessageBox.information(self,"홈페이지 디자인 미리보기",hero["eyebrow"]+"\n\n"+hero["title"]+"\n"+hero["subtitle"]+"\n\n버튼: "+hero["button_label"]+"\n배경: "+payload["theme"]["background"]+"\n포인트: "+payload["theme"]["accent"])
+        hero=payload["hero"]; theme=payload["theme"]
+        dialog=QDialog(self); dialog.setWindowTitle("홈페이지 디자인 미리보기"); dialog.resize(620,430)
+        layout=QVBoxLayout(dialog); card=QFrame(); card.setStyleSheet("QFrame{background:"+theme["background"]+";border:1px solid #f0dce5;border-radius:20px;}")
+        inside=QVBoxLayout(card); inside.setContentsMargins(28,28,28,28)
+        eyebrow=QLabel(hero["eyebrow"]); eyebrow.setStyleSheet("color:"+theme["accent"]+";font-weight:700;font-size:12px;"); eyebrow.setWordWrap(True)
+        title=QLabel(hero["title"]); title.setTextFormat(Qt.PlainText); title.setStyleSheet("color:"+theme["text"]+";font-size:27px;font-weight:800;"); title.setWordWrap(True)
+        subtitle=QLabel(hero["subtitle"]); subtitle.setStyleSheet("color:"+theme["text"]+";font-size:13px;"); subtitle.setWordWrap(True)
+        cta=QPushButton(hero["button_label"] or "버튼 미리보기"); cta.setStyleSheet("QPushButton{background:"+theme["accent"]+";color:white;border:0;border-radius:12px;padding:12px 20px;font-weight:700;}")
+        inside.addWidget(eyebrow); inside.addSpacing(12); inside.addWidget(title); inside.addWidget(subtitle); inside.addSpacing(12); inside.addWidget(cta,0,Qt.AlignLeft)
+        if hero["image_url"]:
+            image_note=QLabel("대표 이미지가 저장되면 홈페이지 배너에 표시됩니다."); image_note.setStyleSheet("color:#9a8290;font-size:11px;"); inside.addWidget(image_note)
+        layout.addWidget(card,1)
+        note=QLabel("이 미리보기는 문구와 색상 확인용입니다. 실제 이미지와 반응형 배치는 홈페이지에서 확인할 수 있습니다.")
+        note.setObjectName("muted"); note.setWordWrap(True); layout.addWidget(note)
+        close=self.button("닫기",dialog.accept); layout.addWidget(close,0,Qt.AlignRight)
+        dialog.exec()
 
     def upload_site_hero_image(self):
         path,_=QFileDialog.getOpenFileName(self,"메인 배너 이미지 선택","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
