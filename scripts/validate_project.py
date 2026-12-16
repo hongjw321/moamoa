@@ -189,7 +189,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.64.0"' not in manager_source:
+if 'APP_VERSION = "1.65.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "sales_monthly_table" not in manager_source or "monthly_rows=result.get(\"monthly\",[])" not in manager_source or "월별 정산" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
     fail("Manager must show monthly settlement and export monthly expense details.")
@@ -274,6 +274,10 @@ if "def marketing_page(self):" not in manager_source or "def coupon_form(self," 
     fail("Manager must provide coupon and promotion administration.")
 if "def site_design_page(self):" not in manager_source or "def save_site_design(self):" not in manager_source or "site_design_manage" not in manager_source:
     fail("Manager must provide capability-gated homepage design editing.")
+if "def show_site_design_history(self):" not in manager_source or "def restore_site_design_revision(self,table,dialog):" not in manager_source:
+    fail("Manager must provide local homepage design revision browsing and restore.")
+if "def save_site_design_revision(self,settings,label=" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
+    fail("Local homepage design revision history storage is required.")
 if "get_site_design" not in commerce_fn or "save_site_design" not in commerce_fn or "moamoa_site_settings" not in commerce_fn:
     fail("Admin API must provide protected homepage design settings.")
 if not (ROOT / "site-design.js").is_file() or "moamoa:site-design-ready" not in (ROOT / "site-design.js").read_text(encoding="utf-8"):
