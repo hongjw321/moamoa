@@ -15,6 +15,11 @@
     if(icons.length)node.appendChild(document.createTextNode(value));
     else node.textContent=value;
   };
+  function pagesConfig(pages,key){
+    if(!pages||typeof pages!=="object")return null;
+    const allowed=["gacha","collection","character","shop","event","mypage"];
+    return allowed.includes(key)?(pages[key]||null):null;
+  }
   function apply(settings){
     if(!settings||typeof settings!=="object")return;
     const hero=settings.hero||{},theme=settings.theme||{},sections=settings.sections||{};
@@ -69,6 +74,20 @@
       const headingSelectors={intro:".moa-intro-strip h2",showcase:".feature-new h2",products:".home-products h3",daily:".season-promo h2",promotions:"#homePromotions .heading h2"};
       const headingDefaults={intro:"열세 친구의 세계",showcase:"열세 친구가 모두 모였어요!",products:"추천 아이템",daily:"오늘의 작은 행운",promotions:"지금 진행 중인 혜택"};
       Object.entries(headingSelectors).forEach(([key,selector])=>setText(home$(selector),sections[key]?.title||headingDefaults[key]));
+    }
+    if(!main){
+      const pageKey=String(location.pathname.split("/").pop()||"index.html").replace(/\.html$/i,"");
+      const pageConfig=pagesConfig(settings.pages,pageKey);
+      if(pageConfig){
+        const pageMain=$("main");
+        const heading=pageMain?.querySelector(".heading h2, .section h2, h1");
+        const subtitle=pageMain?.querySelector(".heading p, .section .heading p, .section > p");
+        const eyebrow=pageMain?.querySelector(".heading .eyebrow, .section .eyebrow");
+        if(pageConfig.title)setText(heading,pageConfig.title);
+        if(pageConfig.subtitle)setText(subtitle,pageConfig.subtitle);
+        if(pageConfig.eyebrow)setText(eyebrow,pageConfig.eyebrow);
+        if(pageConfig.title)document.title=pageConfig.title+" | MOAMOA";
+      }
     }
     if(main&&popup.enabled===true&&popup.title){
       let alreadyShown=false;try{alreadyShown=sessionStorage.getItem("moamoa-home-popup-dismissed")==="1";}catch(_){}
