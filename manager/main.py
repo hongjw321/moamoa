@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.59.0"
+APP_VERSION = "1.60.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3206,12 +3206,15 @@ class Manager(QMainWindow):
             ("payment-success","결제 완료","PAYMENT COMPLETE","주문이 완료되었어요","모아모아를 이용해 주셔서 감사합니다."),
         ]
         for key,label,eyebrow_default,title_default,subtitle_default in page_defaults:
-            fields=(QLineEdit(),QLineEdit(),QLineEdit())
+            fields=(QLineEdit(),QLineEdit(),QLineEdit(),QLineEdit())
             for field in fields: field.setClearButtonEnabled(True)
             fields[0].setPlaceholderText(eyebrow_default); fields[1].setPlaceholderText(title_default); fields[2].setPlaceholderText(subtitle_default)
+            image_row=QHBoxLayout(); image_row.addWidget(fields[3],1)
+            image_row.addWidget(self.button("이미지 업로드",lambda checked=False,page_key=key:self.upload_site_page_image(page_key)))
             page_form.addRow(label+" · 상단 문구",fields[0])
             page_form.addRow(label+" · 제목",fields[1])
             page_form.addRow(label+" · 설명",fields[2])
+            page_form.addRow(label+" · 대표 이미지",image_row)
             self.design_page_controls[key]=fields
         form.addWidget(page_group)
         sections=QGroupBox("홈페이지 영역 표시 및 순서"); section_form=QFormLayout(sections)
@@ -3264,7 +3267,7 @@ class Manager(QMainWindow):
             self.design_popup_image.setText(str(popup.get("image_url",""))); self.design_popup_url.setText(str(popup.get("button_url",""))); self.design_popup_button.setText(str(popup.get("button_label","")))
             for key,fields in self.design_page_controls.items():
                 item=(settings.get("pages") or {}).get(key) or {}
-                fields[0].setText(str(item.get("eyebrow",""))); fields[1].setText(str(item.get("title",""))); fields[2].setText(str(item.get("subtitle","")))
+                fields[0].setText(str(item.get("eyebrow",""))); fields[1].setText(str(item.get("title",""))); fields[2].setText(str(item.get("subtitle",""))); fields[3].setText(str(item.get("image_url","")))
             self.design_eyebrow.setText(str(hero.get("eyebrow",""))); self.design_title.setPlainText(str(hero.get("title","")))
             self.design_subtitle.setText(str(hero.get("subtitle",""))); self.design_button_label.setText(str(hero.get("button_label","")))
             self.design_button_url.setText(str(hero.get("button_url",""))); self.design_hero_image.setText(str(hero.get("image_url","")))
@@ -3306,8 +3309,9 @@ class Manager(QMainWindow):
         if popup["button_url"] and not (popup["button_url"].startswith("https://") or re.fullmatch(r"[a-zA-Z0-9_./#?=&%-]{1,300}",popup["button_url"])):raise ValueError("팝업 버튼 링크를 확인해 주세요.")
         pages={}
         for key,fields in self.design_page_controls.items():
-            item={"eyebrow":fields[0].text().strip(),"title":fields[1].text().strip(),"subtitle":fields[2].text().strip()}
-            if any(len(value)>limit for value,limit in zip(item.values(),(80,100,180))):raise ValueError("서브페이지 문구가 너무 깁니다.")
+            item={"eyebrow":fields[0].text().strip(),"title":fields[1].text().strip(),"subtitle":fields[2].text().strip(),"image_url":fields[3].text().strip()}
+            if any(len(item[name])>limit for name,limit in (("eyebrow",80),("title",100),("subtitle",180))):raise ValueError("서브페이지 문구가 너무 깁니다.")
+            if item["image_url"] and not item["image_url"].startswith("https://"):raise ValueError("서브페이지 이미지는 HTTPS 주소여야 합니다.")
             pages[key]=item
         return {"version":3,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"pages":pages}
 
@@ -3371,6 +3375,17 @@ class Manager(QMainWindow):
         def done(url,error):
             if error:self.site_design_status.setText("이미지 업로드 실패: "+str(error));return
             self.design_popup_image.setText(url); self.site_design_status.setText("팝업 이미지 업로드 완료. 저장을 눌러 반영하세요.")
+        self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
+
+    def upload_site_page_image(self,page_key):
+        fields=self.design_page_controls.get(page_key)
+        if not fields:return
+        path,_=QFileDialog.getOpenFileName(self,"서브페이지 대표 이미지 선택","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
+        if not path:return
+        self.site_design_status.setText("페이지 대표 이미지를 업로드하는 중...")
+        def done(url,error):
+            if error:self.site_design_status.setText("페이지 이미지 업로드 실패: "+str(error));return
+            fields[3].setText(url); self.site_design_status.setText("페이지 대표 이미지 업로드 완료. 저장하면 해당 페이지에 반영됩니다.")
         self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
 
     def save_site_design(self):
