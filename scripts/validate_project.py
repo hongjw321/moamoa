@@ -189,7 +189,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.72.0"' not in manager_source:
+if 'APP_VERSION = "1.73.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "def edit_product_option_choices(self, group):" not in manager_source or "선택 항목 수정" not in manager_source or "선택 항목 삭제" not in manager_source:
     fail("Manager must provide guided editing and deletion of individual product option choices.")
@@ -496,6 +496,10 @@ if "def export_product_import_template(self):" not in manager_source or "상품 
     fail("Manager must provide a downloadable product CSV import template.")
 if "def export_product_profitability_csv(self):" not in manager_source or "상품 수익성 보고서 CSV" not in manager_source or "build_product_profitability_rows" not in manager_services_source:
     fail("Manager must provide a formula-safe product profitability report.")
+if "def build_order_attention_alerts(" not in manager_services_source or "build_order_attention_alerts(self._orders)" not in manager_source or "order_attention_status" not in manager_source:
+    fail("Manager must provide order aging and fulfilment attention alerts.")
+if "class OrderAttentionAlertTests" not in manager_tests_source:
+    fail("Order attention alert regression tests are required.")
 if "class ProductProfitabilityReportTests" not in manager_tests_source:
     fail("Product profitability report regression tests are required.")
 if "def parse_product_catalog_import_rows(" not in manager_services_source or "class ProductCatalogImportTests" not in manager_tests_source:
