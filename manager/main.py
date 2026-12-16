@@ -13,9 +13,9 @@ from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
-from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
+from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.72.0"
+APP_VERSION = "1.73.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -294,6 +294,7 @@ class Manager(QMainWindow):
         order_filters.addWidget(self.button("검색 적용",self.reset_order_page,True))
         order_filters.addWidget(self.button("필터 초기화",self.clear_order_filters))
         ol.addLayout(order_filters)
+        self.order_attention_status=QLabel("주문 주의 알림: 조회 전"); self.order_attention_status.setWordWrap(True); ol.addWidget(self.order_attention_status)
         self.order_table=QTableWidget(0,7)
         self.order_table.setHorizontalHeaderLabels(["주문 번호","주문일","주문자","이메일","상품","금액","상태"])
         self.order_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
@@ -1351,6 +1352,13 @@ class Manager(QMainWindow):
         def done(result,error):
             if error: self.orders_status.setText(str(error)); return
             self._orders=result.get("orders",[]); self.order_table.setRowCount(len(self._orders))
+            attention=build_order_attention_alerts(self._orders)
+            if attention:
+                preview=" · ".join(f"{item['order_number']}: {item['reason']}" for item in attention[:3])
+                if len(attention)>3: preview+=f" · 외 {len(attention)-3}건"
+                self.order_attention_status.setText(f"현재 페이지 주의 주문 {len(attention)}건 · "+preview)
+            else:
+                self.order_attention_status.setText("현재 페이지 주의 주문 없음 · 결제 대기 24시간, 준비 48시간, 배송 중 운송장 누락 기준")
             for i,row in enumerate(self._orders):
                 items=row.get("items") if isinstance(row.get("items"),list) else []
                 summary=", ".join(str(x.get("name","상품")) for x in items[:3] if isinstance(x,dict))
