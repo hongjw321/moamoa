@@ -18,6 +18,12 @@
       if(Array.isArray(data))
         document.dispatchEvent(new CustomEvent("moamoa:products-ready",{detail:{products:data}}));
     }).catch(error=>{console.warn("MOAMOA public catalogue load failed:",error);document.dispatchEvent(new CustomEvent("moamoa:products-error",{detail:{message:String(error?.message||error)}}));});
+  // Public homepage design settings contain presentation-only content.
+  client.from("moamoa_site_settings").select("settings").eq("setting_key","homepage").maybeSingle()
+    .then(({data,error})=>{
+      if(error){console.warn("MOAMOA homepage design unavailable:",error.message);return;}
+      if(data?.settings)document.dispatchEvent(new CustomEvent("moamoa:site-design-ready",{detail:{settings:data.settings}}));
+    }).catch(error=>console.warn("MOAMOA homepage design load failed:",error));
   // Public promotions are protected by a narrow RLS policy and contain no private data.
   client.from("moamoa_promotions")
     .select("id,title,subtitle,description,image_url,cta_label,cta_url,starts_at,ends_at,sort_order")
