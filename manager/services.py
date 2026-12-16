@@ -1,4 +1,4 @@
-import json, os, hashlib, tempfile, hmac, base64, mimetypes
+import json, os, hashlib, tempfile, hmac, base64, mimetypes, re
 from pathlib import Path
 import requests
 import keyring
@@ -220,6 +220,7 @@ def parse_product_catalog_import_rows(rows, suppliers=None, existing_products=No
             errors.append(f"{number}행: 상품 코드 형식이 올바르지 않습니다."); continue
         if sku in existing or sku in seen:
             errors.append(f"{number}행: 상품 코드 {sku}가 기존 상품 또는 CSV 내부에서 중복됩니다."); continue
+        seen.add(sku)
         if not name or len(name)>120 or not 1<=len(category)<=50:
             errors.append(f"{number}행: 상품명(1~120자) 또는 카테고리(1~50자)를 확인해 주세요."); continue
         if not 0<=price<=2000000000 or not 0<=stock<=10000000 or not 0<=cost<=2000000000:
@@ -241,7 +242,6 @@ def parse_product_catalog_import_rows(rows, suppliers=None, existing_products=No
             "stock_quantity":stock,"supplier_id":supplier_id,"supplier_sku":value("업체 상품 코드"),
             "supplier_cost_krw":cost,"image_url":image,"description":value("상품 설명"),
             "gallery_urls":[],"option_groups":[],"is_active":False})
-        seen.add(sku)
     return products,errors
 
 
