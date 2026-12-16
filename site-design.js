@@ -28,6 +28,12 @@
     if(/^#[0-9a-fA-F]{6}$/.test(theme.background||"")){root.style.setProperty("--moa-editor-bg",theme.background);document.body.style.backgroundImage="linear-gradient("+theme.background+", #fff)";}
     if(/^#[0-9a-fA-F]{6}$/.test(theme.accent||""))root.style.setProperty("--moa-editor-accent",theme.accent);
     if(/^#[0-9a-fA-F]{6}$/.test(theme.text||""))root.style.setProperty("--moa-editor-text",theme.text);
+    let themeStyle=$("#moamoa-editor-theme-style");
+    if(!themeStyle){themeStyle=document.createElement("style");themeStyle.id="moamoa-editor-theme-style";document.head.appendChild(themeStyle);}
+    const accent=/^#[0-9a-fA-F]{6}$/.test(theme.accent||"")?theme.accent:"#e66d98";
+    const foreground=/^#[0-9a-fA-F]{6}$/.test(theme.text||"")?theme.text:"#79465d";
+    themeStyle.textContent=".btn.pink,.moa-main-cta,.moa-site-popup-cta{background:"+accent+"!important;border-color:"+accent+"!important}.eyebrow,.moa-ribbon,.chip{color:"+accent+"!important}.heading h2,.moa-hero-copy h1,.moa-hero-sub,.moamoa-brand b{color:"+foreground+"!important}.moa-hero-copy h1 em{color:"+accent+"!important}.top nav a:hover{color:"+accent+"!important;background:"+accent+"18!important}";
+
     setText($(".moamoa-brand b"),header.logo_text||"MOAMOA");
     setText($(".moamoa-brand small"),header.tagline||"Collect Your Little Friends!");
     const logo=$(".moamoa-brand img"),logoUrl=safeUrl(header.logo_image_url);if(logo&&logoUrl)logo.src=logoUrl;
