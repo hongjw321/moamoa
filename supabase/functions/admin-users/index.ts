@@ -144,7 +144,7 @@ Deno.serve(async (req) => {
       sales_summary: "orders_read", save_order_expenses: "orders_manage", repeat_purchase_summary: "orders_read", coupon_performance_summary: "coupons_manage", list_member_orders: "orders_read", list_product_history: "products_manage",
       member_purchase_summary: "members_read",
       list_coupons: "coupons_manage", save_coupon: "coupons_manage", set_coupon_active: "coupons_manage", list_coupon_redemptions: "coupons_manage",
-      list_promotions: "promotions_manage", save_promotion: "promotions_manage", set_promotion_active: "promotions_manage",
+      list_promotions: "promotions_manage", save_promotion: "promotions_manage", set_promotion_active: "promotions_manage", get_site_design: "site_design_manage", save_site_design: "site_design_manage",
       list_gacha_draws: "data_read", list_attendance: "data_read",
     };
     const requiredCapability = actionCapability[action];
@@ -867,6 +867,26 @@ Deno.serve(async (req) => {
       return reply({ redemptions: data || [] });
     }
 
+    if (action === "get_site_design") {
+      const {data,error}=await admin.from("moamoa_site_settings").select("settings").eq("setting_key","homepage").maybeSingle();
+      if(error)throw error; return reply({settings:data?.settings||{}});
+    }
+    if (action === "save_site_design") {
+      const settings=body.settings;
+      if(!settings||typeof settings!=="object"||Array.isArray(settings)||JSON.stringify(settings).length>30000)
+        return reply({error:"홈페이지 디자인 설정 형식이 올바르지 않습니다."},400);
+      const hero=settings.hero||{},theme=settings.theme||{},sections=settings.sections||{};
+      const color=(v)=>typeof v==="string"&&/^#[0-9a-fA-F]{6}$/.test(v);
+      if(typeof hero.title!=="string"||hero.title.length>180||typeof hero.subtitle!=="string"||hero.subtitle.length>200||
+        !color(theme.background)||!color(theme.accent)||!color(theme.text)||
+        (hero.image_url&&!/^https:\/\//i.test(hero.image_url))||
+        (hero.button_url&&!(/^(https:\/\/|[a-zA-Z0-9_./#?=&%-]{1,300}$)/i.test(hero.button_url))))
+        return reply({error:"메인 문구, 링크 또는 색상 값을 확인해 주세요."},400);
+      const allowed=["quick_links","intro","showcase","products","daily","promotions"];
+      for(const key of allowed){const item=sections[key]||{};if(typeof item.visible!=="boolean"||!Number.isSafeInteger(Number(item.sort))||Number(item.sort)<0||Number(item.sort)>10000)return reply({error:"홈페이지 영역 설정을 확인해 주세요."},400);}
+      const {data,error}=await admin.from("moamoa_site_settings").upsert({setting_key:"homepage",settings,updated_at:new Date().toISOString(),updated_by:adminUser.id},{onConflict:"setting_key"}).select("setting_key,updated_at").single();
+      if(error)throw error;await audit("홈페이지 디자인 저장",null,{setting_key:"homepage"});return reply({saved:true,updated_at:data.updated_at});
+    }
     if (action === "list_promotions") {
       const {data,error}=await admin.from("moamoa_promotions").select("id,title,subtitle,description,image_url,cta_label,cta_url,starts_at,ends_at,is_active,sort_order,created_at,updated_at").order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(500);
       if(error)throw error; return reply({promotions:data||[]});
