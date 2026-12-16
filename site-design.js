@@ -1,0 +1,66 @@
+(function(){
+  "use strict";
+  const main=document.querySelector(".moa-home-v2");
+  if(!main)return;
+  const $=selector=>main.querySelector(selector);
+  const safeUrl=value=>{
+    const text=String(value||"").trim();
+    if(!text)return "";
+    if(/^https:\/\//i.test(text))return text;
+    if(/^[a-zA-Z0-9_./#?=&%-]{1,300}$/.test(text))return text;
+    return "";
+  };
+  const setText=(node,value)=>{
+    if(!node||typeof value!=="string")return;
+    node.replaceChildren();
+    value.split("\n").forEach((part,index)=>{
+      if(index)node.appendChild(document.createElement("br"));
+      node.appendChild(document.createTextNode(part));
+    });
+  };
+  function apply(settings){
+    if(!settings||typeof settings!=="object")return;
+    const hero=settings.hero||{},theme=settings.theme||{},sections=settings.sections||{};
+    const root=document.documentElement;
+    if(/^#[0-9a-fA-F]{6}$/.test(theme.background||""))root.style.setProperty("--moa-editor-bg",theme.background);
+    if(/^#[0-9a-fA-F]{6}$/.test(theme.accent||""))root.style.setProperty("--moa-editor-accent",theme.accent);
+    if(/^#[0-9a-fA-F]{6}$/.test(theme.text||""))root.style.setProperty("--moa-editor-text",theme.text);
+    setText($(".moa-ribbon"),hero.eyebrow);
+    setText($(".moa-hero-copy h1"),hero.title);
+    setText($(".moa-hero-sub"),hero.subtitle);
+    const cta=$(".moa-main-cta");
+    if(cta){
+      if(typeof hero.button_label==="string"&&hero.button_label)cta.firstChild.textContent=hero.button_label+" ";
+      const href=safeUrl(hero.button_url);if(href)cta.href=href;
+    }
+    const image=$(".moa-hero-real-art img");
+    const imageUrl=safeUrl(hero.image_url);
+    if(image&&imageUrl)image.src=imageUrl;
+    const nodes={
+      quick_links:$(".moa-quick-links"),
+      intro:$(".moa-intro-strip"),
+      showcase:$(".showcase-tiles"),
+      products:$(".home-products"),
+      daily:$(".season-promo"),
+      promotions:$("#homePromotions")
+    };
+    const grouped=new Map();
+    Object.entries(nodes).forEach(([key,node])=>{
+      if(!node)return;
+      const config=sections[key]||{};
+      node.hidden=config.visible===false;
+      const parent=node.parentElement;
+      if(!grouped.has(parent))grouped.set(parent,[]);
+      grouped.get(parent).push({node,sort:Number.isFinite(Number(config.sort))?Number(config.sort):0,key});
+    });
+    grouped.forEach((items,parent)=>{
+      items.sort((a,b)=>a.sort-b.sort||a.key.localeCompare(b.key));
+      items.forEach(item=>parent.appendChild(item.node));
+    });
+    const promoHeading=$("#homePromotions .heading h2");
+    setText(promoHeading,sections.promotions?.title||"지금 진행 중인 혜택");
+    document.dispatchEvent(new CustomEvent("moamoa:site-design-applied",{detail:{settings}}));
+  }
+  document.addEventListener("moamoa:site-design-ready",event=>apply(event.detail?.settings));
+  window.MOAMOA_SITE_DESIGN={apply};
+})();
