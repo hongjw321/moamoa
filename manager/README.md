@@ -9,6 +9,15 @@ Windows desktop administration app for the MOAMOA GitHub Pages project.
 # Version 1.71.0 updates
 - Added a header-only product CSV template export.
 
+# Version 1.73.0 updates
+- Current order page shows advisory alerts for payment pending over 24 hours, paid orders not entering preparation after 24 hours, preparation over 48 hours, and shipped orders without tracking numbers. Alerts are limited to the loaded page and never change order status.
+
+# Version 1.72.0 updates
+- Added a product profitability CSV report with unit margin, margin rate and markup; flags missing cost, unit loss and margins below 20%.
+
+# Version 1.71.0 updates
+- Added a header-only product CSV template export.
+
 # Version 1.70.0 updates
 - Bulk product CSV import uses the exported catalogue columns, validates SKU uniqueness, supplier references, numeric ranges and HTTPS image URLs before saving.
 - Import is capped at 200 rows and 5MB, previews the batch, aborts on any validation error, and registers new products as inactive for safe review.
