@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.60.0"
+APP_VERSION = "1.61.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3189,8 +3189,9 @@ class Manager(QMainWindow):
         popup_form.addRow(self.design_popup_enabled); popup_form.addRow("팝업 제목",self.design_popup_title); popup_form.addRow("팝업 내용",self.design_popup_body)
         popup_form.addRow("팝업 이미지",popup_image_row); popup_form.addRow("버튼 문구",self.design_popup_button); popup_form.addRow("버튼 링크",self.design_popup_url)
         form.addWidget(popup)
-        page_group=QGroupBox("서브페이지 간편 편집 · 페이지별 제목과 안내 문구")
-        page_form=QFormLayout(page_group)
+        page_group=QGroupBox("서브페이지 간편 편집 · 페이지별 제목, 설명, 대표 이미지")
+        page_group_layout=QVBoxLayout(page_group)
+        page_tabs=QTabWidget(); page_tabs.setDocumentMode(True); page_tabs.setMovable(False)
         self.design_page_controls={}
         page_defaults=[
             ("gacha","가챠 페이지","SPECIAL GACHA","귀여운 친구를 뽑아보세요","첫 만남의 설렘을 시작해요."),
@@ -3206,16 +3207,19 @@ class Manager(QMainWindow):
             ("payment-success","결제 완료","PAYMENT COMPLETE","주문이 완료되었어요","모아모아를 이용해 주셔서 감사합니다."),
         ]
         for key,label,eyebrow_default,title_default,subtitle_default in page_defaults:
+            page_widget=QWidget(); page_form=QFormLayout(page_widget)
             fields=(QLineEdit(),QLineEdit(),QLineEdit(),QLineEdit())
             for field in fields: field.setClearButtonEnabled(True)
             fields[0].setPlaceholderText(eyebrow_default); fields[1].setPlaceholderText(title_default); fields[2].setPlaceholderText(subtitle_default)
             image_row=QHBoxLayout(); image_row.addWidget(fields[3],1)
             image_row.addWidget(self.button("이미지 업로드",lambda checked=False,page_key=key:self.upload_site_page_image(page_key)))
-            page_form.addRow(label+" · 상단 문구",fields[0])
-            page_form.addRow(label+" · 제목",fields[1])
-            page_form.addRow(label+" · 설명",fields[2])
-            page_form.addRow(label+" · 대표 이미지",image_row)
+            page_form.addRow("상단 문구",fields[0])
+            page_form.addRow("페이지 제목",fields[1])
+            page_form.addRow("설명 문구",fields[2])
+            page_form.addRow("대표 이미지",image_row)
+            page_tabs.addTab(page_widget,label)
             self.design_page_controls[key]=fields
+        page_group_layout.addWidget(page_tabs)
         form.addWidget(page_group)
         sections=QGroupBox("홈페이지 영역 표시 및 순서"); section_form=QFormLayout(sections)
         self.design_section_controls={}
