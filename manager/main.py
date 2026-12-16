@@ -3363,8 +3363,10 @@ class Manager(QMainWindow):
             render()
         def render():
             key=current["key"] or "home"
-            theme=self.site_design_payload()["theme"]
-            bg,accent,fg=theme["background"],theme["accent"],theme["text"]
+            bg=self.design_bg.text().strip();accent=self.design_accent.text().strip();fg=self.design_text.text().strip()
+            bg=bg if re.fullmatch(r"#[0-9a-fA-F]{6}",bg) else "#fff8fb"
+            accent=accent if re.fullmatch(r"#[0-9a-fA-F]{6}",accent) else "#e66d98"
+            fg=fg if re.fullmatch(r"#[0-9a-fA-F]{6}",fg) else "#79465d"
             preview_card.setStyleSheet("QFrame{background:"+bg+";border:1px solid #f0dce5;border-radius:20px;}")
             preview_brand.setStyleSheet("color:"+fg+";font-weight:800;font-size:13px;")
             preview_eyebrow.setStyleSheet("color:"+accent+";font-size:11px;font-weight:800;")
