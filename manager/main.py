@@ -873,16 +873,16 @@ class Manager(QMainWindow):
             QMessageBox.warning(self,"CSV 읽기 실패",str(exc)); return
         products,errors=parse_product_catalog_import_rows(rows,getattr(self,"_suppliers",[]),getattr(self,"_products",[]))
         if errors:
-            preview="\\n".join(errors[:12])
-            if len(errors)>12: preview+=f"\\n외 {len(errors)-12}건의 오류"
-            QMessageBox.warning(self,"상품 CSV 검증 실패",f"등록 가능한 상품 {len(products)}개 · 오류 {len(errors)}개\\n\\n{preview}\\n\\n오류가 있는 파일은 일부만 등록하지 않고 전체 가져오기를 중단합니다.")
+            preview="\n".join(errors[:12])
+            if len(errors)>12: preview+=f"\n외 {len(errors)-12}건의 오류"
+            QMessageBox.warning(self,"상품 CSV 검증 실패",f"등록 가능한 상품 {len(products)}개 · 오류 {len(errors)}개\n\n{preview}\n\n오류가 있는 파일은 일부만 등록하지 않고 전체 가져오기를 중단합니다.")
             return
         if not products:
             QMessageBox.information(self,"상품 CSV 가져오기","가져올 신규 상품이 없습니다."); return
-        names="\\n".join(f"• {item['sku']} · {item['name']}" for item in products[:8])
-        if len(products)>8: names+=f"\\n외 {len(products)-8}개"
+        names="\n".join(f"• {item['sku']} · {item['name']}" for item in products[:8])
+        if len(products)>8: names+=f"\n외 {len(products)-8}개"
         answer=QMessageBox.question(self,"상품 일괄 등록 미리보기",
-            f"신규 상품 {len(products)}개를 등록합니다.\\n모든 상품은 실수로 판매되지 않도록 '판매 중지' 상태로 등록됩니다.\\n이미지 갤러리와 옵션은 상품 편집에서 추가해 주세요.\\n\\n{names}\\n\\n계속할까요?",
+            f"신규 상품 {len(products)}개를 등록합니다.\n모든 상품은 실수로 판매되지 않도록 '판매 중지' 상태로 등록됩니다.\n이미지 갤러리와 옵션은 상품 편집에서 추가해 주세요.\n\n{names}\n\n계속할까요?",
             QMessageBox.Yes|QMessageBox.No,QMessageBox.No)
         if answer!=QMessageBox.Yes: return
         def save_all():
@@ -900,9 +900,9 @@ class Manager(QMainWindow):
             result=result or {}; saved=result.get("saved",[]); failures=result.get("failures",[])
             self.load_products()
             message=f"등록 성공 {len(saved)}개 · 실패 {len(failures)}개"
-            if failures: message+="\\n\\n"+"\\n".join(failures[:10])
+            if failures: message+="\n\n"+"\n".join(failures[:10])
             QMessageBox.information(self,"상품 CSV 가져오기 결과",message)
-            self.log_line("상품 CSV 일괄 등록 · "+message.replace("\\n"," / "))
+            self.log_line("상품 CSV 일괄 등록 · "+message.replace("\n"," / "))
         self.run_async(save_all,done)
 
     def export_product_catalog_csv(self):
