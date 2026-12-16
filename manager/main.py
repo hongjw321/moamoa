@@ -3199,6 +3199,11 @@ class Manager(QMainWindow):
             ("shop","모아모아 샵","MOAMOA SHOP","귀여움을 일상으로","좋아하는 친구를 굿즈로 만나보세요."),
             ("event","이벤트 페이지","SPECIAL EVENT","모아모아의 작은 축제","매일 새로운 즐거움을 확인해보세요."),
             ("mypage","마이페이지","MY MOAMOA","나의 모아모아","내 계정과 수집 현황을 관리해요."),
+            ("orders","주문 내역","MY ORDERS","주문 내역","주문 상태와 배송 정보를 확인해보세요."),
+            ("auth","로그인·회원가입","WELCOME BACK","모아모아에 오신 걸 환영해요","로그인하고 나만의 친구들을 모아보세요."),
+            ("terms","이용약관","MOAMOA TERMS","이용약관","모아모아 서비스 이용 안내입니다."),
+            ("privacy","개인정보 처리방침","PRIVACY POLICY","개인정보 처리방침","개인정보 보호와 처리 기준을 안내합니다."),
+            ("payment-success","결제 완료","PAYMENT COMPLETE","주문이 완료되었어요","모아모아를 이용해 주셔서 감사합니다."),
         ]
         for key,label,eyebrow_default,title_default,subtitle_default in page_defaults:
             fields=(QLineEdit(),QLineEdit(),QLineEdit())
