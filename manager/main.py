@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.68.0"
+APP_VERSION = "1.69.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3807,6 +3807,24 @@ class Manager(QMainWindow):
             self.marketing_status.setText(f"쿠폰 {len(self._coupons)}개 조회 완료 · 사용량은 결제 완료 기준으로 집계됩니다.")
         self.run_async(self.admin_users.list_coupons,done)
 
+    def validate_campaign_schedule(self, starts, ends, label="운영"):
+        """Reject malformed campaign timestamps and end times before start times."""
+        parsed=[]
+        for field,value in (("시작",str(starts or "").strip()),("종료",str(ends or "").strip())):
+            if not value:
+                parsed.append(None)
+                continue
+            try:
+                moment=datetime.fromisoformat(value.replace("Z","+00:00"))
+                parsed.append(moment.timestamp())
+            except (TypeError,ValueError,OverflowError):
+                QMessageBox.warning(self,f"{label} 일정 확인",f"{field} 일시 형식이 올바르지 않습니다. ISO 8601 형식으로 입력해 주세요.\\n예: 2026-12-20T09:00:00+09:00")
+                return False
+        if parsed[0] is not None and parsed[1] is not None and parsed[1]<=parsed[0]:
+            QMessageBox.warning(self,f"{label} 일정 확인","종료 일시는 시작 일시보다 뒤여야 합니다.")
+            return False
+        return True
+
     def coupon_form(self,coupon=None):
         coupon=coupon or {}
         code,ok=QInputDialog.getText(self,"쿠폰 코드","영문 대문자·숫자·하이픈·밑줄",text=str(coupon.get("code","")))
@@ -3836,6 +3854,7 @@ class Manager(QMainWindow):
         if not ok:return
         ends,ok=QInputDialog.getText(self,"종료 일시","ISO 8601 · 비우면 기간 제한 없음",text=str(coupon.get("ends_at") or ""))
         if not ok:return
+        if not self.validate_campaign_schedule(starts,ends,"쿠폰"): return
         active=QMessageBox.question(self,"쿠폰 상태","쿠폰을 활성 상태로 저장할까요?",QMessageBox.Yes|QMessageBox.No,QMessageBox.Yes)==QMessageBox.Yes
         try:
             payload={"id":coupon.get("id",""),"code":code.strip().upper(),"description":description.strip(),
@@ -3910,6 +3929,7 @@ class Manager(QMainWindow):
         if not ok:return
         ends,ok=QInputDialog.getText(self,"종료 일시","ISO 8601 · 비우면 기간 제한 없음",text=str(promo.get("ends_at") or ""))
         if not ok:return
+        if not self.validate_campaign_schedule(starts,ends,"프로모션"): return
         sort,ok=QInputDialog.getInt(self,"정렬 순서","숫자가 작을수록 먼저 노출",int(promo.get("sort_order",0)),0,100000)
         if not ok:return
         active=QMessageBox.question(self,"배너 상태","홈페이지에 노출하도록 활성 상태로 저장할까요?",QMessageBox.Yes|QMessageBox.No,QMessageBox.No)==QMessageBox.Yes
