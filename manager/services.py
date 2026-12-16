@@ -245,6 +245,37 @@ def parse_product_catalog_import_rows(rows, suppliers=None, existing_products=No
     return products,errors
 
 
+def build_product_profitability_rows(products, low_margin_threshold=20):
+    """Build a formula-safe estimated unit profitability report."""
+    def cell(value):
+        text=str(value if value is not None else "")
+        return "'" + text if text.lstrip().startswith(("=","+","-","@")) else text
+    try:
+        threshold=float(low_margin_threshold)
+        if not 0<=threshold<=100: threshold=20.0
+    except (TypeError,ValueError,OverflowError):
+        threshold=20.0
+    rows=[["상품 코드","상품명","판매 상태","판매 방식","판매가(원)","제작 원가(원)","개당 예상 차액(원)","예상 차액률(%)","원가 대비 차액률(%)","수익성 판정"]]
+    for item in products if isinstance(products,list) else []:
+        if not isinstance(item,dict): continue
+        try: price=int(item.get("price_krw",0) or 0)
+        except (TypeError,ValueError,OverflowError): price=0
+        try: cost=int(item.get("supplier_cost_krw",0) or 0)
+        except (TypeError,ValueError,OverflowError): cost=0
+        margin=price-cost
+        margin_pct=(margin/price*100) if price>0 else None
+        markup_pct=(margin/cost*100) if cost>0 else None
+        if cost<=0: status="원가 미등록"
+        elif margin<0: status="단위 적자"
+        elif margin_pct is not None and margin_pct<threshold: status="마진 주의"
+        else: status="양호"
+        rows.append([cell(item.get("sku")),cell(item.get("name")),"판매 중" if item.get("is_active") else "판매 중지",
+            "주문제작" if item.get("fulfillment_mode","made_to_order")=="made_to_order" else "재고 판매",str(price),str(cost) if cost>0 else "",
+            str(margin) if cost>0 else "",f"{margin_pct:.1f}" if margin_pct is not None and cost>0 else "",
+            f"{markup_pct:.1f}" if markup_pct is not None else "",status])
+    return rows
+
+
 def build_product_catalog_export_rows(products, suppliers=None):
     """Build a complete, formula-safe product catalogue CSV."""
     def cell(value):
