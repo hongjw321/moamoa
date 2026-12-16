@@ -343,6 +343,36 @@ class AtomicWriteTests(unittest.TestCase):
             self.assertEqual(list(Path(folder).glob("*.tmp")), [])
 
 
+class SiteDesignRevisionHistoryTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root=Path(self.temp.name)/"MOAMOA Manager"
+        self.root.mkdir()
+        self.store=SettingsStore()
+        self.patch_config=patch.object(services,"config_path",return_value=self.root/"settings.json")
+        self.patch_config.start()
+        self.addCleanup(self.patch_config.stop)
+
+    def test_design_revisions_are_saved_newest_first_and_capped_at_twenty(self):
+        for index in range(25):
+            self.store.save_site_design_revision({"hero":{"title":f"버전 {index}"}},f"저장 {index}")
+        rows=self.store.load_site_design_revisions()
+        self.assertEqual(len(rows),20)
+        self.assertEqual(rows[0]["settings"]["hero"]["title"],"버전 24")
+        self.assertEqual(rows[-1]["settings"]["hero"]["title"],"버전 5")
+
+    def test_design_revision_rejects_non_object_and_oversized_payload(self):
+        with self.assertRaisesRegex(ValueError,"객체"):
+            self.store.save_site_design_revision([])
+        with self.assertRaisesRegex(ValueError,"크기"):
+            self.store.save_site_design_revision({"data":"x"*30001})
+
+    def test_corrupt_revision_file_returns_empty_history(self):
+        (self.root/"site-design-history.json").write_text("{broken",encoding="utf-8")
+        self.assertEqual(self.store.load_site_design_revisions(),[])
+
+
 class BackupRetentionTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
