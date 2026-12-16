@@ -982,7 +982,7 @@ class Manager(QMainWindow):
     def edit_product_gallery(self, existing=None):
         """Manage existing gallery URLs and their display order without deleting remote files."""
         urls=[url for url in (existing or []) if isinstance(url,str) and url.lower().startswith("https://")]
-        while urls:
+        while True:
             labels=[f"{i+1}. {url}" for i,url in enumerate(urls)]
             action,ok=QInputDialog.getItem(self,"상품 갤러리 관리","이미지 순서는 홈페이지 노출 순서입니다.",["이미지 주소 추가","선택 이미지 위로","선택 이미지 아래로","선택 이미지 제거","완료"],0,False)
             if not ok or action=="완료": break
@@ -993,6 +993,8 @@ class Manager(QMainWindow):
                 url=url.strip()
                 if ok and url.lower().startswith("https://"): urls.append(url)
                 elif ok: QMessageBox.warning(self,"주소 확인","https://로 시작하는 주소만 등록할 수 있습니다.")
+                continue
+            if not urls:
                 continue
             selected,ok=QInputDialog.getItem(self,"상품 갤러리 관리","변경할 이미지 선택",labels,0,False)
             if not ok: continue
