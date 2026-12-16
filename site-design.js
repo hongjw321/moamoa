@@ -70,7 +70,7 @@
       const headingDefaults={intro:"열세 친구의 세계",showcase:"열세 친구가 모두 모였어요!",products:"추천 아이템",daily:"오늘의 작은 행운",promotions:"지금 진행 중인 혜택"};
       Object.entries(headingSelectors).forEach(([key,selector])=>setText(home$(selector),sections[key]?.title||headingDefaults[key]));
     }
-    if(popup.enabled===true&&popup.title){
+    if(main&&popup.enabled===true&&popup.title){
       let alreadyShown=false;try{alreadyShown=sessionStorage.getItem("moamoa-home-popup-dismissed")==="1";}catch(_){}
       if(!alreadyShown&&!$("#moamoaSitePopup")){
         const overlay=document.createElement("div");overlay.id="moamoaSitePopup";overlay.className="moa-site-popup-backdrop";
