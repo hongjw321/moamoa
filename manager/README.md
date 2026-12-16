@@ -4,7 +4,7 @@ Windows desktop administration app for the MOAMOA GitHub Pages project.
 
 ## Version 1.70.0 updates
 - Bulk product CSV import uses the exported catalogue columns, validates SKU uniqueness, supplier references, numeric ranges and HTTPS image URLs before saving.
-- Import is capped at 200 rows, previews the batch, aborts on any validation error, and registers new products as inactive for safe review.
+- Import is capped at 200 rows and 5MB, previews the batch, aborts on any validation error, and registers new products as inactive for safe review.
 
 # Version 1.69.0 updates
 - Coupon and homepage-promotion scheduling validates ISO 8601 timestamps and rejects malformed or reversed date windows before saving.
