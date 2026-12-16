@@ -189,7 +189,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.69.0"' not in manager_source:
+if 'APP_VERSION = "1.70.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "def edit_product_option_choices(self, group):" not in manager_source or "선택 항목 수정" not in manager_source or "선택 항목 삭제" not in manager_source:
     fail("Manager must provide guided editing and deletion of individual product option choices.")
@@ -486,6 +486,14 @@ else:
         fail("Character roadmap must preserve the 13 existing character IDs.")
     if not any("transparent gacha capsule window" in rule for rule in roadmap.get("design_rules", [])):
         fail("Character roadmap must preserve the signature belly capsule-window design.")
+
+
+manager_services_source = (ROOT / "manager" / "services.py").read_text(encoding="utf-8")
+manager_tests_source = (ROOT / "manager" / "tests" / "test_data_safety.py").read_text(encoding="utf-8")
+if "def import_product_catalog_csv(self):" not in manager_source or "상품 CSV 가져오기" not in manager_source or "parse_product_catalog_import_rows" not in manager_source:
+    fail("Manager must provide validated bulk product CSV import.")
+if "def parse_product_catalog_import_rows(" not in manager_services_source or "class ProductCatalogImportTests" not in manager_tests_source:
+    fail("Bulk product import parser and regression tests are required.")
 
 if ERRORS:
     print("\\n".join(ERRORS))
