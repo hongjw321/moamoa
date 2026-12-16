@@ -3317,7 +3317,7 @@ class Manager(QMainWindow):
                     cell=QTableWidgetItem(str(value))
                     if j==0:cell.setData(Qt.UserRole,row.get("id"))
                     self.promotion_table.setItem(i,j,cell)
-            self.marketing_status.setText(f"프로모션 {len(self._promotions)}개 조회 완료 · 고객 홈페이지 공개 연동은 다음 단계")
+            self.marketing_status.setText(f"홈페이지 배너/프로모션 {len(self._promotions)}개 조회 완료 · 활성 상태와 운영 기간에 따라 홈페이지에 노출됩니다.")
         self.run_async(self.admin_users.list_promotions,done)
 
     def promotion_form(self,promo=None):
