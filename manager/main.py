@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.55.0"
+APP_VERSION = "1.56.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -99,7 +99,7 @@ class Manager(QMainWindow):
         sl.addSpacing(22)
         self.stack=QStackedWidget()
         self.pages=[]
-        for label, page in [("대시보드",self.dashboard_page()),("회원 관리",self.members_page()),("데이터 관리",self.data_page()),("운영 관리",self.operations_page()),("관리자 계정",self.admin_accounts_page()),("GitHub 배포",self.github_page()),("환경 설정",self.settings_page()),("판매 관리",self.sales_page()),("마케팅 관리",self.marketing_page())]:
+        for label, page in [("대시보드",self.dashboard_page()),("회원 관리",self.members_page()),("데이터 관리",self.data_page()),("운영 관리",self.operations_page()),("관리자 계정",self.admin_accounts_page()),("GitHub 배포",self.github_page()),("환경 설정",self.settings_page()),("판매 관리",self.sales_page()),("마케팅 관리",self.marketing_page()),("홈페이지 꾸미기",self.site_design_page())]:
             b=QPushButton(label); b.setObjectName("nav"); b.setCheckable(True)
             b.clicked.connect(lambda checked=False, i=len(self.pages): self.go(i))
             sl.addWidget(b); self.pages.append((b,page)); self.stack.addWidget(page)
@@ -126,7 +126,7 @@ class Manager(QMainWindow):
     def button(self, text, fn, primary=False):
         b=QPushButton(text); b.setObjectName("primary" if primary else "action"); b.clicked.connect(fn); return b
     def go(self, i):
-        self.stack.setCurrentIndex(i); self.header.setText(["대시보드","회원 관리","데이터 관리","운영 관리","관리자 계정","GitHub 배포","환경 설정","판매 관리","마케팅 관리"][i])
+        self.stack.setCurrentIndex(i); self.header.setText(["대시보드","회원 관리","데이터 관리","운영 관리","관리자 계정","GitHub 배포","환경 설정","판매 관리","마케팅 관리","홈페이지 꾸미기"][i])
         for n,(b,_) in enumerate(self.pages): b.setChecked(n==i)
     def apply_admin_permissions(self, info=None):
         """Apply server-returned capabilities to navigation and page controls.
@@ -141,7 +141,7 @@ class Manager(QMainWindow):
             caps.update({"members_read", "members_edit", "members_ban", "members_delete",
                          "data_read", "data_restore", "announcements_manage",
                          "activity_logs_read", "error_logs_read", "security_logs_read", "admins_manage",
-                         "products_manage", "orders_read", "orders_manage", "coupons_manage", "promotions_manage"})
+                         "products_manage", "orders_read", "orders_manage", "coupons_manage", "promotions_manage", "site_design_manage"})
         self.admin_capabilities = caps
         if hasattr(self,"member_activity_button"):
             self.member_activity_button.setVisible("activity_logs_read" in caps)
@@ -158,6 +158,7 @@ class Manager(QMainWindow):
                 4: "admins_manage" in caps,
                 7: bool(caps.intersection({"products_manage", "orders_read", "orders_manage"})),
                 8: bool(caps.intersection({"coupons_manage", "promotions_manage"})),
+                9: "site_design_manage" in caps,
             }
             for page_index, visible in visibility.items():
                 if page_index < len(self.pages):
@@ -198,9 +199,9 @@ class Manager(QMainWindow):
             restore_button = getattr(self, "data_restore_button", None)
             if restore_button:
                 restore_button.setVisible("data_restore" in caps)
-        if hasattr(self, "stack") and len(getattr(self, "pages", [])) == 9:
+        if hasattr(self, "stack") and len(getattr(self, "pages", [])) >= 9:
             current = self.stack.currentIndex()
-            if current in (2, 3, 4, 8) and not self.pages[current][0].isVisible():
+            if current in (2, 3, 4, 8, 9) and not self.pages[current][0].isVisible():
                 self.go(1)
         label = "최고 관리자" if role == "super_admin" else "일반 관리자"
         if hasattr(self, "admin_role_status"):
