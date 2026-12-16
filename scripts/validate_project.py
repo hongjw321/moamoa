@@ -189,8 +189,14 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.68.0"' not in manager_source:
+if 'APP_VERSION = "1.69.0"' not in manager_source:
     fail("Manager version marker is out of date.")
+if "def edit_product_option_choices(self, group):" not in manager_source or "선택 항목 수정" not in manager_source or "선택 항목 삭제" not in manager_source:
+    fail("Manager must provide guided editing and deletion of individual product option choices.")
+if "def edit_product_gallery(self, existing=None):" not in manager_source or "선택 이미지 위로" not in manager_source or "선택 이미지 아래로" not in manager_source:
+    fail("Manager must provide product gallery ordering and removal controls.")
+if "def validate_campaign_schedule(self, starts, ends, label=" not in manager_source or "종료 일시는 시작 일시보다 뒤여야 합니다." not in manager_source or 'validate_campaign_schedule(starts,ends,"쿠폰")' not in manager_source or 'validate_campaign_schedule(starts,ends,"프로모션")' not in manager_source:
+    fail("Coupon and promotion scheduling must validate ISO timestamps and chronological order.")
 if "sales_monthly_table" not in manager_source or "monthly_rows=result.get(\"monthly\",[])" not in manager_source or "월별 정산" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
     fail("Manager must show monthly settlement and export monthly expense details.")
 if "sales_orders_table" not in manager_source or "edit_selected_order_expenses" not in manager_source or "save_order_expenses" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
