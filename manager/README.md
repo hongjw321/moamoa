@@ -2,6 +2,9 @@
 
 Windows desktop administration app for the MOAMOA GitHub Pages project.
 
+## Version 1.66.0 updates
+- Safe product duplication: copies catalogue details, gallery URLs and option groups into a new inactive draft with a unique SKU; database identity is never copied.
+
 ## Version 1.65.0 updates
 - Local homepage design revision history: retain the latest 20 successful saves on this PC and restore a selected revision after confirmation.
 - Revision history is explicitly local to the current Windows PC; it is not represented as cloud-synced or cross-device history.
