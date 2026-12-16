@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.65.0"
+APP_VERSION = "1.66.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -263,6 +263,7 @@ class Manager(QMainWindow):
         pl.addWidget(QLabel("* 예상 마진 = 판매가 - 업체 제작 원가이며 결제 수수료·쿠폰·배송비는 제외한 단순 추정치입니다."))
         tools=QHBoxLayout()
         tools.addWidget(self.button("새 상품 등록",self.new_product,True))
+        tools.addWidget(self.button("선택 상품 복제",self.duplicate_product))
         tools.addWidget(self.button("선택 상품 수정",self.edit_product))
         tools.addWidget(self.button("판매 중지",self.archive_product))
         tools.addWidget(self.button("판매 재개",self.activate_product))
@@ -1073,6 +1074,32 @@ class Manager(QMainWindow):
         save_payload()
 
     def new_product(self): self.product_prompt()
+
+    def duplicate_product(self):
+        """Create a new catalogue item from the selected product without copying its database identity."""
+        product=self.selected_product()
+        if not product:
+            QMessageBox.information(self,"상품 선택","복제할 상품을 먼저 선택해 주세요.")
+            return
+        base_sku=str(product.get("sku") or "ITEM").strip().upper()
+        suggested=(base_sku[:35]+"-COPY")[:40]
+        sku,ok=QInputDialog.getText(self,"상품 복제","새 상품 코드를 입력해 주세요. 기존 상품과 중복될 수 없습니다.",text=suggested)
+        if not ok:return
+        sku=sku.strip().upper()
+        if not re.fullmatch(r"[A-Z0-9][A-Z0-9_-]{1,39}",sku):
+            QMessageBox.warning(self,"상품 코드 확인","상품 코드는 영문 대문자·숫자로 시작하고, 영문 대문자·숫자·하이픈·밑줄만 사용해 2~40자로 입력해 주세요.")
+            return
+        if any(str(item.get("sku") or "").upper()==sku for item in getattr(self,"_products",[])):
+            QMessageBox.warning(self,"상품 코드 중복","이미 사용 중인 상품 코드입니다. 다른 코드를 입력해 주세요.")
+            return
+        clone=dict(product)
+        clone.pop("id",None)
+        clone["sku"]=sku
+        clone["name"]=(str(product.get("name") or "새 상품")[:110]+" (복사본)")[:120]
+        clone["is_active"]=False
+        clone["stock_quantity"]=0 if clone.get("fulfillment_mode")=="stocked" else int(clone.get("stock_quantity",0) or 0)
+        QMessageBox.information(self,"상품 복제","상품 정보와 이미지·옵션을 복사했습니다. 새 상품은 판매 중지 상태로 등록되며, 저장 전 상품명·가격·재고·이미지를 확인할 수 있습니다.")
+        self.product_prompt(clone)
     def edit_product(self):
         product=self.selected_product()
         if not product: QMessageBox.information(self,"상품 선택","상품을 먼저 선택해 주세요."); return
