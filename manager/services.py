@@ -376,6 +376,28 @@ class SettingsStore:
             return data if isinstance(data,list) else []
         except Exception:
             return []
+    def load_site_design_revisions(self):
+        path=config_path().parent/"site-design-history.json"
+        try:
+            data=json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(data,list):return []
+            return [item for item in data if isinstance(item,dict) and isinstance(item.get("settings"),dict)][:20]
+        except Exception:
+            return []
+    def save_site_design_revision(self,settings,label="홈페이지 반영"):
+        if not isinstance(settings,dict):
+            raise ValueError("디자인 설정은 객체여야 합니다.")
+        encoded=json.dumps(settings,ensure_ascii=False,separators=(",",":"))
+        if len(encoded)>30000:
+            raise ValueError("디자인 설정이 허용된 크기를 초과합니다.")
+        from datetime import datetime
+        history=self.load_site_design_revisions()
+        history.insert(0,{"created_at":datetime.now().astimezone().isoformat(),
+                          "label":str(label or "홈페이지 반영")[:40],
+                          "settings":json.loads(encoded)})
+        history=history[:20]
+        self._atomic_write_json(config_path().parent/"site-design-history.json",history)
+        return history
     def backup_storage_summary(self):
         """Return a read-only inventory of backup files and history references."""
         root=self.backup_dir()
