@@ -17,7 +17,7 @@
   };
   function pagesConfig(pages,key){
     if(!pages||typeof pages!=="object")return null;
-    const allowed=["gacha","collection","character","shop","event","mypage"];
+    const allowed=["gacha","collection","character","shop","event","mypage","orders","auth","terms","privacy","payment-success"];
     return allowed.includes(key)?(pages[key]||null):null;
   }
   function apply(settings){
