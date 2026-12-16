@@ -181,6 +181,36 @@ def build_inventory_export_rows(products, low_stock_threshold=5):
     return rows
 
 
+def build_product_catalog_export_rows(products, suppliers=None):
+    """Build a complete, formula-safe product catalogue CSV."""
+    def cell(value):
+        text=str(value if value is not None else "")
+        return "'"+text if text.lstrip().startswith(("=","+","-","@")) else text
+    supplier_names={}
+    for supplier in suppliers if isinstance(suppliers,list) else []:
+        if isinstance(supplier,dict) and supplier.get("id"):
+            supplier_names[str(supplier["id"])]=cell(supplier.get("name",""))
+    rows=[["상품 코드","상품명","카테고리","판매가(원)","판매 방식","재고","제작업체","업체 상품 코드",
+           "제작 원가(원)","예상 마진(원)","판매 상태","대표 이미지 URL","추가 이미지 수","옵션 그룹 수","상품 설명"]]
+    for item in products if isinstance(products,list) else []:
+        if not isinstance(item,dict): continue
+        try: price=max(0,int(item.get("price_krw",0) or 0))
+        except (TypeError,ValueError,OverflowError): price=0
+        try: cost=max(0,int(item.get("supplier_cost_krw",0) or 0))
+        except (TypeError,ValueError,OverflowError): cost=0
+        try: stock=max(0,int(item.get("stock_quantity",0) or 0))
+        except (TypeError,ValueError,OverflowError): stock=0
+        gallery=item.get("gallery_urls") if isinstance(item.get("gallery_urls"),list) else []
+        options=item.get("option_groups") if isinstance(item.get("option_groups"),list) else []
+        rows.append([cell(item.get("sku")),cell(item.get("name")),cell(item.get("category") or "기타"),str(price),
+            "주문제작" if item.get("fulfillment_mode","made_to_order")=="made_to_order" else "재고 판매",
+            str(stock),supplier_names.get(str(item.get("supplier_id") or ""),"미지정"),
+            cell(item.get("supplier_sku")),str(cost),str(price-cost),
+            "판매 중" if item.get("is_active") else "판매 중지",cell(item.get("image_url")),
+            str(len(gallery)),str(len(options)),cell(item.get("description"))])
+    return rows
+
+
 def build_supplier_settlement_export_rows(summary):
     """Build formula-safe supplier payable, payment and outstanding-balance CSV rows."""
     def cell(value):
