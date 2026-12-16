@@ -189,7 +189,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.63.0"' not in manager_source:
+if 'APP_VERSION = "1.64.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "sales_monthly_table" not in manager_source or "monthly_rows=result.get(\"monthly\",[])" not in manager_source or "월별 정산" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
     fail("Manager must show monthly settlement and export monthly expense details.")
@@ -226,6 +226,10 @@ if "table=QTableWidget(len(safe_rows),3)" not in manager_source or "def export_m
     fail("Member activity history table and CSV export must be available.")
 if "def sales_page(self):" not in manager_source or "def load_products(self):" not in manager_source or "def load_orders(self):" not in manager_source:
     fail("Manager product and order administration screens must be available.")
+for marker in ("self.product_search_input", "self.product_status_filter", "def export_product_catalog_csv(self):",
+               "def move_selected_promotion(self,direction):", "선택 배너 위로", "선택 배너 아래로"):
+    if marker not in manager_source:
+        fail(f"Manager product catalogue or promotion ordering feature missing: {marker}")
 if '"is_active":bool(product.get("is_active",True))' not in manager_source:
     fail("Editing an archived product must preserve its inactive status.")
 if "build_inventory_alerts" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8") or "inventory_alert_status" not in manager_source or "inventory_filter" not in manager_source or "def render_products(self):" not in manager_source:
