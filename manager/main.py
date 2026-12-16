@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.58.0"
+APP_VERSION = "1.59.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3189,6 +3189,25 @@ class Manager(QMainWindow):
         popup_form.addRow(self.design_popup_enabled); popup_form.addRow("팝업 제목",self.design_popup_title); popup_form.addRow("팝업 내용",self.design_popup_body)
         popup_form.addRow("팝업 이미지",popup_image_row); popup_form.addRow("버튼 문구",self.design_popup_button); popup_form.addRow("버튼 링크",self.design_popup_url)
         form.addWidget(popup)
+        page_group=QGroupBox("서브페이지 간편 편집 · 페이지별 제목과 안내 문구")
+        page_form=QFormLayout(page_group)
+        self.design_page_controls={}
+        page_defaults=[
+            ("gacha","가챠 페이지","SPECIAL GACHA","귀여운 친구를 뽑아보세요","첫 만남의 설렘을 시작해요."),
+            ("collection","캐릭터 도감","CHARACTER COLLECTION","모아모아 친구 도감","열세 친구들의 매력을 하나씩 만나보세요."),
+            ("character","캐릭터 상세","MEET YOUR FRIEND","나만의 친구를 만나보세요","친구의 이야기를 확인해보세요."),
+            ("shop","모아모아 샵","MOAMOA SHOP","귀여움을 일상으로","좋아하는 친구를 굿즈로 만나보세요."),
+            ("event","이벤트 페이지","SPECIAL EVENT","모아모아의 작은 축제","매일 새로운 즐거움을 확인해보세요."),
+            ("mypage","마이페이지","MY MOAMOA","나의 모아모아","내 계정과 수집 현황을 관리해요."),
+        ]
+        for key,label,eyebrow_default,title_default,subtitle_default in page_defaults:
+            fields=(QLineEdit(),QLineEdit(),QLineEdit())
+            fields[0].setPlaceholderText(eyebrow_default); fields[1].setPlaceholderText(title_default); fields[2].setPlaceholderText(subtitle_default)
+            page_form.addRow(label+" · 상단 문구",fields[0])
+            page_form.addRow(label+" · 제목",fields[1])
+            page_form.addRow(label+" · 설명",fields[2])
+            self.design_page_controls[key]=fields
+        form.addWidget(page_group)
         sections=QGroupBox("홈페이지 영역 표시 및 순서"); section_form=QFormLayout(sections)
         self.design_section_controls={}
         for key,label in [("quick_links","바로가기"),("intro","캐릭터 소개"),("showcase","캐릭터 소식"),("products","추천 상품"),("daily","오늘의 행운"),("promotions","프로모션")]:
@@ -3237,6 +3256,9 @@ class Manager(QMainWindow):
             self.design_footer_title.setText(str(footer.get("title","MOAMOA"))); self.design_footer_copy.setText(str(footer.get("copy","작은 행운을 모으는 곳, 모아모아"))); self.design_footer_notice.setText(str(footer.get("notice","© 2026 MOAMOA · Demo")))
             self.design_popup_enabled.setChecked(popup.get("enabled",False) is True); self.design_popup_title.setText(str(popup.get("title",""))); self.design_popup_body.setPlainText(str(popup.get("body","")))
             self.design_popup_image.setText(str(popup.get("image_url",""))); self.design_popup_url.setText(str(popup.get("button_url",""))); self.design_popup_button.setText(str(popup.get("button_label","")))
+            for key,fields in self.design_page_controls.items():
+                item=(settings.get("pages") or {}).get(key) or {}
+                fields[0].setText(str(item.get("eyebrow",""))); fields[1].setText(str(item.get("title",""))); fields[2].setText(str(item.get("subtitle","")))
             self.design_eyebrow.setText(str(hero.get("eyebrow",""))); self.design_title.setPlainText(str(hero.get("title","")))
             self.design_subtitle.setText(str(hero.get("subtitle",""))); self.design_button_label.setText(str(hero.get("button_label","")))
             self.design_button_url.setText(str(hero.get("button_url",""))); self.design_hero_image.setText(str(hero.get("image_url","")))
@@ -3276,7 +3298,12 @@ class Manager(QMainWindow):
         if len(popup["title"])>100 or len(popup["body"])>500 or len(popup["button_label"])>40:raise ValueError("팝업 문구가 너무 깁니다.")
         if popup["image_url"] and not popup["image_url"].startswith("https://"):raise ValueError("팝업 이미지 주소는 HTTPS여야 합니다.")
         if popup["button_url"] and not (popup["button_url"].startswith("https://") or re.fullmatch(r"[a-zA-Z0-9_./#?=&%-]{1,300}",popup["button_url"])):raise ValueError("팝업 버튼 링크를 확인해 주세요.")
-        return {"version":2,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup}
+        pages={}
+        for key,fields in self.design_page_controls.items():
+            item={"eyebrow":fields[0].text().strip(),"title":fields[1].text().strip(),"subtitle":fields[2].text().strip()}
+            if any(len(value)>limit for value,limit in zip(item.values(),(80,100,180))):raise ValueError("서브페이지 문구가 너무 깁니다.")
+            pages[key]=item
+        return {"version":3,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"pages":pages}
 
     def preview_site_design(self):
         try:payload=self.site_design_payload()
