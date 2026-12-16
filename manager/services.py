@@ -809,6 +809,11 @@ class AdminUsersService:
         value=str(coupon_id or "").strip()
         if not value: raise RuntimeError("쿠폰 ID가 필요합니다.")
         return self.request({"action":"list_coupon_redemptions","coupon_id":value}).get("redemptions",[])
+    def get_site_design(self):
+        return self.request({"action":"get_site_design"}).get("settings",{})
+    def save_site_design(self,settings):
+        if not isinstance(settings,dict):raise RuntimeError("홈페이지 디자인 설정 형식이 올바르지 않습니다.")
+        return self.request({"action":"save_site_design","settings":settings})
     def list_promotions(self):
         return self.request({"action":"list_promotions"}).get("promotions",[])
     def save_promotion(self,promotion):
