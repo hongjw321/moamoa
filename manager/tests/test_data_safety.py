@@ -49,6 +49,26 @@ class InventoryAlertTests(unittest.TestCase):
         self.assertEqual(alerts,[])
 
 
+class ProductProfitabilityReportTests(unittest.TestCase):
+    def test_classifies_margin_and_missing_cost(self):
+        rows=services.build_product_profitability_rows([
+            {"sku":"GOOD","name":"양호","price_krw":10000,"supplier_cost_krw":6000,"is_active":True},
+            {"sku":"LOW","name":"저마진","price_krw":10000,"supplier_cost_krw":8500,"is_active":True},
+            {"sku":"LOSS","name":"적자","price_krw":5000,"supplier_cost_krw":6000,"is_active":True},
+            {"sku":"MISS","name":"원가 없음","price_krw":10000,"supplier_cost_krw":0,"is_active":False},
+        ])
+        self.assertEqual([row[-1] for row in rows[1:]],["양호","마진 주의","단위 적자","원가 미등록"])
+        self.assertEqual(rows[1][6:9],["4000","40.0","66.7"])
+        self.assertEqual(rows[3][6:9],["-1000","-20.0","-16.7"])
+        self.assertEqual(rows[4][6:9],["","",""])
+
+    def test_sanitizes_untrusted_text_and_handles_invalid_numbers(self):
+        rows=services.build_product_profitability_rows([{"sku":"=CMD()","name":"@unsafe","price_krw":"bad","supplier_cost_krw":"invalid","is_active":True},None])
+        self.assertEqual(len(rows),2)
+        self.assertEqual(rows[1][0:2],["'=CMD()","'@unsafe"])
+        self.assertEqual(rows[1][-1],"원가 미등록")
+
+
 class SalesAndInventoryExportTests(unittest.TestCase):
     def test_product_catalog_export_includes_supplier_margin_and_sanitizes_formula_cells(self):
         rows=build_product_catalog_export_rows([
