@@ -20,6 +20,31 @@ def record(user_id):
 
 
 
+
+class MemberOrderExportTests(unittest.TestCase):
+    def test_counts_only_confirmed_purchase_statuses(self):
+        rows=services.build_member_order_export_rows([
+            {"order_number":"A-1","status":"paid","total_amount_krw":12000,"items":[{"name":"토리 키링"}]},
+            {"order_number":"A-2","status":"delivered","total_amount_krw":8000},
+            {"order_number":"A-3","status":"cancelled","total_amount_krw":50000},
+            {"order_number":"A-4","status":"pending_payment","total_amount_krw":30000},
+        ])
+        self.assertEqual(rows[1],["조회 주문 수","4"])
+        self.assertEqual(rows[2],["확정 구매 주문 수","2"])
+        self.assertEqual(rows[3],["확정 구매액(원)","20000"])
+        self.assertEqual(rows[-4][0],"A-1")
+
+    def test_sanitizes_untrusted_cells_and_handles_bad_amounts(self):
+        rows=services.build_member_order_export_rows([
+            {"order_number":"=CMD()","status":"paid","total_amount_krw":"bad",
+             "items":[{"name":"@unsafe"}],"tracking_number":"+123"}
+        ])
+        self.assertEqual(rows[-1][0],"'=CMD()")
+        self.assertEqual(rows[-1][2],"'@unsafe")
+        self.assertEqual(rows[-1][3],"0")
+        self.assertEqual(rows[-1][5],"'+123")
+
+
 class MemberTierTests(unittest.TestCase):
     def test_lifetime_spend_tiers_and_progress(self):
         self.assertEqual(calculate_member_tier(0)["tier"],"일반")
