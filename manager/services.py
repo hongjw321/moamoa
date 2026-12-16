@@ -245,6 +245,47 @@ def parse_product_catalog_import_rows(rows, suppliers=None, existing_products=No
     return products,errors
 
 
+
+def build_member_order_export_rows(orders):
+    """Build a privacy-minimal, formula-safe order-history CSV for one selected member."""
+    def cell(value):
+        text=str(value if value is not None else "")
+        return "'" + text if text.lstrip().startswith(("=","+","-","@")) else text
+    rows=list(orders) if isinstance(orders,list) else []
+    confirmed={"paid","preparing","shipped","delivered","completed"}
+    confirmed_orders=[]
+    total=0
+    for order in rows:
+        if not isinstance(order,dict):
+            continue
+        status=str(order.get("status") or "")
+        try:
+            amount=max(0,int(order.get("total_amount_krw",0) or 0))
+        except (TypeError,ValueError,OverflowError):
+            amount=0
+        if status in confirmed:
+            confirmed_orders.append(order)
+            total+=amount
+    output=[["회원 주문 이력 보고서"],["조회 주문 수",str(sum(1 for item in rows if isinstance(item,dict)))],
+            ["확정 구매 주문 수",str(len(confirmed_orders))],["확정 구매액(원)",str(total)],
+            ["※ 기준","결제 완료·상품 준비·배송 중·배송 완료 주문만 구매액에 포함; 취소·환불·결제 대기 제외"],
+            [],["주문번호","주문일","상품","결제 금액(원)","주문 상태","운송장"]]
+    for order in rows:
+        if not isinstance(order,dict):
+            continue
+        items=order.get("items") if isinstance(order.get("items"),list) else []
+        names=[]
+        for entry in items:
+            if isinstance(entry,dict):
+                names.append(str(entry.get("name") or entry.get("product_name") or entry.get("sku") or "상품"))
+        try:
+            amount=max(0,int(order.get("total_amount_krw",0) or 0))
+        except (TypeError,ValueError,OverflowError):
+            amount=0
+        output.append([cell(order.get("order_number")),cell(str(order.get("created_at") or "")[:19]),
+            cell(", ".join(names) or "-"),str(amount),cell(order.get("status")),cell(order.get("tracking_number"))])
+    return output
+
 def build_product_profitability_rows(products, low_margin_threshold=20):
     """Build a formula-safe estimated unit profitability report."""
     def cell(value):
