@@ -189,7 +189,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.59.0"' not in manager_source:
+if 'APP_VERSION = "1.60.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "sales_monthly_table" not in manager_source or "monthly_rows=result.get(\"monthly\",[])" not in manager_source or "월별 정산" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
     fail("Manager must show monthly settlement and export monthly expense details.")
