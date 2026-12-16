@@ -13,9 +13,9 @@ from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
-from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
+from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.71.0"
+APP_VERSION = "1.72.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -270,6 +270,7 @@ class Manager(QMainWindow):
         tools.addWidget(self.button("상품 변경 이력",self.show_product_history))
         tools.addWidget(self.button("상품 CSV 양식 저장",self.export_product_import_template))
         tools.addWidget(self.button("상품 CSV 가져오기",self.import_product_catalog_csv))
+        tools.addWidget(self.button("상품 수익성 보고서 CSV",self.export_product_profitability_csv))
         tools.addWidget(self.button("상품 목록 CSV",self.export_product_catalog_csv))
         tools.addWidget(self.button("재고 알림 CSV",self.export_inventory_alerts))
         tools.addWidget(self.button("새로고침",self.load_products))
@@ -859,6 +860,24 @@ class Manager(QMainWindow):
             with open(path,"w",encoding="utf-8-sig",newline="") as file: csv.writer(file).writerows(build_sales_export_rows(summary))
             self.sales_summary_status.setText("매출 통계 CSV 저장 완료 · "+path); QMessageBox.information(self,"내보내기 완료","매출 통계 CSV를 저장했습니다.")
         except Exception as exc: QMessageBox.warning(self,"내보내기 실패",str(exc))
+
+    def export_product_profitability_csv(self):
+        if not self.require_ops_login(self.products_status): return
+        rows=build_product_profitability_rows(getattr(self,"_products",[]))
+        path,_=QFileDialog.getSaveFileName(self,"상품 수익성 보고서 저장","moamoa_product_profitability.csv","CSV 파일 (*.csv)")
+        if not path: return
+        if not path.lower().endswith(".csv"): path+=".csv"
+        try:
+            with open(path,"w",encoding="utf-8-sig",newline="") as handle:
+                csv.writer(handle).writerows(rows)
+            summary=rows[1:]
+            missing=sum(1 for row in summary if row[-1]=="원가 미등록")
+            loss=sum(1 for row in summary if row[-1]=="단위 적자")
+            low=sum(1 for row in summary if row[-1]=="마진 주의")
+            QMessageBox.information(self,"수익성 보고서 저장",f"상품 {len(summary)}개 분석 완료\n원가 미등록 {missing}개 · 단위 적자 {loss}개 · 마진 20% 미만 {low}개")
+            self.log_line("상품 수익성 보고서 CSV 저장 · "+path)
+        except Exception as exc:
+            QMessageBox.warning(self,"보고서 저장 실패",str(exc))
 
     def export_product_import_template(self):
         if not self.require_ops_login(self.products_status): return
