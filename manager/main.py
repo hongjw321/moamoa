@@ -3161,9 +3161,10 @@ class Manager(QMainWindow):
         grid.addRow("배경색 (#HEX)",self.design_bg); grid.addRow("포인트 색상 (#HEX)",self.design_accent); grid.addRow("글자색 (#HEX)",self.design_text)
         form.addWidget(hero)
         header=QGroupBox("공통 헤더와 메뉴"); header_form=QFormLayout(header)
-        self.design_logo_text=QLineEdit(); self.design_tagline=QLineEdit()
+        self.design_logo_text=QLineEdit(); self.design_tagline=QLineEdit(); self.design_logo_image=QLineEdit()
         self.design_menu_labels=[QLineEdit() for _ in range(5)]
-        header_form.addRow("로고 이름",self.design_logo_text); header_form.addRow("로고 보조 문구",self.design_tagline)
+        logo_row=QHBoxLayout(); logo_row.addWidget(self.design_logo_image,1); logo_row.addWidget(self.button("로고 업로드",self.upload_site_logo_image))
+        header_form.addRow("로고 이름",self.design_logo_text); header_form.addRow("로고 보조 문구",self.design_tagline); header_form.addRow("로고 이미지",logo_row)
         for label,field in zip(["홈 메뉴","가챠 메뉴","도감 메뉴","샵 메뉴","이벤트 메뉴"],self.design_menu_labels): header_form.addRow(label,field)
         form.addWidget(header)
         footer=QGroupBox("공통 푸터"); footer_form=QFormLayout(footer)
@@ -3203,7 +3204,7 @@ class Manager(QMainWindow):
             if error:self.site_design_status.setText("불러오기 실패: "+str(error));return
             settings=result or {}; hero=settings.get("hero") or {}; theme=settings.get("theme") or {}; sections=settings.get("sections") or {}
             header=settings.get("header") or {}; footer=settings.get("footer") or {}; popup=settings.get("popup") or {}
-            self.design_logo_text.setText(str(header.get("logo_text","MOAMOA"))); self.design_tagline.setText(str(header.get("tagline","Collect Your Little Friends!")))
+            self.design_logo_text.setText(str(header.get("logo_text","MOAMOA"))); self.design_tagline.setText(str(header.get("tagline","Collect Your Little Friends!"))); self.design_logo_image.setText(str(header.get("logo_image_url","")))
             for field,value in zip(self.design_menu_labels,header.get("menu_labels",["홈","가챠","캐릭터 도감","샵","이벤트"])): field.setText(str(value))
             self.design_footer_title.setText(str(footer.get("title","MOAMOA"))); self.design_footer_copy.setText(str(footer.get("copy","작은 행운을 모으는 곳, 모아모아"))); self.design_footer_notice.setText(str(footer.get("notice","© 2026 MOAMOA · Demo")))
             self.design_popup_enabled.setChecked(popup.get("enabled",False) is True); self.design_popup_title.setText(str(popup.get("title",""))); self.design_popup_body.setPlainText(str(popup.get("body","")))
@@ -3235,13 +3236,14 @@ class Manager(QMainWindow):
             except ValueError:raise ValueError("영역 순서는 숫자로 입력해 주세요.")
             if sort<0 or sort>10000:raise ValueError("영역 순서는 0~10000 사이여야 합니다.")
             sections[key]={"visible":visible.isChecked(),"sort":sort,"title":title.text().strip()[:100]}
-        header={"logo_text":self.design_logo_text.text().strip(),"tagline":self.design_tagline.text().strip(),
+        header={"logo_text":self.design_logo_text.text().strip(),"tagline":self.design_tagline.text().strip(),"logo_image_url":self.design_logo_image.text().strip(),
                 "menu_labels":[field.text().strip() for field in self.design_menu_labels]}
         footer={"title":self.design_footer_title.text().strip(),"copy":self.design_footer_copy.text().strip(),"notice":self.design_footer_notice.text().strip()}
         popup={"enabled":self.design_popup_enabled.isChecked(),"title":self.design_popup_title.text().strip(),
                "body":self.design_popup_body.toPlainText().strip(),"image_url":self.design_popup_image.text().strip(),
                "button_label":self.design_popup_button.text().strip(),"button_url":self.design_popup_url.text().strip()}
         if any(len(x)>40 for x in header["menu_labels"]) or len(header["logo_text"])>40 or len(header["tagline"])>100:raise ValueError("헤더 문구가 너무 깁니다.")
+        if header["logo_image_url"] and not header["logo_image_url"].startswith("https://"):raise ValueError("로고 이미지 주소는 HTTPS여야 합니다.")
         if any(len(x)>160 for x in footer.values()):raise ValueError("푸터 문구가 너무 깁니다.")
         if len(popup["title"])>100 or len(popup["body"])>500 or len(popup["button_label"])>40:raise ValueError("팝업 문구가 너무 깁니다.")
         if popup["image_url"] and not popup["image_url"].startswith("https://"):raise ValueError("팝업 이미지 주소는 HTTPS여야 합니다.")
@@ -3280,6 +3282,15 @@ class Manager(QMainWindow):
         def done(url,error):
             if error:self.site_design_status.setText("이미지 업로드 실패: "+str(error));return
             self.design_hero_image.setText(url); self.site_design_status.setText("대표 이미지 업로드 완료. 저장을 눌러 홈페이지에 반영하세요.")
+        self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
+
+    def upload_site_logo_image(self):
+        path,_=QFileDialog.getOpenFileName(self,"로고 이미지 선택","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
+        if not path:return
+        self.site_design_status.setText("로고 이미지를 업로드하는 중...")
+        def done(url,error):
+            if error:self.site_design_status.setText("로고 업로드 실패: "+str(error));return
+            self.design_logo_image.setText(url); self.site_design_status.setText("로고 이미지 업로드 완료. 저장을 눌러 반영하세요.")
         self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
 
     def upload_site_popup_image(self):
