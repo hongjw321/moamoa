@@ -1,8 +1,6 @@
 (function(){
   "use strict";
-  const main=document.querySelector(".moa-home-v2");
-  if(!main)return;
-  const $=selector=>main.querySelector(selector);
+  const $=selector=>document.querySelector(selector);
   const safeUrl=value=>{
     const text=String(value||"").trim();
     if(!text)return "";
@@ -12,12 +10,6 @@
   };
   const setText=(node,value)=>{
     if(!node||typeof value!=="string")return;
-    if(node.matches(".moa-hero-copy h1")){
-      const parts=value.split("\n");
-      node.replaceChildren(document.createTextNode(parts.shift()||""));
-      if(parts.length){node.appendChild(document.createElement("br"));const em=document.createElement("em");em.textContent=parts.join(" ");node.appendChild(em);}
-      return;
-    }
     const icons=Array.from(node.children).filter(child=>child.tagName==="IMG");
     node.replaceChildren(...icons);
     if(icons.length)node.appendChild(document.createTextNode(value));
@@ -26,45 +18,73 @@
   function apply(settings){
     if(!settings||typeof settings!=="object")return;
     const hero=settings.hero||{},theme=settings.theme||{},sections=settings.sections||{};
+    const header=settings.header||{},footer=settings.footer||{},popup=settings.popup||{};
     const root=document.documentElement;
     if(/^#[0-9a-fA-F]{6}$/.test(theme.background||""))root.style.setProperty("--moa-editor-bg",theme.background);
     if(/^#[0-9a-fA-F]{6}$/.test(theme.accent||""))root.style.setProperty("--moa-editor-accent",theme.accent);
     if(/^#[0-9a-fA-F]{6}$/.test(theme.text||""))root.style.setProperty("--moa-editor-text",theme.text);
-    setText($(".moa-ribbon"),hero.eyebrow);
-    setText($(".moa-hero-copy h1"),hero.title);
-    setText($(".moa-hero-sub"),hero.subtitle);
-    const cta=$(".moa-main-cta");
-    if(cta){
-      if(typeof hero.button_label==="string"&&hero.button_label)cta.firstChild.textContent=hero.button_label+" ";
-      const href=safeUrl(hero.button_url);if(href)cta.href=href;
+    setText($(".moamoa-brand b"),header.logo_text||"MOAMOA");
+    setText($(".moamoa-brand small"),header.tagline||"Collect Your Little Friends!");
+    const navLabels=header.menu_labels||["홈","가챠","캐릭터 도감","샵","이벤트"];
+    const navLinks=Array.from(document.querySelectorAll("#nav a"));
+    navLinks.slice(0,5).forEach((node,index)=>setText(node,navLabels[index]||["홈","가챠","캐릭터 도감","샵","이벤트"][index]));
+    setText($("footer>b"),footer.title||"MOAMOA");
+    const footerSpans=document.querySelectorAll("footer>span");
+    setText(footerSpans[0],footer.copy||"작은 행운을 모으는 곳, 모아모아");
+    setText($("footer>small"),footer.notice||"© 2026 MOAMOA · Demo");
+
+    const main=$(".moa-home-v2");
+    if(main){
+      const home$=selector=>main.querySelector(selector);
+      setText(home$(".moa-ribbon"),hero.eyebrow||"♥ 귀여움이 가득한 특별한 세상! ♥");
+      const title=home$(".moa-hero-copy h1");
+      if(title&&typeof hero.title==="string"&&hero.title){
+        const parts=hero.title.split("\n");
+        title.replaceChildren(document.createTextNode(parts.shift()||""));
+        if(parts.length){title.appendChild(document.createElement("br"));const em=document.createElement("em");em.textContent=parts.join(" ");title.appendChild(em);}
+      }
+      setText(home$(".moa-hero-sub"),hero.subtitle||"지금 바로, 귀여운 친구들을 만나보세요!");
+      const cta=home$(".moa-main-cta");
+      if(cta){
+        if(typeof hero.button_label==="string"&&hero.button_label){
+          const icon=cta.querySelector("span");cta.textContent=hero.button_label+" ";if(icon)cta.appendChild(icon);
+        }
+        const href=safeUrl(hero.button_url);if(href)cta.href=href;
+      }
+      const image=home$(".moa-hero-real-art img"),imageUrl=safeUrl(hero.image_url);
+      if(image&&imageUrl)image.src=imageUrl;
+      const nodes={quick_links:home$(".moa-quick-links"),intro:home$(".moa-intro-strip"),showcase:home$(".showcase-tiles"),products:home$(".home-products"),daily:home$(".season-promo"),promotions:home$("#homePromotions")};
+      const grouped=new Map();
+      Object.entries(nodes).forEach(([key,node])=>{
+        if(!node)return;
+        const config=sections[key]||{};node.hidden=config.visible===false;
+        const parent=node.parentElement;if(!grouped.has(parent))grouped.set(parent,[]);
+        grouped.get(parent).push({node,sort:Number.isFinite(Number(config.sort))?Number(config.sort):0,key});
+      });
+      grouped.forEach((items,parent)=>{
+        items.sort((a,b)=>a.sort-b.sort||a.key.localeCompare(b.key));
+        items.forEach(item=>parent.appendChild(item.node));
+      });
+      const headingSelectors={intro:".moa-intro-strip h2",showcase:".feature-new h2",products:".home-products h3",daily:".season-promo h2",promotions:"#homePromotions .heading h2"};
+      const headingDefaults={intro:"열세 친구의 세계",showcase:"열세 친구가 모두 모였어요!",products:"추천 아이템",daily:"오늘의 작은 행운",promotions:"지금 진행 중인 혜택"};
+      Object.entries(headingSelectors).forEach(([key,selector])=>setText(home$(selector),sections[key]?.title||headingDefaults[key]));
     }
-    const image=$(".moa-hero-real-art img");
-    const imageUrl=safeUrl(hero.image_url);
-    if(image&&imageUrl)image.src=imageUrl;
-    const nodes={
-      quick_links:$(".moa-quick-links"),
-      intro:$(".moa-intro-strip"),
-      showcase:$(".showcase-tiles"),
-      products:$(".home-products"),
-      daily:$(".season-promo"),
-      promotions:$("#homePromotions")
-    };
-    const grouped=new Map();
-    Object.entries(nodes).forEach(([key,node])=>{
-      if(!node)return;
-      const config=sections[key]||{};
-      node.hidden=config.visible===false;
-      const parent=node.parentElement;
-      if(!grouped.has(parent))grouped.set(parent,[]);
-      grouped.get(parent).push({node,sort:Number.isFinite(Number(config.sort))?Number(config.sort):0,key});
-    });
-    grouped.forEach((items,parent)=>{
-      items.sort((a,b)=>a.sort-b.sort||a.key.localeCompare(b.key));
-      items.forEach(item=>parent.appendChild(item.node));
-    });
-    const headingSelectors={intro:".moa-intro-strip h2",showcase:".feature-new h2",products:".home-products h3",daily:".season-promo h2",promotions:"#homePromotions .heading h2"};
-    const headingDefaults={intro:"열세 친구의 세계",showcase:"열세 친구가 모두 모였어요!",products:"추천 아이템",daily:"오늘의 작은 행운",promotions:"지금 진행 중인 혜택"};
-    Object.entries(headingSelectors).forEach(([key,selector])=>setText($(selector),sections[key]?.title||headingDefaults[key]));
+    if(popup.enabled===true&&popup.title){
+      let alreadyShown=false;try{alreadyShown=sessionStorage.getItem("moamoa-home-popup-dismissed")==="1";}catch(_){}
+      if(!alreadyShown&&!$("#moamoaSitePopup")){
+        const overlay=document.createElement("div");overlay.id="moamoaSitePopup";overlay.className="moa-site-popup-backdrop";
+        const panel=document.createElement("section");panel.className="moa-site-popup";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-labelledby","moaSitePopupTitle");
+        const close=document.createElement("button");close.type="button";close.className="moa-site-popup-close";close.setAttribute("aria-label","팝업 닫기");close.textContent="×";
+        const heading=document.createElement("h2");heading.id="moaSitePopupTitle";heading.textContent=popup.title;
+        panel.append(close,heading);
+        const imageUrl=safeUrl(popup.image_url);if(imageUrl){const img=document.createElement("img");img.src=imageUrl;img.alt="";panel.appendChild(img);}
+        if(popup.body){const body=document.createElement("p");body.textContent=popup.body;panel.appendChild(body);}
+        const buttonUrl=safeUrl(popup.button_url);if(buttonUrl&&popup.button_label){const link=document.createElement("a");link.href=buttonUrl;link.className="moa-site-popup-cta";link.textContent=popup.button_label;panel.appendChild(link);}
+        overlay.appendChild(panel);document.body.appendChild(overlay);
+        const dismiss=()=>{overlay.remove();try{sessionStorage.setItem("moamoa-home-popup-dismissed","1");}catch(_){}};
+        close.addEventListener("click",dismiss);overlay.addEventListener("click",event=>{if(event.target===overlay)dismiss();});
+      }
+    }
     document.dispatchEvent(new CustomEvent("moamoa:site-design-applied",{detail:{settings}}));
   }
   document.addEventListener("moamoa:site-design-ready",event=>apply(event.detail?.settings));
