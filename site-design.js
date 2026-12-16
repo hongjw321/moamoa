@@ -89,6 +89,13 @@
         const heading=pageMain?.querySelector(".heading h2, .section h2, h1");
         const subtitle=pageMain?.querySelector(".heading p, .section .heading p, .section > p");
         const eyebrow=pageMain?.querySelector(".heading .eyebrow, .section .eyebrow");
+        const pageImageUrl=safeUrl(pageConfig.image_url);
+        const imageHost=pageMain?.querySelector(".section")||pageMain;
+        let pageImage=imageHost?.querySelector(":scope > .moamoa-page-editor-image");
+        if(pageImageUrl&&imageHost){
+          if(!pageImage){pageImage=document.createElement("div");pageImage.className="moamoa-page-editor-image";const img=document.createElement("img");img.alt="";pageImage.appendChild(img);imageHost.insertBefore(pageImage,imageHost.firstElementChild);}
+          const img=pageImage.querySelector("img");if(img&&img.src!==pageImageUrl)img.src=pageImageUrl;
+        }else if(pageImage){pageImage.remove();}
         if(pageConfig.title)setText(heading,pageConfig.title);
         if(pageConfig.subtitle)setText(subtitle,pageConfig.subtitle);
         if(pageConfig.eyebrow)setText(eyebrow,pageConfig.eyebrow);
