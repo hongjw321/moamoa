@@ -883,7 +883,7 @@ Deno.serve(async (req) => {
         (hero.button_url&&!(/^(https:\/\/|[a-zA-Z0-9_./#?=&%-]{1,300}$)/i.test(hero.button_url))))
         return reply({error:"메인 문구, 링크 또는 색상 값을 확인해 주세요."},400);
       const allowed=["quick_links","intro","showcase","products","daily","promotions"];
-      for(const key of allowed){const item=sections[key]||{};if(typeof item.visible!=="boolean"||!Number.isSafeInteger(Number(item.sort))||Number(item.sort)<0||Number(item.sort)>10000)return reply({error:"홈페이지 영역 설정을 확인해 주세요."},400);}
+      for(const key of allowed){const item=sections[key]||{};if(typeof item.visible!=="boolean"||!Number.isSafeInteger(Number(item.sort))||Number(item.sort)<0||Number(item.sort)>10000||(item.title!==undefined&&(typeof item.title!=="string"||item.title.length>100)))return reply({error:"홈페이지 영역 설정을 확인해 주세요."},400);}
       const {data,error}=await admin.from("moamoa_site_settings").upsert({setting_key:"homepage",settings,updated_at:new Date().toISOString(),updated_by:null},{onConflict:"setting_key"}).select("setting_key,updated_at").single();
       if(error)throw error;await audit("홈페이지 디자인 저장",null,{setting_key:"homepage"});return reply({saved:true,updated_at:data.updated_at});
     }
