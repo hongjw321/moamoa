@@ -13,9 +13,9 @@ from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
-from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
+from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.73.0"
+APP_VERSION = "1.74.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -2426,20 +2426,41 @@ class Manager(QMainWindow):
         self.member_status.setText(email+" 회원의 구매 내역을 조회하는 중...")
         def done(rows,error):
             if error: QMessageBox.warning(self,"회원 구매 내역",str(error)); return
-            dialog=QDialog(self); dialog.setWindowTitle("회원 구매 내역 · "+email); dialog.resize(900,500)
-            layout=QVBoxLayout(dialog); table=QTableWidget(0,6); table.setHorizontalHeaderLabels(["주문번호","주문일","상품","결제 금액","상태","운송장"])
+            rows=rows if isinstance(rows,list) else []
+            dialog=QDialog(self); dialog.setWindowTitle("회원 구매 내역 · "+email); dialog.resize(980,560)
+            layout=QVBoxLayout(dialog)
+            report=build_member_order_export_rows(rows)
+            summary=QLabel(f"전체 주문 {max(0,len(report)-7):,}건 · 확정 구매 {report[2][1]}건 · 확정 구매액 {int(report[3][1]):,}원")
+            summary.setWordWrap(True); layout.addWidget(summary)
+            table=QTableWidget(0,6); table.setHorizontalHeaderLabels(["주문번호","주문일","상품","결제 금액","상태","운송장"])
             table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch); table.setEditTriggers(QTableWidget.NoEditTriggers)
-            rows=rows or []; table.setRowCount(len(rows))
+            table.setAlternatingRowColors(True); table.setRowCount(len(rows))
             for i,order in enumerate(rows):
+                if not isinstance(order,dict): continue
                 items=order.get("items") or []; names=[]
                 if isinstance(items,list):
                     for entry in items:
                         if isinstance(entry,dict): names.append(str(entry.get("name") or entry.get("product_name") or entry.get("sku") or "상품"))
-                values=[order.get("order_number",""),str(order.get("created_at",""))[:19],", ".join(names) or "-",f"{int(order.get('total_amount_krw',0) or 0):,}원",order.get("status",""),order.get("tracking_number","")]
+                try: amount=max(0,int(order.get("total_amount_krw",0) or 0))
+                except (TypeError,ValueError,OverflowError): amount=0
+                values=[order.get("order_number",""),str(order.get("created_at",""))[:19],", ".join(names) or "-",f"{amount:,}원",order.get("status",""),order.get("tracking_number","")]
                 for j,value in enumerate(values): table.setItem(i,j,QTableWidgetItem(str(value)))
             layout.addWidget(table)
             if not rows: layout.addWidget(QLabel("이 회원의 주문 내역이 없습니다."))
-            close=QPushButton("닫기"); close.clicked.connect(dialog.accept); layout.addWidget(close); dialog.exec()
+            actions=QHBoxLayout()
+            def export_history():
+                path,_=QFileDialog.getSaveFileName(dialog,"회원 주문 이력 CSV 저장","MOAMOA_회원주문이력.csv","CSV 파일 (*.csv)")
+                if not path:return
+                if not path.lower().endswith(".csv"):path+=".csv"
+                try:
+                    with open(path,"w",newline="",encoding="utf-8-sig") as handle:
+                        csv.writer(handle).writerows(report)
+                    QMessageBox.information(dialog,"저장 완료","회원 주문 이력 보고서를 저장했습니다.\n"+path)
+                except Exception as exc: QMessageBox.critical(dialog,"저장 실패",str(exc))
+            export_button=QPushButton("주문 이력 CSV 저장"); export_button.clicked.connect(export_history)
+            close=QPushButton("닫기"); close.clicked.connect(dialog.accept)
+            actions.addWidget(export_button); actions.addStretch(); actions.addWidget(close); layout.addLayout(actions)
+            dialog.exec()
         self.run_async(lambda:self.admin_users.list_member_orders(user_id),done)
 
     def show_member_tier(self):
