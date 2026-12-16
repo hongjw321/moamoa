@@ -189,7 +189,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.73.0"' not in manager_source:
+if 'APP_VERSION = "1.74.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "def edit_product_option_choices(self, group):" not in manager_source or "선택 항목 수정" not in manager_source or "선택 항목 삭제" not in manager_source:
     fail("Manager must provide guided editing and deletion of individual product option choices.")
@@ -264,6 +264,10 @@ if "build_sales_export_rows" not in (ROOT / "manager" / "services.py").read_text
     fail("Sales and inventory CSV export builders are required.")
 if "def track_selected_order(self):" not in manager_source or "선택 주문 배송 조회" not in manager_source:
     fail("Manager must provide one-click shipment tracking lookup for selected orders.")
+if "build_member_order_export_rows" not in settings_service_source or "class MemberOrderExportTests" not in (ROOT / "manager" / "tests" / "test_data_safety.py").read_text(encoding="utf-8"):
+    fail("Member order history must include tested purchase totals and formula-safe CSV export.")
+if "주문 이력 CSV 저장" not in manager_source or "build_member_order_export_rows(rows)" not in manager_source:
+    fail("Manager member purchase history must offer a CSV export with purchase summary.")
 if "def show_member_tier(self):" not in manager_source or "def calculate_member_tier(" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
     fail("Manager must provide member purchase tier summaries.")
 if 'action === "member_purchase_summary"' not in commerce_fn:
