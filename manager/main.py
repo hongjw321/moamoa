@@ -3144,7 +3144,7 @@ class Manager(QMainWindow):
         return w
     def marketing_page(self):
         w=QWidget(); root=QVBoxLayout(w)
-        root.addWidget(self.title_block("마케팅 관리","쿠폰과 프로모션을 등록·수정하고 활성 상태를 관리합니다. 쿠폰 결제 할인과 고객 페이지 프로모션 노출이 연결되었습니다. 사용량은 결제 완료 시 자동 집계됩니다."))
+        root.addWidget(self.title_block("마케팅·배너 관리","쿠폰과 홈페이지 배너/프로모션을 등록·수정합니다. 배너 이미지는 이 프로그램에서 직접 업로드할 수 있습니다."))
         self.marketing_status=QLabel("관리자 로그인 후 쿠폰과 프로모션을 관리할 수 있습니다.")
         self.marketing_status.setObjectName("muted"); self.marketing_status.setWordWrap(True); root.addWidget(self.marketing_status)
         self.marketing_tabs=QTabWidget(); root.addWidget(self.marketing_tabs,1)
@@ -3160,10 +3160,10 @@ class Manager(QMainWindow):
         pt.addWidget(self.button("프로모션 등록",self.create_promotion,True)); pt.addWidget(self.button("선택 프로모션 수정",self.edit_promotion))
         pt.addWidget(self.button("선택 프로모션 활성 / 중지",self.toggle_promotion)); pt.addWidget(self.button("새로고침",self.load_promotions))
         pv.addLayout(pt); self.promotion_table=QTableWidget(0,5)
-        self.promotion_table.setHorizontalHeaderLabels(["제목","운영 시작","운영 종료","정렬 순서","상태"])
+        self.promotion_table.setHorizontalHeaderLabels(["배너 / 프로모션 제목","운영 시작","운영 종료","정렬 순서","상태"])
         self.promotion_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.promotion_table.setSelectionBehavior(QTableWidget.SelectRows); self.promotion_table.setEditTriggers(QTableWidget.NoEditTriggers)
-        self.promotion_table.setAlternatingRowColors(True); pv.addWidget(self.promotion_table,1); self.marketing_tabs.addTab(promo,"프로모션 관리")
+        self.promotion_table.setAlternatingRowColors(True); pv.addWidget(self.promotion_table,1); self.marketing_tabs.addTab(promo,"홈페이지 배너 / 프로모션")
         return w
 
     def selected_marketing_row(self,table,rows):
@@ -3322,14 +3322,22 @@ class Manager(QMainWindow):
 
     def promotion_form(self,promo=None):
         promo=promo or {}
-        title,ok=QInputDialog.getText(self,"프로모션 제목","제목",text=str(promo.get("title","")))
+        title,ok=QInputDialog.getText(self,"배너 제목","홈페이지에 표시할 제목",text=str(promo.get("title","")))
         if not ok:return
-        subtitle,ok=QInputDialog.getText(self,"프로모션 부제목","부제목",text=str(promo.get("subtitle","")))
+        subtitle,ok=QInputDialog.getText(self,"배너 부제목","짧은 보조 문구",text=str(promo.get("subtitle","")))
         if not ok:return
-        description,ok=QInputDialog.getMultiLineText(self,"프로모션 설명","설명",text=str(promo.get("description","")))
+        description,ok=QInputDialog.getMultiLineText(self,"배너 설명","설명",text=str(promo.get("description","")))
         if not ok:return
-        image,ok=QInputDialog.getText(self,"프로모션 이미지","HTTPS 이미지 URL (선택)",text=str(promo.get("image_url","")))
-        if not ok:return
+        image=str(promo.get("image_url","") or "")
+        choice=QMessageBox.question(self,"배너 이미지","이미지 파일을 새로 업로드할까요?\n예: PC에서 이미지 선택 · 아니요: 기존 이미지 URL 직접 입력",QMessageBox.Yes|QMessageBox.No|QMessageBox.Cancel,QMessageBox.Yes)
+        if choice==QMessageBox.Cancel:return
+        image_file=""
+        if choice==QMessageBox.Yes:
+            image_file,_=QFileDialog.getOpenFileName(self,"배너 이미지 선택","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
+            if not image_file:return
+        else:
+            image,ok=QInputDialog.getText(self,"배너 이미지 URL","HTTPS 이미지 URL (비우면 이미지 없음)",text=image)
+            if not ok:return
         label,ok=QInputDialog.getText(self,"버튼 문구","CTA 문구",text=str(promo.get("cta_label","")))
         if not ok:return
         url,ok=QInputDialog.getText(self,"버튼 링크","HTTPS URL (선택)",text=str(promo.get("cta_url","")))
@@ -3340,17 +3348,28 @@ class Manager(QMainWindow):
         if not ok:return
         sort,ok=QInputDialog.getInt(self,"정렬 순서","숫자가 작을수록 먼저 노출",int(promo.get("sort_order",0)),0,100000)
         if not ok:return
-        active=QMessageBox.question(self,"프로모션 상태","프로모션을 활성 상태로 저장할까요?",QMessageBox.Yes|QMessageBox.No,QMessageBox.No)==QMessageBox.Yes
+        active=QMessageBox.question(self,"배너 상태","홈페이지에 노출하도록 활성 상태로 저장할까요?",QMessageBox.Yes|QMessageBox.No,QMessageBox.No)==QMessageBox.Yes
         payload={"id":promo.get("id",""),"title":title.strip(),"subtitle":subtitle.strip(),"description":description.strip(),
             "image_url":image.strip(),"cta_label":label.strip(),"cta_url":url.strip(),"starts_at":starts.strip(),
             "ends_at":ends.strip(),"sort_order":sort,"is_active":active}
         if not payload["title"]:QMessageBox.warning(self,"입력 확인","제목을 입력해 주세요.");return
         if payload["image_url"] and not payload["image_url"].startswith("https://"):QMessageBox.warning(self,"입력 확인","이미지 URL은 HTTPS여야 합니다.");return
         if payload["cta_url"] and not payload["cta_url"].startswith("https://"):QMessageBox.warning(self,"입력 확인","버튼 URL은 HTTPS여야 합니다.");return
-        def done(result,error):
-            if error:QMessageBox.warning(self,"프로모션 저장 실패",error);self.marketing_status.setText(error);return
-            self.load_promotions()
-        self.run_async(lambda:self.admin_users.save_promotion(payload),done)
+        def save_payload():
+            def done(result,error):
+                if error:QMessageBox.warning(self,"배너 저장 실패",error);self.marketing_status.setText(error);return
+                self.marketing_status.setText("배너/프로모션이 저장되었습니다. 홈페이지 노출 상태를 확인해 주세요.")
+                self.load_promotions()
+            self.run_async(lambda:self.admin_users.save_promotion(payload),done)
+        if image_file:
+            self.marketing_status.setText("배너 이미지를 안전하게 업로드하고 있습니다…")
+            def uploaded(result,error):
+                if error:QMessageBox.warning(self,"배너 이미지 업로드 실패",str(error));self.marketing_status.setText(str(error));return
+                payload["image_url"]=result
+                save_payload()
+            self.run_async(lambda:self.admin_users.upload_promotion_image(image_file),uploaded)
+        else:
+            save_payload()
 
     def create_promotion(self):self.promotion_form()
     def edit_promotion(self):
