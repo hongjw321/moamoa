@@ -879,6 +879,8 @@ class Manager(QMainWindow):
         path,_=QFileDialog.getOpenFileName(self,"상품 CSV 가져오기","","CSV 파일 (*.csv)")
         if not path: return
         try:
+            if os.path.getsize(path)>5*1024*1024:
+                raise ValueError("상품 CSV 파일은 5MB 이하만 가져올 수 있습니다.")
             with open(path,"r",encoding="utf-8-sig",newline="") as handle:
                 reader=csv.DictReader(handle)
                 if not reader.fieldnames:
