@@ -269,7 +269,7 @@ if "def marketing_page(self):" not in manager_source or "def coupon_form(self," 
     fail("Manager must provide coupon and promotion administration.")
 if "def site_design_page(self):" not in manager_source or "def save_site_design(self):" not in manager_source or "site_design_manage" not in manager_source:
     fail("Manager must provide capability-gated homepage design editing.")
-if "get_site_design" not in admin_fn or "save_site_design" not in admin_fn or "moamoa_site_settings" not in admin_fn:
+if "get_site_design" not in commerce_fn or "save_site_design" not in commerce_fn or "moamoa_site_settings" not in commerce_fn:
     fail("Admin API must provide protected homepage design settings.")
 if not (ROOT / "site-design.js").is_file() or "moamoa:site-design-ready" not in (ROOT / "site-design.js").read_text(encoding="utf-8"):
     fail("Homepage design renderer is missing.")
