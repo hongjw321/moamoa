@@ -58,9 +58,8 @@
       items.forEach(item=>parent.appendChild(item.node));
     });
     const headingSelectors={intro:".moa-intro-strip h2",showcase:".feature-new h2",products:".home-products h3",daily:".season-promo h2",promotions:"#homePromotions .heading h2"};
-    Object.entries(headingSelectors).forEach(([key,selector])=>setText($(selector),sections[key]?.title||""));
-    const promoHeading=$("#homePromotions .heading h2");
-    if(!sections.promotions?.title)setText(promoHeading,"지금 진행 중인 혜택");
+    const headingDefaults={intro:"열세 친구의 세계",showcase:"열세 친구가 모두 모였어요!",products:"추천 아이템",daily:"오늘의 작은 행운",promotions:"지금 진행 중인 혜택"};
+    Object.entries(headingSelectors).forEach(([key,selector])=>setText($(selector),sections[key]?.title||headingDefaults[key]));
     document.dispatchEvent(new CustomEvent("moamoa:site-design-applied",{detail:{settings}}));
   }
   document.addEventListener("moamoa:site-design-ready",event=>apply(event.detail?.settings));
