@@ -806,3 +806,10 @@ input::placeholder,textarea::placeholder{color:#b79aaa;opacity:1}
 .collection-animal-group .animal-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#f4a7c2,#c9a9ed);transition:width .35s ease}
 .collection-animal-group>h3 small{white-space:nowrap}
 @media(max-width:560px){.collection-animal-group>h3{font-size:20px}.collection-animal-group>h3 small{display:block;margin:4px 0 0 34px}}
+
+
+/* Homepage editor theme variables */
+:root{--moa-editor-bg:#fff8fb;--moa-editor-accent:#e66d98;--moa-editor-text:#79465d}
+body{background-color:var(--moa-editor-bg)}
+.moa-hero-copy h1,.moa-hero-copy p{color:var(--moa-editor-text)}
+.moa-main-cta,.btn.pink{background-color:var(--moa-editor-accent)}
