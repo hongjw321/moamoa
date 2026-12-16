@@ -3207,6 +3207,7 @@ class Manager(QMainWindow):
         ]
         for key,label,eyebrow_default,title_default,subtitle_default in page_defaults:
             fields=(QLineEdit(),QLineEdit(),QLineEdit())
+            for field in fields: field.setClearButtonEnabled(True)
             fields[0].setPlaceholderText(eyebrow_default); fields[1].setPlaceholderText(title_default); fields[2].setPlaceholderText(subtitle_default)
             page_form.addRow(label+" · 상단 문구",fields[0])
             page_form.addRow(label+" · 제목",fields[1])
@@ -3326,7 +3327,17 @@ class Manager(QMainWindow):
         if hero["image_url"]:
             image_note=QLabel("대표 이미지가 저장되면 홈페이지 배너에 표시됩니다."); image_note.setStyleSheet("color:#9a8290;font-size:11px;"); inside.addWidget(image_note)
         layout.addWidget(card,1)
-        note=QLabel("이 미리보기는 문구와 색상 확인용입니다. 실제 이미지와 반응형 배치는 홈페이지에서 확인할 수 있습니다.")
+        page_preview=QGroupBox("서브페이지 문구 미리보기")
+        page_preview_form=QFormLayout(page_preview)
+        for key,fields in self.design_page_controls.items():
+            title_value=fields[1].text().strip() or fields[1].placeholderText() or key
+            subtitle_value=fields[2].text().strip() or fields[2].placeholderText()
+            eyebrow_value=fields[0].text().strip() or fields[0].placeholderText()
+            summary=QLabel(eyebrow_value+"  ·  "+title_value+"\n"+subtitle_value)
+            summary.setWordWrap(True)
+            page_preview_form.addRow(key.upper(),summary)
+        layout.addWidget(page_preview)
+        note=QLabel("미리보기는 저장 전 문구와 색상 확인용입니다. 실제 이미지와 반응형 배치는 홈페이지에서 확인할 수 있습니다.")
         note.setObjectName("muted"); note.setWordWrap(True); layout.addWidget(note)
         close=self.button("닫기",dialog.accept); layout.addWidget(close,0,Qt.AlignRight)
         def change_mode(index):
