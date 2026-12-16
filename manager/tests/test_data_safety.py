@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import services
-from services import AdminUsersService, SettingsStore, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
+from services import AdminUsersService, SettingsStore, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
 
 class DummyStore:
@@ -50,6 +50,24 @@ class InventoryAlertTests(unittest.TestCase):
 
 
 class SalesAndInventoryExportTests(unittest.TestCase):
+    def test_product_catalog_export_includes_supplier_margin_and_sanitizes_formula_cells(self):
+        rows=build_product_catalog_export_rows([
+            {"sku":"=SKU","name":"@Case","category":"+악세서리","price_krw":12000,"stock_quantity":4,
+             "supplier_id":"supplier-1","supplier_sku":"-POD-1","supplier_cost_krw":5000,
+             "image_url":"https://example.com/image.webp","gallery_urls":["https://example.com/2.webp"],
+             "option_groups":[{"name":"색상"}],"description":"=HYPERLINK()","is_active":True},
+            {"sku":"OK","name":"정상","price_krw":1000,"supplier_cost_krw":1500,"is_active":False}
+        ],[{"id":"supplier-1","name":"=공급업체"}])
+        self.assertEqual(len(rows),3)
+        self.assertEqual(rows[1][0:3],["'=SKU","'@Case","'+악세서리"])
+        self.assertEqual(rows[1][6],"'=공급업체")
+        self.assertEqual(rows[1][7], "'-POD-1")
+        self.assertEqual(rows[1][9],"7000")
+        self.assertEqual(rows[1][-1],"'=HYPERLINK()")
+        self.assertEqual(rows[1][12:14],["1","1"])
+        self.assertEqual(rows[2][9],"-500")
+        self.assertEqual(rows[2][10],"판매 중지")
+
     def test_inventory_export_only_contains_restock_alerts_and_sanitizes_cells(self):
         rows=build_inventory_export_rows([
             {"sku":"=1+1","name":"@unsafe","stock_quantity":0,"is_active":True},
