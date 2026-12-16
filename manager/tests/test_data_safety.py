@@ -69,6 +69,28 @@ class ProductProfitabilityReportTests(unittest.TestCase):
         self.assertEqual(rows[1][-1],"원가 미등록")
 
 
+class OrderAttentionAlertTests(unittest.TestCase):
+    def test_flags_stale_payment_preparation_and_missing_tracking(self):
+        now=datetime(2026,12,17,12,tzinfo=timezone.utc)
+        alerts=services.build_order_attention_alerts([
+            {"id":"1","order_number":"MOA-1","status":"pending_payment","created_at":"2026-12-16T10:00:00Z"},
+            {"id":"2","order_number":"MOA-2","status":"paid","created_at":"2026-12-16T10:00:00Z"},
+            {"id":"3","order_number":"MOA-3","status":"preparing","created_at":"2026-12-15T10:00:00Z"},
+            {"id":"4","order_number":"MOA-4","status":"shipped","created_at":"2026-12-17T10:00:00Z","tracking_number":""},
+            {"id":"5","order_number":"MOA-5","status":"delivered","created_at":"2026-12-01T10:00:00Z"},
+            {"id":"6","order_number":"MOA-6","status":"shipped","created_at":"bad-date","tracking_number":"123"},
+        ],now)
+        self.assertEqual([item["order_id"] for item in alerts],["1","2","3","4"])
+        self.assertIn("운송장",alerts[-1]["reason"])
+
+    def test_does_not_alert_recent_or_invalid_orders(self):
+        now=datetime(2026,12,17,12,tzinfo=timezone.utc)
+        self.assertEqual(services.build_order_attention_alerts([
+            {"status":"paid","created_at":"2026-12-17T11:00:00Z"},
+            None,{"status":"paid","created_at":"invalid"},
+        ],now),[])
+
+
 class SalesAndInventoryExportTests(unittest.TestCase):
     def test_product_catalog_export_includes_supplier_margin_and_sanitizes_formula_cells(self):
         rows=build_product_catalog_export_rows([
