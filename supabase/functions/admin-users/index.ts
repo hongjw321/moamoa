@@ -138,7 +138,7 @@ Deno.serve(async (req) => {
       list_products: "products_manage", save_product: "products_manage", archive_product: "products_manage",
       list_suppliers: "products_manage", save_supplier: "products_manage",
       supplier_settlement_summary: "orders_read", record_supplier_payment: "orders_manage",
-      upload_product_image: "products_manage",
+      upload_product_image: "products_manage", upload_promotion_image: "promotions_manage",
       list_orders: "orders_read", list_order_history: "orders_read", update_order: "orders_manage",
       list_fulfillment_jobs: "orders_read", list_fulfillment_events: "orders_read", update_fulfillment_job: "orders_manage",
       sales_summary: "orders_read", save_order_expenses: "orders_manage", repeat_purchase_summary: "orders_read", coupon_performance_summary: "coupons_manage", list_member_orders: "orders_read", list_product_history: "products_manage",
@@ -317,7 +317,7 @@ Deno.serve(async (req) => {
       return reply({ products: data || [] });
     }
 
-    if (action === "upload_product_image") {
+    if (action === "upload_product_image" || action === "upload_promotion_image") {
       const fileName = String(body.file_name || "").trim().slice(0, 160);
       const contentType = String(body.content_type || "").trim().toLowerCase();
       const encoded = String(body.file_base64 || "");
@@ -348,12 +348,13 @@ Deno.serve(async (req) => {
       if (!isJpeg && !isPng && !isWebp) {
         return reply({ error: "파일 내용과 이미지 형식이 일치하지 않습니다." }, 400);
       }
-      const objectPath = `products/${crypto.randomUUID()}.${mimeExtensions[contentType]}`;
+      const folder = action === "upload_promotion_image" ? "promotions" : "products";
+      const objectPath = `${folder}/${crypto.randomUUID()}.${mimeExtensions[contentType]}`;
       const { error: uploadError } = await admin.storage.from("moamoa-product-images")
         .upload(objectPath, bytes, { contentType, upsert: false, cacheControl: "31536000" });
       if (uploadError) throw uploadError;
       const { data: publicData } = admin.storage.from("moamoa-product-images").getPublicUrl(objectPath);
-      await audit("상품 이미지 업로드", null, { object_path: objectPath, content_type: contentType, size_bytes: bytes.length });
+      await audit(action === "upload_promotion_image" ? "배너 이미지 업로드" : "상품 이미지 업로드", null, { object_path: objectPath, content_type: contentType, size_bytes: bytes.length });
       return reply({ uploaded: true, path: objectPath, image_url: publicData.publicUrl });
     }
 
