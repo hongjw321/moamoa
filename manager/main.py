@@ -3181,13 +3181,19 @@ class Manager(QMainWindow):
         self.design_section_controls={}
         for key,label in [("quick_links","바로가기"),("intro","캐릭터 소개"),("showcase","캐릭터 소식"),("products","추천 상품"),("daily","오늘의 행운"),("promotions","프로모션")]:
             row=QHBoxLayout(); visible=QCheckBox("표시"); order=QLineEdit(); order.setMaximumWidth(70); title=QLineEdit(); title.setPlaceholderText("영역 제목")
-            row.addWidget(visible); row.addWidget(QLabel("순서")); row.addWidget(order); row.addWidget(title,1)
+            up=self.button("↑",lambda checked=False,field=order:self.bump_section_order(field,-1)); down=self.button("↓",lambda checked=False,field=order:self.bump_section_order(field,1))
+            row.addWidget(visible); row.addWidget(QLabel("순서")); row.addWidget(order); row.addWidget(up); row.addWidget(down); row.addWidget(title,1)
             section_form.addRow(label,row); self.design_section_controls[key]=(visible,order,title)
         form.addWidget(sections)
         actions=QHBoxLayout(); actions.addWidget(self.button("설정 불러오기",self.load_site_design)); actions.addWidget(self.button("미리보기",self.preview_site_design)); actions.addWidget(self.button("저장 및 홈페이지 반영",self.save_site_design,True)); form.addLayout(actions)
         form.addWidget(QLabel("회원가입·로그인·가챠·도감·주문 기능은 유지하고 홈페이지 디자인 설정만 변경합니다."))
         scroll.setWidget(body); root.addWidget(scroll,1)
         return w
+
+    def bump_section_order(self,field,delta):
+        try:current=int(field.text().strip() or "0")
+        except ValueError:current=0
+        field.setText(str(max(0,min(10000,current+delta*10))))
 
     def load_site_design(self):
         if "site_design_manage" not in getattr(self,"admin_capabilities",set()):
@@ -3246,8 +3252,9 @@ class Manager(QMainWindow):
         try:payload=self.site_design_payload()
         except ValueError as exc:QMessageBox.warning(self,"입력 확인",str(exc));return
         hero=payload["hero"]; theme=payload["theme"]
-        dialog=QDialog(self); dialog.setWindowTitle("홈페이지 디자인 미리보기"); dialog.resize(620,430)
-        layout=QVBoxLayout(dialog); card=QFrame(); card.setStyleSheet("QFrame{background:"+theme["background"]+";border:1px solid #f0dce5;border-radius:20px;}")
+        dialog=QDialog(self); dialog.setWindowTitle("홈페이지 디자인 미리보기"); dialog.resize(900,620)
+        layout=QVBoxLayout(dialog); mode=QComboBox(); mode.addItems(["PC 미리보기","모바일 미리보기"]); layout.addWidget(mode)
+        card=QFrame(); card.setStyleSheet("QFrame{background:"+theme["background"]+";border:1px solid #f0dce5;border-radius:20px;}")
         inside=QVBoxLayout(card); inside.setContentsMargins(28,28,28,28)
         eyebrow=QLabel(hero["eyebrow"]); eyebrow.setStyleSheet("color:"+theme["accent"]+";font-weight:700;font-size:12px;"); eyebrow.setWordWrap(True)
         title=QLabel(hero["title"]); title.setTextFormat(Qt.PlainText); title.setStyleSheet("color:"+theme["text"]+";font-size:27px;font-weight:800;"); title.setWordWrap(True)
@@ -3260,6 +3267,10 @@ class Manager(QMainWindow):
         note=QLabel("이 미리보기는 문구와 색상 확인용입니다. 실제 이미지와 반응형 배치는 홈페이지에서 확인할 수 있습니다.")
         note.setObjectName("muted"); note.setWordWrap(True); layout.addWidget(note)
         close=self.button("닫기",dialog.accept); layout.addWidget(close,0,Qt.AlignRight)
+        def change_mode(index):
+            if index==1:dialog.resize(390,760); card.setMaximumWidth(360); card.setMinimumWidth(320)
+            else:dialog.resize(900,620); card.setMaximumWidth(16777215); card.setMinimumWidth(0)
+        mode.currentIndexChanged.connect(change_mode)
         dialog.exec()
 
     def upload_site_hero_image(self):
