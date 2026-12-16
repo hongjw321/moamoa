@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
     const allowedCapabilities = new Set([
       "members_read", "members_edit", "members_ban", "members_delete",
       "data_read", "data_restore", "announcements_manage", "activity_logs_read", "error_logs_read", "security_logs_read", "products_manage", "orders_read", "orders_manage",
-      "coupons_manage", "promotions_manage",
+      "coupons_manage", "promotions_manage", "site_design_manage",
     ]);
     const adminCapabilities: string[] = isSuperAdmin
       ? [...allowedCapabilities, "admins_manage"]
@@ -1002,7 +1002,7 @@ Deno.serve(async (req) => {
     if (action === "set_admin_capabilities") {
       const email=String(body.email || "").trim().toLowerCase();
       const requested=body.capabilities;
-      const validCapabilities=["members_read","members_edit","members_ban","members_delete","data_read","data_restore","announcements_manage","activity_logs_read","error_logs_read","security_logs_read","products_manage","orders_read","orders_manage"];
+      const validCapabilities=["members_read","members_edit","members_ban","members_delete","data_read","data_restore","announcements_manage","activity_logs_read","error_logs_read","security_logs_read","products_manage","orders_read","orders_manage","site_design_manage"];
       if (!email || !Array.isArray(requested) || requested.some((value: unknown)=>typeof value!=="string" || !validCapabilities.includes(value))) {
         return reply({error:"관리자 이메일 또는 권한 목록이 올바르지 않습니다."},400);
       }
