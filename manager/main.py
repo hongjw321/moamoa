@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.57.0"
+APP_VERSION = "1.58.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3151,6 +3151,17 @@ class Manager(QMainWindow):
         self.site_design_status=QLabel("관리자 로그인 후 홈페이지 디자인을 불러올 수 있습니다.")
         self.site_design_status.setObjectName("muted"); self.site_design_status.setWordWrap(True); root.addWidget(self.site_design_status)
         scroll=QScrollArea(); scroll.setWidgetResizable(True); body=QWidget(); form=QVBoxLayout(body)
+        quick=QGroupBox("빠른 꾸미기 · 테마를 한 번에 적용")
+        quick_row=QHBoxLayout(quick)
+        self.design_theme_preset=QComboBox()
+        self.design_theme_preset.addItem("기본 핑크 · 모아모아", "pink")
+        self.design_theme_preset.addItem("라벤더 · 몽환적인 분위기", "lavender")
+        self.design_theme_preset.addItem("민트 · 산뜻한 분위기", "mint")
+        self.design_theme_preset.addItem("크림 · 따뜻한 분위기", "cream")
+        quick_row.addWidget(QLabel("디자인 테마")); quick_row.addWidget(self.design_theme_preset,1)
+        quick_row.addWidget(self.button("테마 한 번에 적용",self.apply_site_theme_preset,True))
+        quick_row.addWidget(self.button("기본 핑크로 되돌리기",self.reset_site_design_theme))
+        form.addWidget(quick)
         hero=QGroupBox("메인 배너"); grid=QFormLayout(hero)
         self.design_eyebrow=QLineEdit(); self.design_title=QTextEdit(); self.design_title.setMaximumHeight(82)
         self.design_subtitle=QLineEdit(); self.design_button_label=QLineEdit(); self.design_button_url=QLineEdit()
@@ -3190,6 +3201,23 @@ class Manager(QMainWindow):
         form.addWidget(QLabel("회원가입·로그인·가챠·도감·주문 기능은 유지하고 홈페이지 디자인 설정만 변경합니다."))
         scroll.setWidget(body); root.addWidget(scroll,1)
         return w
+
+    def apply_site_theme_preset(self):
+        presets={
+            "pink":("#fff8fb","#e66d98","#79465d"),
+            "lavender":("#f8f5ff","#9274d8","#51446e"),
+            "mint":("#f1fbf7","#55ad91","#365f54"),
+            "cream":("#fff9ed","#d59a55","#6f5336"),
+        }
+        key=self.design_theme_preset.currentData()
+        background,accent,foreground=presets.get(key,presets["pink"])
+        self.design_bg.setText(background); self.design_accent.setText(accent); self.design_text.setText(foreground)
+        if hasattr(self,"site_design_status"):
+            self.site_design_status.setText("테마 색상을 적용했습니다. 미리보기 후 저장하면 홈페이지에 반영됩니다.")
+
+    def reset_site_design_theme(self):
+        self.design_theme_preset.setCurrentIndex(0)
+        self.apply_site_theme_preset()
 
     def bump_section_order(self,field,delta):
         try:current=int(field.text().strip() or "0")
