@@ -20,7 +20,7 @@
     const hero=settings.hero||{},theme=settings.theme||{},sections=settings.sections||{};
     const header=settings.header||{},footer=settings.footer||{},popup=settings.popup||{};
     const root=document.documentElement;
-    if(/^#[0-9a-fA-F]{6}$/.test(theme.background||""))root.style.setProperty("--moa-editor-bg",theme.background);
+    if(/^#[0-9a-fA-F]{6}$/.test(theme.background||"")){root.style.setProperty("--moa-editor-bg",theme.background);document.body.style.backgroundImage="linear-gradient("+theme.background+", #fff)";}
     if(/^#[0-9a-fA-F]{6}$/.test(theme.accent||""))root.style.setProperty("--moa-editor-accent",theme.accent);
     if(/^#[0-9a-fA-F]{6}$/.test(theme.text||""))root.style.setProperty("--moa-editor-text",theme.text);
     setText($(".moamoa-brand b"),header.logo_text||"MOAMOA");
