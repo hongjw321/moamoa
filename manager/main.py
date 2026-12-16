@@ -3143,6 +3143,94 @@ class Manager(QMainWindow):
         self.apply_admin_permissions(getattr(self, "admin_info", {}))
         self._announcements=[]
         return w
+
+    def site_design_page(self):
+        w=QWidget(); root=QVBoxLayout(w)
+        root.addWidget(self.title_block("홈페이지 꾸미기","메인 문구, 대표 이미지, 색상과 영역 표시 순서를 편집합니다. 저장하면 홈페이지에 반영됩니다."))
+        self.site_design_status=QLabel("관리자 로그인 후 홈페이지 디자인을 불러올 수 있습니다.")
+        self.site_design_status.setObjectName("muted"); self.site_design_status.setWordWrap(True); root.addWidget(self.site_design_status)
+        scroll=QScrollArea(); scroll.setWidgetResizable(True); body=QWidget(); form=QVBoxLayout(body)
+        hero=QGroupBox("메인 배너"); grid=QFormLayout(hero)
+        self.design_eyebrow=QLineEdit(); self.design_title=QTextEdit(); self.design_title.setMaximumHeight(82)
+        self.design_subtitle=QLineEdit(); self.design_button_label=QLineEdit(); self.design_button_url=QLineEdit()
+        self.design_hero_image=QLineEdit(); self.design_bg=QLineEdit(); self.design_accent=QLineEdit(); self.design_text=QLineEdit()
+        image_row=QHBoxLayout(); image_row.addWidget(self.design_hero_image,1); image_row.addWidget(self.button("이미지 업로드",self.upload_site_hero_image))
+        grid.addRow("상단 문구",self.design_eyebrow); grid.addRow("메인 제목",self.design_title); grid.addRow("보조 문구",self.design_subtitle)
+        grid.addRow("버튼 문구",self.design_button_label); grid.addRow("버튼 링크",self.design_button_url); grid.addRow("대표 이미지",image_row)
+        grid.addRow("배경색 (#HEX)",self.design_bg); grid.addRow("포인트 색상 (#HEX)",self.design_accent); grid.addRow("글자색 (#HEX)",self.design_text)
+        form.addWidget(hero)
+        sections=QGroupBox("홈페이지 영역 표시 및 순서"); section_form=QFormLayout(sections)
+        self.design_section_controls={}
+        for key,label in [("quick_links","바로가기"),("intro","캐릭터 소개"),("showcase","캐릭터 소식"),("products","추천 상품"),("daily","오늘의 행운"),("promotions","프로모션")]:
+            row=QHBoxLayout(); visible=QCheckBox("표시"); order=QLineEdit(); order.setMaximumWidth(90)
+            row.addWidget(visible); row.addWidget(QLabel("표시 순서")); row.addWidget(order); row.addStretch()
+            section_form.addRow(label,row); self.design_section_controls[key]=(visible,order)
+        form.addWidget(sections)
+        actions=QHBoxLayout(); actions.addWidget(self.button("설정 불러오기",self.load_site_design)); actions.addWidget(self.button("미리보기",self.preview_site_design)); actions.addWidget(self.button("저장 및 홈페이지 반영",self.save_site_design,True)); form.addLayout(actions)
+        form.addWidget(QLabel("회원가입·로그인·가챠·도감·주문 기능은 유지하고 홈페이지 디자인 설정만 변경합니다."))
+        scroll.setWidget(body); root.addWidget(scroll,1)
+        return w
+
+    def load_site_design(self):
+        if "site_design_manage" not in getattr(self,"admin_capabilities",set()):
+            self.site_design_status.setText("홈페이지 디자인 관리 권한이 없습니다."); return
+        self.site_design_status.setText("홈페이지 설정을 불러오는 중...")
+        def done(result,error):
+            if error:self.site_design_status.setText("불러오기 실패: "+str(error));return
+            settings=result or {}; hero=settings.get("hero") or {}; theme=settings.get("theme") or {}; sections=settings.get("sections") or {}
+            self.design_eyebrow.setText(str(hero.get("eyebrow",""))); self.design_title.setPlainText(str(hero.get("title","")))
+            self.design_subtitle.setText(str(hero.get("subtitle",""))); self.design_button_label.setText(str(hero.get("button_label","")))
+            self.design_button_url.setText(str(hero.get("button_url",""))); self.design_hero_image.setText(str(hero.get("image_url","")))
+            self.design_bg.setText(str(theme.get("background","#fff8fb"))); self.design_accent.setText(str(theme.get("accent","#e66d98"))); self.design_text.setText(str(theme.get("text","#79465d")))
+            for key,(visible,order) in self.design_section_controls.items():
+                item=sections.get(key) or {}; visible.setChecked(item.get("visible",True) is True); order.setText(str(item.get("sort",0)))
+            self._site_design_original=settings
+            self.site_design_status.setText("홈페이지 디자인 설정을 불러왔습니다.")
+        self.run_async(self.admin_users.get_site_design,done)
+
+    def site_design_payload(self):
+        import re
+        colors=[self.design_bg.text().strip(),self.design_accent.text().strip(),self.design_text.text().strip()]
+        if any(not re.fullmatch(r"#[0-9a-fA-F]{6}",x) for x in colors):raise ValueError("색상은 #RRGGBB 형식으로 입력해 주세요.")
+        hero={"eyebrow":self.design_eyebrow.text().strip(),"title":self.design_title.toPlainText().strip(),
+              "subtitle":self.design_subtitle.text().strip(),"button_label":self.design_button_label.text().strip(),
+              "button_url":self.design_button_url.text().strip(),"image_url":self.design_hero_image.text().strip()}
+        if len(hero["title"])>180 or len(hero["subtitle"])>200 or len(hero["eyebrow"])>100:raise ValueError("배너 문구가 너무 깁니다.")
+        if hero["image_url"] and not hero["image_url"].startswith("https://"):raise ValueError("이미지 주소는 HTTPS여야 합니다.")
+        if hero["button_url"] and not (hero["button_url"].startswith("https://") or re.fullmatch(r"[a-zA-Z0-9_./#?=&%-]{1,300}",hero["button_url"])):raise ValueError("버튼 링크를 확인해 주세요.")
+        sections={}
+        for key,(visible,order) in self.design_section_controls.items():
+            try:sort=int(order.text().strip() or "0")
+            except ValueError:raise ValueError("영역 순서는 숫자로 입력해 주세요.")
+            if sort<0 or sort>10000:raise ValueError("영역 순서는 0~10000 사이여야 합니다.")
+            sections[key]={"visible":visible.isChecked(),"sort":sort}
+        return {"version":1,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections}
+
+    def preview_site_design(self):
+        try:payload=self.site_design_payload()
+        except ValueError as exc:QMessageBox.warning(self,"입력 확인",str(exc));return
+        hero=payload["hero"]
+        QMessageBox.information(self,"홈페이지 디자인 미리보기",hero["eyebrow"]+"\n\n"+hero["title"]+"\n"+hero["subtitle"]+"\n\n버튼: "+hero["button_label"]+"\n배경: "+payload["theme"]["background"]+"\n포인트: "+payload["theme"]["accent"])
+
+    def upload_site_hero_image(self):
+        path,_=QFileDialog.getOpenFileName(self,"메인 배너 이미지 선택","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
+        if not path:return
+        self.site_design_status.setText("대표 배너 이미지를 업로드하는 중...")
+        def done(url,error):
+            if error:self.site_design_status.setText("이미지 업로드 실패: "+str(error));return
+            self.design_hero_image.setText(url); self.site_design_status.setText("대표 이미지 업로드 완료. 저장을 눌러 홈페이지에 반영하세요.")
+        self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
+
+    def save_site_design(self):
+        if not self.require_ops_login(self.site_design_status):return
+        try:payload=self.site_design_payload()
+        except ValueError as exc:QMessageBox.warning(self,"입력 확인",str(exc));return
+        self.site_design_status.setText("홈페이지 디자인을 저장하는 중...")
+        def done(result,error):
+            if error:self.site_design_status.setText("저장 실패: "+str(error));return
+            self.site_design_status.setText("저장 완료! 홈페이지를 새로고침하면 변경된 디자인이 표시됩니다.")
+        self.run_async(lambda:self.admin_users.save_site_design(payload),done)
+
     def marketing_page(self):
         w=QWidget(); root=QVBoxLayout(w)
         root.addWidget(self.title_block("마케팅·배너 관리","쿠폰과 홈페이지 배너/프로모션을 등록·수정합니다. 배너 이미지는 이 프로그램에서 직접 업로드할 수 있습니다."))
