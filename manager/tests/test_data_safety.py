@@ -743,5 +743,39 @@ class CommerceAdminServiceTests(unittest.TestCase):
         service.save_supplier({"name":"POD SHOP","integration_status":"applied"})
         self.assertEqual(calls,[{"action":"save_supplier","name":"POD SHOP","integration_status":"applied"}])
 
+class ProductCatalogImportTests(unittest.TestCase):
+    def test_import_maps_fields_and_keeps_new_products_inactive(self):
+        rows=[{"상품 코드":"MOA-101","상품명":"토리 키링","카테고리":"키링","판매가(원)":"12000",
+               "판매 방식":"주문제작","재고":"0","제작업체":"POD SHOP","업체 상품 코드":"POD-1",
+               "제작 원가(원)":"4500","대표 이미지 URL":"https://example.com/a.png","상품 설명":"테스트"}]
+        products,errors=services.parse_product_catalog_import_rows(rows,[{"id":"supplier-1","name":"POD SHOP"}],[])
+        self.assertEqual(errors,[])
+        self.assertEqual(products[0]["supplier_id"],"supplier-1")
+        self.assertEqual(products[0]["price_krw"],12000)
+        self.assertFalse(products[0]["is_active"])
+        self.assertEqual(products[0]["fulfillment_mode"],"made_to_order")
+
+    def test_import_rejects_duplicate_skus_and_invalid_image_urls(self):
+        base={"상품 코드":"MOA-102","상품명":"상품","카테고리":"기타","판매가(원)":"1000",
+              "판매 방식":"재고 판매","재고":"2","제작업체":"미지정","업체 상품 코드":"",
+              "제작 원가(원)":"0","대표 이미지 URL":"http://example.com/a.png","상품 설명":""}
+        products,errors=services.parse_product_catalog_import_rows([base,dict(base)],[],[])
+        self.assertEqual(products,[])
+        self.assertEqual(len(errors),2)
+        self.assertTrue(any("https://" in error for error in errors))
+        self.assertTrue(any("중복" in error for error in errors))
+
+    def test_import_rejects_unknown_supplier_and_more_than_200_rows(self):
+        row={"상품 코드":"MOA-103","상품명":"상품","카테고리":"기타","판매가(원)":"1000",
+             "판매 방식":"주문제작","재고":"0","제작업체":"없는 업체","업체 상품 코드":"",
+             "제작 원가(원)":"0","대표 이미지 URL":"","상품 설명":""}
+        products,errors=services.parse_product_catalog_import_rows([row],[],[])
+        self.assertEqual(products,[])
+        self.assertIn("찾을 수 없거나",errors[0])
+        products,errors=services.parse_product_catalog_import_rows([row]*201,[],[])
+        self.assertEqual(products,[])
+        self.assertIn("최대 200개",errors[0])
+
+
 if __name__ == "__main__":
     unittest.main()
