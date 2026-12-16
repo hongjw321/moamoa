@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.66.0"
+APP_VERSION = "1.67.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -950,6 +950,50 @@ class Manager(QMainWindow):
         visible=getattr(self,"_visible_products",self._products)
         return visible[row] if 0<=row<len(visible) else None
 
+    def edit_product_options(self, existing=None):
+        """Guided product option editor; no manual JSON editing is required."""
+        groups=[dict(group) for group in (existing or []) if isinstance(group,dict)]
+        while True:
+            lines=[f"{i+1}. {g.get('name','옵션')} · {'필수' if g.get('required') else '선택'} · {len(g.get('choices') or [])}개 선택지" for i,g in enumerate(groups)]
+            action,ok=QInputDialog.getItem(self,"상품 옵션 편집","현재 옵션 그룹:\n"+("\n".join(lines) if lines else "등록된 옵션이 없습니다."),["옵션 그룹 추가","옵션 그룹 수정","옵션 그룹 삭제","완료"],0,False)
+            if not ok or action=="완료": return groups
+            if action=="옵션 그룹 추가":
+                if len(groups)>=8:
+                    QMessageBox.information(self,"옵션 제한","옵션 그룹은 최대 8개까지 등록할 수 있습니다."); continue
+                name,ok=QInputDialog.getText(self,"옵션 그룹 추가","그룹 이름 (예: 색상, 기종, 사이즈)")
+                if not ok: continue
+                name=name.strip()
+                if not 1<=len(name)<=30:
+                    QMessageBox.warning(self,"그룹 이름","그룹 이름은 1~30자로 입력해 주세요."); continue
+                required,ok=QInputDialog.getItem(self,"옵션 필수 여부","고객이 반드시 선택해야 하나요?",["필수","선택"],0,False)
+                if not ok: continue
+                choices=[]
+                while len(choices)<20:
+                    choice,ok=QInputDialog.getText(self,"선택 항목 추가","선택지 이름 (취소하거나 빈칸이면 그룹 저장)")
+                    if not ok or not choice.strip(): break
+                    extra,ok=QInputDialog.getInt(self,"선택 항목 추가",f"'{choice.strip()}' 추가금 (원)",0,0,1000000)
+                    if ok: choices.append({"name":choice.strip(),"price_delta_krw":extra})
+                if not choices:
+                    QMessageBox.warning(self,"선택 항목","옵션 그룹에는 1~20개의 선택지가 필요합니다."); continue
+                groups.append({"name":name,"required":required=="필수","choices":choices})
+            elif action=="옵션 그룹 수정" and groups:
+                labels=[f"{i+1}. {g.get('name','옵션')}" for i,g in enumerate(groups)]
+                selected,ok=QInputDialog.getItem(self,"옵션 그룹 수정","수정할 그룹",labels,0,False)
+                if not ok: continue
+                index=labels.index(selected); group=groups[index]
+                name,ok=QInputDialog.getText(self,"옵션 그룹 수정","그룹 이름",text=str(group.get("name","")))
+                if not ok: continue
+                if not 1<=len(name.strip())<=30:
+                    QMessageBox.warning(self,"그룹 이름","그룹 이름은 1~30자로 입력해 주세요."); continue
+                required,ok=QInputDialog.getItem(self,"옵션 그룹 수정","필수 여부",["필수","선택"],0 if group.get("required") else 1,False)
+                if ok: groups[index]={"name":name.strip(),"required":required=="필수","choices":group.get("choices",[])}
+            elif action=="옵션 그룹 삭제" and groups:
+                labels=[f"{i+1}. {g.get('name','옵션')}" for i,g in enumerate(groups)]
+                selected,ok=QInputDialog.getItem(self,"옵션 그룹 삭제","삭제할 그룹",labels,0,False)
+                if ok:
+                    index=labels.index(selected)
+                    if QMessageBox.question(self,"옵션 그룹 삭제",f"'{groups[index].get('name')}' 그룹을 삭제할까요?")==QMessageBox.Yes: groups.pop(index)
+
     def product_prompt(self,product=None):
         product=product or {}
         sku,ok=QInputDialog.getText(self,"상품 정보","상품 코드",text=str(product.get("sku","")))
@@ -985,27 +1029,19 @@ class Manager(QMainWindow):
         if not ok: return
         category,ok=QInputDialog.getText(self,"상품 카테고리","카테고리 (예: 폰케이스, 키링, 그립톡)",text=str(product.get("category","기타")))
         if not ok: return
-        gallery_text,ok=QInputDialog.getMultiLineText(self,"상품 이미지 갤러리","추가 이미지 URL을 JSON 배열로 입력 (최대 8개)",json.dumps(product.get("gallery_urls") or [],ensure_ascii=False,indent=2))
-        if not ok: return
-        options_text,ok=QInputDialog.getMultiLineText(self,"상품 선택 옵션","옵션 그룹을 JSON 배열로 입력 (최대 8개). 예: [{\"name\":\"색상\",\"required\":true,\"choices\":[{\"name\":\"핑크\",\"price_delta_krw\":0}]}]",json.dumps(product.get("option_groups") or [],ensure_ascii=False,indent=2))
-        if not ok: return
+        gallery_urls=list(product.get("gallery_urls") or [])
+        option_groups=self.edit_product_options(product.get("option_groups") or [])
         sku=sku.strip().upper()
         name=name.strip()
         supplier_sku=supplier_sku.strip()
         description=description.strip()
         image_url=image_url.strip()
         category=category.strip() or "기타"
-        try:
-            gallery_urls=json.loads(gallery_text or "[]")
-            option_groups=json.loads(options_text or "[]")
-        except Exception:
-            QMessageBox.warning(self,"상품 옵션 형식","이미지 갤러리와 선택 옵션은 올바른 JSON 배열이어야 합니다.")
-            return
-        if not isinstance(gallery_urls,list) or len(gallery_urls)>8 or any(not isinstance(url,str) or not url.startswith("https://") for url in gallery_urls):
-            QMessageBox.warning(self,"이미지 갤러리 확인","추가 이미지는 https:// 주소로 최대 8개까지 입력해 주세요.")
+        if not isinstance(gallery_urls,list) or len(gallery_urls)>8 or any(not isinstance(url,str) or not url.lower().startswith("https://") for url in gallery_urls):
+            QMessageBox.warning(self,"이미지 갤러리 확인","추가 이미지는 https:// 주소로 최대 8개까지 등록해 주세요.")
             return
         if not isinstance(option_groups,list) or len(option_groups)>8:
-            QMessageBox.warning(self,"상품 옵션 확인","옵션 그룹은 최대 8개까지 JSON 배열로 입력해 주세요.")
+            QMessageBox.warning(self,"상품 옵션 확인","옵션 그룹은 최대 8개까지 등록할 수 있습니다.")
             return
         for group in option_groups:
             if not isinstance(group,dict) or not isinstance(group.get("name"),str) or not 1<=len(group["name"].strip())<=30 or not isinstance(group.get("choices"),list) or not 1<=len(group["choices"])<=20:
@@ -1040,6 +1076,27 @@ class Manager(QMainWindow):
                 if error: QMessageBox.warning(self,"상품 저장 실패",str(error)); return
                 self.load_products()
             self.run_async(lambda:self.admin_users.save_product(payload),saved)
+        def upload_gallery_and_save(paths):
+            if not paths:
+                save_payload()
+                return
+            if len(gallery_urls)+len(paths)>8:
+                QMessageBox.warning(self,"갤러리 제한","대표 이미지 외 추가 이미지는 최대 8개까지 등록할 수 있습니다."); return
+            def upload_all():
+                uploaded=[]
+                for path in paths:
+                    if os.path.getsize(path)>3*1024*1024:
+                        raise RuntimeError(f"{os.path.basename(path)}: 이미지가 3MB를 초과합니다.")
+                    if QPixmap(path).isNull():
+                        raise RuntimeError(f"{os.path.basename(path)}: 이미지 파일을 읽을 수 없습니다.")
+                    uploaded.append(self.admin_users.upload_product_image(path))
+                return uploaded
+            def gallery_done(urls,error):
+                if error:
+                    QMessageBox.warning(self,"갤러리 업로드 실패",str(error)); return
+                payload["gallery_urls"]=gallery_urls+urls
+                save_payload()
+            self.run_async(upload_all,gallery_done)
         if QMessageBox.question(self,"상품 이미지","내 PC에서 상품 이미지를 선택해 업로드할까요?\nJPG, PNG, WebP / 최대 3MB",
                                 QMessageBox.Yes|QMessageBox.No,QMessageBox.Yes)==QMessageBox.Yes:
             file_path,_=QFileDialog.getOpenFileName(self,"상품 이미지 선택","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
@@ -1071,7 +1128,8 @@ class Manager(QMainWindow):
                     save_payload()
                 self.run_async(lambda:self.admin_users.upload_product_image(file_path),uploaded)
                 return
-        save_payload()
+        gallery_paths,_=QFileDialog.getOpenFileNames(self,"추가 상품 이미지 선택 (선택 사항)","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
+        upload_gallery_and_save(gallery_paths)
 
     def new_product(self): self.product_prompt()
 
