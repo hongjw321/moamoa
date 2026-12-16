@@ -3163,9 +3163,9 @@ class Manager(QMainWindow):
         sections=QGroupBox("홈페이지 영역 표시 및 순서"); section_form=QFormLayout(sections)
         self.design_section_controls={}
         for key,label in [("quick_links","바로가기"),("intro","캐릭터 소개"),("showcase","캐릭터 소식"),("products","추천 상품"),("daily","오늘의 행운"),("promotions","프로모션")]:
-            row=QHBoxLayout(); visible=QCheckBox("표시"); order=QLineEdit(); order.setMaximumWidth(90)
-            row.addWidget(visible); row.addWidget(QLabel("표시 순서")); row.addWidget(order); row.addStretch()
-            section_form.addRow(label,row); self.design_section_controls[key]=(visible,order)
+            row=QHBoxLayout(); visible=QCheckBox("표시"); order=QLineEdit(); order.setMaximumWidth(70); title=QLineEdit(); title.setPlaceholderText("영역 제목")
+            row.addWidget(visible); row.addWidget(QLabel("순서")); row.addWidget(order); row.addWidget(title,1)
+            section_form.addRow(label,row); self.design_section_controls[key]=(visible,order,title)
         form.addWidget(sections)
         actions=QHBoxLayout(); actions.addWidget(self.button("설정 불러오기",self.load_site_design)); actions.addWidget(self.button("미리보기",self.preview_site_design)); actions.addWidget(self.button("저장 및 홈페이지 반영",self.save_site_design,True)); form.addLayout(actions)
         form.addWidget(QLabel("회원가입·로그인·가챠·도감·주문 기능은 유지하고 홈페이지 디자인 설정만 변경합니다."))
@@ -3183,8 +3183,8 @@ class Manager(QMainWindow):
             self.design_subtitle.setText(str(hero.get("subtitle",""))); self.design_button_label.setText(str(hero.get("button_label","")))
             self.design_button_url.setText(str(hero.get("button_url",""))); self.design_hero_image.setText(str(hero.get("image_url","")))
             self.design_bg.setText(str(theme.get("background","#fff8fb"))); self.design_accent.setText(str(theme.get("accent","#e66d98"))); self.design_text.setText(str(theme.get("text","#79465d")))
-            for key,(visible,order) in self.design_section_controls.items():
-                item=sections.get(key) or {}; visible.setChecked(item.get("visible",True) is True); order.setText(str(item.get("sort",0)))
+            for key,(visible,order,title) in self.design_section_controls.items():
+                item=sections.get(key) or {}; visible.setChecked(item.get("visible",True) is True); order.setText(str(item.get("sort",0))); title.setText(str(item.get("title","")) )
             self._site_design_original=settings
             self.site_design_status.setText("홈페이지 디자인 설정을 불러왔습니다.")
         self.run_async(self.admin_users.get_site_design,done)
@@ -3200,11 +3200,11 @@ class Manager(QMainWindow):
         if hero["image_url"] and not hero["image_url"].startswith("https://"):raise ValueError("이미지 주소는 HTTPS여야 합니다.")
         if hero["button_url"] and not (hero["button_url"].startswith("https://") or re.fullmatch(r"[a-zA-Z0-9_./#?=&%-]{1,300}",hero["button_url"])):raise ValueError("버튼 링크를 확인해 주세요.")
         sections={}
-        for key,(visible,order) in self.design_section_controls.items():
+        for key,(visible,order,title) in self.design_section_controls.items():
             try:sort=int(order.text().strip() or "0")
             except ValueError:raise ValueError("영역 순서는 숫자로 입력해 주세요.")
             if sort<0 or sort>10000:raise ValueError("영역 순서는 0~10000 사이여야 합니다.")
-            sections[key]={"visible":visible.isChecked(),"sort":sort}
+            sections[key]={"visible":visible.isChecked(),"sort":sort,"title":title.text().strip()[:100]}
         return {"version":1,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections}
 
     def preview_site_design(self):
