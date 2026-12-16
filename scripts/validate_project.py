@@ -227,7 +227,8 @@ if "table=QTableWidget(len(safe_rows),3)" not in manager_source or "def export_m
 if "def sales_page(self):" not in manager_source or "def load_products(self):" not in manager_source or "def load_orders(self):" not in manager_source:
     fail("Manager product and order administration screens must be available.")
 for marker in ("self.product_search_input", "self.product_status_filter", "def export_product_catalog_csv(self):",
-               "def move_selected_promotion(self,direction):", "선택 배너 위로", "선택 배너 아래로"):
+               "build_product_catalog_export_rows", "def move_selected_promotion(self,direction):",
+               "선택 배너 위로", "선택 배너 아래로"):
     if marker not in manager_source:
         fail(f"Manager product catalogue or promotion ordering feature missing: {marker}")
 if '"is_active":bool(product.get("is_active",True))' not in manager_source:
