@@ -13,9 +13,9 @@ from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
-from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
+from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
-APP_VERSION = "1.69.0"
+APP_VERSION = "1.70.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -268,6 +268,7 @@ class Manager(QMainWindow):
         tools.addWidget(self.button("판매 중지",self.archive_product))
         tools.addWidget(self.button("판매 재개",self.activate_product))
         tools.addWidget(self.button("상품 변경 이력",self.show_product_history))
+        tools.addWidget(self.button("상품 CSV 가져오기",self.import_product_catalog_csv))
         tools.addWidget(self.button("상품 목록 CSV",self.export_product_catalog_csv))
         tools.addWidget(self.button("재고 알림 CSV",self.export_inventory_alerts))
         tools.addWidget(self.button("새로고침",self.load_products))
@@ -857,6 +858,52 @@ class Manager(QMainWindow):
             with open(path,"w",encoding="utf-8-sig",newline="") as file: csv.writer(file).writerows(build_sales_export_rows(summary))
             self.sales_summary_status.setText("매출 통계 CSV 저장 완료 · "+path); QMessageBox.information(self,"내보내기 완료","매출 통계 CSV를 저장했습니다.")
         except Exception as exc: QMessageBox.warning(self,"내보내기 실패",str(exc))
+
+    def import_product_catalog_csv(self):
+        if not self.require_ops_login(self.products_status): return
+        path,_=QFileDialog.getOpenFileName(self,"상품 CSV 가져오기","","CSV 파일 (*.csv)")
+        if not path: return
+        try:
+            with open(path,"r",encoding="utf-8-sig",newline="") as handle:
+                reader=csv.DictReader(handle)
+                if not reader.fieldnames:
+                    raise ValueError("CSV 헤더를 읽을 수 없습니다.")
+                rows=list(reader)
+        except (OSError,UnicodeError,csv.Error,ValueError) as exc:
+            QMessageBox.warning(self,"CSV 읽기 실패",str(exc)); return
+        products,errors=parse_product_catalog_import_rows(rows,getattr(self,"_suppliers",[]),getattr(self,"_products",[]))
+        if errors:
+            preview="\\n".join(errors[:12])
+            if len(errors)>12: preview+=f"\\n외 {len(errors)-12}건의 오류"
+            QMessageBox.warning(self,"상품 CSV 검증 실패",f"등록 가능한 상품 {len(products)}개 · 오류 {len(errors)}개\\n\\n{preview}\\n\\n오류가 있는 파일은 일부만 등록하지 않고 전체 가져오기를 중단합니다.")
+            return
+        if not products:
+            QMessageBox.information(self,"상품 CSV 가져오기","가져올 신규 상품이 없습니다."); return
+        names="\\n".join(f"• {item['sku']} · {item['name']}" for item in products[:8])
+        if len(products)>8: names+=f"\\n외 {len(products)-8}개"
+        answer=QMessageBox.question(self,"상품 일괄 등록 미리보기",
+            f"신규 상품 {len(products)}개를 등록합니다.\\n모든 상품은 실수로 판매되지 않도록 '판매 중지' 상태로 등록됩니다.\\n이미지 갤러리와 옵션은 상품 편집에서 추가해 주세요.\\n\\n{names}\\n\\n계속할까요?",
+            QMessageBox.Yes|QMessageBox.No,QMessageBox.No)
+        if answer!=QMessageBox.Yes: return
+        def save_all():
+            saved=[]; failures=[]
+            for product in products:
+                try:
+                    self.admin_users.save_product(product)
+                    saved.append(product["sku"])
+                except Exception as exc:
+                    failures.append(f"{product['sku']}: {str(exc)[:180]}")
+            return {"saved":saved,"failures":failures}
+        def done(result,error):
+            if error:
+                QMessageBox.warning(self,"상품 가져오기 실패",str(error)); return
+            result=result or {}; saved=result.get("saved",[]); failures=result.get("failures",[])
+            self.load_products()
+            message=f"등록 성공 {len(saved)}개 · 실패 {len(failures)}개"
+            if failures: message+="\\n\\n"+"\\n".join(failures[:10])
+            QMessageBox.information(self,"상품 CSV 가져오기 결과",message)
+            self.log_line("상품 CSV 일괄 등록 · "+message.replace("\\n"," / "))
+        self.run_async(save_all,done)
 
     def export_product_catalog_csv(self):
         products=getattr(self,"_products",[])
