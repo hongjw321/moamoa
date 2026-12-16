@@ -13,7 +13,7 @@ from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
-from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
+from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_sales_export_rows, build_supplier_settlement_export_rows, calculate_member_tier
 
 APP_VERSION = "1.64.0"
 PINK = "#E66D98"
@@ -864,20 +864,7 @@ class Manager(QMainWindow):
         path,_=QFileDialog.getSaveFileName(self,"상품 목록 CSV 저장","moamoa_product_catalog.csv","CSV 파일 (*.csv)")
         if not path:return
         supplier_names={str(item.get("id")):item.get("name","") for item in getattr(self,"_suppliers",[]) if item.get("id")}
-        headers=["상품 코드","상품명","카테고리","판매가(원)","판매 방식","재고","제작업체","업체 상품 코드","제작 원가(원)","예상 마진(원)","판매 상태","대표 이미지 URL","추가 이미지 수","옵션 그룹 수","상품 설명"]
-        rows=[headers]
-        for item in products:
-            price=int(item.get("price_krw",0) or 0); cost=int(item.get("supplier_cost_krw",0) or 0)
-            values=[item.get("sku",""),item.get("name",""),item.get("category","기타"),price,
-                "주문제작" if item.get("fulfillment_mode","made_to_order")=="made_to_order" else "재고 판매",
-                item.get("stock_quantity",0),supplier_names.get(str(item.get("supplier_id") or ""),"미지정"),
-                item.get("supplier_sku",""),cost,price-cost,"판매 중" if item.get("is_active") else "판매 중지",
-                item.get("image_url",""),len(item.get("gallery_urls") or []),len(item.get("option_groups") or []),item.get("description","")]
-            safe=[]
-            for value in values:
-                if isinstance(value,str) and value.lstrip().startswith(("=","+","-","@")): value="'"+value
-                safe.append(value)
-            rows.append(safe)
+        rows=build_product_catalog_export_rows(products,getattr(self,"_suppliers",[]))
         try:
             with open(path,"w",encoding="utf-8-sig",newline="") as file: csv.writer(file).writerows(rows)
             self.products_status.setText(f"상품 목록 CSV 저장 완료 · {len(products)}개 상품")
