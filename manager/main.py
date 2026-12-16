@@ -3380,7 +3380,7 @@ class Manager(QMainWindow):
             image_url=edit_image.text().strip()
             if not image_url:
                 preview_image.setPixmap(QPixmap());preview_image.setText("대표 이미지가 설정되지 않았습니다.");image_state["url"]=""
-            elif not re.fullmatch(r"https://[^\\s]+",image_url):
+            elif not re.fullmatch(r"https://[^\s]+",image_url):
                 preview_image.setPixmap(QPixmap());preview_image.setText("HTTPS 이미지 주소를 입력하면 실제 이미지가 표시됩니다.");image_state["url"]=""
             elif image_state["url"]!=image_url:
                 image_state["url"]=image_url
@@ -3399,7 +3399,6 @@ class Manager(QMainWindow):
                         if not pixmap.loadFromData(data):
                             preview_image.setPixmap(QPixmap());preview_image.setText("지원하지 않는 이미지 형식입니다.");return
                         preview_image.setPixmap(pixmap.scaled(620,240,Qt.KeepAspectRatio,Qt.SmoothTransformation))
-                        preview_image.setText("")
                     finally:
                         reply.deleteLater()
                 reply.finished.connect(image_loaded)
