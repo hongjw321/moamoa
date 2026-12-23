@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.75.0"
+APP_VERSION = "1.76.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -106,8 +106,16 @@ class Manager(QMainWindow):
             sl.addWidget(b); self.pages.append((b,page)); self.stack.addWidget(page)
         sl.addStretch()
         note=QLabel("안전한 운영을 위한\nMOAMOA 관리 도구"); note.setObjectName("sideNote"); sl.addWidget(note)
-        outer.addWidget(side); content=QWidget(); cl=QVBoxLayout(content); cl.setContentsMargins(12,12,12,12)
-        self.header=QLabel("대시보드"); self.header.setObjectName("pageTitle"); self.header.setWordWrap(True); cl.addWidget(self.header)
+        self.sidebar=side
+        outer.addWidget(self.sidebar); content=QWidget(); cl=QVBoxLayout(content); cl.setContentsMargins(12,12,12,12)
+        header_row=QHBoxLayout()
+        self.header=QLabel("대시보드"); self.header.setObjectName("pageTitle"); self.header.setWordWrap(True)
+        self.compact_nav=QComboBox()
+        for label,_page in self.pages: self.compact_nav.addItem(label)
+        self.compact_nav.currentIndexChanged.connect(self.go)
+        self.compact_nav.setMinimumWidth(130); self.compact_nav.hide()
+        header_row.addWidget(self.header,1); header_row.addWidget(self.compact_nav)
+        cl.addLayout(header_row)
         self.status=QLabel("설정에서 Supabase와 GitHub를 연결해 주세요."); self.status.setObjectName("muted"); self.status.setWordWrap(True); cl.addWidget(self.status)
         self.global_role_status=QLabel("권한: 로그인 필요"); self.global_role_status.setObjectName("roleStatus"); self.global_role_status.setWordWrap(True); cl.addWidget(self.global_role_status)
         cl.addSpacing(16); cl.addWidget(self.stack); outer.addWidget(content,1)
@@ -119,6 +127,17 @@ class Manager(QMainWindow):
         self.auto_backup_timer.setInterval(60 * 1000)
         self.auto_backup_timer.timeout.connect(self.auto_backup_tick)
         self.auto_backup_timer.start()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if hasattr(self, "sidebar") and hasattr(self, "compact_nav"):
+            compact = self.width() < 900
+            self.sidebar.setVisible(not compact)
+            self.compact_nav.setVisible(compact)
+            if compact and self.compact_nav.currentIndex() != self.stack.currentIndex():
+                self.compact_nav.blockSignals(True)
+                self.compact_nav.setCurrentIndex(self.stack.currentIndex())
+                self.compact_nav.blockSignals(False)
 
     def title_block(self, title, desc):
         w=QWidget(); l=QVBoxLayout(w); l.setContentsMargins(0,0,0,12)
