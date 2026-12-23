@@ -189,7 +189,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.77.0"' not in manager_source:
+if 'APP_VERSION = "1.78.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "def edit_product_option_choices(self, group):" not in manager_source or "선택 항목 수정" not in manager_source or "선택 항목 삭제" not in manager_source:
     fail("Manager must provide guided editing and deletion of individual product option choices.")
@@ -532,6 +532,13 @@ if "class ProductProfitabilityReportTests" not in manager_tests_source:
     fail("Product profitability report regression tests are required.")
 if "def parse_product_catalog_import_rows(" not in manager_services_source or "class ProductCatalogImportTests" not in manager_tests_source:
     fail("Bulk product import parser and regression tests are required.")
+
+manager_ui_source = (ROOT / "manager" / "main.py").read_text(encoding="utf-8")
+edge_source = (ROOT / "supabase" / "functions" / "admin-users" / "index.ts").read_text(encoding="utf-8")
+if "two_order_customers" not in manager_ui_source or "five_plus_order_customers" not in manager_ui_source:
+    fail("Repeat-purchase analysis must display customer frequency segments.")
+if "two_order_customers:twoOrder.length" not in edge_source:
+    fail("Admin API must return repeat-purchase frequency segments.")
 
 if ERRORS:
     print("\\n".join(ERRORS))
