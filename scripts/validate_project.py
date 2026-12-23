@@ -541,6 +541,10 @@ if "two_order_customers" not in manager_ui_source or "five_plus_order_customers"
     fail("Repeat-purchase analysis must display customer frequency segments.")
 if "ten_plus_order_customers:tenPlusOrder.length" not in edge_source:
     fail("Admin API must return VIP customer frequency segments.")
+if "item.orders>=5&&item.orders<=9" not in edge_source or "item.orders>=10" not in edge_source:
+    fail("VIP and loyal customer segment boundaries must be explicit.")
+if "five_to_nine_order_sales_krw" not in manager_ui_source or "ten_plus_order_sales_krw" not in manager_ui_source:
+    fail("VIP and loyal customer sales totals must be included in the manager export.")
 if "two_order_customers:twoOrder.length" not in edge_source:
     fail("Admin API must return repeat-purchase frequency segments.")
 
