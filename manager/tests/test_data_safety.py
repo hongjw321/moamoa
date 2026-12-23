@@ -21,6 +21,21 @@ def record(user_id):
 
 
 
+class UnifiedAuditTimelineTests(unittest.TestCase):
+    def test_admin_events_are_not_duplicated_in_member_stream(self):
+        merged=merge_operational_logs({
+            "member":[
+                {"email":"admin@example.com","action":"상품 수정","details":{"actor":"admin"},"created_at":"2026-01-02T00:00:00Z"},
+                {"email":"member@example.com","action":"로그인","details":{},"created_at":"2026-01-01T00:00:00Z"},
+            ],
+            "admin":[
+                {"email":"admin@example.com","action":"상품 수정","details":{"actor":"admin"},"created_at":"2026-01-02T00:00:00Z"}
+            ]
+        })
+        self.assertEqual(len(merged),2)
+        self.assertEqual([row["category"] for row in merged],["관리자 작업","회원 활동"])
+
+
 class MemberOrderExportTests(unittest.TestCase):
     def test_counts_only_confirmed_purchase_statuses(self):
         rows=services.build_member_order_export_rows([
