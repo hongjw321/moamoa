@@ -1,6 +1,13 @@
 # MOAMOA MANAGER
 
-## Version 1.77.0 updates
+## Version 1.79.0 updates
+- Added 5–9 purchase loyal-customer and 10+ purchase VIP segments, with member counts and confirmed sales in the admin report and formula-safe CSV export. The cumulative 5+ purchase metric remains available.
+- Extended the admin-users API response with loyal/VIP member counts and sales; no database schema migration was required.
+
+# Version 1.78.0 updates
+- Added repeat-purchase segments for 2 purchases and 3–4 purchases, with member counts and confirmed sales in the admin report and CSV export.
+
+# Version 1.77.0 updates
 - Repeat-purchase analysis now reports one-time vs repeat buyers, member order count, average orders per member, repeat-order share and repeat-sales share.
 - Added a formula-safe UTF-8 CSV summary export. Metrics are based on confirmed orders linked to member IDs; no customer identifiers are exported. Anonymous checkout orders remain in total sales but are excluded from member repeat-rate denominators.
 
