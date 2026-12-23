@@ -498,6 +498,9 @@ def merge_operational_logs(sources):
             stamp=str(row.get("created_at") or row.get("timestamp") or "")
             actor=str(row.get("email") or row.get("actor_email") or "")
             details=row.get("details") if isinstance(row.get("details"),dict) else {}
+            # Admin events are supplied by the dedicated admin stream below.
+            if key=="member" and details.get("actor")=="admin":
+                continue
             action=str(row.get(action_key) or row.get("event") or row.get("reason") or label)
             if key=="backup":
                 action=str(row.get("result") or row.get("label") or "백업 이벤트")
