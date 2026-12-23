@@ -189,7 +189,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.76.0"' not in manager_source:
+if 'APP_VERSION = "1.77.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "def edit_product_option_choices(self, group):" not in manager_source or "선택 항목 수정" not in manager_source or "선택 항목 삭제" not in manager_source:
     fail("Manager must provide guided editing and deletion of individual product option choices.")
@@ -297,6 +297,10 @@ if "def marketing_page(self):" not in manager_source or "def coupon_form(self," 
     fail("Manager must provide coupon and promotion administration.")
 if "def site_design_page(self):" not in manager_source or "def save_site_design(self):" not in manager_source or "site_design_manage" not in manager_source:
     fail("Manager must provide capability-gated homepage design editing.")
+if "def export_repeat_purchase_summary(self):" not in manager_source or "repeat_sales_share" not in manager_source or "one_time_customers" not in manager_source:
+    fail("Manager must display expanded repeat-purchase KPIs and export a summary CSV.")
+if "average_orders_per_customer" not in commerce_fn or "repeat_order_share" not in commerce_fn or "one_time_sales_krw" not in commerce_fn:
+    fail("Admin API must return member-based repeat-purchase metrics.")
 if "def show_site_design_history(self):" not in manager_source or "def restore_site_design_revision(self,table,dialog):" not in manager_source:
     fail("Manager must provide local homepage design revision browsing and restore.")
 if "def save_site_design_revision(self,settings,label=" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
@@ -506,8 +510,8 @@ else:
 
 
 manager_ui_source = (ROOT / "manager" / "main.py").read_text(encoding="utf-8")
-if 'APP_VERSION = "1.76.0"' not in manager_ui_source:
-    fail("Manager application version must be 1.76.0.")
+if 'APP_VERSION = "1.77.0"' not in manager_ui_source:
+    fail("Manager application version must be 1.77.0.")
 for required in ("self.sidebar=side", "self.compact_nav=QComboBox()", "def resizeEvent(self, event):", "self.width() < 900"):
     if required not in manager_ui_source:
         fail(f"Manager compact navigation is missing: {required}")
