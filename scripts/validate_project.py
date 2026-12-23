@@ -279,6 +279,8 @@ if "body.extended === true" not in edge_audit_source or "extendedDays" not in ed
     fail("Extended member audit history must be date-limited and capped.")
 if "def list_activity_logs(self, days=None, extended=False):" not in settings_service_source or "def list_admin_activity_logs(self, days=90):" not in settings_service_source:
     fail("Manager service must expose configurable audit history windows.")
+if "UnifiedAuditTimelineTests" not in (ROOT / "manager" / "tests" / "test_data_safety.py").read_text(encoding="utf-8") or 'if key=="member" and details.get("actor")=="admin":' not in settings_service_source:
+    fail("Unified audit timeline must avoid duplicate administrator events and test the merge behavior.")
 if "def show_member_tier(self):" not in manager_source or "def calculate_member_tier(" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
     fail("Manager must provide member purchase tier summaries.")
 if 'action === "member_purchase_summary"' not in commerce_fn:
