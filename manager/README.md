@@ -10,7 +10,7 @@ Windows desktop administration app for the MOAMOA GitHub Pages project.
 - Added a header-only product CSV template export.
 
 # Version 1.75.0 updates
-- Unified operations timeline now supports 7/30/90/365-day filters and requests expanded server-side member/admin activity history, capped at 5,000 records per stream. Admin audit access is gated by `activity_logs_read`; the existing default 200-record activity view remains unchanged.
+- Unified operations timeline now supports 7/30/90/365-day filters and requests expanded server-side member/admin activity history, capped at 5,000 records per stream. Duplicate admin entries are removed from the member stream. Admin audit access is gated by `activity_logs_read`; the existing default 200-record activity view remains unchanged.
 
 # Version 1.74.0 updates
 - Member purchase history now shows confirmed purchase count and amount, and exports the selected member's order history to formula-safe UTF-8 CSV. Cancelled, refunded, and pending-payment orders are excluded from confirmed purchase totals.
