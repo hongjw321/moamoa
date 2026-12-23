@@ -505,6 +505,13 @@ else:
         fail("Character roadmap must preserve the signature belly capsule-window design.")
 
 
+manager_ui_source = (ROOT / "manager" / "main.py").read_text(encoding="utf-8")
+if 'APP_VERSION = "1.76.0"' not in manager_ui_source:
+    fail("Manager application version must be 1.76.0.")
+for required in ("self.sidebar=side", "self.compact_nav=QComboBox()", "def resizeEvent(self, event):", "self.width() < 900"):
+    if required not in manager_ui_source:
+        fail(f"Manager compact navigation is missing: {required}")
+
 manager_services_source = (ROOT / "manager" / "services.py").read_text(encoding="utf-8")
 manager_tests_source = (ROOT / "manager" / "tests" / "test_data_safety.py").read_text(encoding="utf-8")
 if "def import_product_catalog_csv(self):" not in manager_source or "상품 CSV 가져오기" not in manager_source or "parse_product_catalog_import_rows" not in manager_source:
