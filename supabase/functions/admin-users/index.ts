@@ -121,7 +121,7 @@ Deno.serve(async (req) => {
     }
 
     const superAdminOnlyActions = new Set([
-      "list_admin_accounts", "list_admin_activity_logs", "add_admin_account", "set_admin_active",
+      "list_admin_accounts", "add_admin_account", "set_admin_active",
       "set_admin_capabilities",
     ]);
     if (!isSuperAdmin && superAdminOnlyActions.has(action)) {
@@ -132,7 +132,7 @@ Deno.serve(async (req) => {
       ban_user: "members_ban", unban_user: "members_ban", batch_member_action: "members_ban",
       delete_user: "members_delete", list_data: "data_read", restore_data: "data_restore",
       list_announcements: "announcements_manage", save_announcement: "announcements_manage",
-      delete_announcement: "announcements_manage", list_activity_logs: "activity_logs_read",
+      delete_announcement: "announcements_manage", list_activity_logs: "activity_logs_read", list_admin_activity_logs: "activity_logs_read",
       list_error_logs: "error_logs_read", list_security_events: "security_logs_read",
       list_member_activity_logs: "activity_logs_read",
       list_products: "products_manage", save_product: "products_manage", archive_product: "products_manage",
@@ -1048,13 +1048,26 @@ Deno.serve(async (req) => {
     }
 
     if (action === "list_admin_activity_logs") {
-      const { data, error } = await admin.from("member_activity_logs")
-        .select("id,email,action,details,created_at")
-        .contains("details", { actor: "admin" })
-        .order("created_at", { ascending: false })
-        .limit(500);
-      if (error) throw error;
-      return reply({ logs: data || [] });
+      const days = Math.max(1, Math.min(365, Math.floor(Number(body.days) || 90)));
+      const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+      const logs: any[] = [];
+      const pageSize = 1000;
+      let offset = 0;
+      while (offset < 5000) {
+        const { data, error } = await admin.from("member_activity_logs")
+          .select("id,email,action,details,created_at")
+          .contains("details", { actor: "admin" })
+          .gte("created_at", since)
+          .order("created_at", { ascending: false })
+          .range(offset, offset + pageSize - 1);
+        if (error) throw error;
+        const batch = data || [];
+        logs.push(...batch);
+        if (batch.length < pageSize) break;
+        offset += pageSize;
+      }
+      await audit("관리자 활동 이력 조회", null, { days, count: logs.length, capped: logs.length >= 5000 });
+      return reply({ logs, days, limited: logs.length >= 5000 });
     }
 
     if (action === "add_admin_account") {
@@ -1133,12 +1146,33 @@ Deno.serve(async (req) => {
     if (action === "list_activity_logs") {
       const analytics = body.analytics === true;
       const days = Math.max(1, Math.min(365, Number(body.days) || 30));
-      if (!analytics) {
+      if (!analytics && body.extended !== true) {
         const { data, error } = await admin.from("member_activity_logs")
           .select("id,user_id,email,action,details,created_at")
           .order("created_at", { ascending: false }).limit(200);
         if (error) throw error;
         return reply({ logs: data || [], limited: true });
+      }
+      if (!analytics && body.extended === true) {
+        const extendedDays = Math.max(1, Math.min(365, Math.floor(Number(body.days) || 90)));
+        const since = new Date(Date.now() - extendedDays * 24 * 60 * 60 * 1000).toISOString();
+        const logs: any[] = [];
+        const pageSize = 1000;
+        let offset = 0;
+        while (offset < 5000) {
+          const { data, error } = await admin.from("member_activity_logs")
+            .select("id,user_id,email,action,details,created_at")
+            .gte("created_at", since)
+            .order("created_at", { ascending: false })
+            .range(offset, offset + pageSize - 1);
+          if (error) throw error;
+          const batch = data || [];
+          logs.push(...batch);
+          if (batch.length < pageSize) break;
+          offset += pageSize;
+        }
+        await audit("회원 활동 이력 조회", null, { days: extendedDays, count: logs.length, capped: logs.length >= 5000 });
+        return reply({ logs, days: extendedDays, limited: logs.length >= 5000 });
       }
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
       const logs: any[] = [];
