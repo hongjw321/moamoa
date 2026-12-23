@@ -1,5 +1,10 @@
 # MOAMOA MANAGER
 
+## Version 1.77.0 updates
+- Repeat-purchase analysis now reports one-time vs repeat buyers, member order count, average orders per member, repeat-order share and repeat-sales share.
+- Added a formula-safe UTF-8 CSV summary export. Metrics are based on confirmed orders linked to member IDs; no customer identifiers are exported. Anonymous checkout orders remain in total sales but are excluded from member repeat-rate denominators.
+
+
 ## Version 1.76.0 updates
 - Added responsive compact navigation: the sidebar collapses into a page selector below 900px window width, keeping all admin sections reachable on smaller screens.
 - Navigation selection stays synchronized when switching between compact and desktop layouts.
