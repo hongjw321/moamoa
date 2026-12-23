@@ -650,6 +650,8 @@ Deno.serve(async (req) => {
       const twoOrder=customerRows.filter(item=>item.orders===2);
       const threeToFourOrder=customerRows.filter(item=>item.orders>=3&&item.orders<=4);
       const fivePlusOrder=customerRows.filter(item=>item.orders>=5);
+      const fiveToNineOrder=customerRows.filter(item=>item.orders>=5&&item.orders<=9);
+      const tenPlusOrder=customerRows.filter(item=>item.orders>=10);
       const segmentSales=(rows:{orders:number;sales:number}[])=>rows.reduce((sum,item)=>sum+item.sales,0);
       const uniqueCustomers=customers.size,repeatCustomers=repeat.length;
       const memberOrderCount=customerRows.reduce((sum,item)=>sum+item.orders,0);
@@ -671,6 +673,8 @@ Deno.serve(async (req) => {
         two_order_customers:twoOrder.length,two_order_sales_krw:segmentSales(twoOrder),
         three_to_four_order_customers:threeToFourOrder.length,three_to_four_order_sales_krw:segmentSales(threeToFourOrder),
         five_plus_order_customers:fivePlusOrder.length,five_plus_order_sales_krw:segmentSales(fivePlusOrder),
+        five_to_nine_order_customers:fiveToNineOrder.length,five_to_nine_order_sales_krw:segmentSales(fiveToNineOrder),
+        ten_plus_order_customers:tenPlusOrder.length,ten_plus_order_sales_krw:segmentSales(tenPlusOrder),
         from_date:fromDate||null,to_date:toDate||null,truncated:orders.length>=20000});
     }
 
