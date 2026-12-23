@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.74.0"
+APP_VERSION = "1.75.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3406,6 +3406,12 @@ class Manager(QMainWindow):
         self.unified_log_search=QLineEdit(); self.unified_log_search.setPlaceholderText("유형 / 이메일 / 활동 / 상세 내용 검색")
         self.unified_log_search.textChanged.connect(self.filter_unified_logs)
         unified_tools.addWidget(self.unified_log_search,1)
+        self.unified_log_days_combo=QComboBox()
+        for days,label in ((7,"최근 7일"),(30,"최근 30일"),(90,"최근 90일"),(365,"최근 1년")):
+            self.unified_log_days_combo.addItem(label,days)
+        self.unified_log_days_combo.setCurrentIndex(2)
+        self.unified_log_days_combo.currentIndexChanged.connect(lambda _=None:self.set_unified_log_period(self.unified_log_days_combo.currentData()))
+        unified_tools.addWidget(self.unified_log_days_combo)
         unified_tools.addWidget(self.button("CSV 내보내기",self.export_unified_logs))
         unified_tools.addWidget(self.button("통합 로그 새로고침",self.refresh_unified_logs,True))
         ul.addLayout(unified_tools)
@@ -4197,17 +4203,26 @@ class Manager(QMainWindow):
                 self.announcement_status.setText("삭제 실패: "+error); QMessageBox.warning(self,"삭제 실패",error); return
             self.new_announcement(); self.load_announcements()
         self.run_async(lambda:self.admin_users.delete_announcement(announcement_id),done)
+    def set_unified_log_period(self, days):
+        try:
+            days=max(1,min(365,int(days)))
+        except (TypeError,ValueError):
+            days=90
+        self.unified_log_days=days
+        self.refresh_unified_logs()
+
     def refresh_unified_logs(self):
         if not self.require_ops_login(self.unified_log_status): return
         self.unified_log_status.setText("통합 로그를 조회하는 중...")
         def fetch_sources():
             sources={}
             errors=[]
+            days=int(getattr(self,"unified_log_days",90))
             tasks=[
-                ("member",self.admin_users.list_activity_logs),
+                ("member",lambda:self.admin_users.list_activity_logs(days=days,extended=True)),
                 ("error",self.admin_users.list_error_logs),
                 ("security",self.admin_users.list_security_events),
-                ("admin",self.admin_users.list_admin_activity_logs),
+                ("admin",lambda:self.admin_users.list_admin_activity_logs(days=days)),
             ]
             for key,fn in tasks:
                 try:
