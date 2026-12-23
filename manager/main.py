@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.77.0"
+APP_VERSION = "1.78.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3903,6 +3903,9 @@ class Manager(QMainWindow):
                 f'재구매 주문 {int(result.get("repeat_order_count",0)):,}건 · 회원 주문 중 {float(result.get("repeat_order_share",0)):.1f}%\n'
                 f'재구매 매출 {int(result.get("repeat_sales_krw",0)):,}원 · 전체 매출 중 {float(result.get("repeat_sales_share",0)):.1f}%\n'
                 f'1회 구매 회원 매출 {int(result.get("one_time_sales_krw",0)):,}원\n'
+                f'2회 구매 회원 {int(result.get("two_order_customers",0)):,}명 · 매출 {int(result.get("two_order_sales_krw",0)):,}원\\n'
+                f'3~4회 구매 회원 {int(result.get("three_to_four_order_customers",0)):,}명 · 매출 {int(result.get("three_to_four_order_sales_krw",0)):,}원\\n'
+                f'5회 이상 단골 회원 {int(result.get("five_plus_order_customers",0)):,}명 · 매출 {int(result.get("five_plus_order_sales_krw",0)):,}원\\n'
                 f'전체 확정 매출 {int(result.get("total_sales_krw",0)):,}원')
             if result.get("truncated"): message+="\n조회 상한 20,000건에 도달했습니다."
             QMessageBox.information(self,"재구매 분석",message)
@@ -3928,6 +3931,12 @@ class Manager(QMainWindow):
             ["재구매 매출(원)",str(int(result.get("repeat_sales_krw",0)))],
             ["전체 매출 중 재구매 매출 비중(%)",str(result.get("repeat_sales_share",0))],
             ["1회 구매 회원 매출(원)",str(int(result.get("one_time_sales_krw",0)))],
+            ["2회 구매 회원 수",str(int(result.get("two_order_customers",0)))],
+            ["2회 구매 회원 매출(원)",str(int(result.get("two_order_sales_krw",0)))],
+            ["3~4회 구매 회원 수",str(int(result.get("three_to_four_order_customers",0)))],
+            ["3~4회 구매 회원 매출(원)",str(int(result.get("three_to_four_order_sales_krw",0)))],
+            ["5회 이상 단골 회원 수",str(int(result.get("five_plus_order_customers",0)))],
+            ["5회 이상 단골 회원 매출(원)",str(int(result.get("five_plus_order_sales_krw",0)))],
             ["전체 확정 매출(원)",str(int(result.get("total_sales_krw",0)))],
             ["조회 상한 도달", "예" if result.get("truncated") else "아니오"],
             ["집계 기준","결제 완료·상품 준비·배송 중·배송 완료 주문 중 회원 ID가 연결된 구매 기준; 개인 식별 정보 미포함"],
