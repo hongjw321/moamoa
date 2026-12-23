@@ -189,7 +189,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.74.0"' not in manager_source:
+if 'APP_VERSION = "1.75.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "def edit_product_option_choices(self, group):" not in manager_source or "선택 항목 수정" not in manager_source or "선택 항목 삭제" not in manager_source:
     fail("Manager must provide guided editing and deletion of individual product option choices.")
@@ -268,6 +268,17 @@ if "build_member_order_export_rows" not in settings_service_source or "class Mem
     fail("Member order history must include tested purchase totals and formula-safe CSV export.")
 if "주문 이력 CSV 저장" not in manager_source or "build_member_order_export_rows(rows)" not in manager_source:
     fail("Manager member purchase history must offer a CSV export with purchase summary.")
+edge_audit_source = (ROOT / "supabase" / "functions" / "admin-users" / "index.ts").read_text(encoding="utf-8")
+if "unified_log_days_combo" not in manager_source or "set_unified_log_period" not in manager_source:
+    fail("Unified operations timeline must offer selectable 7/30/90/365-day ranges.")
+if "extended=True" not in manager_source or "list_admin_activity_logs(days=days)" not in manager_source:
+    fail("Unified timeline must request expanded member and administrator audit history.")
+if 'list_admin_activity_logs: "activity_logs_read"' not in edge_audit_source or 'if (action === "list_admin_activity_logs")' not in edge_audit_source or "offset < 5000" not in edge_audit_source:
+    fail("Administrator audit history must be permission-gated and safely capped at 5,000 rows.")
+if "body.extended === true" not in edge_audit_source or "extendedDays" not in edge_audit_source:
+    fail("Extended member audit history must be date-limited and capped.")
+if "def list_activity_logs(self, days=None, extended=False):" not in settings_service_source or "def list_admin_activity_logs(self, days=90):" not in settings_service_source:
+    fail("Manager service must expose configurable audit history windows.")
 if "def show_member_tier(self):" not in manager_source or "def calculate_member_tier(" not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
     fail("Manager must provide member purchase tier summaries.")
 if 'action === "member_purchase_summary"' not in commerce_fn:
