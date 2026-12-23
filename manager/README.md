@@ -9,6 +9,9 @@ Windows desktop administration app for the MOAMOA GitHub Pages project.
 # Version 1.71.0 updates
 - Added a header-only product CSV template export.
 
+# Version 1.75.0 updates
+- Unified operations timeline now supports 7/30/90/365-day filters and requests expanded server-side member/admin activity history, capped at 5,000 records per stream. Admin audit access is gated by `activity_logs_read`; the existing default 200-record activity view remains unchanged.
+
 # Version 1.74.0 updates
 - Member purchase history now shows confirmed purchase count and amount, and exports the selected member's order history to formula-safe UTF-8 CSV. Cancelled, refunded, and pending-payment orders are excluded from confirmed purchase totals.
 
@@ -64,7 +67,7 @@ Windows desktop administration app for the MOAMOA GitHub Pages project.
 - Never enter Supabase service_role/secret keys in this app.
 
 ## Current working features
-- Current version: 1.74.0.
+- Current version: 1.75.0.
 - Expanded homepage visual editor: shared logo/header/menu, footer, hero, section titles/order/visibility, theme colors, and optional popup. Includes PC/mobile preview, section move controls, one-click color theme presets, tabbed editing across 11 subpages, and a preview window with live-linked title/description/image editing, actual remote image rendering, and a direct link to the published website.
 - Homepage design editor: edit hero copy, CTA, hero image, theme colors, and homepage section visibility/order from the Windows manager. Settings are stored in `moamoa_site_settings` and read publicly through a narrow RLS policy.
 - Marketing manager: upload JPG/PNG/WebP banner artwork directly from the desktop app (max 3MB), then save it to the active homepage promotion/banner content. Files are stored in the existing public product-image bucket under a separate `promotions/` path; the admin API checks `promotions_manage`.
