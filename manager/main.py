@@ -744,7 +744,7 @@ class Manager(QMainWindow):
         supplier=job.get("moamoa_suppliers") or {}
         if not order:
             QMessageBox.warning(self,"발주서 생성","주문 배송 정보를 확인할 수 없어 발주서를 만들 수 없습니다."); return
-        if QMessageBox.question(self,"외부 업체 발주서","선택한 주문의 고객 이름·연락처·배송 주소가 포함된 CSV를 저장합니다.\n해당 제작업체에만 안전하게 전달해 주세요. 계속할까요?")!=QMessageBox.Yes: return
+        if QMessageBox.question(self,"외부 업체 발주서","선택한 주문의 고객 이름·연락처·배송 주소가 포함된 CSV를 저장합니다.\\n해당 제작업체에만 안전하게 전달해 주세요. 계속할까요?")!=QMessageBox.Yes: return
         path,_=QFileDialog.getSaveFileName(self,"제작업체 발주서 저장",f"MOAMOA_supplier_order_{order.get('order_number','')}.csv","CSV 파일 (*.csv)")
         if not path: return
         address=" ".join(str(order.get(key) or "").strip() for key in ("shipping_postcode","shipping_address","shipping_address_detail")).strip()
@@ -771,7 +771,7 @@ class Manager(QMainWindow):
         if not pending:
             QMessageBox.information(self,"발주 대기","선택한 업체에 발주할 대기 주문이 없습니다."); return
         if QMessageBox.question(self,"업체별 일괄 발주서",
-            f"{supplier.get('name','선택 업체')}의 발주 대기 {len(pending)}건을 CSV로 저장합니다.\n고객 이름·연락처·주소가 포함되므로 해당 업체에만 안전하게 전달해 주세요. 계속할까요?")!=QMessageBox.Yes: return
+            f"{supplier.get('name','선택 업체')}의 발주 대기 {len(pending)}건을 CSV로 저장합니다.\\n고객 이름·연락처·주소가 포함되므로 해당 업체에만 안전하게 전달해 주세요. 계속할까요?")!=QMessageBox.Yes: return
         path,_=QFileDialog.getSaveFileName(self,"업체별 발주 대기 CSV 저장",
             f"MOAMOA_supplier_batch_{supplier.get('name','supplier')}.csv","CSV 파일 (*.csv)")
         if not path: return
@@ -909,7 +909,7 @@ class Manager(QMainWindow):
         try:
             with open(path,"w",encoding="utf-8-sig",newline="") as handle:
                 csv.writer(handle).writerow(headers)
-            QMessageBox.information(self,"상품 CSV 양식 저장","빈 양식을 저장했습니다.\n각 열에 상품 정보를 입력한 뒤 '상품 CSV 가져오기'로 등록하세요.\n판매 방식은 주문제작 또는 재고 판매로 입력하고, 제작업체는 등록된 업체 이름과 정확히 일치해야 합니다.")
+            QMessageBox.information(self,"상품 CSV 양식 저장","빈 양식을 저장했습니다.\\n각 열에 상품 정보를 입력한 뒤 '상품 CSV 가져오기'로 등록하세요.\\n판매 방식은 주문제작 또는 재고 판매로 입력하고, 제작업체는 등록된 업체 이름과 정확히 일치해야 합니다.")
             self.log_line("상품 CSV 가져오기 양식 저장 · "+path)
         except Exception as exc:
             QMessageBox.warning(self,"양식 저장 실패",str(exc))
@@ -1059,7 +1059,7 @@ class Manager(QMainWindow):
         choices=[dict(item) for item in (group.get("choices") or []) if isinstance(item,dict)]
         while True:
             labels=[f"{i+1}. {item.get('name','선택지')} (+{int(item.get('price_delta_krw',0) or 0):,}원)" for i,item in enumerate(choices)]
-            action,ok=QInputDialog.getItem(self,"옵션 선택 항목 관리","현재 선택 항목:\n"+("\n".join(labels) if labels else "선택 항목이 없습니다."),["선택 항목 추가","선택 항목 수정","선택 항목 삭제","완료"],0,False)
+            action,ok=QInputDialog.getItem(self,"옵션 선택 항목 관리","현재 선택 항목:\\n"+("\\n".join(labels) if labels else "선택 항목이 없습니다."),["선택 항목 추가","선택 항목 수정","선택 항목 삭제","완료"],0,False)
             if not ok or action=="완료": break
             if action=="선택 항목 추가":
                 if len(choices)>=20:
@@ -1430,7 +1430,7 @@ class Manager(QMainWindow):
             with open(path,"w",newline="",encoding="utf-8-sig") as handle:
                 writer=csv.writer(handle)
                 writer.writerows(rows)
-            QMessageBox.information(self,"내보내기 완료",f"현재 페이지 주문 {len(rows)-1:,}건을 저장했습니다.\n{path}")
+            QMessageBox.information(self,"내보내기 완료",f"현재 페이지 주문 {len(rows)-1:,}건을 저장했습니다.\\n{path}")
             self.log_line(f"주문 CSV 내보내기 완료 · {len(rows)-1}건")
         except Exception as exc:
             QMessageBox.critical(self,"내보내기 실패",str(exc))
@@ -1919,7 +1919,7 @@ class Manager(QMainWindow):
                         self.analytics_table.item(row,col).text() if self.analytics_table.item(row,col) else ""
                         for col in range(self.analytics_table.columnCount())
                     ])
-            QMessageBox.information(self,"내보내기 완료",f"운영 분석 데이터를 저장했습니다.\n{path}")
+            QMessageBox.information(self,"내보내기 완료",f"운영 분석 데이터를 저장했습니다.\\n{path}")
             self.log_line(f"운영 분석 CSV 내보내기 완료 · 최근 {self.analytics_days}일")
         except Exception as exc:
             QMessageBox.critical(self,"내보내기 실패",str(exc))
@@ -1979,7 +1979,7 @@ class Manager(QMainWindow):
                 story.append(admin_table)
             SimpleDocTemplate(path,pagesize=landscape(A4),rightMargin=15*mm,leftMargin=15*mm,topMargin=15*mm,bottomMargin=15*mm).build(story)
             self.log_line(f"PDF 운영 보고서 생성 완료 · 최근 {self.analytics_days}일")
-            QMessageBox.information(self,"PDF 저장 완료",f"운영 보고서를 저장했습니다.\n{path}")
+            QMessageBox.information(self,"PDF 저장 완료",f"운영 보고서를 저장했습니다.\\n{path}")
         except Exception as exc: QMessageBox.warning(self,"PDF 생성 실패",str(exc))
 
     def refresh_dashboard_stats(self):
@@ -2352,7 +2352,7 @@ class Manager(QMainWindow):
                         ])
                 self.member_status.setText(f"전체 회원 CSV 저장 완료 · {len(users):,}명")
                 self.log_line(f"전체 회원 CSV 내보내기 완료 · {len(users):,}명")
-                QMessageBox.information(self,"내보내기 완료",f"전체 회원 {len(users):,}명의 정보를 저장했습니다.\n{path}")
+                QMessageBox.information(self,"내보내기 완료",f"전체 회원 {len(users):,}명의 정보를 저장했습니다.\\n{path}")
             except Exception as exc:
                 QMessageBox.warning(self,"내보내기 실패",str(exc))
         self.run_async(self.admin_users.list_all_users,done)
@@ -2376,7 +2376,7 @@ class Manager(QMainWindow):
                         for col in range(self.members_table.columnCount())
                     ])
             self.member_status.setText(f"회원 목록 CSV 저장 완료 · {self.members_table.rowCount()}명")
-            QMessageBox.information(self,"내보내기 완료",f"회원 {self.members_table.rowCount()}명의 목록을 저장했습니다.\n{path}")
+            QMessageBox.information(self,"내보내기 완료",f"회원 {self.members_table.rowCount()}명의 목록을 저장했습니다.\\n{path}")
             self.log_line(f"회원 목록 CSV 내보내기 완료 · {self.members_table.rowCount()}명")
         except Exception as exc:
             QMessageBox.warning(self,"내보내기 실패",str(exc))
@@ -2434,7 +2434,7 @@ class Manager(QMainWindow):
             f"최근 로그인: {user.get('last_sign_in_at','-')}",
             f"회원 ID: {user_id or '-'}",
         ]
-        QMessageBox.information(self,"회원 상세 정보","\n".join(details))
+        QMessageBox.information(self,"회원 상세 정보","\\n".join(details))
 
     def show_member_orders(self):
         row=self.members_table.currentRow()
@@ -2506,7 +2506,7 @@ class Manager(QMainWindow):
             detail.append("등급 기준: 실버 5만원 · 골드 15만원 · VIP 30만원")
             detail.append("기준: 결제 완료 및 배송 진행/완료 주문 · 환불/취소 제외")
             if result.get("truncated"): detail.append("주의: 주문 조회 상한 20,000건에 도달하여 합계가 일부일 수 있습니다.")
-            QMessageBox.information(self,"회원 등급·구매 실적","\n".join(detail))
+            QMessageBox.information(self,"회원 등급·구매 실적","\\n".join(detail))
             self.member_status.setText(email+" 회원 구매 실적 조회 완료")
         self.run_async(lambda:self.admin_users.get_member_purchase_summary(user_id),done)
 
@@ -2606,7 +2606,7 @@ class Manager(QMainWindow):
                 for entry in rows:
                     writer.writerow([entry["created_at"],entry["action"],entry["details"]])
             self.log_line(f"회원 활동 이력 CSV 내보내기 완료 · {len(rows)}건")
-            QMessageBox.information(self,"내보내기 완료",f"회원 활동 이력 {len(rows)}건을 저장했습니다.\n{path}")
+            QMessageBox.information(self,"내보내기 완료",f"회원 활동 이력 {len(rows)}건을 저장했습니다.\\n{path}")
         except Exception as exc:
             QMessageBox.warning(self,"내보내기 실패",str(exc))
 
@@ -2619,10 +2619,10 @@ class Manager(QMainWindow):
         choice,ok=QInputDialog.getItem(self,"일괄 회원 차단",f"선택한 {len(selected)}명의 차단 기간을 선택하세요.",choices,0,False)
         if not ok: return
         duration={"24시간":"24h","7일":"168h","30일":"720h","장기 차단(약 100년)":"876000h"}[choice]
-        preview="\n".join(email for _,email in selected[:8])
-        if len(selected)>8: preview+=f"\n외 {len(selected)-8}명"
+        preview="\\n".join(email for _,email in selected[:8])
+        if len(selected)>8: preview+=f"\\n외 {len(selected)-8}명"
         if QMessageBox.question(self,"일괄 차단 확인",
-            f"선택한 {len(selected)}명을 {choice} 동안 차단할까요?\n\n{preview}",
+            f"선택한 {len(selected)}명을 {choice} 동안 차단할까요?\\n\\n{preview}",
             QMessageBox.Yes|QMessageBox.No,QMessageBox.No)!=QMessageBox.Yes: return
         self.member_status.setText(f"{len(selected)}명 일괄 차단 처리 중...")
         def done(result,error):
@@ -2633,8 +2633,8 @@ class Manager(QMainWindow):
             succeeded=result.get("succeeded",0); failed=result.get("failed",[])
             self.log_line(f"회원 일괄 차단 완료 · 성공 {succeeded}명 / 실패 {len(failed)}명")
             QMessageBox.information(self,"일괄 차단 결과",
-                f"성공: {succeeded}명\n실패: {len(failed)}명"+
-                ("\n\n"+", ".join(x.get("email",x.get("user_id","")) for x in failed[:5]) if failed else ""))
+                f"성공: {succeeded}명\\n실패: {len(failed)}명"+
+                ("\\n\\n"+", ".join(x.get("email",x.get("user_id","")) for x in failed[:5]) if failed else ""))
             self.load_members()
         self.run_async(lambda:self.admin_users.batch_member_action([x[0] for x in selected],"ban",duration),done)
 
@@ -2643,10 +2643,10 @@ class Manager(QMainWindow):
         if not selected:
             QMessageBox.information(self,"회원 선택","Ctrl 또는 Shift를 이용해 차단 해제할 회원을 여러 명 선택해 주세요.")
             return
-        preview="\n".join(email for _,email in selected[:8])
-        if len(selected)>8: preview+=f"\n외 {len(selected)-8}명"
+        preview="\\n".join(email for _,email in selected[:8])
+        if len(selected)>8: preview+=f"\\n외 {len(selected)-8}명"
         if QMessageBox.question(self,"일괄 차단 해제 확인",
-            f"선택한 {len(selected)}명의 차단을 해제할까요?\n\n{preview}",
+            f"선택한 {len(selected)}명의 차단을 해제할까요?\\n\\n{preview}",
             QMessageBox.Yes|QMessageBox.No,QMessageBox.No)!=QMessageBox.Yes: return
         self.member_status.setText(f"{len(selected)}명 일괄 차단 해제 처리 중...")
         def done(result,error):
@@ -2657,8 +2657,8 @@ class Manager(QMainWindow):
             succeeded=result.get("succeeded",0); failed=result.get("failed",[])
             self.log_line(f"회원 일괄 차단 해제 완료 · 성공 {succeeded}명 / 실패 {len(failed)}명")
             QMessageBox.information(self,"일괄 차단 해제 결과",
-                f"성공: {succeeded}명\n실패: {len(failed)}명"+
-                ("\n\n"+", ".join(x.get("email",x.get("user_id","")) for x in failed[:5]) if failed else ""))
+                f"성공: {succeeded}명\\n실패: {len(failed)}명"+
+                ("\\n\\n"+", ".join(x.get("email",x.get("user_id","")) for x in failed[:5]) if failed else ""))
             self.load_members()
         self.run_async(lambda:self.admin_users.batch_member_action([x[0] for x in selected],"unban"),done)
 
@@ -2747,7 +2747,7 @@ class Manager(QMainWindow):
             QMessageBox.information(self,"회원 선택","삭제할 회원을 먼저 선택해 주세요."); return
         email=self.members_table.item(row,0).text()
         user_id=self.members_table.item(row,0).data(Qt.UserRole)
-        if QMessageBox.question(self,"회원 계정 영구 삭제",f"{email} 계정을 영구 삭제할까요?\n연결된 user_data도 함께 삭제되며 복구할 수 없습니다.",QMessageBox.Yes|QMessageBox.No,QMessageBox.No)!=QMessageBox.Yes: return
+        if QMessageBox.question(self,"회원 계정 영구 삭제",f"{email} 계정을 영구 삭제할까요?\\n연결된 user_data도 함께 삭제되며 복구할 수 없습니다.",QMessageBox.Yes|QMessageBox.No,QMessageBox.No)!=QMessageBox.Yes: return
         self.member_status.setText("회원 계정을 삭제하는 중...")
         def done(result,error):
             if error: self.member_status.setText("삭제 실패: "+error); return
@@ -2929,7 +2929,7 @@ class Manager(QMainWindow):
                 for item in rows:
                     writer.writerow([item.get("kind",""),item.get("user_id",""),
                         item.get("value",""),item.get("time",""),item.get("status","")])
-            QMessageBox.information(self,"내보내기 완료",f"서버 검증 기록을 저장했습니다.\n{path}")
+            QMessageBox.information(self,"내보내기 완료",f"서버 검증 기록을 저장했습니다.\\n{path}")
             self.log_line(f"서버 검증 기록 CSV 내보내기 완료 · {len(rows):,}건")
         except Exception as exc:
             QMessageBox.critical(self,"내보내기 실패",str(exc))
@@ -3097,7 +3097,7 @@ class Manager(QMainWindow):
             self.refresh_operational_health()
             self.data_status.setText(f"안전 백업 완료 · {len(self._data_records)}건")
             self.log_line(f"로컬 안전 백업 생성 · {len(self._data_records)}건")
-            QMessageBox.information(self,"백업 완료",f"현재 조회된 {len(self._data_records)}건을 백업했습니다.\n{path}")
+            QMessageBox.information(self,"백업 완료",f"현재 조회된 {len(self._data_records)}건을 백업했습니다.\\n{path}")
         except Exception as exc:
             self.store.record_backup_event("실패",f"수동 안전 백업 실패: {exc}")
             self.refresh_backup_events()
@@ -3260,28 +3260,28 @@ class Manager(QMainWindow):
             payload_mb=total_payload_bytes/(1024*1024)
         except Exception as exc:
             QMessageBox.warning(self,"백업 파일 사전 검사",str(exc)); return
-        legacy_note="\n\n이 백업은 체크섬이 없는 구버전 파일입니다. 구조 검사만 수행했습니다." if legacy_backup else ""
+        legacy_note="\\n\\n이 백업은 체크섬이 없는 구버전 파일입니다. 구조 검사만 수행했습니다." if legacy_backup else ""
         answer=QMessageBox.question(self,"데이터 복구 사전 검사 완료",
-            f"백업 사전 검사를 통과했습니다.\n\n회원 데이터: {len(records):,}건\n파일 크기: {file_size/(1024*1024):.2f}MB\n회원 payload 합계: {payload_mb:.2f}MB\n중복 회원 ID: 0건\n무결성 검사: {'구조 검사만 통과' if legacy_backup else 'SHA-256 일치'}\n\n복구를 진행할까요?\n같은 회원의 기존 데이터는 백업 파일 내용으로 덮어씁니다.\n복구 전에 현재 데이터는 자동으로 안전 백업됩니다.{legacy_note}",
+            f"백업 사전 검사를 통과했습니다.\\n\\n회원 데이터: {len(records):,}건\\n파일 크기: {file_size/(1024*1024):.2f}MB\\n회원 payload 합계: {payload_mb:.2f}MB\\n중복 회원 ID: 0건\\n무결성 검사: {'구조 검사만 통과' if legacy_backup else 'SHA-256 일치'}\\n\\n복구를 진행할까요?\\n같은 회원의 기존 데이터는 백업 파일 내용으로 덮어씁니다.\\n복구 전에 현재 데이터는 자동으로 안전 백업됩니다.{legacy_note}",
             QMessageBox.Yes|QMessageBox.No,QMessageBox.No)
         if answer!=QMessageBox.Yes: return
         self.data_status.setText("복구 전 현재 데이터를 안전 백업하는 중...")
         def prepare_restore(current,error):
             if error:
                 self.data_status.setText("복구 전 데이터 조회 실패: "+error)
-                QMessageBox.warning(self,"복구 중단","현재 데이터를 조회하지 못해 복구 영향도를 비교할 수 없습니다.\n"+error)
+                QMessageBox.warning(self,"복구 중단","현재 데이터를 조회하지 못해 복구 영향도를 비교할 수 없습니다.\\n"+error)
                 return
             try:
                 impact=compare_restore_records(current,records)
                 preview=(
-                    f"복구 영향도 미리보기\n\n"
-                    f"현재 서버 데이터: {impact['current_count']:,}건\n"
-                    f"백업 파일 데이터: {impact['incoming_count']:,}건\n\n"
-                    f"신규 추가 대상: {impact['added']:,}건\n"
-                    f"기존 데이터 변경 대상: {impact['changed']:,}건\n"
-                    f"내용이 동일한 대상: {impact['unchanged']:,}건\n"
-                    f"백업에 없는 기존 데이터: {impact['current_only']:,}건\n\n"
-                    "주의: 백업에 없는 기존 데이터는 삭제하지 않습니다. 복구는 백업 파일에 포함된 회원 데이터만 추가하거나 덮어씁니다.\n\n"
+                    f"복구 영향도 미리보기\\n\\n"
+                    f"현재 서버 데이터: {impact['current_count']:,}건\\n"
+                    f"백업 파일 데이터: {impact['incoming_count']:,}건\\n\\n"
+                    f"신규 추가 대상: {impact['added']:,}건\\n"
+                    f"기존 데이터 변경 대상: {impact['changed']:,}건\\n"
+                    f"내용이 동일한 대상: {impact['unchanged']:,}건\\n"
+                    f"백업에 없는 기존 데이터: {impact['current_only']:,}건\\n\\n"
+                    "주의: 백업에 없는 기존 데이터는 삭제하지 않습니다. 복구는 백업 파일에 포함된 회원 데이터만 추가하거나 덮어씁니다.\\n\\n"
                     "이 영향도를 확인하고 복구를 계속할까요?"
                 )
                 proceed=QMessageBox.question(self,"복구 영향도 미리보기",preview,
@@ -3295,7 +3295,7 @@ class Manager(QMainWindow):
                 self.refresh_backup_history()
             except Exception as exc:
                 self.data_status.setText("안전 백업 저장 실패: "+str(exc))
-                QMessageBox.warning(self,"복구 중단","복구 전 백업 파일을 저장하지 못해 복구를 중단했습니다.\n"+str(exc))
+                QMessageBox.warning(self,"복구 중단","복구 전 백업 파일을 저장하지 못해 복구를 중단했습니다.\\n"+str(exc))
                 return
             self.data_status.setText("데이터를 복구하는 중...")
             def done(result,restore_error):
@@ -3305,10 +3305,10 @@ class Manager(QMainWindow):
                     self.refresh_backup_events()
                     self.log_line("회원 데이터 복구 실패: "+restore_error)
                     guidance=explain_admin_error(restore_error)
-                    guide_text=guidance["title"]+"\n\n"+"\n".join("• "+step for step in guidance["steps"])
+                    guide_text=guidance["title"]+"\\n\\n"+"\\n".join("• "+step for step in guidance["steps"])
                     QMessageBox.warning(self,"복구 실패 · "+guidance["category"],
-                        restore_error+"\n\n[확인 순서]\n"+guide_text+
-                        "\n\n중요: 일부 요청 묶음이 이미 반영됐을 수 있습니다. 즉시 재실행하지 말고 서버 데이터와 복구 직전 안전 백업을 먼저 확인하세요.")
+                        restore_error+"\\n\\n[확인 순서]\\n"+guide_text+
+                        "\\n\\n중요: 일부 요청 묶음이 이미 반영됐을 수 있습니다. 즉시 재실행하지 말고 서버 데이터와 복구 직전 안전 백업을 먼저 확인하세요.")
                     return
                 restored_count=int(result.get("restored",0))
                 batch_count=int(result.get("batches",0))
@@ -3329,7 +3329,7 @@ class Manager(QMainWindow):
                     self.refresh_backup_events()
                     self.data_status.setText(f"복구 완료 · 복구 요청 {restored_count}건 · 실제 데이터 {len(current)}건 → {after_count}건 ({delta:+,})")
                 self.run_async(self.admin_users.list_data,compare_after_restore)
-                QMessageBox.information(self,"복구 완료",f"{restored_count}건의 데이터를 복구했습니다.\n복구 전 데이터: {len(current)}건\n복구 직전 백업: {backup_path}")
+                QMessageBox.information(self,"복구 완료",f"{restored_count}건의 데이터를 복구했습니다.\\n복구 전 데이터: {len(current)}건\\n복구 직전 백업: {backup_path}")
             self.run_async(lambda:self.admin_users.restore_data(records),done)
         self.run_async(self.admin_users.list_data,prepare_restore)
     def operations_page(self):
@@ -4006,7 +4006,7 @@ class Manager(QMainWindow):
                 moment=datetime.fromisoformat(value.replace("Z","+00:00"))
                 parsed.append(moment.timestamp())
             except (TypeError,ValueError,OverflowError):
-                QMessageBox.warning(self,f"{label} 일정 확인",f"{field} 일시 형식이 올바르지 않습니다. ISO 8601 형식으로 입력해 주세요.\n예: 2026-12-20T09:00:00+09:00")
+                QMessageBox.warning(self,f"{label} 일정 확인",f"{field} 일시 형식이 올바르지 않습니다. ISO 8601 형식으로 입력해 주세요.\\n예: 2026-12-20T09:00:00+09:00")
                 return False
         if parsed[0] is not None and parsed[1] is not None and parsed[1]<=parsed[0]:
             QMessageBox.warning(self,f"{label} 일정 확인","종료 일시는 시작 일시보다 뒤여야 합니다.")
@@ -4491,7 +4491,7 @@ class Manager(QMainWindow):
             with open(path,"w",newline="",encoding="utf-8-sig") as f:
                 writer=csv.writer(f); writer.writerow(headers)
                 for row in rows: writer.writerow(row_values(row))
-            QMessageBox.information(self,"내보내기 완료",f"{title} {len(rows)}건을 저장했습니다.\n{path}")
+            QMessageBox.information(self,"내보내기 완료",f"{title} {len(rows)}건을 저장했습니다.\\n{path}")
         except Exception as exc:
             QMessageBox.warning(self,"내보내기 실패",str(exc))
     def admin_accounts_page(self):
@@ -4657,15 +4657,15 @@ class Manager(QMainWindow):
         current=account.get("capabilities") or ["members_read","announcements_manage","activity_logs_read"]
         current_text=", ".join(key for key in available if key in current)
         value,ok=QInputDialog.getMultiLineText(self,"일반 관리자 권한 설정",
-            "허용할 권한 코드를 쉼표로 구분해 입력하세요.\n\n"+
-            "\n".join(f"{key} — {label}" for key,label in available.items()),current_text)
+            "허용할 권한 코드를 쉼표로 구분해 입력하세요.\\n\\n"+
+            "\\n".join(f"{key} — {label}" for key,label in available.items()),current_text)
         if not ok: return
         selected=[x.strip() for x in value.split(",") if x.strip()]
         unknown=[x for x in selected if x not in available]
         if unknown:
             QMessageBox.warning(self,"권한 코드 확인","알 수 없는 권한: "+", ".join(unknown)); return
         email=account.get("email","")
-        if QMessageBox.question(self,"권한 저장",f"{email} 관리자에게 다음 권한을 적용할까요?\n"+", ".join(selected))!=QMessageBox.Yes: return
+        if QMessageBox.question(self,"권한 저장",f"{email} 관리자에게 다음 권한을 적용할까요?\\n"+", ".join(selected))!=QMessageBox.Yes: return
         def done(result,error):
             if error: QMessageBox.warning(self,"권한 저장 실패",error); return
             self.admin_accounts_status.setText("관리자 권한 저장 완료"); self.load_admin_accounts()
@@ -4755,7 +4755,7 @@ class Manager(QMainWindow):
                 self.update_status.setText(f"새 버전 발견 · {latest} (현재 v{APP_VERSION})")
                 if not silent or newer:
                     answer=QMessageBox.question(self,"MOAMOA Manager 업데이트",
-                        f"새 버전 {latest}이(가) 등록되었습니다.\n현재 버전: v{APP_VERSION}\n\nGitHub 배포 페이지를 열까요?",
+                        f"새 버전 {latest}이(가) 등록되었습니다.\\n현재 버전: v{APP_VERSION}\\n\\nGitHub 배포 페이지를 열까요?",
                         QMessageBox.Yes|QMessageBox.No,QMessageBox.Yes)
                     if answer==QMessageBox.Yes:
                         QDesktopServices.openUrl(QUrl(release_url))
