@@ -425,6 +425,7 @@ class Manager(QMainWindow):
         stats_actions=QHBoxLayout()
         stats_actions.addWidget(self.button("매출 통계 CSV 내보내기",self.export_sales_summary))
         stats_actions.addWidget(self.button("재구매 분석",self.show_repeat_purchase_summary))
+        stats_actions.addWidget(self.button("재구매 분석 CSV",self.export_repeat_purchase_summary))
         stats_actions.addWidget(self.button("최근 30일",self.set_sales_last_30_days)); st.addLayout(stats_actions)
         st.addWidget(QLabel("상품별 판매 현황"))
         self.sales_product_table=QTableWidget(0,4); self.sales_product_table.setHorizontalHeaderLabels(["상품명","상품 코드","판매 수량","상품 매출"])
@@ -3895,15 +3896,50 @@ class Manager(QMainWindow):
         def done(result,error):
             if error:
                 self.sales_summary_status.setText("재구매 분석 실패: "+str(error)); return
-            message=(f'구매 회원 {int(result.get("unique_customers",0)):,}명\n'
+            self._last_repeat_purchase_summary=dict(result)
+            message=(f'구매 회원 {int(result.get("unique_customers",0)):,}명 · 1회 구매 {int(result.get("one_time_customers",0)):,}명\n'
                 f'재구매 회원 {int(result.get("repeat_customers",0)):,}명 · 재구매율 {float(result.get("repeat_rate",0)):.1f}%\n'
-                f'재구매 회원 주문 {int(result.get("repeat_order_count",0)):,}건\n'
-                f'재구매 매출 {int(result.get("repeat_sales_krw",0)):,}원\n'
+                f'회원 구매 주문 {int(result.get("member_order_count",0)):,}건 · 회원당 평균 주문 {float(result.get("average_orders_per_customer",0)):.2f}회\n'
+                f'재구매 주문 {int(result.get("repeat_order_count",0)):,}건 · 회원 주문 중 {float(result.get("repeat_order_share",0)):.1f}%\n'
+                f'재구매 매출 {int(result.get("repeat_sales_krw",0)):,}원 · 전체 매출 중 {float(result.get("repeat_sales_share",0)):.1f}%\n'
+                f'1회 구매 회원 매출 {int(result.get("one_time_sales_krw",0)):,}원\n'
                 f'전체 확정 매출 {int(result.get("total_sales_krw",0)):,}원')
             if result.get("truncated"): message+="\n조회 상한 20,000건에 도달했습니다."
             QMessageBox.information(self,"재구매 분석",message)
-            self.sales_summary_status.setText(f'재구매율 {float(result.get("repeat_rate",0)):.1f}% · 재구매 회원 {int(result.get("repeat_customers",0)):,}명')
+            self.sales_summary_status.setText(f'재구매율 {float(result.get("repeat_rate",0)):.1f}% · 재구매 매출 비중 {float(result.get("repeat_sales_share",0)):.1f}%')
         self.run_async(lambda:self.admin_users.get_repeat_purchase_summary(from_date,to_date),done)
+
+    def export_repeat_purchase_summary(self):
+        result=getattr(self,"_last_repeat_purchase_summary",None)
+        if not isinstance(result,dict):
+            QMessageBox.information(self,"재구매 분석 CSV","먼저 재구매 분석을 실행해 주세요."); return
+        rows=[
+            ["항목","값"],
+            ["조회 기간 시작",result.get("from_date") or "전체 기간"],
+            ["조회 기간 종료",result.get("to_date") or "현재"],
+            ["구매 회원 수",str(int(result.get("unique_customers",0)))],
+            ["1회 구매 회원 수",str(int(result.get("one_time_customers",0)))],
+            ["재구매 회원 수",str(int(result.get("repeat_customers",0)))],
+            ["재구매율(%)",str(result.get("repeat_rate",0))],
+            ["회원 구매 주문 수",str(int(result.get("member_order_count",0)))],
+            ["회원당 평균 주문 수",str(result.get("average_orders_per_customer",0))],
+            ["재구매 주문 수",str(int(result.get("repeat_order_count",0)))],
+            ["회원 주문 중 재구매 주문 비중(%)",str(result.get("repeat_order_share",0))],
+            ["재구매 매출(원)",str(int(result.get("repeat_sales_krw",0)))],
+            ["전체 매출 중 재구매 매출 비중(%)",str(result.get("repeat_sales_share",0))],
+            ["1회 구매 회원 매출(원)",str(int(result.get("one_time_sales_krw",0)))],
+            ["전체 확정 매출(원)",str(int(result.get("total_sales_krw",0)))],
+            ["조회 상한 도달", "예" if result.get("truncated") else "아니오"],
+            ["집계 기준","결제 완료·상품 준비·배송 중·배송 완료 주문 중 회원 ID가 연결된 구매 기준; 개인 식별 정보 미포함"],
+        ]
+        path,_=QFileDialog.getSaveFileName(self,"재구매 분석 CSV 저장","moamoa_repeat_purchase_analysis.csv","CSV 파일 (*.csv)")
+        if not path:return
+        if not path.lower().endswith(".csv"):path+=".csv"
+        try:
+            with open(path,"w",encoding="utf-8-sig",newline="") as handle: csv.writer(handle).writerows(rows)
+            self.sales_summary_status.setText("재구매 분석 CSV 저장 완료 · "+path)
+            QMessageBox.information(self,"내보내기 완료","재구매 분석 요약 CSV를 저장했습니다.")
+        except Exception as exc: QMessageBox.warning(self,"내보내기 실패",str(exc))
 
     def show_coupon_redemptions(self):
         coupon=self.selected_marketing_row(self.coupon_table,getattr(self,"_coupons",[]))
