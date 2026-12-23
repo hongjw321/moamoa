@@ -1047,8 +1047,11 @@ class AdminUsersService:
         return self.request({"action":"update_order","id":str(order_id),"status":str(status),
                              "tracking_company":str(tracking_company),"tracking_number":str(tracking_number),
                              "admin_note":str(admin_note)})
-    def list_activity_logs(self):
-        return self.request({"action":"list_activity_logs"}).get("logs",[])
+    def list_activity_logs(self, days=None, extended=False):
+        payload={"action":"list_activity_logs"}
+        if days is not None: payload["days"]=int(days)
+        if extended: payload["extended"]=True
+        return self.request(payload).get("logs",[])
     def list_member_activity_logs(self,user_id):
         return self.request({"action":"list_member_activity_logs","user_id":str(user_id)}).get("logs",[])
     def list_activity_analytics(self,days=365):
@@ -1058,8 +1061,8 @@ class AdminUsersService:
         return self.request({"action":"list_error_logs"}).get("logs",[])
     def list_admin_accounts(self):
         return self.request({"action":"list_admin_accounts"}).get("admins",[])
-    def list_admin_activity_logs(self):
-        return self.request({"action":"list_admin_activity_logs"}).get("logs",[])
+    def list_admin_activity_logs(self, days=90):
+        return self.request({"action":"list_admin_activity_logs","days":int(days)}).get("logs",[])
     def add_admin_account(self,email):
         return self.request({"action":"add_admin_account","email":email})
     def set_admin_capabilities(self,email,capabilities):
