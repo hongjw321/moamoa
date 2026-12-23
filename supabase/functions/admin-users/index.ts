@@ -644,15 +644,26 @@ Deno.serve(async (req) => {
         const item=customers.get(row.user_id)||{orders:0,sales:0};
         item.orders++;item.sales+=amount;customers.set(row.user_id,item);
       }
-      const repeat=[...customers.values()].filter(item=>item.orders>=2);
+      const customerRows=[...customers.values()];
+      const repeat=customerRows.filter(item=>item.orders>=2);
+      const oneTime=customerRows.filter(item=>item.orders===1);
       const uniqueCustomers=customers.size,repeatCustomers=repeat.length;
+      const memberOrderCount=customerRows.reduce((sum,item)=>sum+item.orders,0);
       const repeatOrderCount=repeat.reduce((sum,item)=>sum+item.orders,0);
       const repeatSales=repeat.reduce((sum,item)=>sum+item.sales,0);
+      const oneTimeSales=oneTime.reduce((sum,item)=>sum+item.sales,0);
+      const averageOrdersPerCustomer=uniqueCustomers?Math.round(memberOrderCount/uniqueCustomers*100)/100:0;
+      const repeatSalesShare=totalSales?Math.round(repeatSales/totalSales*1000)/10:0;
+      const repeatOrderShare=memberOrderCount?Math.round(repeatOrderCount/memberOrderCount*1000)/10:0;
       await audit("재구매 분석 조회",null,{unique_customers:uniqueCustomers,repeat_customers:repeatCustomers,from_date:fromDate||null,to_date:toDate||null});
       return reply({total_order_count:orders.length,total_sales_krw:totalSales,
         unique_customers:uniqueCustomers,repeat_customers:repeatCustomers,
+        one_time_customers:oneTime.length,member_order_count:memberOrderCount,
+        average_orders_per_customer:averageOrdersPerCustomer,
         repeat_rate:uniqueCustomers?Math.round(repeatCustomers/uniqueCustomers*1000)/10:0,
-        repeat_order_count:repeatOrderCount,repeat_sales_krw:repeatSales,
+        repeat_order_count:repeatOrderCount,repeat_order_share:repeatOrderShare,
+        repeat_sales_krw:repeatSales,repeat_sales_share:repeatSalesShare,
+        one_time_sales_krw:oneTimeSales,
         from_date:fromDate||null,to_date:toDate||null,truncated:orders.length>=20000});
     }
 
