@@ -146,3 +146,18 @@ GitHub Actions는 홈페이지 코드 검사·Pages 배포·Windows 관리자 EX
 권한 변경 후 실제 테이블 권한과 함수 EXECUTE 권한을 조회해 확인했습니다. `supabase_admin`은 Supabase 내부 역할이며 프로젝트 SQL 실행 역할로 기본 권한을 변경할 수 없었습니다. 따라서 내부 역할이 직접 만든 새 객체를 공개 API에 노출하기 전에는 해당 객체의 소유자와 ACL을 별도로 점검하고 필요한 권한만 명시적으로 부여해야 합니다. 기존 프로젝트 테이블에 대한 권한 정리는 적용되어 있습니다.
 
 저장소의 `supabase-moamoa-server-validation.sql`에는 현재 적용한 권한 정책이 반영되어 있습니다. 향후 새 테이블이나 RPC를 추가할 때는 기본 권한을 그대로 신뢰하지 말고, RLS·테이블 GRANT·함수 EXECUTE를 각각 검토합니다.
+
+## 9. 토스페이먼츠 결제 웹훅 (승인 결과 복구)
+브라우저 성공 리다이렉트가 끊기거나 늦게 도착해도 결제 승인 상태를 서버에서 복구할 수 있도록 서명 검증 웹훅을 사용합니다.
+
+1. `supabase/functions/toss-payment-webhook/index.ts`를 Supabase Edge Function `toss-payment-webhook`으로 배포합니다.
+2. JWT verification은 **비활성화**합니다. 대신 함수가 토스 서명과 전송 시각(5분 이내)을 직접 검증합니다.
+3. Supabase Edge Function Secrets에 다음 값을 설정합니다.
+   - `TOSS_WEBHOOK_SECURITY_KEY`: 토스페이먼츠 개발자센터 웹훅 설정에서 발급·확인한 64자리 보안 키
+   - `TOSS_SECRET_KEY`: 해당 상점의 API 시크릿 키 (테스트 결제 검증 시 테스트 키, 라이브 전환 시 같은 상점의 라이브 키)
+   - Supabase 기본 `SUPABASE_URL` 및 `SUPABASE_SERVICE_ROLE_KEY` 또는 현재 프로젝트의 `SUPABASE_SECRET_KEYS` 설정도 필요합니다.
+4. 토스페이먼츠 개발자센터의 웹훅 URL에 `https://gugyczralmtvowfhulqe.supabase.co/functions/v1/toss-payment-webhook`을 등록하고 `PAYMENT_STATUS_CHANGED` 이벤트를 선택합니다.
+5. 테스트 결제에서 승인 상태가 `DONE`인 경우, 웹훅이 토스 결제 조회 API로 paymentKey·주문번호·금액을 재검증한 뒤 주문을 결제 완료로 전환하는지 확인합니다.
+6. 서명 누락/위조, 5분보다 오래된 요청, 금액 불일치, 예약 만료 주문은 승인 처리하지 않습니다. 동일 결제 웹훅 재전송은 이미 결제 완료된 동일 paymentKey인지 확인해 멱등 처리합니다.
+
+웹훅은 결제 승인 리다이렉트의 대체가 아니라 복구 경로입니다. 실제 판매 전에는 테스트 키로 정상 승인·중복 전송·서명 실패를 각각 검증하고, 라이브 키 전환 및 실제 웹훅 등록을 별도로 확인해야 합니다.
