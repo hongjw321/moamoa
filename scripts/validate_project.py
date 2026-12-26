@@ -563,6 +563,16 @@ if "target_purchase_segment" not in manager_ui_source or "show_purchase_segment_
 if "target_purchase_segment" not in edge_source or "purchase_segment_summary" not in edge_source:
     fail("Admin API must validate and report coupon purchase-frequency segments.")
 
+
+webhook_source_path = ROOT / "supabase" / "functions" / "toss-payment-webhook" / "index.ts"
+if not webhook_source_path.is_file():
+    fail("Toss payment webhook source is missing.")
+else:
+    webhook_source = webhook_source_path.read_text(encoding="utf-8")
+    for required in ("tosspayments-webhook-signature", "tosspayments-webhook-transmission-time", "crypto.subtle.verify", "TOSS_WEBHOOK_SECURITY_KEY", "PAYMENT_STATUS_CHANGED", "totalAmount", "payment_transaction_id"):
+        if required not in webhook_source:
+            fail(f"Toss payment webhook is missing required verification: {required}")
+
 if ERRORS:
     print("\\n".join(ERRORS))
     sys.exit(1)
