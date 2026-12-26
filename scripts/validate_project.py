@@ -189,7 +189,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.80.0"' not in manager_source:
+if 'APP_VERSION = "1.81.0"' not in manager_source:
     fail("Manager version marker is out of date.")
 if "def edit_product_option_choices(self, group):" not in manager_source or "선택 항목 수정" not in manager_source or "선택 항목 삭제" not in manager_source:
     fail("Manager must provide guided editing and deletion of individual product option choices.")
@@ -510,8 +510,8 @@ else:
 
 
 manager_ui_source = (ROOT / "manager" / "main.py").read_text(encoding="utf-8")
-if 'APP_VERSION = "1.80.0"' not in manager_ui_source:
-    fail("Manager application version must be 1.80.0.")
+if 'APP_VERSION = "1.81.0"' not in manager_ui_source:
+    fail("Manager application version must be 1.81.0.")
 for required in ("self.sidebar=side", "self.compact_nav=QComboBox()", "def resizeEvent(self, event):", "self.width() < 900"):
     if required not in manager_ui_source:
         fail(f"Manager compact navigation is missing: {required}")
@@ -547,6 +547,12 @@ if "five_to_nine_order_sales_krw" not in manager_ui_source or "ten_plus_order_sa
     fail("VIP and loyal customer sales totals must be included in the manager export.")
 if "two_order_customers:twoOrder.length" not in edge_source:
     fail("Admin API must return repeat-purchase frequency segments.")
+
+
+if "target_purchase_segment" not in manager_ui_source or "show_purchase_segment_summary" not in manager_ui_source:
+    fail("Coupon management must support purchase-frequency targeting and audience-size reporting.")
+if "target_purchase_segment" not in edge_source or "purchase_segment_summary" not in edge_source:
+    fail("Admin API must validate and report coupon purchase-frequency segments.")
 
 if ERRORS:
     print("\\n".join(ERRORS))
