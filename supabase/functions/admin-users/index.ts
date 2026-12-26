@@ -141,7 +141,7 @@ Deno.serve(async (req) => {
       upload_product_image: "products_manage", upload_promotion_image: "promotions_manage",
       list_orders: "orders_read", list_order_history: "orders_read", update_order: "orders_manage",
       list_fulfillment_jobs: "orders_read", list_fulfillment_events: "orders_read", update_fulfillment_job: "orders_manage",
-      sales_summary: "orders_read", save_order_expenses: "orders_manage", repeat_purchase_summary: "orders_read", coupon_performance_summary: "coupons_manage", list_member_orders: "orders_read", list_product_history: "products_manage",
+      sales_summary: "orders_read", save_order_expenses: "orders_manage", repeat_purchase_summary: "orders_read", coupon_performance_summary: "coupons_manage", purchase_segment_summary: "coupons_manage", list_member_orders: "orders_read", list_product_history: "products_manage",
       member_purchase_summary: "members_read",
       list_coupons: "coupons_manage", save_coupon: "coupons_manage", set_coupon_active: "coupons_manage", list_coupon_redemptions: "coupons_manage",
       list_promotions: "promotions_manage", save_promotion: "promotions_manage", set_promotion_active: "promotions_manage", get_site_design: "site_design_manage", save_site_design: "site_design_manage",
@@ -834,9 +834,42 @@ Deno.serve(async (req) => {
         tier_thresholds:{silver:50000,gold:150000,vip:300000}});
     }
 
+    if (action === "purchase_segment_summary") {
+      const orders:any[]=[];let offset=0;const pageSize=1000;
+      while(offset<20000){
+        const {data,error}=await admin.from("moamoa_orders")
+          .select("user_id,total_amount_krw,status")
+          .in("status",["paid","preparing","shipped","delivered"])
+          .not("user_id","is","null").range(offset,offset+pageSize-1);
+        if(error)throw error;
+        const batch=data||[];orders.push(...batch);
+        if(batch.length<pageSize)break;offset+=pageSize;
+      }
+      const customers=new Map<string,{orders:number;sales:number}>();
+      for(const row of orders){
+        const userId=String(row.user_id||"");if(!userId)continue;
+        const item=customers.get(userId)||{orders:0,sales:0};
+        item.orders++;item.sales+=Math.max(0,Number(row.total_amount_krw)||0);customers.set(userId,item);
+      }
+      const rows=[...customers.values()];
+      const group=(predicate:(orders:number)=>boolean)=>rows.filter(item=>predicate(item.orders));
+      const totals=(items:{orders:number;sales:number}[])=>({customers:items.length,sales_krw:items.reduce((sum,item)=>sum+item.sales,0)});
+      const result={
+        first_purchase:totals(group(count=>count===1)),
+        repeat:totals(group(count=>count>=2&&count<=4)),
+        loyal:totals(group(count=>count>=5&&count<=9)),
+        vip:totals(group(count=>count>=10)),
+        unique_buyers:rows.length,
+        confirmed_orders:orders.length,
+        truncated:orders.length>=20000,
+        new_customer_count:null
+      };
+      await audit("구매 횟수별 쿠폰 대상 규모 조회",null,{unique_buyers:rows.length,confirmed_orders:orders.length,truncated:result.truncated});
+      return reply(result);
+    }
     if (action === "list_coupons") {
       const {data,error}=await admin.from("moamoa_coupons")
-        .select("id,code,description,discount_type,discount_value,min_order_amount,max_discount_amount,usage_limit,usage_count,target_tier,starts_at,ends_at,is_active,created_at,updated_at")
+        .select("id,code,description,discount_type,discount_value,min_order_amount,max_discount_amount,usage_limit,usage_count,target_tier,target_purchase_segment,starts_at,ends_at,is_active,created_at,updated_at")
         .order("created_at",{ascending:false}).limit(500);
       if(error)throw error;
       const coupons=data||[];
@@ -857,7 +890,7 @@ Deno.serve(async (req) => {
       const value=Number(body.discount_value), minimum=Number(body.min_order_amount||0);
       const maximum=body.max_discount_amount===null||body.max_discount_amount===""?null:Number(body.max_discount_amount);
       const limit=body.usage_limit===null||body.usage_limit===""?null:Number(body.usage_limit);
-      const targetTier=String(body.target_tier||"all");
+      const targetTier=String(body.target_tier||"all");\n      const targetPurchaseSegment=String(body.target_purchase_segment||"all");
       const starts=String(body.starts_at||"").trim()||new Date().toISOString(), ends=String(body.ends_at||"").trim()||null;
       const validDate=(v:string)=>!Number.isNaN(Date.parse(v));
       if(!/^[A-Z0-9][A-Z0-9_-]{2,39}$/.test(code)||description.length>500||!["all","일반","실버","골드","VIP"].includes(targetTier)||!["percent","fixed"].includes(type)||
@@ -866,7 +899,7 @@ Deno.serve(async (req) => {
         !validDate(starts)||(ends!==null&&(!validDate(ends)||Date.parse(ends)<=Date.parse(starts))))
         return reply({error:"쿠폰 코드, 할인 값, 금액, 사용 한도 또는 운영 기간을 확인해 주세요."},400);
       const values={code,description,discount_type:type,discount_value:value,min_order_amount:minimum,
-        max_discount_amount:maximum,usage_limit:limit,target_tier:targetTier,starts_at:new Date(starts).toISOString(),
+        max_discount_amount:maximum,usage_limit:limit,target_tier:targetTier,target_purchase_segment:targetPurchaseSegment,starts_at:new Date(starts).toISOString(),
         ends_at:ends?new Date(ends).toISOString():null,is_active:body.is_active===true,updated_at:new Date().toISOString()};
       const result=id?await admin.from("moamoa_coupons").update(values).eq("id",id).select("id,code").maybeSingle()
         :await admin.from("moamoa_coupons").insert(values).select("id,code").single();
