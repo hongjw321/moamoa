@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.80.0"
+APP_VERSION = "1.81.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3849,9 +3849,9 @@ class Manager(QMainWindow):
         self.marketing_tabs=QTabWidget(); root.addWidget(self.marketing_tabs,1)
         coupon=QWidget(); cv=QVBoxLayout(coupon); tools=QHBoxLayout()
         tools.addWidget(self.button("쿠폰 등록",self.create_coupon,True)); tools.addWidget(self.button("선택 쿠폰 수정",self.edit_coupon))
-        tools.addWidget(self.button("선택 쿠폰 활성 / 중지",self.toggle_coupon)); tools.addWidget(self.button("선택 쿠폰 사용 내역",self.show_coupon_redemptions)); tools.addWidget(self.button("쿠폰 성과 분석",self.show_coupon_performance)); tools.addWidget(self.button("새로고침",self.load_coupons))
-        cv.addLayout(tools); self.coupon_table=QTableWidget(0,8)
-        self.coupon_table.setHorizontalHeaderLabels(["쿠폰 코드","할인","최소 주문","사용량","대상 등급","시작","종료","상태"])
+        tools.addWidget(self.button("선택 쿠폰 활성 / 중지",self.toggle_coupon)); tools.addWidget(self.button("선택 쿠폰 사용 내역",self.show_coupon_redemptions)); tools.addWidget(self.button("쿠폰 성과 분석",self.show_coupon_performance)); tools.addWidget(self.button("구매 구간별 고객 규모",self.show_purchase_segment_summary)); tools.addWidget(self.button("새로고침",self.load_coupons))
+        cv.addLayout(tools); self.coupon_table=QTableWidget(0,9)
+        self.coupon_table.setHorizontalHeaderLabels(["쿠폰 코드","할인","최소 주문","사용량","대상 등급","구매 구간","시작","종료","상태"])
         self.coupon_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.coupon_table.setSelectionBehavior(QTableWidget.SelectRows); self.coupon_table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.coupon_table.setAlternatingRowColors(True); cv.addWidget(self.coupon_table,1); self.marketing_tabs.addTab(coupon,"쿠폰 관리")
@@ -3874,6 +3874,28 @@ class Manager(QMainWindow):
             QMessageBox.information(self,"항목 선택","먼저 목록에서 항목을 선택해 주세요."); return None
         item=table.item(row,0); item_id=item.data(Qt.UserRole) if item else None
         return next((x for x in rows if x.get("id")==item_id),None)
+
+    def show_purchase_segment_summary(self):
+        if not self.require_ops_login(self.marketing_status): return
+        if "coupons_manage" not in getattr(self,"admin_capabilities",set()):
+            self.marketing_status.setText("구매 구간별 대상 규모 조회 권한이 없습니다."); return
+        self.marketing_status.setText("누적 구매 횟수별 고객 규모를 집계하고 있습니다…")
+        def done(result,error):
+            if error:
+                self.marketing_status.setText("고객 규모 조회 실패: "+str(error)); return
+            labels=[("first_purchase","첫 구매 고객(1회)"),("repeat","재구매 고객(2~4회)"),
+                ("loyal","충성 고객(5~9회)"),("vip","VIP 고객(10회 이상)")]
+            lines=[]
+            for key,label in labels:
+                item=result.get(key) or {}
+                lines.append(f'{label}: {int(item.get("customers",0)):,}명 · 누적 확정 매출 {int(item.get("sales_krw",0)):,}원')
+            lines.append(f'구매 이력이 있는 회원: {int(result.get("unique_buyers",0)):,}명')
+            lines.append(f'확정 구매 주문: {int(result.get("confirmed_orders",0)):,}건')
+            lines.append("첫 구매 전 회원 수는 전체 인증 회원 집계 권한 범위 밖이라 별도 표시하지 않습니다.")
+            if result.get("truncated"): lines.append("주의: 조회 상한 20,000건에 도달해 집계가 일부 제한됐습니다.")
+            QMessageBox.information(self,"구매 구간별 쿠폰 대상 규모","\n".join(lines))
+            self.marketing_status.setText("구매 구간별 대상 규모 조회 완료 · 개인정보 없이 집계")
+        self.run_async(lambda:self.admin_users.request({"action":"purchase_segment_summary"}),done)
 
     def show_coupon_performance(self):
         if not self.require_ops_login(self.marketing_status): return
@@ -4019,6 +4041,7 @@ class Manager(QMainWindow):
                 discount=str(row.get("discount_value",0))+("%" if row.get("discount_type")=="percent" else "원")
                 usage=f'{row.get("usage_count",0)} 완료 + {row.get("reserved_count",0)} 예약 / {row.get("usage_limit") if row.get("usage_limit") is not None else "무제한"}'
                 values=[row.get("code",""),discount,f'{int(row.get("min_order_amount",0) or 0):,}원',usage,{"all":"전체 회원"}.get(row.get("target_tier","all"),row.get("target_tier","all")),
+                    {"all":"전체 구매 구간","new_customer":"구매 0회(첫 구매 전)","first_purchase":"구매 1회","repeat":"구매 2~4회","loyal":"구매 5~9회","vip":"구매 10회 이상"}.get(row.get("target_purchase_segment","all"),"전체 구매 구간"),
                     str(row.get("starts_at",""))[:16],str(row.get("ends_at") or "제한 없음")[:16],"활성" if row.get("is_active") else "중지"]
                 for j,value in enumerate(values):
                     cell=QTableWidgetItem(str(value))
@@ -4064,6 +4087,12 @@ class Manager(QMainWindow):
         tier_index={"all":0,"일반":1,"실버":2,"골드":3,"VIP":4}.get(current_tier,0)
         tier,ok=QInputDialog.getItem(self,"대상 회원 등급","쿠폰을 사용할 수 있는 회원 등급",tiers,tier_index,False)
         if not ok:return
+        purchase_segments=["전체 구매 구간","첫 구매 전(구매 0회)","첫 구매 고객(구매 1회)","재구매 고객(2~4회)","충성 고객(5~9회)","VIP 고객(10회 이상)"]
+        segment_values=["all","new_customer","first_purchase","repeat","loyal","vip"]
+        current_segment=str(coupon.get("target_purchase_segment","all"))
+        segment_index=segment_values.index(current_segment) if current_segment in segment_values else 0
+        purchase_segment,ok=QInputDialog.getItem(self,"대상 구매 구간","쿠폰을 사용할 수 있는 누적 구매 횟수 구간",purchase_segments,segment_index,False)
+        if not ok:return
         max_default="" if coupon.get("max_discount_amount") is None else str(coupon.get("max_discount_amount"))
         maximum,ok=QInputDialog.getText(self,"최대 할인 금액","비워두면 제한 없음 (원)",text=max_default)
         if not ok:return
@@ -4079,7 +4108,7 @@ class Manager(QMainWindow):
         try:
             payload={"id":coupon.get("id",""),"code":code.strip().upper(),"description":description.strip(),
                 "discount_type":"percent" if kind==types[0] else "fixed","discount_value":value,
-                "min_order_amount":minimum,"target_tier":"all" if tier==tiers[0] else tier,"max_discount_amount":int(maximum) if maximum.strip() else None,
+                "min_order_amount":minimum,"target_tier":"all" if tier==tiers[0] else tier,"target_purchase_segment":segment_values[purchase_segments.index(purchase_segment)],"max_discount_amount":int(maximum) if maximum.strip() else None,
                 "usage_limit":int(limit) if limit.strip() else None,"starts_at":starts.strip(),"ends_at":ends.strip(),"is_active":active}
             if not payload["code"]: raise ValueError("쿠폰 코드를 입력해 주세요.")
             if payload["discount_type"]=="percent" and value>100: raise ValueError("정률 할인은 100% 이하여야 합니다.")
