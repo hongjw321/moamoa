@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.79.0"
+APP_VERSION = "1.80.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3877,17 +3877,49 @@ class Manager(QMainWindow):
 
     def show_coupon_performance(self):
         if not self.require_ops_login(self.marketing_status): return
+        from_date,ok=QInputDialog.getText(self,"쿠폰 성과 조회 기간","시작일 (YYYY-MM-DD) · 전체 기간은 비워두세요")
+        if not ok:return
+        to_date,ok=QInputDialog.getText(self,"쿠폰 성과 조회 기간","종료일 (YYYY-MM-DD) · 전체 기간은 비워두세요")
+        if not ok:return
+        from_date=from_date.strip(); to_date=to_date.strip()
+        try:
+            for value in (from_date,to_date):
+                if value and (len(value)!=10 or datetime.strptime(value,"%Y-%m-%d").strftime("%Y-%m-%d")!=value):
+                    raise ValueError
+            if from_date and to_date and from_date>to_date: raise ValueError
+        except ValueError:
+            QMessageBox.warning(self,"조회 기간 확인","날짜는 YYYY-MM-DD 형식으로 입력하고 시작일이 종료일보다 늦지 않게 해 주세요."); return
+        self.marketing_status.setText("선택한 기간의 쿠폰 성과를 집계하고 있습니다…")
         def done(result,error):
             if error:
                 self.marketing_status.setText("쿠폰 성과 분석 실패: "+str(error)); return
+            coupons=result.get("coupons") or []
             lines=[]
-            for item in (result.get("coupons") or [])[:15]:
+            for item in coupons[:15]:
                 lines.append(f'{item.get("coupon_code","쿠폰")} · {int(item.get("redemptions",0)):,}회 · 할인 {int(item.get("discount_krw",0)):,}원')
-            summary=f'결제 완료 사용 {int(result.get("redemptions",0)):,}회\n총 할인 금액 {int(result.get("total_discount_krw",0)):,}원'
+            period=(from_date or "시작일 제한 없음")+" ~ "+(to_date or "종료일 제한 없음")
+            summary=f'조회 기간: {period}\n결제 완료 사용 {int(result.get("redemptions",0)):,}회\n총 할인 금액 {int(result.get("total_discount_krw",0)):,}원'
             if result.get("truncated"): summary+="\n조회 상한 20,000건에 도달했습니다."
-            QMessageBox.information(self,"쿠폰 성과 분석",summary+("\n\n"+ "\n".join(lines) if lines else "\n\n아직 결제 완료된 쿠폰 사용이 없습니다."))
-            self.marketing_status.setText(f'쿠폰 사용 {int(result.get("redemptions",0)):,}회 · 총 할인 {int(result.get("total_discount_krw",0)):,}원')
-        self.run_async(self.admin_users.get_coupon_performance,done)
+            QMessageBox.information(self,"쿠폰 성과 분석",summary+("\n\n"+ "\n".join(lines) if lines else "\n\n해당 기간에 결제 완료된 쿠폰 사용이 없습니다."))
+            self.marketing_status.setText(f'쿠폰 사용 {int(result.get("redemptions",0)):,}회 · 총 할인 {int(result.get("total_discount_krw",0)):,}원 · {period}')
+            if not result.get("redemptions"): return
+            path,_=QFileDialog.getSaveFileName(self,"쿠폰 성과 CSV 저장","moamoa_coupon_performance.csv","CSV 파일 (*.csv)")
+            if not path:return
+            try:
+                rows=[["MOAMOA 쿠폰 성과 보고서"],["조회 시작일",from_date or "전체"],["조회 종료일",to_date or "전체"],
+                    ["결제 완료 쿠폰 사용 횟수",str(int(result.get("redemptions",0)))],
+                    ["총 할인 금액(원)",str(int(result.get("total_discount_krw",0)))],[],
+                    ["쿠폰 코드","사용 횟수","할인 금액(원)"]]
+                for item in coupons:
+                    code=str(item.get("coupon_code") or "쿠폰")
+                    if code.startswith(("=","+","-","@","\t","\r")): code="'"+code
+                    rows.append([code,str(int(item.get("redemptions",0))),str(int(item.get("discount_krw",0)))])
+                if result.get("truncated"): rows.append(["안내","최대 20,000건까지만 집계됨",""])
+                with open(path,"w",encoding="utf-8-sig",newline="") as handle: csv.writer(handle).writerows(rows)
+                QMessageBox.information(self,"내보내기 완료","쿠폰 성과 CSV를 저장했습니다.\n"+path)
+            except Exception as exc:
+                QMessageBox.warning(self,"내보내기 실패",str(exc))
+        self.run_async(lambda:self.admin_users.get_coupon_performance(from_date,to_date),done)
 
     def show_repeat_purchase_summary(self):
         if not self.require_ops_login(self.sales_summary_status): return
