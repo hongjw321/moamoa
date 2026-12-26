@@ -838,9 +838,9 @@ Deno.serve(async (req) => {
       const orders:any[]=[];let offset=0;const pageSize=1000;
       while(offset<20000){
         const {data,error}=await admin.from("moamoa_orders")
-          .select("user_id,total_amount_krw,status")
+          .select("user_id,total_amount_krw,status,created_at")
           .in("status",["paid","preparing","shipped","delivered"])
-          .not("user_id","is","null").range(offset,offset+pageSize-1);
+          .not("user_id","is","null").order("created_at",{ascending:true}).range(offset,offset+pageSize-1);
         if(error)throw error;
         const batch=data||[];orders.push(...batch);
         if(batch.length<pageSize)break;offset+=pageSize;
@@ -893,7 +893,7 @@ Deno.serve(async (req) => {
       const targetTier=String(body.target_tier||"all");\n      const targetPurchaseSegment=String(body.target_purchase_segment||"all");
       const starts=String(body.starts_at||"").trim()||new Date().toISOString(), ends=String(body.ends_at||"").trim()||null;
       const validDate=(v:string)=>!Number.isNaN(Date.parse(v));
-      if(!/^[A-Z0-9][A-Z0-9_-]{2,39}$/.test(code)||description.length>500||!["all","일반","실버","골드","VIP"].includes(targetTier)||!["percent","fixed"].includes(type)||
+      if(!/^[A-Z0-9][A-Z0-9_-]{2,39}$/.test(code)||description.length>500||!["all","일반","실버","골드","VIP"].includes(targetTier)||!["all","new_customer","first_purchase","repeat","loyal","vip"].includes(targetPurchaseSegment)||!["percent","fixed"].includes(type)||
         !Number.isSafeInteger(value)||value<1||(type==="percent"&&value>100)||!Number.isSafeInteger(minimum)||minimum<0||
         (maximum!==null&&(!Number.isSafeInteger(maximum)||maximum<0))||(limit!==null&&(!Number.isSafeInteger(limit)||limit<1))||
         !validDate(starts)||(ends!==null&&(!validDate(ends)||Date.parse(ends)<=Date.parse(starts))))
