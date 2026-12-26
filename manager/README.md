@@ -1,5 +1,9 @@
 # MOAMOA MANAGER
 
+## Version 1.81.0 updates
+- Coupons can target lifetime purchase-frequency segments: pre-first-purchase (0), first purchase (1), repeat (2–4), loyal (5–9), and VIP (10+). The admin dashboard reports aggregate audience counts and confirmed sales without exporting member identifiers. Checkout validation is enforced by PostgreSQL, not only by the manager UI.
+
+
 ## Version 1.80.0 updates
 - Coupon performance can now be filtered by an optional date range and exported as a UTF-8 CSV report with aggregate totals and per-coupon redemption/discount metrics. Exported coupon codes are protected against spreadsheet formula injection.
 
