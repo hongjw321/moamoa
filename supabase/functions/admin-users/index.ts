@@ -890,7 +890,8 @@ Deno.serve(async (req) => {
       const value=Number(body.discount_value), minimum=Number(body.min_order_amount||0);
       const maximum=body.max_discount_amount===null||body.max_discount_amount===""?null:Number(body.max_discount_amount);
       const limit=body.usage_limit===null||body.usage_limit===""?null:Number(body.usage_limit);
-      const targetTier=String(body.target_tier||"all");\n      const targetPurchaseSegment=String(body.target_purchase_segment||"all");
+      const targetTier=String(body.target_tier||"all");
+      const targetPurchaseSegment=String(body.target_purchase_segment||"all");
       const starts=String(body.starts_at||"").trim()||new Date().toISOString(), ends=String(body.ends_at||"").trim()||null;
       const validDate=(v:string)=>!Number.isNaN(Date.parse(v));
       if(!/^[A-Z0-9][A-Z0-9_-]{2,39}$/.test(code)||description.length>500||!["all","일반","실버","골드","VIP"].includes(targetTier)||!["all","new_customer","first_purchase","repeat","loyal","vip"].includes(targetPurchaseSegment)||!["percent","fixed"].includes(type)||
