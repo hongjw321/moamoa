@@ -1,5 +1,9 @@
 # MOAMOA MANAGER
 
+## Version 1.80.0 updates
+- Coupon performance can now be filtered by an optional date range and exported as a UTF-8 CSV report with aggregate totals and per-coupon redemption/discount metrics. Exported coupon codes are protected against spreadsheet formula injection.
+
+
 ## Version 1.79.0 updates
 - Added 5–9 purchase loyal-customer and 10+ purchase VIP segments, with member counts and confirmed sales in the admin report and formula-safe CSV export. The cumulative 5+ purchase metric remains available.
 - Extended the admin-users API response with loyal/VIP member counts and sales; no database schema migration was required.
