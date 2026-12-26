@@ -549,6 +549,15 @@ if "two_order_customers:twoOrder.length" not in edge_source:
     fail("Admin API must return repeat-purchase frequency segments.")
 
 
+purchase_segment_migration = ROOT / "supabase" / "migrations" / "20261226034218_moamoa_coupon_purchase_segments.sql"
+if not purchase_segment_migration.is_file():
+    fail("Coupon purchase-frequency migration is missing.")
+else:
+    purchase_segment_sql = purchase_segment_migration.read_text(encoding="utf-8")
+    for required in ("target_purchase_segment", "moamoa_coupon_purchase_segment_allowed", "guard_moamoa_coupon_purchase_segment", "preview_moamoa_coupon"):
+        if required not in purchase_segment_sql:
+            fail(f"Coupon purchase-frequency migration is missing: {required}")
+
 if "target_purchase_segment" not in manager_ui_source or "show_purchase_segment_summary" not in manager_ui_source:
     fail("Coupon management must support purchase-frequency targeting and audience-size reporting.")
 if "target_purchase_segment" not in edge_source or "purchase_segment_summary" not in edge_source:
