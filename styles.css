@@ -1009,3 +1009,16 @@ body.home-page .season-promo h2,body.home-page .season-promo p,body.home-page .s
  body.home-page .home-products .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  body.home-page .season-promo>img{width:48%;height:100%;object-fit:cover}
 }
+
+
+/* Prevent the default/previous artwork from flashing before cloud design settings arrive. */
+html.moa-design-pending body.home-page .moa-hero-real-art img,
+html.moa-design-pending body.home-page .feature-new>img,
+html.moa-design-pending body.home-page .feature-event>img,
+html.moa-design-pending body.home-page .season-promo>img,
+html.moa-design-pending body.home-page .rankitems img{visibility:hidden!important;opacity:0!important}
+body.home-page .moa-hero-real-art img,
+body.home-page .feature-new>img,
+body.home-page .feature-event>img,
+body.home-page .season-promo>img,
+body.home-page .rankitems img{transition:opacity .22s ease}
