@@ -3483,6 +3483,11 @@ class Manager(QMainWindow):
         image_row=QHBoxLayout(); image_row.addWidget(self.design_hero_image,1); image_row.addWidget(self.button("이미지 업로드",self.upload_site_hero_image))
         grid.addRow("상단 문구",self.design_eyebrow); grid.addRow("메인 제목",self.design_title); grid.addRow("보조 문구",self.design_subtitle)
         grid.addRow("버튼 문구",self.design_button_label); grid.addRow("버튼 링크",self.design_button_url); grid.addRow("대표 이미지",image_row)
+        self.design_hero_preview=QLabel("메인 배너 미리보기 · 권장 1920 × 900px (16:9)")
+        self.design_hero_preview.setAlignment(Qt.AlignCenter); self.design_hero_preview.setMinimumHeight(150); self.design_hero_preview.setMaximumHeight(210)
+        self.design_hero_preview.setStyleSheet("background:#fff7fb;border:1px dashed #e9bfd0;border-radius:12px;color:#9b7587;padding:8px;")
+        grid.addRow("이미지 미리보기",self.design_hero_preview)
+        grid.addRow("이미지 규격",QLabel("메인 배너 1920×900px 권장 · JPG/PNG/WebP · 8MB 이하 · 주요 그림/문구는 가장자리에서 5% 안쪽에 배치"))
         # 기본 테마 색상은 내부 설정으로 유지하며 일반 꾸미기 화면에서는 수정하지 않습니다.
         form.addWidget(hero)
         header=QGroupBox("공통 헤더와 메뉴"); header_form=QFormLayout(header)
@@ -3490,6 +3495,10 @@ class Manager(QMainWindow):
         self.design_menu_labels=[QLineEdit() for _ in range(5)]
         logo_row=QHBoxLayout(); logo_row.addWidget(self.design_logo_image,1); logo_row.addWidget(self.button("로고 업로드",self.upload_site_logo_image))
         header_form.addRow("로고 이름",self.design_logo_text); header_form.addRow("로고 보조 문구",self.design_tagline); header_form.addRow("로고 이미지",logo_row)
+        self.design_logo_preview=QLabel("로고 미리보기 · 권장 512 × 512px (정사각형)")
+        self.design_logo_preview.setAlignment(Qt.AlignCenter); self.design_logo_preview.setMinimumHeight(90); self.design_logo_preview.setMaximumHeight(120)
+        self.design_logo_preview.setStyleSheet("background:#fff7fb;border:1px dashed #e9bfd0;border-radius:12px;color:#9b7587;padding:8px;")
+        header_form.addRow("로고 미리보기",self.design_logo_preview)
         for label,field in zip(["홈 메뉴","가챠 메뉴","도감 메뉴","샵 메뉴","이벤트 메뉴"],self.design_menu_labels): header_form.addRow(label,field)
         form.addWidget(header)
         footer=QGroupBox("공통 푸터"); footer_form=QFormLayout(footer)
@@ -3502,6 +3511,11 @@ class Manager(QMainWindow):
         popup_image_row=QHBoxLayout(); popup_image_row.addWidget(self.design_popup_image,1); popup_image_row.addWidget(self.button("이미지 업로드",self.upload_site_popup_image))
         popup_form.addRow(self.design_popup_enabled); popup_form.addRow("팝업 제목",self.design_popup_title); popup_form.addRow("팝업 내용",self.design_popup_body)
         popup_form.addRow("팝업 이미지",popup_image_row); popup_form.addRow("버튼 문구",self.design_popup_button); popup_form.addRow("버튼 링크",self.design_popup_url)
+        self.design_popup_preview=QLabel("팝업 미리보기 · 권장 1000 × 1200px (세로형)")
+        self.design_popup_preview.setAlignment(Qt.AlignCenter); self.design_popup_preview.setMinimumHeight(130); self.design_popup_preview.setMaximumHeight(180)
+        self.design_popup_preview.setStyleSheet("background:#fff7fb;border:1px dashed #e9bfd0;border-radius:12px;color:#9b7587;padding:8px;")
+        popup_form.addRow("이미지 미리보기",self.design_popup_preview)
+        popup_form.addRow("이미지 규격",QLabel("팝업 1000×1200px 권장 · 서브페이지 대표 이미지 1600×900px 권장 · JPG/PNG/WebP · 8MB 이하"))
         form.addWidget(popup)
         page_group=QGroupBox("서브페이지 간편 편집 · 페이지별 제목, 설명, 대표 이미지")
         page_group_layout=QVBoxLayout(page_group)
@@ -3531,6 +3545,11 @@ class Manager(QMainWindow):
             page_form.addRow("페이지 제목",fields[1])
             page_form.addRow("설명 문구",fields[2])
             page_form.addRow("대표 이미지",image_row)
+            page_preview=QLabel("서브페이지 이미지 미리보기 · 권장 1600 × 900px")
+            page_preview.setAlignment(Qt.AlignCenter); page_preview.setMinimumHeight(100); page_preview.setMaximumHeight(145)
+            page_preview.setStyleSheet("background:#fff7fb;border:1px dashed #e9bfd0;border-radius:12px;color:#9b7587;padding:8px;")
+            page_form.addRow("미리보기",page_preview)
+            fields=fields+(page_preview,)
             page_tabs.addTab(page_widget,label)
             self.design_page_controls[key]=fields
         page_group_layout.addWidget(page_tabs)
@@ -3591,9 +3610,13 @@ class Manager(QMainWindow):
             for key,fields in self.design_page_controls.items():
                 item=(settings.get("pages") or {}).get(key) or {}
                 fields[0].setText(str(item.get("eyebrow",""))); fields[1].setText(str(item.get("title",""))); fields[2].setText(str(item.get("subtitle",""))); fields[3].setText(str(item.get("image_url","")))
+                if len(fields)>4:self.set_site_design_image_preview(fields[4],fields[3].text(),"1600×900px")
             self.design_eyebrow.setText(str(hero.get("eyebrow",""))); self.design_title.setPlainText(str(hero.get("title","")))
             self.design_subtitle.setText(str(hero.get("subtitle",""))); self.design_button_label.setText(str(hero.get("button_label","")))
             self.design_button_url.setText(str(hero.get("button_url",""))); self.design_hero_image.setText(str(hero.get("image_url","")))
+            self.set_site_design_image_preview(self.design_hero_preview,self.design_hero_image.text(),"1920×900px")
+            self.set_site_design_image_preview(self.design_logo_preview,self.design_logo_image.text(),"512×512px")
+            self.set_site_design_image_preview(self.design_popup_preview,self.design_popup_image.text(),"1000×1200px")
             self.design_bg.setText(str(theme.get("background","#fff8fb"))); self.design_accent.setText(str(theme.get("accent","#e66d98"))); self.design_text.setText(str(theme.get("text","#79465d")))
             section_defaults={"quick_links":"바로가기","intro":"열세 친구의 세계","showcase":"열세 친구가 모두 모였어요!","products":"추천 아이템","daily":"오늘의 작은 행운","promotions":"지금 진행 중인 혜택"}
             for key,(visible,order,title) in self.design_section_controls.items():
@@ -3646,11 +3669,38 @@ class Manager(QMainWindow):
             pages[key]=item
         return {"version":3,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"pages":pages}
 
+    def set_site_design_image_preview(self,label,url,recommendation=""):
+        url=str(url or "").strip()
+        label._moamoa_preview_url=url
+        if not url:
+            label.setPixmap(QPixmap()); label.setText("이미지를 업로드하면 미리보기가 표시됩니다."+(f" · 권장 {recommendation}" if recommendation else "")); return
+        if not url.startswith("https://"):
+            label.setPixmap(QPixmap()); label.setText("HTTPS 이미지 주소가 아닙니다. 업로드한 이미지 URL을 확인해 주세요."); return
+        label.setPixmap(QPixmap()); label.setText("이미지 미리보기를 불러오는 중...")
+        def fetch():
+            import urllib.request
+            request=urllib.request.Request(url,headers={"User-Agent":"MOAMOA-Manager/1.83","Accept":"image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8"})
+            with urllib.request.urlopen(request,timeout=18) as response:
+                data=response.read(8*1024*1024+1)
+                if len(data)>8*1024*1024: raise ValueError("이미지가 8MB를 초과합니다.")
+                return data
+        def done(data,error):
+            if getattr(label,"_moamoa_preview_url","")!=url:return
+            if error:
+                label.setPixmap(QPixmap()); label.setText("미리보기 실패: "+str(error)[:180]); return
+            pixmap=QPixmap()
+            if not pixmap.loadFromData(data):
+                label.setPixmap(QPixmap()); label.setText("이미지 파일을 해석하지 못했습니다. JPG/PNG/WebP 파일인지 확인해 주세요."); return
+            label.setPixmap(pixmap.scaled(max(220,label.width()-20),max(70,label.height()-12),Qt.KeepAspectRatio,Qt.SmoothTransformation))
+            label.setText("")
+            label.setToolTip(f"원본 크기: {pixmap.width()} × {pixmap.height()}px"+(f" · 권장 {recommendation}" if recommendation else ""))
+        self.run_async(fetch,done)
+
     def preview_site_design(self):
         try:payload=self.site_design_payload()
         except ValueError as exc:QMessageBox.warning(self,"입력 확인",str(exc));return
         dialog=QDialog(self); dialog.setWindowTitle("미리보기에서 바로 편집"); dialog.resize(980,700)
-        network=QNetworkAccessManager(dialog); image_state={"url":"","reply":None}
+        image_state={"url":""}
         root=QVBoxLayout(dialog)
         top=QHBoxLayout(); top.addWidget(QLabel("편집할 페이지"))
         target=QComboBox()
@@ -3711,23 +3761,23 @@ class Manager(QMainWindow):
             elif image_state["url"]!=image_url:
                 image_state["url"]=image_url
                 preview_image.setPixmap(QPixmap());preview_image.setText("이미지를 불러오는 중...")
-                request=QNetworkRequest(QUrl(image_url));request.setRawHeader(b"User-Agent",b"MOAMOA-Manager/1.63")
-                reply=network.get(request);image_state["reply"]=reply
-                def image_loaded(reply=reply,requested_url=image_url):
-                    try:
-                        if requested_url!=edit_image.text().strip():return
-                        if reply.error():
-                            preview_image.setPixmap(QPixmap());preview_image.setText("이미지를 불러오지 못했습니다. 주소와 공개 접근 권한을 확인해 주세요.");return
-                        data=bytes(reply.readAll())
-                        if len(data)>8*1024*1024:
-                            preview_image.setPixmap(QPixmap());preview_image.setText("미리보기 이미지가 8MB를 초과합니다.");return
-                        pixmap=QPixmap()
-                        if not pixmap.loadFromData(data):
-                            preview_image.setPixmap(QPixmap());preview_image.setText("지원하지 않는 이미지 형식입니다.");return
-                        preview_image.setPixmap(pixmap.scaled(620,240,Qt.KeepAspectRatio,Qt.SmoothTransformation))
-                    finally:
-                        reply.deleteLater()
-                reply.finished.connect(image_loaded)
+                def fetch_preview():
+                    import urllib.request
+                    request=urllib.request.Request(image_url,headers={"User-Agent":"MOAMOA-Manager/1.83","Accept":"image/*,*/*;q=0.8"})
+                    with urllib.request.urlopen(request,timeout=18) as response:
+                        data=response.read(8*1024*1024+1)
+                    if len(data)>8*1024*1024:raise ValueError("미리보기 이미지가 8MB를 초과합니다.")
+                    return data
+                def preview_done(data,error,requested_url=image_url):
+                    if requested_url!=edit_image.text().strip():return
+                    if error:
+                        preview_image.setPixmap(QPixmap());preview_image.setText("이미지를 불러오지 못했습니다: "+str(error)[:180]);return
+                    pixmap=QPixmap()
+                    if not pixmap.loadFromData(data):
+                        preview_image.setPixmap(QPixmap());preview_image.setText("이미지 형식을 확인해 주세요. JPG/PNG/WebP 지원");return
+                    preview_image.setPixmap(pixmap.scaled(620,240,Qt.KeepAspectRatio,Qt.SmoothTransformation))
+                    preview_image.setText("")
+                self.run_async(fetch_preview,preview_done)
             preview_brand.setVisible(key=="home")
         def push_edits():
             fields=current["fields"]
@@ -3754,7 +3804,7 @@ class Manager(QMainWindow):
         self.site_design_status.setText("대표 배너 이미지를 업로드하는 중...")
         def done(url,error):
             if error:self.site_design_status.setText("이미지 업로드 실패: "+str(error));return
-            self.design_hero_image.setText(url); self.site_design_status.setText("대표 이미지 업로드 완료. 저장을 눌러 홈페이지에 반영하세요.")
+            self.design_hero_image.setText(url); self.set_site_design_image_preview(self.design_hero_preview,url,"1920×900px"); self.site_design_status.setText("대표 이미지 업로드 완료. 미리보기를 확인한 뒤 저장하세요.")
         self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
 
     def upload_site_logo_image(self):
@@ -3763,7 +3813,7 @@ class Manager(QMainWindow):
         self.site_design_status.setText("로고 이미지를 업로드하는 중...")
         def done(url,error):
             if error:self.site_design_status.setText("로고 업로드 실패: "+str(error));return
-            self.design_logo_image.setText(url); self.site_design_status.setText("로고 이미지 업로드 완료. 저장을 눌러 반영하세요.")
+            self.design_logo_image.setText(url); self.set_site_design_image_preview(self.design_logo_preview,url,"512×512px"); self.site_design_status.setText("로고 이미지 업로드 완료. 미리보기를 확인한 뒤 저장하세요.")
         self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
 
     def upload_site_popup_image(self):
