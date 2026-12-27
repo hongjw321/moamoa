@@ -887,3 +887,64 @@ footer>b{color:var(--moa-editor-text)}
  .home-products .product-grid img{height:115px}
  .season-promo>img{width:100px;height:115px}
 }
+
+
+/* Reference-faithful home composition: floating navigation, capsule-machine hero, editorial banners */
+.moamoa-top{position:absolute!important;z-index:80;top:0;left:0;right:0;width:100%;height:88px!important;padding:0 max(calc((100vw - 1460px)/2),3vw)!important;background:linear-gradient(180deg,#ffffffa8,#ffffff00)!important;box-shadow:none!important;backdrop-filter:none!important}
+.moamoa-top .main-nav{background:#fffaf0e8;border:1px solid #fff;box-shadow:0 7px 24px #8b618c22}
+.moamoa-top .main-nav a{font-weight:800}
+.moamoa-top .main-nav a.active{background:linear-gradient(120deg,#ffb7c9,#ffe4eb);color:#b94e76}
+.moamoa-top .search-link,.moamoa-top .mypage-pill{background:#fffaf0e8;border-color:#fff}
+.moa-home-v2{width:100%;max-width:none;padding:0 40px 48px}
+.moa-hero-reference{width:100vw;min-height:590px;margin:0 calc(50% - 50vw) 16px;padding:105px max(calc((100vw - 1440px)/2),3vw) 28px;grid-template-columns:minmax(290px,.76fr) minmax(450px,1.5fr) 225px;gap:18px;border:0;border-radius:0 0 38px 38px;background:radial-gradient(ellipse at 60% 42%,#fff8 0,transparent 38%),radial-gradient(ellipse at 90% 12%,#dcdcffb8 0,transparent 33%),linear-gradient(112deg,#d9e5ff 0%,#f5e4f7 44%,#ffe7e9 78%,#fff0dc 100%);box-shadow:0 14px 35px #98749b20}
+.moa-hero-reference:before{content:"";position:absolute;inset:auto -3% -50px;height:160px;background:radial-gradient(ellipse at 10% 55%,#fff 0 17%,transparent 18%),radial-gradient(ellipse at 33% 80%,#fff 0 16%,transparent 17%),radial-gradient(ellipse at 66% 65%,#fff 0 17%,transparent 18%),radial-gradient(ellipse at 92% 65%,#fff 0 16%,transparent 17%);opacity:.7;pointer-events:none}
+.moa-hero-reference .moa-hero-copy{padding-left:14px}
+.moa-hero-reference .moa-ribbon{background:#fff7fa;color:#d86e96;border:1px solid #fff;font-size:12px}
+.moa-hero-reference .moa-hero-copy h1{font-size:clamp(36px,3.45vw,54px);line-height:1.22;letter-spacing:-1.7px;text-shadow:2px 3px #fff,0 7px 16px #b77b9b30}
+.moa-hero-reference .moa-hero-copy h1 em{color:#d85d8b}
+.moa-hero-reference .moa-hero-sub{font-size:17px;color:#754b66}
+.moa-hero-reference .moa-main-cta{margin-top:22px;padding:16px 27px;font-size:17px;border:2px solid #fff}
+.moa-hero-reference .moa-hero-pager{display:none}
+.moa-hero-reference .moa-hero-art{min-height:430px;align-self:center;z-index:1}
+.moa-hero-reference .moa-hero-art img{width:100%;height:460px;max-height:460px;object-fit:contain;filter:drop-shadow(0 18px 18px #986b8c32)}
+.moa-hero-reference .moa-hero-profile{align-self:center;margin-top:12px;padding:18px 16px;background:#fffafcf0;border:1px solid #fff;border-radius:25px;box-shadow:0 14px 35px #a8799630}
+.showcase-tiles{grid-template-columns:1.18fr 1fr .9fr;gap:14px;margin:0 auto;padding:0;max-width:1440px}
+.showcase-tiles .tile{min-height:238px;border-radius:26px;padding:21px 23px;overflow:hidden}
+.showcase-tiles .feature-new>img{width:47%;height:90%;right:-1%;bottom:-5%;object-fit:contain}
+.showcase-tiles .feature-rank .rankitems img{width:98px;height:98px;object-fit:contain;background:#f4efff;border:5px solid #fff;border-radius:50%}
+.showcase-tiles .feature-event .gift-visual{width:145px;height:150px;right:5px;bottom:15px;object-fit:contain}
+.home-lower{max-width:1440px;margin:18px auto 0;grid-template-columns:1.9fr 1fr;gap:15px;padding:0}
+.home-products .product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.home-products .product-grid img{height:125px;object-fit:contain;background:linear-gradient(145deg,#f9eafa,#fff0f5);padding:8px;border-radius:17px}
+.home-products .product-grid>div{position:relative;padding:8px;border:1px solid #f5dce7;border-radius:18px;background:#fff9fc}
+.season-promo{min-height:220px;padding:24px 26px;background:linear-gradient(115deg,#ffeef5,#f0eaff 72%,#fff5e5)}
+.season-promo>img{position:absolute;right:0;top:0;width:58%;height:100%;max-height:none;object-fit:cover;mix-blend-mode:multiply;opacity:.95;border-radius:0 24px 24px 0}
+.season-promo h2,.season-promo p,.season-promo a{position:relative;z-index:2}
+@media(max-width:1120px){
+ .moa-home-v2{padding:0 22px 36px}
+ .moa-hero-reference{grid-template-columns:minmax(220px,.8fr) minmax(340px,1.25fr);min-height:540px;padding:100px 4vw 24px}
+ .moa-hero-reference .moa-hero-profile{grid-column:1/-1;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 1.2fr;align-items:center;gap:8px}
+ .showcase-tiles{grid-template-columns:1fr 1fr}
+ .showcase-tiles .feature-event{grid-column:1/-1}
+ .home-lower{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ .moamoa-top{position:relative!important;height:auto!important;min-height:72px;padding:8px 14px!important;background:#fffaf0f2!important;backdrop-filter:blur(10px)!important;box-shadow:0 5px 18px #a77b9615!important}
+ .moamoa-brand img{width:44px;height:44px}.moamoa-brand b{font-size:24px}
+ .moamoa-top .main-nav{background:#fff;border-radius:22px}
+ .moa-home-v2{width:100%;padding:0 12px 28px}
+ .moa-hero-reference{width:100%;margin:0 -12px 13px;padding:22px 13px 14px;grid-template-columns:1fr;gap:4px;min-height:0;border-radius:0 0 25px 25px}
+ .moa-hero-reference .moa-hero-copy h1{font-size:clamp(31px,8vw,42px)}
+ .moa-hero-reference .moa-hero-copy{text-align:center}
+ .moa-hero-reference .moa-hero-art{min-height:0}
+ .moa-hero-reference .moa-hero-art img{height:auto;max-height:360px;width:100%}
+ .moa-hero-reference .moa-hero-profile{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0}
+ .moa-profile-head,.moa-profile-count,.moa-hero-profile .moa-profile-cta{grid-column:1/-1}
+ .showcase-tiles,.home-lower{grid-template-columns:1fr;gap:11px;padding:0}
+ .showcase-tiles .feature-event{grid-column:auto}
+ .showcase-tiles .tile,.home-lower .tile{min-height:205px;padding:18px}
+ .showcase-tiles .rankitems img{width:82px;height:82px}
+ .home-products .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-products .product-grid img{height:115px}
+ .season-promo>img{width:48%;height:100%;object-fit:cover}
+}
