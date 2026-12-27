@@ -1,6 +1,9 @@
 # MOAMOA MANAGER
 
-## Version 1.81.0 updates
+## Version 1.81.1 updates
+- Fixed startup crash in compact navigation: the page selector now receives each navigation button's text instead of a QPushButton object.
+
+# Version 1.81.0 updates
 - Coupons can target lifetime purchase-frequency segments: pre-first-purchase (0), first purchase (1), repeat (2–4), loyal (5–9), and VIP (10+). The admin dashboard reports aggregate audience counts and confirmed sales without exporting member identifiers. Checkout validation is enforced by PostgreSQL, not only by the manager UI.
 
 
