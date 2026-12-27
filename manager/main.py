@@ -3822,7 +3822,7 @@ class Manager(QMainWindow):
         self.site_design_status.setText("팝업 이미지를 업로드하는 중...")
         def done(url,error):
             if error:self.site_design_status.setText("이미지 업로드 실패: "+str(error));return
-            self.design_popup_image.setText(url); self.site_design_status.setText("팝업 이미지 업로드 완료. 저장을 눌러 반영하세요.")
+            self.design_popup_image.setText(url); self.set_site_design_image_preview(self.design_popup_preview,url,"1000×1200px"); self.site_design_status.setText("팝업 이미지 업로드 완료. 미리보기를 확인한 뒤 저장하세요.")
         self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
 
     def upload_site_page_image(self,page_key):
@@ -3833,7 +3833,9 @@ class Manager(QMainWindow):
         self.site_design_status.setText("페이지 대표 이미지를 업로드하는 중...")
         def done(url,error):
             if error:self.site_design_status.setText("페이지 이미지 업로드 실패: "+str(error));return
-            fields[3].setText(url); self.site_design_status.setText("페이지 대표 이미지 업로드 완료. 저장하면 해당 페이지에 반영됩니다.")
+            fields[3].setText(url)
+            if len(fields)>4:self.set_site_design_image_preview(fields[4],url,"1600×900px")
+            self.site_design_status.setText("페이지 대표 이미지 업로드 완료. 미리보기를 확인한 뒤 저장하세요.")
         self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
 
     def show_site_design_history(self):
