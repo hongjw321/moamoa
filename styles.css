@@ -1063,3 +1063,45 @@ body.home-page .moa-hero-reference .moa-hero-art img{
   body.home-page .moa-hero-reference .moa-hero-art{min-height:0;height:auto;overflow:hidden}
   body.home-page .moa-hero-reference .moa-hero-art img{width:100%;height:auto;min-height:0;max-height:390px;object-fit:cover;aspect-ratio:16/10}
 }
+
+
+/* MOAMOA hero: uploaded artwork is the full-bleed page background */
+body.home-page .moa-home-v2{width:100%;max-width:none;margin:0;padding:0 0 55px}
+body.home-page .moa-hero-reference{
+  position:relative;isolation:isolate;
+  width:100%;max-width:none;min-height: min(720px, calc(100svh - 92px));
+  margin:0 0 24px;padding:clamp(38px,6vw,88px) clamp(24px,7vw,110px);
+  box-sizing:border-box;border:0;border-radius:0;box-shadow:none;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px;align-items:center;
+  background:linear-gradient(90deg,rgba(255,244,249,.88) 0%,rgba(255,244,249,.58) 42%,rgba(255,244,249,.06) 78%);
+}
+body.home-page .moa-hero-reference .moa-hero-art{
+  position:absolute;inset:0;z-index:-2;width:100%;height:100%;min-height:0;
+  display:block;overflow:hidden;border-radius:0;background:#f8eaf2;
+}
+body.home-page .moa-hero-reference .moa-hero-art img{
+  display:block;width:100%;height:100%;min-height:0;max-height:none;
+  object-fit:cover;object-position:center center;border-radius:0;filter:none;
+}
+body.home-page .moa-hero-reference:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,247,250,.88) 0%,rgba(255,247,250,.68) 32%,rgba(255,247,250,.12) 68%,rgba(255,247,250,.08) 100%);
+}
+body.home-page .moa-hero-reference .moa-hero-copy{padding:0;max-width:620px}
+body.home-page .moa-hero-reference .moa-hero-profile{width:100%;box-sizing:border-box;background:rgba(255,255,255,.88);backdrop-filter:blur(10px)}
+body.home-page .moa-hero-reference .moa-hero-copy h1{font-size:clamp(36px,4.2vw,64px);line-height:1.18}
+body.home-page .moa-hero-reference .moa-hero-sub{font-size:clamp(13px,1.2vw,17px)}
+@media(max-width:1120px){
+ body.home-page .moa-hero-reference{min-height:620px;grid-template-columns:minmax(0,1fr);padding:58px 6vw 34px}
+ body.home-page .moa-hero-reference .moa-hero-profile{grid-column:1;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1.3fr;align-items:center;gap:8px;max-width:100%}
+}
+@media(max-width:760px){
+ body.home-page .moa-home-v2{width:100%;padding:0 0 30px}
+ body.home-page .moa-hero-reference{width:100%;min-height:620px;margin:0 0 15px;padding:36px 18px 18px;grid-template-columns:1fr;gap:18px;border-radius:0}
+ body.home-page .moa-hero-reference .moa-hero-art img{object-position:center center;aspect-ratio:auto}
+ body.home-page .moa-hero-reference:before{background:linear-gradient(180deg,rgba(255,247,250,.78) 0%,rgba(255,247,250,.52) 48%,rgba(255,247,250,.78) 100%)}
+ body.home-page .moa-hero-reference .moa-hero-copy{text-align:center;max-width:none;padding:0}
+ body.home-page .moa-hero-reference .moa-hero-copy h1{font-size:clamp(32px,9vw,46px)}
+ body.home-page .moa-hero-reference .moa-hero-profile{grid-column:1;display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:11px}
+ body.home-page .moa-hero-reference .moa-profile-head,body.home-page .moa-hero-reference .moa-profile-count,body.home-page .moa-hero-reference .moa-profile-cta{grid-column:1/-1}
+}
