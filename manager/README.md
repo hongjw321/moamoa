@@ -1,5 +1,9 @@
 # MOAMOA MANAGER
 
+## Version 1.82.0 updates
+- Product SKUs are generated automatically for new products and product copies. Existing product SKUs are preserved when editing; operators no longer need to type internal product codes.
+
+
 ## Version 1.81.1 updates
 - Fixed startup crash in compact navigation: the page selector now receives each navigation button's text instead of a QPushButton object.
 
