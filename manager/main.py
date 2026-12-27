@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.81.0"
+APP_VERSION = "1.81.1"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -111,7 +111,7 @@ class Manager(QMainWindow):
         header_row=QHBoxLayout()
         self.header=QLabel("대시보드"); self.header.setObjectName("pageTitle"); self.header.setWordWrap(True)
         self.compact_nav=QComboBox()
-        for label,_page in self.pages: self.compact_nav.addItem(label)
+        for nav_button,_page in self.pages: self.compact_nav.addItem(nav_button.text())
         self.compact_nav.currentIndexChanged.connect(self.go)
         self.compact_nav.setMinimumWidth(130); self.compact_nav.hide()
         header_row.addWidget(self.header,1); header_row.addWidget(self.compact_nav)
