@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.82.0"
+APP_VERSION = "1.83.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -103,7 +103,15 @@ class Manager(QMainWindow):
         for label, page in [("대시보드",self.dashboard_page()),("회원 관리",self.members_page()),("데이터 관리",self.data_page()),("운영 관리",self.operations_page()),("관리자 계정",self.admin_accounts_page()),("GitHub 배포",self.github_page()),("환경 설정",self.settings_page()),("판매 관리",self.sales_page()),("마케팅 관리",self.marketing_page()),("홈페이지 꾸미기",self.site_design_page())]:
             b=QPushButton(label); b.setObjectName("nav"); b.setCheckable(True)
             b.clicked.connect(lambda checked=False, i=len(self.pages): self.go(i))
-            sl.addWidget(b); self.pages.append((b,page)); self.stack.addWidget(page)
+            sl.addWidget(b); self.pages.append((b,page))
+            # 각 관리 페이지를 스크롤 영역에 넣어 작은 창에서도 하단 내용에 접근할 수 있게 합니다.
+            page_scroll=QScrollArea()
+            page_scroll.setWidgetResizable(True)
+            page_scroll.setFrameShape(QFrame.NoFrame)
+            page_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+            page_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+            page_scroll.setWidget(page)
+            self.stack.addWidget(page_scroll)
         sl.addStretch()
         note=QLabel("안전한 운영을 위한\nMOAMOA 관리 도구"); note.setObjectName("sideNote"); sl.addWidget(note)
         self.sidebar=side
