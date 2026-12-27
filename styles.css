@@ -948,3 +948,17 @@ footer>b{color:var(--moa-editor-text)}
  .home-products .product-grid img{height:115px}
  .season-promo>img{width:48%;height:100%;object-fit:cover}
 }
+
+
+/* Final page scoping: homepage-only composition must never affect internal pages */
+body:not(.home-page) .moamoa-top{
+ position:relative!important;top:auto!important;left:auto!important;right:auto!important;
+ height:82px!important;min-height:0!important;padding:0 max(calc((100vw - 1460px)/2),3vw)!important;
+ background:#ffffffc9!important;box-shadow:0 7px 25px #a77b9620!important;backdrop-filter:none!important;
+}
+body:not(.home-page) .moamoa-top .main-nav{background:#ffffffcf;border:1px solid #f4dbe8;box-shadow:0 5px 18px #c08aa51a}
+body:not(.home-page) .moamoa-top .search-link,
+body:not(.home-page) .moamoa-top .mypage-pill{background:#ffffffd9;border-color:#f1d9e5}
+@media(max-width:760px){
+ body:not(.home-page) .moamoa-top{position:relative!important;height:auto!important;min-height:72px!important;padding:8px 14px!important;background:#ffffffed!important;box-shadow:0 5px 18px #a77b9615!important}
+}
