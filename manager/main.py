@@ -1163,8 +1163,14 @@ class Manager(QMainWindow):
 
     def product_prompt(self,product=None):
         product=product or {}
-        sku,ok=QInputDialog.getText(self,"상품 정보","상품 코드",text=str(product.get("sku","")))
-        if not ok: return
+        # 상품 코드는 신규 등록 시 자동 생성하고, 기존 상품 수정 시에는 기존 코드를 유지합니다.
+        sku=str(product.get("sku") or "").strip().upper()
+        if not sku:
+            import secrets
+            while True:
+                sku="MOA-"+datetime.now().strftime("%y%m%d")+"-"+secrets.token_hex(2).upper()
+                if not any(str(item.get("sku") or "").upper()==sku for item in getattr(self,"_products",[])):
+                    break
         name,ok=QInputDialog.getText(self,"상품 정보","상품명",text=str(product.get("name","")))
         if not ok: return
         price,ok=QInputDialog.getInt(self,"상품 정보","판매가 (원)",int(product.get("price_krw",0)),0,2000000000)
@@ -1220,9 +1226,6 @@ class Manager(QMainWindow):
                     return
         if not 1<=len(category)<=50:
             QMessageBox.warning(self,"카테고리 확인","카테고리는 1~50자로 입력해 주세요.")
-            return
-        if not re.fullmatch(r"[A-Z0-9][A-Z0-9_-]{1,39}",sku):
-            QMessageBox.warning(self,"상품 코드 확인","상품 코드는 영문 대문자·숫자로 시작하고, 영문 대문자·숫자·하이픈·밑줄만 사용해 2~40자로 입력해 주세요.")
             return
         if not name or len(name)>120:
             QMessageBox.warning(self,"상품명 확인","상품명은 필수이며 120자 이내로 입력해 주세요.")
@@ -1306,17 +1309,11 @@ class Manager(QMainWindow):
         if not product:
             QMessageBox.information(self,"상품 선택","복제할 상품을 먼저 선택해 주세요.")
             return
-        base_sku=str(product.get("sku") or "ITEM").strip().upper()
-        suggested=(base_sku[:35]+"-COPY")[:40]
-        sku,ok=QInputDialog.getText(self,"상품 복제","새 상품 코드를 입력해 주세요. 기존 상품과 중복될 수 없습니다.",text=suggested)
-        if not ok:return
-        sku=sku.strip().upper()
-        if not re.fullmatch(r"[A-Z0-9][A-Z0-9_-]{1,39}",sku):
-            QMessageBox.warning(self,"상품 코드 확인","상품 코드는 영문 대문자·숫자로 시작하고, 영문 대문자·숫자·하이픈·밑줄만 사용해 2~40자로 입력해 주세요.")
-            return
-        if any(str(item.get("sku") or "").upper()==sku for item in getattr(self,"_products",[])):
-            QMessageBox.warning(self,"상품 코드 중복","이미 사용 중인 상품 코드입니다. 다른 코드를 입력해 주세요.")
-            return
+        import secrets
+        while True:
+            sku="MOA-"+datetime.now().strftime("%y%m%d")+"-"+secrets.token_hex(2).upper()
+            if not any(str(item.get("sku") or "").upper()==sku for item in getattr(self,"_products",[])):
+                break
         clone=dict(product)
         clone.pop("id",None)
         clone["sku"]=sku
