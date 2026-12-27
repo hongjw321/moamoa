@@ -537,8 +537,9 @@ renderAttendance();
   if(homeCollection){homeCollection.href=user?'collection.html':'auth.html';homeCollection.innerHTML=user?'내 컬렉션 보기 <i>›</i>':'로그인 / 회원가입 <i>›</i>';}
   if(homeCta){homeCta.href=user?'gacha.html':'auth.html';homeCta.textContent=user?'행운의 친구 뽑기':'로그인하고 시작하기';}
  };
+ document.addEventListener('moamoa:auth-session',event=>updateAccount(event.detail?.user||null));
  document.addEventListener('moamoa:cloud-ready',event=>updateAccount(event.detail?.user));
  document.addEventListener('moamoa:signed-out',()=>updateAccount(null));
- if(window.MOAMOA_CLOUD?.user)updateAccount(window.MOAMOA_CLOUD.user);
+ if(window.MOAMOA_CLOUD?.hasSession&&window.MOAMOA_CLOUD?.user)updateAccount(window.MOAMOA_CLOUD.user);
  else updateAccount(null);
 })();
