@@ -3604,8 +3604,16 @@ class Manager(QMainWindow):
 
     def site_design_payload(self):
         import re
-        colors=[self.design_bg.text().strip(),self.design_accent.text().strip(),self.design_text.text().strip()]
-        if any(not re.fullmatch(r"#[0-9a-fA-F]{6}",x) for x in colors):raise ValueError("색상은 #RRGGBB 형식으로 입력해 주세요.")
+        # 색상 편집은 일반 홈페이지 꾸미기 화면에서 숨겨져 있으므로,
+        # 입력칸이 비어 있으면 기존 서버 테마(또는 기본 핑크 테마)를 그대로 보존합니다.
+        original=getattr(self,"_site_design_original",{}) or {}
+        original_theme=original.get("theme") if isinstance(original.get("theme"),dict) else {}
+        defaults=("#fff8fb","#e66d98","#79465d")
+        fields=(self.design_bg.text().strip(),self.design_accent.text().strip(),self.design_text.text().strip())
+        colors=[value or str(original_theme.get(key) or default)
+                for value,key,default in zip(fields,("background","accent","text"),defaults)]
+        if any(not re.fullmatch(r"#[0-9a-fA-F]{6}",value) for value in colors):
+            colors=list(defaults)
         hero={"eyebrow":self.design_eyebrow.text().strip(),"title":self.design_title.toPlainText().strip(),
               "subtitle":self.design_subtitle.text().strip(),"button_label":self.design_button_label.text().strip(),
               "button_url":self.design_button_url.text().strip(),"image_url":self.design_hero_image.text().strip()}
