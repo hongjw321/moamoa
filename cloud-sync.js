@@ -146,6 +146,10 @@
     if(event==="PASSWORD_RECOVERY"){window.MOAMOA_CLOUD.passwordRecovery=true;document.dispatchEvent(new CustomEvent("moamoa:password-recovery"));}
     window.MOAMOA_CLOUD.authReady=true;
     window.MOAMOA_CLOUD.hasSession=!!(session&&session.user);
+    // Authentication state is independent of profile-data synchronization.
+    // Publish the session immediately so the homepage never mistakes a signed-in
+    // member for a guest while user_data is still loading (or temporarily unavailable).
+    document.dispatchEvent(new CustomEvent("moamoa:auth-session",{detail:{user:session?.user||null}}));
     if(session&&session.user){setTimeout(()=>loadUser(session.user),0);}
     else{
       authGeneration++;
@@ -170,6 +174,7 @@
     if(error)console.error(error);
     window.MOAMOA_CLOUD.authReady=true;
     window.MOAMOA_CLOUD.hasSession=!!(data.session&&data.session.user);
+    document.dispatchEvent(new CustomEvent("moamoa:auth-session",{detail:{user:data.session?.user||null}}));
     if(data.session&&data.session.user&&window.MOAMOA_CLOUD.user?.id!==data.session.user.id)loadUser(data.session.user);
   }).catch(error=>{console.error(error);window.MOAMOA_CLOUD.authReady=true;});
   async function createStoreOrder(payload){
