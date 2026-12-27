@@ -3517,6 +3517,24 @@ class Manager(QMainWindow):
         popup_form.addRow("이미지 미리보기",self.design_popup_preview)
         popup_form.addRow("이미지 규격",QLabel("팝업 1000×1200px 권장 · 서브페이지 대표 이미지 1600×900px 권장 · JPG/PNG/WebP · 8MB 이하"))
         form.addWidget(popup)
+        home_art=QGroupBox("홈페이지 배너 이미지 · 시안 속 카드 영역")
+        home_art_form=QFormLayout(home_art)
+        self.design_home_art={}
+        for art_key,art_label,ratio in [
+            ("new_character","신규 캐릭터 배너","700×500px · 가로 7:5"),
+            ("welcome_event","무료 체험 이벤트 배너","600×600px · 정사각형"),
+            ("season_event","시즌 한정 이벤트 배너","1200×500px · 가로형"),
+        ]:
+            field=QLineEdit(); field.setPlaceholderText("이미지 업로드 후 주소가 자동 입력됩니다.")
+            preview=QLabel(f"{art_label} 미리보기 · 권장 {ratio}")
+            preview.setAlignment(Qt.AlignCenter); preview.setMinimumHeight(95); preview.setMaximumHeight(135)
+            preview.setStyleSheet("background:#fff7fb;border:1px dashed #e9bfd0;border-radius:12px;color:#9b7587;padding:8px;")
+            row=QHBoxLayout(); row.addWidget(field,1)
+            row.addWidget(self.button("이미지 업로드",lambda checked=False,k=art_key,f=field,p=preview:self.upload_site_home_art(k,f,p)))
+            home_art_form.addRow(art_label,row); home_art_form.addRow("미리보기",preview)
+            home_art_form.addRow("권장 크기",QLabel(ratio+" · JPG/PNG/WebP · 8MB 이하 · 배너 안쪽 안전 여백 5%"))
+            self.design_home_art[art_key]=(field,preview,ratio)
+        form.addWidget(home_art)
         page_group=QGroupBox("서브페이지 간편 편집 · 페이지별 제목, 설명, 대표 이미지")
         page_group_layout=QVBoxLayout(page_group)
         page_tabs=QTabWidget(); page_tabs.setDocumentMode(True); page_tabs.setMovable(False)
@@ -3607,6 +3625,10 @@ class Manager(QMainWindow):
             self.design_footer_title.setText(str(footer.get("title","MOAMOA"))); self.design_footer_copy.setText(str(footer.get("copy","작은 행운을 모으는 곳, 모아모아"))); self.design_footer_notice.setText(str(footer.get("notice","© 2026 MOAMOA · Demo")))
             self.design_popup_enabled.setChecked(popup.get("enabled",False) is True); self.design_popup_title.setText(str(popup.get("title",""))); self.design_popup_body.setPlainText(str(popup.get("body","")))
             self.design_popup_image.setText(str(popup.get("image_url",""))); self.design_popup_url.setText(str(popup.get("button_url",""))); self.design_popup_button.setText(str(popup.get("button_label","")))
+            home_art=settings.get("home_art") or {}
+            for art_key,(field,preview,ratio) in self.design_home_art.items():
+                field.setText(str(home_art.get(art_key,"")))
+                self.set_site_design_image_preview(preview,field.text(),ratio.split(" · ")[0])
             for key,fields in self.design_page_controls.items():
                 item=(settings.get("pages") or {}).get(key) or {}
                 fields[0].setText(str(item.get("eyebrow",""))); fields[1].setText(str(item.get("title",""))); fields[2].setText(str(item.get("subtitle",""))); fields[3].setText(str(item.get("image_url","")))
@@ -3661,13 +3683,15 @@ class Manager(QMainWindow):
         if len(popup["title"])>100 or len(popup["body"])>500 or len(popup["button_label"])>40:raise ValueError("팝업 문구가 너무 깁니다.")
         if popup["image_url"] and not popup["image_url"].startswith("https://"):raise ValueError("팝업 이미지 주소는 HTTPS여야 합니다.")
         if popup["button_url"] and not (popup["button_url"].startswith("https://") or re.fullmatch(r"[a-zA-Z0-9_./#?=&%-]{1,300}",popup["button_url"])):raise ValueError("팝업 버튼 링크를 확인해 주세요.")
+        home_art={key:field.text().strip() for key,(field,preview,ratio) in self.design_home_art.items()}
+        if any(value and not value.startswith("https://") for value in home_art.values()):raise ValueError("홈페이지 배너 이미지는 HTTPS 주소여야 합니다.")
         pages={}
         for key,fields in self.design_page_controls.items():
             item={"eyebrow":fields[0].text().strip(),"title":fields[1].text().strip(),"subtitle":fields[2].text().strip(),"image_url":fields[3].text().strip()}
             if any(len(item[name])>limit for name,limit in (("eyebrow",80),("title",100),("subtitle",180))):raise ValueError("서브페이지 문구가 너무 깁니다.")
             if item["image_url"] and not item["image_url"].startswith("https://"):raise ValueError("서브페이지 이미지는 HTTPS 주소여야 합니다.")
             pages[key]=item
-        return {"version":3,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"pages":pages}
+        return {"version":4,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"pages":pages}
 
     def set_site_design_image_preview(self,label,url,recommendation=""):
         url=str(url or "").strip()
@@ -3797,6 +3821,17 @@ class Manager(QMainWindow):
         mode.currentIndexChanged.connect(change_mode)
         bind_target(0)
         dialog.exec()
+
+    def upload_site_home_art(self,art_key,field,preview):
+        path,_=QFileDialog.getOpenFileName(self,"홈페이지 배너 이미지 선택","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
+        if not path:return
+        self.site_design_status.setText("홈페이지 배너 이미지를 업로드하는 중...")
+        def done(url,error):
+            if error:self.site_design_status.setText("배너 이미지 업로드 실패: "+str(error));return
+            field.setText(url)
+            self.set_site_design_image_preview(preview,url,{"new_character":"700×500px","welcome_event":"600×600px","season_event":"1200×500px"}.get(art_key,""))
+            self.site_design_status.setText("배너 이미지 업로드 완료. 미리보기를 확인한 뒤 저장하세요.")
+        self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
 
     def upload_site_hero_image(self):
         path,_=QFileDialog.getOpenFileName(self,"메인 배너 이미지 선택","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
