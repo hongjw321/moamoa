@@ -839,3 +839,51 @@ footer>b{color:var(--moa-editor-text)}
 
 /* Shop header: render the order-history text as a compact pill, not an oversized icon button. */
 .moamoa-top .order-history-link{width:auto;min-width:0;padding:0 15px;font-size:12px;font-weight:800;white-space:nowrap;line-height:1;}
+
+
+/* MOAMOA homepage reference refresh: full-bleed hero and compact editorial storefront */
+.moa-home-v2{width:min(100% - 48px,1500px);padding-bottom:56px}
+.moa-hero-reference{width:100vw;max-width:none;min-height:540px;margin:0 calc(50% - 50vw) 16px;padding:30px max(calc((100vw - 1440px)/2),4vw);grid-template-columns:minmax(290px,.78fr) minmax(460px,1.5fr) 230px;gap:18px;border:0;border-bottom:1px solid #f4dce8;border-radius:0 0 34px 34px;background:radial-gradient(ellipse at 61% 45%,#fff 0,transparent 35%),radial-gradient(ellipse at 92% 12%,#e7e4ff 0,transparent 34%),linear-gradient(112deg,#ffeaf2 0%,#f8eafa 48%,#e9eaff 100%);box-shadow:0 13px 35px #b7839618}
+.moa-hero-reference .moa-hero-copy{padding-left:10px}
+.moa-hero-reference .moa-hero-copy h1{font-size:clamp(36px,3.2vw,54px);line-height:1.18;text-shadow:2px 3px 0 #fff,0 7px 15px #b77b9b22}
+.moa-hero-reference .moa-ribbon{background:#fff5f8;border-color:#fff;color:#d86e96;box-shadow:0 5px 18px #d58aa52b}
+.moa-hero-art{min-height:450px;position:relative}
+.moa-hero-art:before{content:"";position:absolute;inset:5% 1% 2%;border-radius:48% 48% 30% 30%;background:radial-gradient(ellipse,#fff9 0,transparent 68%);pointer-events:none}
+.moa-hero-art img{position:relative;height:500px;max-width:100%;object-fit:contain;filter:drop-shadow(0 18px 18px #986b8c30)}
+.moa-hero-profile{background:#fffafcf0;box-shadow:0 14px 32px #b7839625;border:1px solid #f3d7e4}
+.showcase-tiles{grid-template-columns:1.18fr 1fr .9fr;gap:14px;margin-top:16px;padding:0}
+.showcase-tiles .tile{min-height:238px;border-radius:26px;padding:21px 23px;box-shadow:0 9px 25px #bb80951b}
+.showcase-tiles .feature-new{background:linear-gradient(112deg,#fff4eb,#eaf0ff 88%)}
+.showcase-tiles .feature-rank{background:linear-gradient(145deg,#fff,#fff6f8)}
+.showcase-tiles .feature-event{background:linear-gradient(120deg,#ffeaf2,#fff0e5)}
+.showcase-tiles .rankitems{height:160px;align-items:end}
+.showcase-tiles .rankitems img{width:98px;height:98px;object-fit:contain;background:#f4efff;border:5px solid #fff}
+.home-lower{grid-template-columns:1.65fr 1fr;gap:15px;margin-top:18px;padding:0}
+.home-lower .tile{min-height:220px;border-radius:26px}
+.home-products .product-grid img{height:125px;object-fit:contain;background:linear-gradient(145deg,#f9eafa,#fff0f5);padding:8px}
+.season-promo{background:linear-gradient(115deg,#fff0f5,#eeeaff 72%,#fff5e5);padding:24px 26px}
+.season-promo h2{font-size:30px}
+.season-promo>img{width:125px;height:145px;object-fit:contain}
+.moa-home-v2 .moa-quick-links[hidden],.moa-home-v2 .moa-intro-strip[hidden]{display:none!important}
+@media(max-width:1120px){
+ .moa-hero-reference{grid-template-columns:minmax(230px,.8fr) minmax(350px,1.25fr);min-height:0;padding:25px 4vw}
+ .moa-hero-art img{height:430px}
+ .showcase-tiles{grid-template-columns:1fr 1fr}
+ .showcase-tiles .feature-event{grid-column:1/-1;min-height:190px}
+}
+@media(max-width:760px){
+ .moa-home-v2{width:100%;padding:0 12px 32px}
+ .moa-hero-reference{width:100%;margin:0 -12px 14px;padding:22px 14px 14px;grid-template-columns:1fr;gap:7px;border-radius:0 0 26px 26px}
+ .moa-hero-reference .moa-hero-copy h1{font-size:clamp(31px,8vw,42px)}
+ .moa-hero-art{min-height:0}
+ .moa-hero-art img{height:auto;max-height:350px;width:100%}
+ .moa-hero-profile{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ .moa-profile-head,.moa-profile-count,.moa-hero-profile .moa-profile-cta{grid-column:1/-1}
+ .showcase-tiles,.home-lower{grid-template-columns:1fr;gap:11px;padding:0}
+ .showcase-tiles .feature-event{grid-column:auto}
+ .showcase-tiles .tile,.home-lower .tile{min-height:205px;padding:18px}
+ .showcase-tiles .rankitems img{width:82px;height:82px}
+ .home-products .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-products .product-grid img{height:115px}
+ .season-promo>img{width:100px;height:115px}
+}
