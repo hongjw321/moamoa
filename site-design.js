@@ -22,7 +22,7 @@
   }
   function apply(settings){
     if(!settings||typeof settings!=="object")return;
-    const hero=settings.hero||{},theme=settings.theme||{},sections=settings.sections||{};
+    const hero=settings.hero||{},theme=settings.theme||{},sections=settings.sections||{},homeArt=settings.home_art||{};
     const header=settings.header||{},footer=settings.footer||{},popup=settings.popup||{};
     const root=document.documentElement;
     if(/^#[0-9a-fA-F]{6}$/.test(theme.background||"")){root.style.setProperty("--moa-editor-bg",theme.background);document.body.style.backgroundImage="linear-gradient("+theme.background+", #fff)";}
@@ -65,6 +65,12 @@
       }
       const image=home$(".moa-hero-real-art img"),imageUrl=safeUrl(hero.image_url);
       if(image&&imageUrl)image.src=imageUrl;
+      const homeArtImages=[
+        [".feature-new > img",homeArt.new_character],
+        [".feature-event > img",homeArt.welcome_event],
+        [".season-promo > img",homeArt.season_event]
+      ];
+      homeArtImages.forEach(([selector,url])=>{const node=home$(selector),safe=safeUrl(url);if(node&&safe&&node.src!==safe)node.src=safe;});
       const nodes={quick_links:home$(".moa-quick-links"),intro:home$(".moa-intro-strip"),showcase:home$(".showcase-tiles"),products:home$(".home-products"),daily:home$(".season-promo"),promotions:home$("#homePromotions")};
       const grouped=new Map();
       Object.entries(nodes).forEach(([key,node])=>{
