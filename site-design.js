@@ -68,7 +68,10 @@
       const homeArtImages=[
         [".feature-new > img",homeArt.new_character],
         [".feature-event > img",homeArt.welcome_event],
-        [".season-promo > img",homeArt.season_event]
+        [".season-promo > img",homeArt.season_event],
+        [".rankitems > div:nth-child(1) img",homeArt.rank_1],
+        [".rankitems > div:nth-child(2) img",homeArt.rank_2],
+        [".rankitems > div:nth-child(3) img",homeArt.rank_3]
       ];
       homeArtImages.forEach(([selector,url])=>{const node=home$(selector),safe=safeUrl(url);if(node&&safe&&node.src!==safe)node.src=safe;});
       const nodes={quick_links:home$(".moa-quick-links"),intro:home$(".moa-intro-strip"),showcase:home$(".showcase-tiles"),products:home$(".home-products"),daily:home$(".season-promo"),promotions:home$("#homePromotions")};
