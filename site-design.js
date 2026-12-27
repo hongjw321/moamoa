@@ -128,6 +128,7 @@
       }
     }
     document.dispatchEvent(new CustomEvent("moamoa:site-design-applied",{detail:{settings}}));
+    document.documentElement.classList.remove("moa-design-pending");
   }
   document.addEventListener("moamoa:site-design-ready",event=>apply(event.detail?.settings));
   window.MOAMOA_SITE_DESIGN={apply};
