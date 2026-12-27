@@ -3524,6 +3524,9 @@ class Manager(QMainWindow):
             ("new_character","신규 캐릭터 배너","700×500px · 가로 7:5"),
             ("welcome_event","무료 체험 이벤트 배너","600×600px · 정사각형"),
             ("season_event","시즌 한정 이벤트 배너","1200×500px · 가로형"),
+            ("rank_1","인기 캐릭터 TOP 3 · 1위","512×512px · 정사각형"),
+            ("rank_2","인기 캐릭터 TOP 3 · 2위","512×512px · 정사각형"),
+            ("rank_3","인기 캐릭터 TOP 3 · 3위","512×512px · 정사각형"),
         ]:
             field=QLineEdit(); field.setPlaceholderText("이미지 업로드 후 주소가 자동 입력됩니다.")
             preview=QLabel(f"{art_label} 미리보기 · 권장 {ratio}")
@@ -3829,7 +3832,7 @@ class Manager(QMainWindow):
         def done(url,error):
             if error:self.site_design_status.setText("배너 이미지 업로드 실패: "+str(error));return
             field.setText(url)
-            self.set_site_design_image_preview(preview,url,{"new_character":"700×500px","welcome_event":"600×600px","season_event":"1200×500px"}.get(art_key,""))
+            self.set_site_design_image_preview(preview,url,{"new_character":"700×500px","welcome_event":"600×600px","season_event":"1200×500px","rank_1":"512×512px","rank_2":"512×512px","rank_3":"512×512px"}.get(art_key,""))
             self.site_design_status.setText("배너 이미지 업로드 완료. 미리보기를 확인한 뒤 저장하세요.")
         self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
 
