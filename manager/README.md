@@ -1,5 +1,9 @@
 # MOAMOA MANAGER
 
+## Version 1.83.0 updates
+- Wrapped each manager page in a resizable scroll area so smaller windows can reach content below the fold without requiring maximized mode.
+
+
 ## Version 1.82.0 updates
 - Product SKUs are generated automatically for new products and product copies. Existing product SKUs are preserved when editing; operators no longer need to type internal product codes.
 
