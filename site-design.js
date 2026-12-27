@@ -69,12 +69,12 @@
       const grouped=new Map();
       Object.entries(nodes).forEach(([key,node])=>{
         if(!node)return;
-        const config=sections[key]||{};node.hidden=config.visible===false;
+        const config=sections[key]||{};const defaultHidden=(key==="quick_links"||key==="intro");node.hidden=config.visible===false||(config.visible===undefined&&defaultHidden);
         const parent=node.parentElement;if(!grouped.has(parent))grouped.set(parent,[]);
         grouped.get(parent).push({node,sort:Number.isFinite(Number(config.sort))?Number(config.sort):0,key});
       });
       grouped.forEach((items,parent)=>{
-        items.sort((a,b)=>a.sort-b.sort||a.key.localeCompare(b.key));
+        items.sort((a,b)=>a.sort-b.sort);
         items.forEach(item=>parent.appendChild(item.node));
       });
       const headingSelectors={intro:".moa-intro-strip h2",showcase:".feature-new h2",products:".home-products h3",daily:".season-promo h2",promotions:"#homePromotions .heading h2"};
