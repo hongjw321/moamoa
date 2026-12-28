@@ -1161,3 +1161,58 @@ body.home-page .moa-hero-copy h1 .moa-hero-title-art{display:block!important;wid
     box-shadow:0 .16cqw .36cqw #a767831b!important;
   }
 }
+
+
+/* TOP3: enlarge character artwork and give each ranking slot more vertical room on desktop. */
+@media(min-width:901px){
+  body.home-page .home-card-rank .rankitems{
+    height:calc(100% - 2.1cqw)!important;
+    gap:.48cqw!important;
+  }
+  body.home-page .home-card-rank .rankitems>div{
+    gap:.3cqw!important;
+    padding:.12cqw!important;
+  }
+  body.home-page .rank-art{
+    width:7.35cqw!important;
+    height:7.35cqw!important;
+    flex:0 0 7.35cqw!important;
+    border-radius:1.12cqw!important;
+  }
+  body.home-page .rank-art img{
+    width:100%!important;
+    height:100%!important;
+    object-fit:contain!important;
+  }
+  body.home-page .home-card-rank .rank-medal{
+    left:.05cqw!important;
+    top:.05cqw!important;
+    width:1.55cqw!important;
+    height:1.55cqw!important;
+    font-size:.78cqw!important;
+  }
+  body.home-page .home-card-rank .rankitems b{
+    max-width:100%!important;
+    font-size:.94cqw!important;
+    line-height:1.25!important;
+  }
+  body.home-page .home-card-rank .rankitems small{
+    font-size:.68cqw!important;
+    line-height:1.2!important;
+  }
+
+  /* Recommended products: slightly larger artwork, without changing the four-column layout. */
+  body.home-page .home-card-products .product-grid{
+    height:12cqw!important;
+    gap:.68cqw!important;
+  }
+  body.home-page .home-card-products .product-art-slot{
+    flex:0 0 8.05cqw!important;
+    height:8.05cqw!important;
+    min-height:8.05cqw!important;
+  }
+  body.home-page .home-product-item{
+    padding:.38cqw!important;
+    border-radius:.86cqw!important;
+  }
+}
