@@ -3517,17 +3517,17 @@ class Manager(QMainWindow):
         popup_form.addRow("이미지 미리보기",self.design_popup_preview)
         popup_form.addRow("이미지 규격",QLabel("팝업 1000×1200px 권장 · 서브페이지 대표 이미지 1600×900px 권장 · JPG/PNG/WebP · 원본 15MB 이하(3MB 초과 시 자동 최적화)"))
         form.addWidget(popup)
-        home_art=QGroupBox("홈페이지 배너 이미지 · 시안 속 카드 영역")
+        home_art=QGroupBox("홈페이지 카드 이미지 · 업로드 이미지는 카드 전체 배경으로 꽉 채워집니다")
         home_art_form=QFormLayout(home_art)
         self.design_home_art={}
         for art_key,art_label,ratio in [
-            ("new_character","신규 캐릭터 배너","700×500px · 가로 7:5"),
+            ("new_character","캐릭터 소식 카드 전체 배경","1200×600px · 가로 2:1 · 카드 전체 채움"),
             ("welcome_event","무료 체험 이벤트 배너","600×600px · 정사각형"),
-            ("season_event","시즌 한정 이벤트 배너","1200×500px · 가로형"),
+            ("season_event","시즌 한정 이벤트 카드 전체 배경","1200×600px · 가로 2:1 · 카드 전체 채움"),
             ("rank_1","인기 캐릭터 TOP 3 · 1위","512×512px · 정사각형"),
             ("rank_2","인기 캐릭터 TOP 3 · 2위","512×512px · 정사각형"),
             ("rank_3","인기 캐릭터 TOP 3 · 3위","512×512px · 정사각형"),
-            ("gacha_promo","가챠 홍보 카드 이미지","700×500px · 가로 7:5"),
+            ("gacha_promo","지금 바로 뽑아보세요 카드 전체 배경","1200×600px · 가로 2:1 · 카드 전체 채움"),
             ("product_1","추천 상품 이미지 · 모아모아 케이스","800×800px · 정사각형"),
             ("product_2","추천 상품 이미지 · 모아모아 키링","800×800px · 정사각형"),
             ("product_3","추천 상품 이미지 · 모아모아 그립톡","800×800px · 정사각형"),
@@ -3918,7 +3918,7 @@ class Manager(QMainWindow):
         def done(url,error):
             if error:self.site_design_status.setText("배너 이미지 업로드 실패: "+str(error));return
             field.setText(url)
-            self.set_site_design_image_preview(preview,url,{"new_character":"700×500px","welcome_event":"600×600px","season_event":"1200×500px","rank_1":"512×512px","rank_2":"512×512px","rank_3":"512×512px","gacha_promo":"700×500px","product_1":"800×800px","product_2":"800×800px","product_3":"800×800px","product_4":"800×800px"}.get(art_key,""))
+            self.set_site_design_image_preview(preview,url,{"new_character":"1200×600px","welcome_event":"600×600px","season_event":"1200×600px","rank_1":"512×512px","rank_2":"512×512px","rank_3":"512×512px","gacha_promo":"1200×600px","product_1":"800×800px","product_2":"800×800px","product_3":"800×800px","product_4":"800×800px"}.get(art_key,""))
             self.site_design_status.setText("배너 이미지 업로드 완료. 미리보기를 확인한 뒤 저장하세요.")
         self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
 
