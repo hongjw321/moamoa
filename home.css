@@ -359,3 +359,53 @@ body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after{
     font-size:.62cqw!important;
   }
 }
+
+
+/* Desktop interaction polish: clear hover/focus feedback without changing the reference geometry. */
+@media (min-width:901px){
+  body.home-page .moamoa-top .main-nav a,
+  body.home-page .moamoa-top .search-link,
+  body.home-page .moamoa-top .mypage-pill,
+  body.home-page .moa-main-cta,
+  body.home-page .home-product-item,
+  body.home-page .home-card a{
+    transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,color .18s ease!important;
+  }
+  body.home-page .moamoa-top .main-nav a:hover{
+    transform:translateY(-.1cqw)!important;
+    background:#fff0f6!important;
+    color:#c66b90!important;
+  }
+  body.home-page .moamoa-top .search-link:hover,
+  body.home-page .moamoa-top .mypage-pill:hover{
+    transform:translateY(-.12cqw)!important;
+    box-shadow:0 .3cqw .8cqw #885d7520!important;
+  }
+  body.home-page .moa-main-cta:hover{
+    transform:translateY(-.12cqw)!important;
+    box-shadow:0 .43cqw 0 var(--moa-pink-dark),0 .85cqw 1.3cqw #995d7d38!important;
+    filter:saturate(1.04)!important;
+  }
+  body.home-page .home-product-item:hover{
+    transform:translateY(-.16cqw)!important;
+    border-color:#e9bfd1!important;
+    box-shadow:0 .35cqw .9cqw #8b5e7518!important;
+  }
+  body.home-page .home-card-products .product-art-slot.has-art{
+    background-color:#fff!important;
+    background-position:center!important;
+    background-repeat:no-repeat!important;
+    background-size:contain!important;
+  }
+  body.home-page .moamoa-top a:focus-visible,
+  body.home-page .moa-main-cta:focus-visible,
+  body.home-page .home-product-item:focus-visible{
+    outline:.14cqw solid #c66b90!important;
+    outline-offset:.12cqw!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body.home-page .moamoa-top a,
+  body.home-page .moa-main-cta,
+  body.home-page .home-product-item{transition:none!important}
+}
