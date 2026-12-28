@@ -2251,3 +2251,49 @@ body.home-page .home-capsule-art .home-gacha-editor-art {
 @media (max-width:760px) {
   body.home-page .home-capsule-art.has-editor-image { right:0!important;bottom:0!important;width:48%!important;height:78%!important; }
 }
+
+
+/* Desktop geometry correction from the 1536x1024 approved homepage reference.
+   Header overlays the banner; both content rows use the reference column ratios. */
+@media (min-width:1101px) {
+  body.home-page .moamoa-top {
+    position:absolute!important;top:0!important;left:0!important;right:0!important;
+    z-index:30!important;width:100%!important;height:92px!important;
+    box-sizing:border-box!important;padding:0 40px!important;
+    background:transparent!important;border:0!important;box-shadow:none!important;
+  }
+  body.home-page .moamoa-top .brand { flex:0 0 auto!important; }
+  body.home-page .moamoa-top .main-nav { position:absolute!important;left:50%!important;top:17px!important;transform:translateX(-50%)!important; }
+  body.home-page .moa-home-v2 { padding:0 40px 34px!important; }
+  body.home-page .moa-hero-reference {
+    height:clamp(420px,32.68vw,680px)!important;
+    min-height:420px!important;max-height:680px!important;
+    margin:0 calc(50% - 50vw) 0!important;
+    background-position:center top!important;background-size:100% 100%!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-copy {
+    left:40px!important;top:50%!important;transform:translateY(-50%)!important;
+    width:min(43vw,610px)!important;max-width:610px!important;
+  }
+  body.home-page .showcase-tiles {
+    grid-template-columns:530fr 472fr 428fr!important;
+    gap:13px!important;margin:0 auto 19px!important;
+  }
+  body.home-page .showcase-tiles>.tile {
+    height:241px!important;min-height:241px!important;max-height:241px!important;
+  }
+  body.home-page .home-lower {
+    grid-template-columns:726fr 442fr 270fr!important;
+    gap:13px!important;margin:0 auto 13px!important;
+  }
+  body.home-page .home-lower>.tile,
+  body.home-page .home-lower>.moa-hero-profile {
+    height:228px!important;min-height:228px!important;max-height:228px!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-head img {
+    width:145px!important;height:160px!important;right:-4px!important;top:-5px!important;
+  }
+}
+@media (max-width:1100px) {
+  body.home-page .moamoa-top { position:sticky!important;top:0!important; }
+}
