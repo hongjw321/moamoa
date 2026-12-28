@@ -210,6 +210,20 @@ with sync_playwright() as p:
         check(len(rank_text)==3 and all(item["name"] and item["meta"] and item["nameVisible"] and item["metaVisible"] for item in rank_text),
               f"{label}: TOP 3 character names and rarity/ownership labels must remain visible; got {rank_text}")
 
+        rank_geometry = page.evaluate("""() => [...document.querySelectorAll('.home-card-rank .rankitems > div')].filter(card=>!card.hidden).map(card=>{
+          const art=card.querySelector('.rank-art'), name=card.querySelector('b'), meta=card.querySelector('small');
+          const a=art?.getBoundingClientRect(), n=name?.getBoundingClientRect(), m=meta?.getBoundingClientRect();
+          return {artWidth:a?.width||0,artHeight:a?.height||0,nameTop:n?.top||0,artBottom:a?.bottom||0,
+            metaTop:m?.top||0,nameBottom:n?.bottom||0};
+        })""")
+        min_portrait = 104 if width > 900 else 80
+        check(len(rank_geometry)==3 and all(item["artWidth"]>=min_portrait and item["artHeight"]>=min_portrait for item in rank_geometry),
+              f"{label}: TOP 3 character portraits must stay enlarged (minimum {min_portrait}px); got {rank_geometry}")
+        check(all(item["nameTop"]>=item["artBottom"]-1 and item["nameTop"]-item["artBottom"]<=18 for item in rank_geometry),
+              f"{label}: TOP 3 names must sit close beneath the enlarged portraits; got {rank_geometry}")
+        check(all(item["metaTop"]>=item["nameBottom"]-1 and item["metaTop"]-item["nameBottom"]<=10 for item in rank_geometry),
+              f"{label}: TOP 3 rarity labels must sit directly beneath character names; got {rank_geometry}")
+
         metrics = page.evaluate("""() => ({
           viewport: innerWidth,
           docWidth: document.documentElement.scrollWidth,
