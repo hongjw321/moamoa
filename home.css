@@ -219,3 +219,19 @@ body.home-page footer{margin:12px 14px 0!important;padding:16px 0!important}
  body.home-page .home-card-rank .rankitems{height:auto!important}
 }
 @media(prefers-reduced-motion:reduce){body.home-page *{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Editor-ready placeholders for every homepage artwork slot. */
+body.home-page .new-character-slot:not([src]){visibility:visible!important;display:block!important;box-sizing:border-box!important;border:1.5px dashed #e4a9c2!important;border-radius:1cqw!important;background:linear-gradient(135deg,#fff8fb,#fceaf2)!important;color:#b77c98!important;font:700 .72cqw/1.5 'Noto Sans KR',sans-serif!important;text-align:center!important;padding:1cqw!important;object-fit:contain!important}
+body.home-page .gift-art-slot:not([src]){visibility:visible!important;display:block!important;box-sizing:border-box!important;border:1.5px dashed #e4a9c2!important;border-radius:1cqw!important;background:linear-gradient(135deg,#fff8fb,#fceaf2)!important;color:#b77c98!important;font:700 .62cqw/1.4 'Noto Sans KR',sans-serif!important;text-align:center!important;padding:.7cqw!important}
+body.home-page .rank-art:has(img:not([src])){box-sizing:border-box!important;border:1.5px dashed #e4a9c2!important;background:linear-gradient(135deg,#fff8fb,#fceaf2)!important}
+body.home-page .rank-art:has(img:not([src]))::after{content:"캐릭터 이미지\A 512 × 512";white-space:pre;text-align:center;color:#b77c98;font:700 .58cqw/1.6 'Noto Sans KR',sans-serif}
+body.home-page .product-art-slot{position:relative!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;border:1.5px dashed #e4a9c2!important;background:linear-gradient(135deg,#fff8fb,#fceaf2)!important;background-position:center!important;background-size:contain!important;background-repeat:no-repeat!important}
+body.home-page .product-art-slot:not(.has-art)::after{content:"상품 이미지\A 800 × 800";white-space:pre;text-align:center;color:#b77c98;font:700 .58cqw/1.6 'Noto Sans KR',sans-serif}
+body.home-page .product-art-slot.has-art{border:0!important}
+body.home-page .spring-art-slot{position:relative!important}
+body.home-page .spring-art-slot:not([style*="background-image"])::after{content:"시즌 이벤트 이미지\A 1200 × 500";position:absolute;inset:0;display:grid;place-content:center;white-space:pre;text-align:center;border:1.5px dashed #e4a9c2;border-radius:.8cqw;background:linear-gradient(135deg,#fff8fb,#fceaf2);color:#b77c98;font:700 .72cqw/1.7 'Noto Sans KR',sans-serif}
+@media(max-width:900px){
+ body.home-page .new-character-slot:not([src]),body.home-page .gift-art-slot:not([src]){font-size:10px!important}
+ body.home-page .rank-art:has(img:not([src]))::after,body.home-page .product-art-slot:not(.has-art)::after{font-size:9px}
+}
