@@ -352,10 +352,12 @@ if 'def upload_product_image(self,file_path)' not in (ROOT / "manager" / "servic
 
 shop_source = (ROOT / "app.js").read_text(encoding="utf-8")
 shop_page = (ROOT / "shop.html").read_text(encoding="utf-8")
+if "options:Object.fromEntries" not in shop_source:
+    fail("Cart persistence must retain validated product option selections.")
 for required in ("visibleShopProducts", "shopSearch", "shopSort", "shopStock", "goods-stock", "재고 부족"):
     if required not in shop_source and required not in shop_page:
         fail(f"Shop catalogue missing search/sort/stock feature: {required}")
-if 'moamoa-shell-v39' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
+if 'moamoa-shell-v40' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
     fail("Service worker cache must be bumped for the latest shared asset versions.")
 order_sql = (ROOT / "supabase-moamoa-order-reservations.sql").read_text(encoding="utf-8")
 storefront_fn = (ROOT / "supabase" / "functions" / "storefront-orders" / "index.ts").read_text(encoding="utf-8")
