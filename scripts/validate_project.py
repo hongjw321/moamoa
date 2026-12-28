@@ -637,7 +637,7 @@ for page in pages:
     found = re.findall(r"site-design[.]js[?]v=([A-Za-z0-9._-]+)", html)
     if found:
         site_design_versions[page.name] = found
-if any(versions != ["20261228t"] for versions in site_design_versions.values()):
+if any(versions != ["20261229a"] for versions in site_design_versions.values()):
     fail(f"Pages must use the current shared site-design.js version: {site_design_versions}")
 
 # Keep the offline fallback on the same shared stylesheet revision as application pages.
@@ -763,6 +763,10 @@ if "title_image_url" not in manager_source or "def upload_site_hero_title_image(
 site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
 if "hero.title_image_url" not in site_design_source or "moa-hero-title-art" not in site_design_source:
     fail("Homepage must render the manager-uploaded hero typography artwork with accessible alt text.")
+# Uploaded image replacements must be race-safe and avoid showing stale artwork while loading.
+for required in ('node.dataset.moaImageRequest=requestKey', 'node.style.visibility="hidden"', 'node.dataset.moaImageRequest===requestKey', 'logo.dataset.moaLogoRequest===logoUrl', 'heroSection.classList.remove("has-uploaded-hero-background")', 'img.dataset.moaPageImageUrl!==pageImageUrl', 'pageImageProbe.onerror'):
+    if required not in site_design_source:
+        fail(f"Site design image loading must reject stale artwork: {required}")
 
 # Mobile navigation must be operable by touch, keyboard and assistive technology.
 if app_js.count("toggle.addEventListener('click'") != 1 or "closeNav({restoreFocus:true})" not in app_js:
