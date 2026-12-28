@@ -4,6 +4,7 @@
   window.MOAMOA_CLOUD={configured,user:null,client:null,ready:false,authReady:false,hasSession:false};
   const accountStatus=document.getElementById("accountStatus");
   if(!configured||!window.supabase){
+    if(configured)document.dispatchEvent(new CustomEvent("moamoa:character-catalog-error",{detail:{message:"Supabase 클라이언트를 불러오지 못했습니다."}}));
     if(accountStatus)accountStatus.textContent="현재는 이 브라우저에만 저장 중이에요. Supabase 연결 후 계정 동기화를 사용할 수 있어요.";
     console.info("MOAMOA cloud sync is waiting for Supabase project settings.");return;
   }

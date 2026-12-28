@@ -714,5 +714,5 @@ else:
             fail(f"Scheduled character release gating migration is missing: {required}")
 if 'rpc("get_available_character_catalog")' not in (ROOT / "cloud-sync.js").read_text(encoding="utf-8"):
     fail("Client must load the server-filtered character release catalogue.")
-if "moamoa:character-catalog-ready" not in app_js or "getAvailablePeople()" not in app_js or "MOAMOA_IS_CHARACTER_AVAILABLE" not in app_js:
+if "moamoa:character-catalog-ready" not in app_js or "getAvailablePeople()" not in app_js or "MOAMOA_IS_CHARACTER_AVAILABLE" not in app_js or "availablePeople.length>0&&n>=availablePeople.length" not in app_js:
     fail("Character collection and gacha UI must respect scheduled release availability.")
