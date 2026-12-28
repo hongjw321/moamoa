@@ -369,7 +369,7 @@ if "background-size:100% 100%!important" in home_css[home_css.rfind("/* Final re
     fail("Homepage uploaded hero artwork must not be stretched to fit the banner.")
 if "background-size:cover!important" not in home_css[home_css.rfind("/* Desktop geometry correction"):]:
     fail("Homepage desktop hero must fill the banner without distorting uploaded artwork.")
-if "app.js?v=20261228f" not in home_html:
+if "app.js?v=20261228g" not in home_html:
     fail("Homepage must load the current shared application script version.")
 
 shop_source = (ROOT / "app.js").read_text(encoding="utf-8")
@@ -379,7 +379,7 @@ if "options:Object.fromEntries" not in shop_source or "/^[\\w가-힣 -]{1,60}$/"
 for required in ("visibleShopProducts", "shopSearch", "shopSort", "shopStock", "goods-stock", "재고 부족"):
     if required not in shop_source and required not in shop_page:
         fail(f"Shop catalogue missing search/sort/stock feature: {required}")
-if 'moamoa-shell-v43' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
+if 'moamoa-shell-v44' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
     fail("Service worker cache must be bumped for the latest shared asset versions.")
 order_sql = (ROOT / "supabase-moamoa-order-reservations.sql").read_text(encoding="utf-8")
 storefront_fn = (ROOT / "supabase" / "functions" / "storefront-orders" / "index.ts").read_text(encoding="utf-8")
