@@ -1720,7 +1720,7 @@ body.home-page .home-mypage-card .moa-profile-cta{
   margin-top:auto!important;padding:10px 13px!important;border-radius:25px!important;
   background:linear-gradient(110deg,#ff9bb9,#f16d99)!important;font-size:11px!important;
 }
-body.home-page .moa-quick-links,body.home-page .moa-intro-strip{display:none!important}
+/* Visibility is controlled by the homepage editor's hidden attribute. */
 @media(max-width:1100px){
  body.home-page .moa-home-v2{padding:0 22px 36px!important}
  body.home-page .moamoa-top{padding:0 18px!important}
@@ -2297,3 +2297,10 @@ body.home-page .home-capsule-art .home-gacha-editor-art {
 @media (max-width:1100px) {
   body.home-page .moamoa-top { position:sticky!important;top:0!important; }
 }
+
+
+/* Keep editor-controlled optional sections genuinely toggleable after all legacy rules. */
+body.home-page .moa-quick-links[hidden],
+body.home-page .moa-intro-strip[hidden],
+body.home-page #homePromotions[hidden],
+body.home-page #announcements[hidden] { display:none!important; }
