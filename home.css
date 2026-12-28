@@ -849,3 +849,46 @@ body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after{
   body.home-page .moamoa-brand{width:11cqw!important}
   body.home-page .moamoa-top .mypage-pill{font-size:.82cqw!important}
 }
+
+
+/* Accessibility and small-screen usability finishing details. */
+body.home-page .moamoa-top a:focus-visible,
+body.home-page .moamoa-top button:focus-visible,
+body.home-page .home-mypage-card a:focus-visible,
+body.home-page .home-mypage-card button:focus-visible,
+body.home-page .showcase-tiles a:focus-visible,
+body.home-page .home-lower a:focus-visible{
+  outline:3px solid #c66b90!important;
+  outline-offset:3px!important;
+  border-radius:8px!important;
+}
+body.home-page #main-content,
+body.home-page #home,
+body.home-page .showcase-tiles,
+body.home-page .home-lower{scroll-margin-top:84px!important}
+@media(max-width:900px){
+  body.home-page .moamoa-top{position:relative!important;z-index:50!important}
+  body.home-page .moamoa-top .main-nav{z-index:60!important}
+  body.home-page .moamoa-top .hamb,
+  body.home-page .moamoa-top .search-link,
+  body.home-page .moamoa-top .mypage-pill{min-height:40px!important}
+  body.home-page .moamoa-top .main-nav a{min-height:42px!important}
+  body.home-page .home-card-new,
+  body.home-page .home-card-gacha,
+  body.home-page .home-card-season{isolation:isolate!important}
+  body.home-page .home-card-season>.spring-art-slot{pointer-events:none!important}
+  body.home-page .home-card-season>.eyebrow,
+  body.home-page .home-card-season>h2,
+  body.home-page .home-card-season>h3,
+  body.home-page .home-card-season>p,
+  body.home-page .home-card-season>.btn{max-width:68%!important}
+  body.home-page .home-card-new .home-card-copy{max-width:70%!important}
+  body.home-page .home-card-new>.new-character-slot,
+  body.home-page .home-card-gacha>.gift-art-slot{pointer-events:none!important}
+  body.home-page .home-product-item .product-art-slot{width:100%!important}
+}
+@media(hover:none){
+  body.home-page .home-product-item:hover,
+  body.home-page .moamoa-top .main-nav a:hover,
+  body.home-page .moa-main-cta:hover{transform:none!important}
+}
