@@ -3359,9 +3359,11 @@ class Manager(QMainWindow):
         self.announcement_character=QComboBox(); self.announcement_character.addItem("연결할 캐릭터 없음","")
         for character in getattr(self,"_site_characters",[]):
             self.announcement_character.addItem(str(character.get("name") or character.get("id")),str(character.get("id") or ""))
-        self.announcement_image=QLineEdit(); self.announcement_image.setPlaceholderText("선택 사항 · 캐릭터 소식 이미지 HTTPS 주소")
+        self.announcement_image=QLineEdit(); self.announcement_image.setPlaceholderText("선택 사항 · 캐릭터 소식 이미지")
+        announcement_image_row=QHBoxLayout(); announcement_image_row.addWidget(self.announcement_image,1)
+        announcement_image_row.addWidget(self.button("이미지 업로드",self.upload_announcement_art))
         form.addRow("게시 유형",self.announcement_type); form.addRow("연결 캐릭터",self.announcement_character)
-        form.addRow("소식 이미지 주소",self.announcement_image)
+        form.addRow("소식 이미지",announcement_image_row)
         form.addRow("제목",self.announcement_title); form.addRow("내용",self.announcement_body); form.addRow("",self.announcement_published)
         al.addLayout(form)
         ann_buttons=QHBoxLayout()
@@ -4606,6 +4608,16 @@ class Manager(QMainWindow):
                     self.central_security_table.setItem(i,j,QTableWidgetItem(str(value)))
             self.security_status.setText(f"서버 중앙 보안 기록 {len(rows)}건 · 현재는 관리자 인증 성공 이벤트를 기록합니다.")
         self.run_async(self.admin_users.list_security_events,done)
+
+    def upload_announcement_art(self):
+        path,_=QFileDialog.getOpenFileName(self,"캐릭터 출시 소식 이미지 선택","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
+        if not path:return
+        self.announcement_status.setText("캐릭터 소식 이미지를 업로드하는 중...")
+        def done(url,error):
+            if error:self.announcement_status.setText("이미지 업로드 실패: "+str(error));QMessageBox.warning(self,"업로드 실패",str(error));return
+            self.announcement_image.setText(url)
+            self.announcement_status.setText("캐릭터 소식 이미지 업로드 완료")
+        self.run_async(lambda:self.admin_users.upload_announcement_image(path),done)
 
     def load_announcements(self):
         if not self.require_ops_login(self.announcement_status): return

@@ -684,7 +684,7 @@ announcement_source = (ROOT / "announcements.js").read_text(encoding="utf-8")
 for required in ("character_news", "home-card-new", "image_url", "announcement_type"):
     if required not in announcement_source: fail(f"Character launch news rendering is missing: {required}")
 manager_source = (ROOT / "manager" / "main.py").read_text(encoding="utf-8")
-if 'self.announcement_type=QComboBox()' not in manager_source or 'self.announcement_character=QComboBox()' not in manager_source:
+if 'self.announcement_type=QComboBox()' not in manager_source or 'self.announcement_character=QComboBox()' not in manager_source or 'def upload_announcement_art(self):' not in manager_source:
     fail("Manager must provide announcement type and linked character controls.")
 admin_api = (ROOT / "supabase" / "functions" / "admin-users" / "index.ts").read_text(encoding="utf-8")
 if 'announcement_type: announcementType' not in admin_api or 'character_id: characterId || null' not in admin_api:
