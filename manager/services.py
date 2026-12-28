@@ -941,10 +941,11 @@ class AdminUsersService:
         return self.request({"action":"list_security_events"}).get("events",[])
     def list_announcements(self):
         return self.request({"action":"list_announcements"}).get("announcements",[])
-    def save_announcement(self,announcement_id,title,body,is_published,announcement_type="notice",character_id="",image_url=""):
+    def save_announcement(self,announcement_id,title,body,is_published,announcement_type="notice",character_id="",image_url="",publish_at="",show_teaser=False,new_until=""):
         return self.request({"action":"save_announcement","id":announcement_id,"title":title,
                              "body":body,"is_published":is_published,"announcement_type":announcement_type,
-                             "character_id":character_id,"image_url":image_url})
+                             "character_id":character_id,"image_url":image_url,"publish_at":publish_at or None,
+                             "show_teaser":show_teaser,"new_until":new_until or None})
     def delete_announcement(self,announcement_id):
         return self.request({"action":"delete_announcement","id":announcement_id})
     def list_products(self):
