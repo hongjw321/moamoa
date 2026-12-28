@@ -385,8 +385,8 @@ if "background-size:100% 100%!important" not in home_css or "background-image:va
     fail("Homepage uploaded hero artwork must fill the matching-aspect-ratio banner background.")
 if "app.js?v=20261229d" not in home_html:
     fail("Homepage must load the current shared application script version.")
-if "if(homeCollectionPanel)homeCollectionPanel.hidden=!user;" not in app_js or "homeProfileLinks.hidden=false;" not in app_js or '<nav class="profile-links" aria-label="마이페이지 메뉴">' not in home_html:
-    fail("Homepage account summary must be member-aware while account navigation remains visible to guests.")
+if "if(homeCollectionPanel)homeCollectionPanel.hidden=!user;" not in app_js or "homeProfileLinks.hidden=!user;" not in app_js or '<nav class="profile-links" aria-label="마이페이지 메뉴">' not in home_html:
+    fail("Homepage account navigation and collection details must be reserved for signed-in members.")
 if "body.home-page .home-mypage-card [hidden]{display:none!important}" not in home_css:
     fail("Homepage account card must respect hidden attributes despite component display styles.")
 if home_html.count('class="home-product-item" hidden') != 4 or "body.home-page .home-product-item[hidden]{display:none!important}" not in home_css:
