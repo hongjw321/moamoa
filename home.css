@@ -1284,3 +1284,17 @@ body.home-page .home-card-season::before{
   opacity:0!important;
   box-shadow:none!important;
 }
+
+/* Feature copy clarity: preserve crisp artwork while giving text a restrained light edge. */
+@media(min-width:901px){
+  body.home-page .feature-new .home-card-copy h2,
+  body.home-page .feature-new .home-card-copy .new-card-lead,
+  body.home-page .feature-new .home-card-copy .new-card-caption,
+  body.home-page .feature-event>h2,
+  body.home-page .feature-event>p,
+  body.home-page .home-card-season>h2,
+  body.home-page .home-card-season>h3,
+  body.home-page .home-card-season>p{
+    text-shadow:0 1px 2px rgba(255,255,255,.88),0 0 7px rgba(255,255,255,.62)!important;
+  }
+}
