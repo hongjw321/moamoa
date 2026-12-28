@@ -617,7 +617,7 @@ renderAttendance();
   if(homeCollection){homeCollection.href=user?'collection.html':'auth.html';homeCollection.innerHTML=user?'내 컬렉션 보기 <i>›</i>':'로그인 / 회원가입 <i>›</i>';}
   if(homeCollectionPanel)homeCollectionPanel.hidden=!user;
   if(homeProfileLinks){
-   homeProfileLinks.hidden=false;
+   homeProfileLinks.hidden=!user;
    const links=homeProfileLinks.querySelectorAll('a');
    if(links[1])links[1].href=user?'orders.html':'auth.html';
    if(links[2])links[2].href=user?'mypage.html':'auth.html';
