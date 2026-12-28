@@ -16,6 +16,10 @@
     const primary=url||"";
     const fallback=fallbackUrl||"";
     if(!primary&&!fallback){node.removeAttribute("src");return;}
+    node.decoding="async";
+    const isFeatured=node.classList.contains("new-character-slot")||node.classList.contains("gift-art-slot");
+    node.loading=isFeatured?"eager":"lazy";
+    if("fetchPriority" in node)node.fetchPriority=isFeatured?"high":"auto";
     const applyFallback=()=>{
       node.onerror=null;
       if(fallback&&node.getAttribute("src")!==fallback){
