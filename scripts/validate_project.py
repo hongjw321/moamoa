@@ -350,6 +350,16 @@ if 'upload_product_image' not in commerce_fn or 'moamoa-product-images' not in c
 if 'def upload_product_image(self,file_path)' not in (ROOT / "manager" / "services.py").read_text(encoding="utf-8"):
     fail("Manager must provide validated product image upload.")
 
+home_html = (ROOT / "index.html").read_text(encoding="utf-8")
+home_css = (ROOT / "styles.css").read_text(encoding="utf-8")
+for required in ("moa-hero-reference", "moa-main-cta", "showcase-tiles", "home-lower", "home-mypage-card", "무료 체험 뽑기"):
+    if required not in home_html:
+        fail(f"Homepage reference layout missing required element: {required}")
+if "grid-template-columns:530fr 472fr 428fr" not in home_css or "grid-template-columns:726fr 442fr 270fr" not in home_css:
+    fail("Homepage desktop card rows must preserve approved reference column ratios.")
+if "app.js?v=20261228f" not in home_html:
+    fail("Homepage must load the current shared application script version.")
+
 shop_source = (ROOT / "app.js").read_text(encoding="utf-8")
 shop_page = (ROOT / "shop.html").read_text(encoding="utf-8")
 if "options:Object.fromEntries" not in shop_source or "/^[\\w가-힣 -]{1,60}$/" not in shop_source:
@@ -357,7 +367,7 @@ if "options:Object.fromEntries" not in shop_source or "/^[\\w가-힣 -]{1,60}$/"
 for required in ("visibleShopProducts", "shopSearch", "shopSort", "shopStock", "goods-stock", "재고 부족"):
     if required not in shop_source and required not in shop_page:
         fail(f"Shop catalogue missing search/sort/stock feature: {required}")
-if 'moamoa-shell-v40' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
+if 'moamoa-shell-v41' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
     fail("Service worker cache must be bumped for the latest shared asset versions.")
 order_sql = (ROOT / "supabase-moamoa-order-reservations.sql").read_text(encoding="utf-8")
 storefront_fn = (ROOT / "supabase" / "functions" / "storefront-orders" / "index.ts").read_text(encoding="utf-8")
