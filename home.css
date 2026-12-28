@@ -2157,3 +2157,17 @@ body.home-page .home-card-season>.spring-art-slot{
 
 /* Do not flash demo recommendation copy before the live shop catalogue resolves. */
 body.home-page .home-product-item[hidden]{display:none!important}
+
+
+/* Final artwork geometry guard: seasonal imagery must cover the entire card on desktop and mobile. */
+body.home-page .home-card-season>.spring-art-slot{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  background-position:center center!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+}
