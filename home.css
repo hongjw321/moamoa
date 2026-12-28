@@ -167,3 +167,5 @@ body.home-page footer{margin:12px 14px 0!important;padding:16px 0!important}
 @media(prefers-reduced-motion:reduce){body.home-page *{scroll-behavior:auto!important;transition:none!important}}
 
 body.home-page .home-card-gacha{margin-left:.25cqw!important}body.home-page .home-promotions-below{width:min(96%,1500px)!important;margin:1rem auto!important;padding:1rem!important;background:#fff!important;border-radius:16px!important}body.home-page .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+
+body.home-page .profile-login-hint{display:none!important;margin:0!important;padding:.5cqw .6cqw!important;border-radius:.6cqw!important;background:#fff5f9!important;color:#916c83!important;font:600 .64cqw/1.5 "Noto Sans KR",sans-serif!important}body.home-page.home-signed-out .profile-login-hint{display:block!important}@media(max-width:900px){body.home-page .profile-login-hint{padding:9px!important;font-size:11px!important}}
