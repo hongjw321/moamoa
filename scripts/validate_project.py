@@ -645,7 +645,7 @@ for page in pages:
     found = re.findall(r"styles[.]css[?]v=([A-Za-z0-9._-]+)", html)
     if found:
         shared_style_versions[page.name] = found
-if any(versions != ["20261228av"] for versions in shared_style_versions.values()):
+if any(versions != ["20261228aw"] for versions in shared_style_versions.values()):
     fail(f"Pages must use the current shared styles.css version: {shared_style_versions}")
 
 # PWA install behavior and the shared accessibility layer must not be served from stale URLs.
@@ -661,6 +661,8 @@ shared_css = (ROOT / "styles.css").read_text(encoding="utf-8")
 for required in (":focus-visible", "prefers-reduced-motion: reduce", "touch-action:manipulation"):
     if required not in shared_css:
         fail(f"styles.css: shared accessibility rule is missing: {required}")
+if "min-width:44px!important" not in shared_css or "min-height:44px!important" not in shared_css:
+    fail("styles.css: shared mobile header controls must meet 44px touch target dimensions.")
 
 # The homepage must respect operating-system reduced-motion preferences.
 home_css = (ROOT / "home.css").read_text(encoding="utf-8")
