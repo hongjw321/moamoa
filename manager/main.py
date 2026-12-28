@@ -3552,7 +3552,7 @@ class Manager(QMainWindow):
         character_toolbar=QHBoxLayout()
         self.design_character_search=QLineEdit(); self.design_character_search.setPlaceholderText("캐릭터 이름 또는 동물 종류 검색")
         self.design_character_search.textChanged.connect(self.render_site_character_cards)
-        self.design_character_category=QComboBox(); self.design_character_category.addItem("모든 동물","all")
+        self.design_character_category=QComboBox(); self.design_character_category.addItem("동물 카테고리 선택","__choose__"); self.design_character_category.addItem("전체 보기","all")
         self.design_character_category.currentIndexChanged.connect(self.render_site_character_cards)
         character_toolbar.addWidget(self.design_character_search,2); character_toolbar.addWidget(self.design_character_category,1)
         character_toolbar.addWidget(self.button("＋ 캐릭터 추가",self.add_site_character,True))
@@ -3935,7 +3935,7 @@ class Manager(QMainWindow):
         if hasattr(self,"design_character_category"):
             previous=self.design_character_category.currentData()
             self.design_character_category.blockSignals(True)
-            self.design_character_category.clear();self.design_character_category.addItem(f"모든 동물 ({len(self._site_characters)}종)","all")
+            self.design_character_category.clear();self.design_character_category.addItem("동물 카테고리 선택","__choose__");self.design_character_category.addItem(f"전체 보기 ({len(self._site_characters)}종)","all")
             for animal in animals:
                 count=sum(1 for item in self._site_characters if str(item.get("animal") or "기타")==animal)
                 self.design_character_category.addItem(f"{animal} ({count}종)",animal)
@@ -3944,11 +3944,11 @@ class Manager(QMainWindow):
             self.design_character_category.blockSignals(False)
             selected=self.design_character_category.currentData()
         filtered=[item for item in self._site_characters
-            if (selected=="all" or str(item.get("animal") or "기타")==selected)
+            if (selected=="all" or (selected!="__choose__" and str(item.get("animal") or "기타")==selected))
             and (not query or query in " ".join(str(item.get(key,"")) for key in ("name","animal","rarity","id")).casefold())]
         self.design_character_count.setText(f"전체 {len(self._site_characters)}종 등록 · 현재 표시 {len(filtered)}종 · 동물 종류 {len(animals)}개")
         if not filtered:
-            empty=QLabel("조건에 맞는 캐릭터가 없습니다. 검색어나 동물 카테고리를 바꿔보세요.")
+            empty=QLabel("동물 카테고리를 선택하면 해당 동물 친구들만 표시됩니다." if selected=="__choose__" and not query else "조건에 맞는 캐릭터가 없습니다. 검색어나 동물 카테고리를 바꿔보세요.")
             empty.setObjectName("muted");self.design_character_cards_layout.addWidget(empty)
         for character in filtered:
             character_id=str(character["id"]);name=str(character.get("name") or "이름 없음")
