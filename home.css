@@ -707,3 +707,145 @@ body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after{
     border:0!important;border-radius:inherit!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
   }
 }
+
+
+/* Final responsive composition pass — one centered desktop canvas, fluid mobile flow. */
+@media (min-width:901px){
+  body.home-page .home-canvas{
+    width:100%!important;
+    max-width:1920px!important;
+    margin-inline:auto!important;
+    aspect-ratio:1600/1067!important;
+    overflow:visible!important;
+  }
+  body.home-page .moa-home-v2{
+    left:50%!important;
+    right:auto!important;
+    width:100%!important;
+    max-width:1920px!important;
+    transform:translateX(-50%)!important;
+  }
+  body.home-page .moamoa-top{
+    left:50%!important;
+    right:auto!important;
+    width:100%!important;
+    max-width:1920px!important;
+    transform:translateX(-50%)!important;
+  }
+  body.home-page .moa-hero-reference::before{
+    width:100vw!important;
+    max-width:none!important;
+    height:66.6875cqw!important;
+    background-position:center top!important;
+    background-size:100% 100%!important;
+  }
+  body.home-page .moa-hero-reference.has-uploaded-hero-background::before{
+    background-image:var(--moa-hero-uploaded-bg)!important;
+  }
+  body.home-page .moamoa-brand{left:3.4cqw!important;width:12.2cqw!important}
+  body.home-page .moamoa-top .main-nav{left:27cqw!important;width:44cqw!important}
+  body.home-page .moamoa-top .main-nav a{font-size:1cqw!important;padding:.55cqw .72cqw!important}
+  body.home-page .moamoa-top .search-link{left:82.2cqw!important}
+  body.home-page .moamoa-top .mypage-pill{left:86.5cqw!important;width:10.2cqw!important}
+  body.home-page .moa-hero-copy{left:5.5cqw!important;top:8.5cqw!important;width:52cqw!important}
+  body.home-page .moa-hero-copy h1{font-size:3.35cqw!important;line-height:1.32!important}
+  body.home-page .moa-hero-copy h1 em{font-size:4.05cqw!important}
+  body.home-page .home-mypage-card{left:82.1cqw!important;width:14.9cqw!important}
+  body.home-page .showcase-tiles{
+    top:35.8cqw!important;
+    height:14.55cqw!important;
+    grid-template-columns:minmax(0,1.17fr) minmax(0,1.04fr) minmax(0,.94fr)!important;
+    column-gap:1cqw!important;
+    padding-inline:2.8cqw!important;
+  }
+  body.home-page .showcase-tiles>.tile,
+  body.home-page .home-lower>.tile{border-radius:1.15cqw!important}
+  body.home-page .home-card-new>.home-card-copy{width:66%!important}
+  body.home-page .home-card-new h2,
+  body.home-page .home-card-gacha h2,
+  body.home-page .home-card-season h2{font-size:1.42cqw!important}
+  body.home-page .home-card-new .new-card-lead{font-size:1.5cqw!important}
+  body.home-page .home-card-gacha .gift-art-slot{right:0!important;bottom:0!important;width:100%!important;height:100%!important}
+  body.home-page .home-card-season .spring-art-slot{width:100%!important;height:100%!important}
+  body.home-page .home-lower{
+    top:50.72cqw!important;
+    height:15.75cqw!important;
+    grid-template-columns:minmax(0,1.98fr) minmax(0,1fr)!important;
+    column-gap:1.2cqw!important;
+    padding-inline:2.8cqw!important;
+  }
+  body.home-page .home-card-products .product-grid{height:12cqw!important}
+  body.home-page .home-card-products .product-art-slot{
+    flex:0 0 7.7cqw!important;
+    height:7.7cqw!important;
+    min-height:7.7cqw!important;
+  }
+  body.home-page .home-product-item{justify-content:flex-start!important}
+  body.home-page .home-product-cart{margin-top:auto!important}
+}
+@media (max-width:900px){
+  body.home-page .home-canvas{padding-bottom:0!important}
+  body.home-page .moamoa-top{min-height:72px!important;padding:9px 14px!important;gap:8px!important}
+  body.home-page .moamoa-brand>img{width:116px!important;height:48px!important;max-width:34vw!important}
+  body.home-page .moamoa-top .top-actions{gap:6px!important}
+  body.home-page .moamoa-top .search-link{width:38px!important;height:38px!important}
+  body.home-page .moamoa-top .mypage-pill{height:38px!important;padding:5px 8px!important}
+  body.home-page .moamoa-top .mypage-pill span{font-size:10px!important}
+  body.home-page .moa-home-v2{padding:0 12px!important}
+  body.home-page .moa-hero-reference{
+    gap:14px!important;
+    padding:clamp(28px,7vw,52px) 15px 16px!important;
+    border-radius:0 0 18px 18px!important;
+  }
+  body.home-page .moa-hero-reference.has-uploaded-hero-background{
+    background-size:auto 420px!important;
+    background-position:center top!important;
+  }
+  body.home-page .moa-hero-copy h1{font-size:clamp(27px,6vw,44px)!important}
+  body.home-page .moa-hero-copy h1 em{font-size:1.04em!important}
+  body.home-page .moa-hero-sub{margin-top:10px!important}
+  body.home-page .home-mypage-card{gap:10px!important;padding:14px!important}
+  body.home-page .home-mypage-card .profile-links{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  body.home-page .home-mypage-card .profile-links a{min-height:36px!important;justify-content:center!important;font-size:10px!important}
+  body.home-page .showcase-tiles,
+  body.home-page .home-lower{gap:12px!important;margin-top:12px!important}
+  body.home-page .showcase-tiles>.tile,
+  body.home-page .home-lower>.tile{padding:15px!important;border-radius:15px!important}
+  body.home-page .home-card-new,
+  body.home-page .home-card-gacha,
+  body.home-page .home-card-season{min-height:190px!important}
+  body.home-page .home-card-copy{width:68%!important}
+  body.home-page .home-card-new h2,
+  body.home-page .home-card-gacha h2,
+  body.home-page .home-card-season h2{font-size:clamp(17px,4.2vw,21px)!important}
+  body.home-page .home-card-new .new-card-lead{font-size:clamp(15px,3.8vw,19px)!important}
+  body.home-page .home-card-new .new-card-caption,
+  body.home-page .home-card-gacha p,
+  body.home-page .home-card-season p{font-size:11px!important}
+  body.home-page .feature-new>.new-character-slot,
+  body.home-page .feature-event>.gift-art-slot,
+  body.home-page .home-card-season .spring-art-slot{object-position:center!important}
+  body.home-page .home-card-rank .rankitems{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  body.home-page .home-card-products .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.home-page .home-product-item{min-height:0!important;gap:3px!important}
+  body.home-page .home-product-item b{font-size:12px!important}
+  body.home-page .home-product-item small{font-size:11px!important}
+  body.home-page .home-product-cart{min-height:34px!important;margin-top:4px!important}
+  body.home-page .home-card-season .spring-art-slot{width:100%!important;height:100%!important}
+  body.home-page .home-announcements,
+  body.home-page .home-promotions-below{max-width:100%!important}
+  body.home-page footer{padding-bottom:22px!important}
+}
+@media (max-width:380px){
+  body.home-page .moamoa-top .mypage-pill span{display:none!important}
+  body.home-page .moamoa-brand>img{width:104px!important}
+  body.home-page .moa-hero-copy h1{font-size:26px!important}
+  body.home-page .home-card-products .product-grid{gap:7px!important}
+  body.home-page .home-product-item{padding:6px!important}
+}
+@media (min-width:901px) and (max-width:1200px){
+  body.home-page .moamoa-top .main-nav{left:25.5cqw!important;width:47cqw!important}
+  body.home-page .moamoa-top .main-nav a{font-size:.95cqw!important;gap:.25cqw!important}
+  body.home-page .moamoa-brand{width:11cqw!important}
+  body.home-page .moamoa-top .mypage-pill{font-size:.82cqw!important}
+}
