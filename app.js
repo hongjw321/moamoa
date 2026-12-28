@@ -86,7 +86,7 @@ if($('draw'))$('draw').addEventListener('click',async()=>{
   const notice=$('accountStatus');if(notice)notice.textContent=error.message||'뽑기에 실패했어요. 잠시 후 다시 시도해 주세요.';
  }finally{refresh()}
 });
-const hamburger=$('hamb');if(hamburger)hamburger.addEventListener('click',()=>{const open=$('nav').classList.toggle('open');hamburger.setAttribute('aria-expanded',String(open));});
+const hamburger=$('hamb'),mobileNav=$('nav');if(hamburger&&mobileNav){const setMobileNav=open=>{mobileNav.classList.toggle('open',open);hamburger.setAttribute('aria-expanded',String(open));hamburger.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');};hamburger.addEventListener('click',()=>setMobileNav(!mobileNav.classList.contains('open')));mobileNav.addEventListener('click',event=>{if(event.target.closest('a'))setMobileNav(false);});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&mobileNav.classList.contains('open')){setMobileNav(false);hamburger.focus();}});document.addEventListener('click',event=>{if(mobileNav.classList.contains('open')&&!mobileNav.contains(event.target)&&!hamburger.contains(event.target))setMobileNav(false);});}
 
 
 function renderHomeFriendRoster(){
