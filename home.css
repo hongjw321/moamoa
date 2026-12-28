@@ -1971,3 +1971,12 @@ body.home-page .home-card-rank:not(.rank-ready) .rank-art{
   }
   body.home-page .moamoa-top .main-nav a{min-height:44px!important}
 }
+
+
+/* Hide complete artwork slots until the current editor settings are applied.
+   This prevents empty placeholder frames and previous SVGs from flashing on refresh. */
+html.moa-design-pending body.home-page .home-art-slot{
+  visibility:hidden!important;
+  opacity:0!important;
+  background-image:none!important;
+}
