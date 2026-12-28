@@ -1822,3 +1822,59 @@ body.home-page .home-mypage-card .moa-profile-cta i{font-style:normal!important;
    right:-47%!important;top:-28px!important;width:145px!important;height:175px!important;
  }
 }
+
+
+/* FINAL HOMEPAGE MOCKUP GEOMETRY — align the whole page to the 1536x1024 reference. */
+/* Header floats over the hero instead of consuming a separate 82px row. */
+body.home-page .moamoa-top{
+  position:absolute!important;top:0!important;left:0!important;right:0!important;
+  width:100%!important;height:92px!important;z-index:30!important;
+  padding:0 2.7vw!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+/* Hero is the first visual block; its artwork begins at the top edge. */
+body.home-page .moa-home-v2{padding:0 40px 44px!important}
+body.home-page .moa-hero-reference{
+  height:clamp(420px,32.7vw,680px)!important;
+  min-height:420px!important;max-height:680px!important;
+  margin:0 calc(50% - 50vw) 20px!important;
+  background-size:cover!important;background-position:center center!important;
+}
+/* Keep the hero copy clear of the floating navigation and aligned to the left zone. */
+body.home-page .moa-hero-reference .moa-hero-copy{
+  top:56%!important;left:max(calc((100vw - 1450px)/2),5vw)!important;
+  width:min(39vw,570px)!important;max-width:570px!important;
+}
+/* Reference card widths: feature row 530/472/428, lower row 726/442/270 at 1536px. */
+body.home-page .showcase-tiles{
+  grid-template-columns:1.12fr 1fr .91fr!important;
+  gap:13px!important;margin:0 auto 18px!important;
+}
+body.home-page .home-lower{
+  grid-template-columns:1.65fr 1fr .62fr!important;
+  gap:13px!important;margin:0 auto 13px!important;
+}
+body.home-page .home-mypage-card{
+  min-width:0!important;padding:17px 15px!important;
+}
+body.home-page .home-mypage-card .moa-profile-head{width:72%!important;max-width:72%!important}
+body.home-page .home-mypage-card .moa-profile-head img{
+  right:-37%!important;width:132px!important;height:166px!important;
+}
+body.home-page .home-mypage-card .moa-profile-count{width:70%!important;max-width:70%!important}
+@media(max-width:1100px){
+  body.home-page .moamoa-top{height:78px!important;padding:0 18px!important}
+  body.home-page .moa-home-v2{padding:0 22px 36px!important}
+  body.home-page .moa-hero-reference{height:clamp(360px,42vw,520px)!important}
+  body.home-page .home-lower{grid-template-columns:1.5fr 1fr!important}
+}
+@media(max-width:760px){
+  body.home-page .moamoa-top{position:absolute!important;height:68px!important;padding:0 12px!important}
+  body.home-page .moa-home-v2{padding:0 12px 28px!important}
+  body.home-page .moa-hero-reference{
+    height:auto!important;min-height:0!important;aspect-ratio:16/9!important;
+    margin:0 calc(50% - 50vw) 14px!important;background-size:cover!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-copy{top:58%!important}
+  body.home-page .home-lower{grid-template-columns:1fr!important}
+}
