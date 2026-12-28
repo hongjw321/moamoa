@@ -557,8 +557,8 @@ class SettingsStore:
         if not isinstance(settings,dict):
             raise ValueError("디자인 설정은 객체여야 합니다.")
         encoded=json.dumps(settings,ensure_ascii=False,separators=(",",":"))
-        if len(encoded)>30000:
-            raise ValueError("디자인 설정이 허용된 크기를 초과합니다.")
+        if len(encoded)>150000:
+            raise ValueError("디자인 설정이 허용된 크기(150KB)를 초과합니다.")
         from datetime import datetime
         history=self.load_site_design_revisions()
         history.insert(0,{"created_at":datetime.now().astimezone().isoformat(),
