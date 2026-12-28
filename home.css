@@ -2249,31 +2249,28 @@ body.home-page .home-card-products .notice:not([hidden]){
 }
 
 
-/* Keep TOP 3 character portraits circular and remove the unwanted podium-style medal colors. */
+/* TOP 3 portraits: enlarge the circular artwork while preserving the existing gold/silver/bronze podium and badges. */
 body.home-page .home-card-rank .rank-art{
   aspect-ratio:1/1!important;
   border-radius:50%!important;
-  border:2px solid #f0dce7!important;
-  box-shadow:0 2px 9px rgba(117,76,100,.10)!important;
+  overflow:hidden!important;
 }
 body.home-page .home-card-rank .rank-art img{
+  width:100%!important;
+  height:100%!important;
   border-radius:50%!important;
+  object-fit:contain!important;
 }
-body.home-page .home-card-rank .rankitems>div:nth-child(1) .rank-art,
-body.home-page .home-card-rank .rankitems>div:nth-child(2) .rank-art,
-body.home-page .home-card-rank .rankitems>div:nth-child(3) .rank-art{
-  border-color:#f0dce7!important;
-  box-shadow:0 2px 9px rgba(117,76,100,.10)!important;
-}
-body.home-page .home-card-rank .rank-medal{
-  background:#fff0f6!important;
-  color:#c66b90!important;
-  border:1px solid #f1d5e2!important;
-  box-shadow:none!important;
+@media(min-width:901px){
+  body.home-page .home-card-rank .rank-art{
+    flex-basis:7.8cqw!important;
+    width:7.8cqw!important;
+    height:7.8cqw!important;
+  }
 }
 @media(max-width:900px){
   body.home-page .home-card-rank .rank-art{
-    aspect-ratio:1/1!important;
-    border-radius:50%!important;
+    width:min(24vw,116px)!important;
+    height:min(24vw,116px)!important;
   }
 }
