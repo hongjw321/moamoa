@@ -628,6 +628,16 @@ else:
         if required not in webhook_source:
             fail(f"Toss payment webhook is missing required verification: {required}")
 
+# All pages must use the same current shared design script cache key.
+site_design_versions = {}
+for page in pages:
+    html = page.read_text(encoding="utf-8")
+    found = re.findall(r'site-design[.]js[?]v=([^"\\']+)', html)
+    if found:
+        site_design_versions[page.name] = found
+if any(versions != ["20261228r"] for versions in site_design_versions.values()):
+    fail(f"Pages must use the current shared site-design.js version: {site_design_versions}")
+
 # The homepage must respect operating-system reduced-motion preferences.
 home_css = (ROOT / "home.css").read_text(encoding="utf-8")
 index_html = (ROOT / "index.html").read_text(encoding="utf-8")
