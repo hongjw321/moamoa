@@ -2048,3 +2048,37 @@ body.home-page .home-mypage-card .moa-profile-count{width:70%!important;max-widt
 @media (max-width:760px) {
   body.home-page .moa-hero-reference .moa-hero-real-art { display:none!important; }
 }
+
+
+/* Final detail pass: match the reference's rank badges and product tiles. */
+@media (min-width:761px) {
+  body.home-page .feature-rank .rankitems>div { position:relative!important; }
+  body.home-page .feature-rank .rankitems .rank-medal {
+    position:absolute!important;z-index:4!important;top:0!important;left:12px!important;
+    display:grid!important;place-items:center!important;width:30px!important;height:30px!important;
+    border-radius:9px 9px 12px 12px!important;font:900 17px/1 Jua!important;
+    color:#fff!important;box-shadow:0 3px 7px rgba(100,70,90,.18)!important;
+    border:2px solid rgba(255,255,255,.8)!important;
+  }
+  body.home-page .feature-rank .rankitems .rank-gold { background:linear-gradient(145deg,#ffd76b,#ff9e29)!important; }
+  body.home-page .feature-rank .rankitems .rank-silver { background:linear-gradient(145deg,#b9d8ff,#739eea)!important; }
+  body.home-page .feature-rank .rankitems .rank-bronze { background:linear-gradient(145deg,#ffc18b,#e98a4a)!important; }
+}
+body.home-page .home-products .product-grid>div { position:relative!important;padding-bottom:31px!important; }
+body.home-page .home-products .product-grid .home-product-cart {
+  position:absolute!important;right:8px!important;bottom:5px!important;
+  display:grid!important;place-items:center!important;width:34px!important;height:34px!important;
+  border-radius:50%!important;background:#ffe4ef!important;border:1px solid #ffb7d0!important;
+  color:#a64f73!important;text-decoration:none!important;font-size:16px!important;
+  box-shadow:0 3px 8px rgba(194,111,145,.12)!important;
+}
+body.home-page .home-products .product-grid .home-product-cart:hover {
+  transform:translateY(-2px)!important;background:#ffd4e4!important;
+}
+body.home-page .home-mypage-card .mypage-heading-icon {
+  font-family:Arial,sans-serif!important;font-weight:900!important;
+}
+@media (max-width:760px) {
+  body.home-page .home-products .product-grid>div { padding-bottom:38px!important; }
+  body.home-page .home-products .product-grid .home-product-cart { right:10px!important;bottom:8px!important; }
+}
