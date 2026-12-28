@@ -616,7 +616,12 @@ renderAttendance();
   if(homeDescription)homeDescription.textContent=user?'나만의 컬렉션과 주문 내역을 확인해 보세요.':'확인해보세요!';
   if(homeCollection){homeCollection.href=user?'collection.html':'auth.html';homeCollection.innerHTML=user?'내 컬렉션 보기 <i>›</i>':'로그인 / 회원가입 <i>›</i>';}
   if(homeCollectionPanel)homeCollectionPanel.hidden=!user;
-  if(homeProfileLinks)homeProfileLinks.hidden=!user;
+  if(homeProfileLinks){
+   homeProfileLinks.hidden=false;
+   const links=homeProfileLinks.querySelectorAll('a');
+   if(links[1])links[1].href=user?'orders.html':'auth.html';
+   if(links[2])links[2].href=user?'mypage.html':'auth.html';
+  }
   if(homeCta){homeCta.href=user?'gacha.html':'auth.html';homeCta.innerHTML=(user?'행운의 친구 뽑기':'로그인하기')+' <i>›</i>';}
  };
  document.addEventListener('moamoa:auth-session',event=>updateAccount(event.detail?.user||null));
