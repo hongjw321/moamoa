@@ -1275,3 +1275,12 @@ body.home-page .moa-hero-copy h1 .moa-hero-title-art{display:block!important;wid
     margin-top:.12cqw!important;
   }
 }
+
+/* Feature artwork: remove the pale wash overlay so uploaded images render at full visual strength. */
+body.home-page .feature-new::before,
+body.home-page .feature-event::before,
+body.home-page .home-card-season::before{
+  background:none!important;
+  opacity:0!important;
+  box-shadow:none!important;
+}
