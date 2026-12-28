@@ -3685,11 +3685,24 @@ class Manager(QMainWindow):
                 field.setText(str(home_art.get(art_key,"")))
                 self.set_site_design_image_preview(preview,field.text(),ratio.split(" · ")[0])
             character_art=settings.get("character_art") or {}
-            for character_id,(field,preview,character_name,animal,rarity) in self.design_character_art.items():
-                # Keep the built-in artwork as the fallback until the administrator replaces it.
-                default_value=field.text()
-                field.setText(str(character_art.get(character_id,default_value)))
-                self.set_site_design_image_preview(preview,field.text(),"512×512px")
+            saved_characters=settings.get("characters") if isinstance(settings.get("characters"),list) else []
+            merged_characters=[dict(item) for item in self._site_character_defaults]
+            by_id={item["id"]:item for item in merged_characters}
+            for saved in saved_characters:
+                if not isinstance(saved,dict):continue
+                character_id=str(saved.get("id") or "").strip()
+                if not re.fullmatch(r"[a-zA-Z0-9_-]{1,60}",character_id):continue
+                current=by_id.get(character_id)
+                if current is None:
+                    current={"id":character_id,"is_custom":True}
+                    merged_characters.append(current);by_id[character_id]=current
+                for key in ("name","animal","rarity","variety"):
+                    value=str(saved.get(key) or "").strip()
+                    if value:current[key]=value[:60]
+            for character in merged_characters:
+                character["image_url"]=str(character_art.get(character["id"],character.get("image_url","")) or "")
+            self._site_characters=merged_characters
+            self.render_site_character_cards()
             for key,fields in self.design_page_controls.items():
                 item=(settings.get("pages") or {}).get(key) or {}
                 fields[0].setText(str(item.get("eyebrow",""))); fields[1].setText(str(item.get("title",""))); fields[2].setText(str(item.get("subtitle",""))); fields[3].setText(str(item.get("image_url","")))
@@ -3748,13 +3761,26 @@ class Manager(QMainWindow):
         if any(value and not value.startswith("https://") for value in home_art.values()):raise ValueError("홈페이지 배너 이미지는 HTTPS 주소여야 합니다.")
         character_art={key:field.text().strip() for key,(field,preview,name,animal,rarity) in self.design_character_art.items()}
         if any(value and not value.startswith("https://") for value in character_art.values()):raise ValueError("캐릭터 이미지는 HTTPS 주소여야 합니다.")
+        characters=[]
+        for character in self._site_characters:
+            character_id=str(character.get("id") or "").strip()
+            name=str(character.get("name") or "").strip()
+            animal=str(character.get("animal") or "").strip()
+            rarity=str(character.get("rarity") or "일반").strip()
+            variety=str(character.get("variety") or animal).strip()
+            if not re.fullmatch(r"[a-zA-Z0-9_-]{1,60}",character_id):raise ValueError("캐릭터 식별자 형식이 올바르지 않습니다.")
+            if not name or not animal:raise ValueError("모든 캐릭터에 이름과 동물 종류가 필요합니다.")
+            if rarity not in ("일반","희귀","에픽","전설"):raise ValueError(f"{name} 캐릭터의 등급을 확인해 주세요.")
+            characters.append({"id":character_id,"name":name[:40],"animal":animal[:40],"rarity":rarity,"variety":variety[:60]})
+        if len(characters)>300:raise ValueError("캐릭터는 최대 300종까지 등록할 수 있습니다.")
+        if len({item["id"] for item in characters})!=len(characters):raise ValueError("중복된 캐릭터 ID가 있습니다.")
         pages={}
         for key,fields in self.design_page_controls.items():
             item={"eyebrow":fields[0].text().strip(),"title":fields[1].text().strip(),"subtitle":fields[2].text().strip(),"image_url":fields[3].text().strip()}
             if any(len(item[name])>limit for name,limit in (("eyebrow",80),("title",100),("subtitle",180))):raise ValueError("서브페이지 문구가 너무 깁니다.")
             if item["image_url"] and not item["image_url"].startswith("https://"):raise ValueError("서브페이지 이미지는 HTTPS 주소여야 합니다.")
             pages[key]=item
-        return {"version":4,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"character_art":character_art,"pages":pages}
+        return {"version":5,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"character_art":character_art,"characters":characters,"pages":pages}
 
     def set_site_design_image_preview(self,label,url,recommendation=""):
         url=str(url or "").strip()
