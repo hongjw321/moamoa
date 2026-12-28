@@ -191,6 +191,16 @@ if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
 if 'APP_VERSION = "1.84.0"' not in manager_source:
     fail("Manager version marker is out of date.")
+for required in ("def add_site_character(self):", "def site_character_animal_group(self,value):",
+                 "동물 카테고리 선택", "전체 보기", "def remove_site_character(self,character_id):",
+                 '"characters":characters', "len(characters)>300"):
+    if required not in manager_source:
+        fail(f"Manager dynamic character catalogue is missing: {required}")
+if "settings.characters" not in app_js or "people.push(person)" not in app_js:
+    fail("Storefront must load and display characters registered through the manager.")
+admin_users_source = (ROOT / "supabase" / "functions" / "admin-users" / "index.ts").read_text(encoding="utf-8")
+if 'admin.rpc("sync_moamoa_character_catalog"' not in admin_users_source:
+    fail("Saving homepage design must synchronize the active server-side gacha character catalogue.")
 if "def edit_product_option_choices(self, group):" not in manager_source or "선택 항목 수정" not in manager_source or "선택 항목 삭제" not in manager_source:
     fail("Manager must provide guided editing and deletion of individual product option choices.")
 if "def edit_product_gallery(self, existing=None):" not in manager_source or "선택 이미지 위로" not in manager_source or "선택 이미지 아래로" not in manager_source:
