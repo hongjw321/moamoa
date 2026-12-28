@@ -1,4 +1,4 @@
-import json, os, hashlib, tempfile, hmac, base64, mimetypes, re
+import json, os, hashlib, tempfile, hmac, base64, mimetypes, re, io
 from pathlib import Path
 import requests
 import keyring
@@ -948,13 +948,40 @@ class AdminUsersService:
         if not path.is_file():
             raise RuntimeError("선택한 배너 이미지 파일을 찾을 수 없습니다.")
         size=path.stat().st_size
-        if size<=0 or size>3*1024*1024:
-            raise RuntimeError("배너 이미지는 3MB 이하의 파일만 업로드할 수 있습니다.")
+        if size<=0 or size>15*1024*1024:
+            raise RuntimeError("배너 원본은 15MB 이하의 JPG, PNG 또는 WebP 파일을 선택해 주세요.")
         mime=mimetypes.guess_type(path.name)[0]
         if mime not in ("image/jpeg","image/png","image/webp"):
             raise RuntimeError("JPG, PNG 또는 WebP 배너 이미지 파일만 업로드할 수 있습니다.")
-        encoded=base64.b64encode(path.read_bytes()).decode("ascii")
-        result=self.request({"action":"upload_promotion_image","file_name":path.name,
+        image_bytes=path.read_bytes()
+        file_name=path.name
+        # 3MB를 초과하는 원본만 WebP로 최적화합니다. 해상도와 투명 배경은 유지합니다.
+        if len(image_bytes)>3*1024*1024:
+            try:
+                from PIL import Image, ImageOps
+                with Image.open(io.BytesIO(image_bytes)) as source:
+                    source=ImageOps.exif_transpose(source)
+                    has_alpha=("A" in source.getbands()) or ("transparency" in source.info)
+                    image=source.convert("RGBA" if has_alpha else "RGB")
+                    optimized=None
+                    for quality in (90,86,82,78,74,70):
+                        output=io.BytesIO()
+                        image.save(output,format="WEBP",quality=quality,method=6)
+                        candidate=output.getvalue()
+                        if len(candidate)<=3*1024*1024:
+                            optimized=candidate
+                            break
+                    if optimized is None:
+                        raise RuntimeError("원본 해상도를 유지한 채 3MB 이하로 줄이지 못했습니다. 이미지 용량이 더 작은 파일을 사용해 주세요.")
+                    image_bytes=optimized
+                    file_name=path.stem+".webp"
+                    mime="image/webp"
+            except RuntimeError:
+                raise
+            except Exception as exc:
+                raise RuntimeError("이미지 자동 최적화에 실패했습니다. JPG, PNG 또는 WebP 파일인지 확인해 주세요.") from exc
+        encoded=base64.b64encode(image_bytes).decode("ascii")
+        result=self.request({"action":"upload_promotion_image","file_name":file_name,
                              "content_type":mime,"file_base64":encoded})
         url=str(result.get("image_url") or "").strip()
         if not result.get("uploaded") or not url.startswith("https://"):
