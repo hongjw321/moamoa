@@ -3640,7 +3640,7 @@ class Manager(QMainWindow):
             self.design_eyebrow.setText(str(hero.get("eyebrow",""))); self.design_title.setPlainText(str(hero.get("title","")))
             self.design_subtitle.setText(str(hero.get("subtitle",""))); self.design_button_label.setText(str(hero.get("button_label","")))
             self.design_button_url.setText(str(hero.get("button_url",""))); self.design_hero_image.setText(str(hero.get("image_url","")))
-            self.set_site_design_image_preview(self.design_hero_preview,self.design_hero_image.text(),"2560×900px")
+            self.set_site_design_image_preview(self.design_hero_preview,self.design_hero_image.text(),"2560×1707px · 3:2")
             self.set_site_design_image_preview(self.design_logo_preview,self.design_logo_image.text(),"512×512px")
             self.set_site_design_image_preview(self.design_popup_preview,self.design_popup_image.text(),"1000×1200px")
             self.design_bg.setText(str(theme.get("background","#fff8fb"))); self.design_accent.setText(str(theme.get("accent","#e66d98"))); self.design_text.setText(str(theme.get("text","#79465d")))
