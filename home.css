@@ -892,3 +892,17 @@ body.home-page .home-lower{scroll-margin-top:84px!important}
   body.home-page .moamoa-top .main-nav a:hover,
   body.home-page .moa-main-cta:hover{transform:none!important}
 }
+
+
+/* Reduced-motion support: keep navigation and content usable without animation. */
+@media (prefers-reduced-motion: reduce){
+  html:focus-within{scroll-behavior:auto!important}
+  body.home-page *,
+  body.home-page *::before,
+  body.home-page *::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
+}
