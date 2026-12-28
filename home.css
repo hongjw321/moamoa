@@ -242,3 +242,8 @@ body.home-page .home-lower>.tile{height:12.625cqw!important;min-height:12.625cqw
  body.home-page .home-mypage-card{width:100%!important;height:auto!important;box-sizing:border-box!important}
  body.home-page .moa-profile-head b{font-size:15px!important}
 }
+
+/* Header brand uses the uploaded image mark only; never render a text wordmark beside it. */
+body.home-page .moamoa-brand{width:auto!important;height:auto!important;gap:0!important}
+body.home-page .moamoa-brand>img{display:block!important;width:52px!important;height:52px!important;max-width:none!important;object-fit:contain!important}
+body.home-page .moamoa-brand>span{display:none!important}
