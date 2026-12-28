@@ -312,3 +312,11 @@ body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after{
     background-image:var(--moa-hero-uploaded-bg)!important;
   }
 }
+
+/* Desktop product artwork: give uploaded goods images more visual weight while preserving the reference card row height. */
+@media(min-width:901px){
+  body.home-page .home-card-products .product-art-slot{
+    flex:0 0 7.2cqw!important;
+    height:7.2cqw!important;
+  }
+}
