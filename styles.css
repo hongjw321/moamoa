@@ -2290,8 +2290,15 @@ body.home-page .home-capsule-art .home-gacha-editor-art {
   body.home-page .home-lower>.moa-hero-profile {
     height:228px!important;min-height:228px!important;max-height:228px!important;
   }
+  body.home-page .home-mypage-card .moa-profile-head { width:100%!important;max-width:100%!important; }
+  body.home-page .home-mypage-card .moa-profile-head b {
+    width:58%!important;max-width:58%!important;line-height:1.42!important;
+  }
   body.home-page .home-mypage-card .moa-profile-head img {
-    width:145px!important;height:160px!important;right:-4px!important;top:-5px!important;
+    width:132px!important;height:150px!important;right:-3px!important;top:-5px!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-count {
+    width:58%!important;max-width:58%!important;top:91px!important;
   }
 }
 @media (max-width:1100px) {
