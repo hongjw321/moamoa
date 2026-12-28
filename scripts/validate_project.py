@@ -383,7 +383,7 @@ if "width:100vw!important" not in home_css or "height:66.6875vw!important" not i
     fail("Homepage desktop hero background must remain full-bleed at the matching 3:2 canvas ratio.")
 if "background-size:100% 100%!important" not in home_css or "background-image:var(--moa-hero-uploaded-bg)!important" not in home_css:
     fail("Homepage uploaded hero artwork must fill the matching-aspect-ratio banner background.")
-if "app.js?v=20261229d" not in home_html:
+if "app.js?v=20261229e" not in home_html:
     fail("Homepage must load the current shared application script version.")
 if "if(homeCollectionPanel)homeCollectionPanel.hidden=!user;" not in app_js or "homeProfileLinks.hidden=!user;" not in app_js or '<nav class="profile-links" aria-label="마이페이지 메뉴">' not in home_html:
     fail("Homepage account navigation and collection details must be reserved for signed-in members.")
@@ -400,7 +400,7 @@ if "moamoa:character-catalog-ready" not in home_ranking_source or "requestVersio
     fail("Homepage ranking must refresh after catalogue updates and discard stale asynchronous results.")
 if "function showStarterRanking(message)" not in home_ranking_source or "assets/tori.svg" not in home_ranking_source or "아직 인기 순위를 집계할 데이터가 없어 기본 캐릭터를 보여드려요." not in home_ranking_source:
     fail("Homepage TOP 3 must show safe starter artwork when ranking data is unavailable.")
-if "home.css?v=20261229n" not in home_html:
+if "home.css?v=20261229o" not in home_html:
     fail("Homepage must load the current artwork and product placeholder prevention styles.")
 if "Compact desktop header" not in home_css or "font-size:clamp(13px,.92cqw,16px)" not in home_css or "width:9.8cqw!important" not in home_css:
     fail("Homepage desktop header must keep navigation and account controls compact at wide viewport sizes.")
