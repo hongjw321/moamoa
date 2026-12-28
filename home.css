@@ -2171,3 +2171,30 @@ body.home-page .home-card-season>.spring-art-slot{
   background-size:cover!important;
   background-repeat:no-repeat!important;
 }
+
+
+/* Recommended-products empty and error state visibility: never leave a blank card when live products are unavailable. */
+body.home-page .home-card-products .notice:not([hidden]){
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:clamp(96px,8cqw,140px)!important;
+  margin:.45cqw 0 0!important;
+  padding:1rem!important;
+  border:1px dashed #edc8d8!important;
+  border-radius:.85cqw!important;
+  background:#fff8fb!important;
+  color:#987188!important;
+  font:600 clamp(12px,.75cqw,14px)/1.5 'Noto Sans KR',sans-serif!important;
+  text-align:center!important;
+}
+@media(max-width:900px){
+  body.home-page .home-card-products .notice:not([hidden]){
+    min-height:104px!important;
+    margin:6px 0 0!important;
+    border-radius:10px!important;
+    font-size:13px!important;
+  }
+}
