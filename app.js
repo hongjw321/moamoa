@@ -8,7 +8,7 @@ function normalizeLocalData(value){
   owned:[...new Set((Array.isArray(source.owned)?source.owned:[]).filter(x=>typeof x==='string'&&people.some(p=>p.id===x)))],
   history:(Array.isArray(source.history)?source.history:[]).filter(x=>x&&typeof x==='object').slice(-500).map(x=>({id:String(x.id||'').slice(0,40),name:String(x.name||'친구').slice(0,40),date:String(x.date||'').slice(0,40)})),
   attendance:[...new Set((Array.isArray(source.attendance)?source.attendance:[]).filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)))].slice(-366),
-  cart:(Array.isArray(source.cart)?source.cart:[]).filter(x=>x&&typeof x.id==='string'&&( ['case','keyring','grip','sticker'].includes(x.id)||/^[0-9a-f-]{36}$/i.test(x.id))).map(x=>({id:x.id,qty:Math.max(1,Math.min(99,Math.floor(Number(x.qty)||1)))}))
+  cart:(Array.isArray(source.cart)?source.cart:[]).filter(x=>x&&typeof x.id==='string'&&( ['case','keyring','grip','sticker'].includes(x.id)||/^[0-9a-f-]{36}$/i.test(x.id))).map(x=>({id:x.id,qty:Math.max(1,Math.min(99,Math.floor(Number(x.qty)||1))),options:Object.fromEntries(Object.entries(x.options&&typeof x.options==='object'&&!Array.isArray(x.options)?x.options:{}).filter(([key,value])=>/^[\\w가-힣 -]{1,60}$/.test(key)&&value!=null).slice(0,20).map(([key,value])=>[key,String(value).slice(0,120)]))}))
  };
 }
 function loadLocalData(){
