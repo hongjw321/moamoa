@@ -85,24 +85,17 @@
       }
       const homeArtImages=[
         [".feature-new > img",homeArt.new_character],
-        [".feature-event > img",homeArt.welcome_event||homeArt.season_event],
+        [".feature-event > img",homeArt.gacha_promo||homeArt.welcome_event],
         [".rankitems > div:nth-child(1) img",homeArt.rank_1],
         [".rankitems > div:nth-child(2) img",homeArt.rank_2],
         [".rankitems > div:nth-child(3) img",homeArt.rank_3]
       ];
       homeArtImages.forEach(([selector,url])=>{const node=home$(selector),safe=safeUrl(url);if(node&&safe&&node.src!==safe)node.src=safe;});
-      const gachaPromo=home$(".home-capsule-art");
-      const gachaPromoUrl=safeUrl(homeArt.gacha_promo);
-      if(gachaPromo){
-        let gachaPromoImage=gachaPromo.querySelector(".home-gacha-editor-art");
-        if(gachaPromoUrl){
-          if(!gachaPromoImage){gachaPromoImage=document.createElement("img");gachaPromoImage.className="home-gacha-editor-art";gachaPromoImage.alt="모아모아 가챠 홍보 이미지";gachaPromo.appendChild(gachaPromoImage);}
-          if(gachaPromoImage.src!==gachaPromoUrl)gachaPromoImage.src=gachaPromoUrl;
-          gachaPromo.classList.add("has-editor-image");
-        }else{
-          gachaPromoImage?.remove();
-          gachaPromo.classList.remove("has-editor-image");
-        }
+      const seasonArt=home$(".home-card-season .spring-art-slot");
+      const seasonArtUrl=safeUrl(homeArt.season_event);
+      if(seasonArt){
+        if(seasonArtUrl)seasonArt.style.backgroundImage="url("+JSON.stringify(seasonArtUrl)+")";
+        else seasonArt.style.removeProperty("background-image");
       }
       const nodes={quick_links:home$(".moa-quick-links"),intro:home$(".moa-intro-strip"),showcase:home$(".showcase-tiles"),products:home$(".home-products"),daily:home$(".season-promo"),promotions:home$("#homePromotions")};
       Object.entries(nodes).forEach(([key,node])=>{
