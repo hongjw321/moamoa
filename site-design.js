@@ -94,7 +94,7 @@
       const seasonArt=home$(".home-card-season .spring-art-slot");
       const seasonArtUrl=safeUrl(homeArt.season_event);
       if(seasonArt){
-        if(seasonArtUrl)seasonArt.style.backgroundImage="url("+JSON.stringify(seasonArtUrl)+")";
+        if(seasonArtUrl)seasonArt.style.setProperty("background-image","url("+JSON.stringify(seasonArtUrl)+")","important");
         else seasonArt.style.removeProperty("background-image");
       }
       const nodes={quick_links:home$(".moa-quick-links"),intro:home$(".moa-intro-strip"),showcase:home$(".showcase-tiles"),products:home$(".home-products"),daily:home$(".season-promo"),promotions:home$("#homePromotions")};
