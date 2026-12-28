@@ -2153,3 +2153,7 @@ body.home-page .home-card-season>.spring-art-slot{
     max-width:68%!important;
   }
 }
+
+
+/* Do not flash demo recommendation copy before the live shop catalogue resolves. */
+body.home-page .home-product-item[hidden]{display:none!important}
