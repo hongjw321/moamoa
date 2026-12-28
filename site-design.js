@@ -63,8 +63,18 @@
         }
         const href=safeUrl(hero.button_url);if(href)cta.href=href;
       }
-      const image=home$(".moa-hero-real-art img"),imageUrl=safeUrl(hero.image_url);
-      if(image&&imageUrl)image.src=imageUrl;
+      const heroSection=home$(".moa-hero-reference");
+      const heroImage=home$(".moa-hero-real-art img");
+      const imageUrl=safeUrl(hero.image_url);
+      if(heroSection&&imageUrl){
+        heroSection.style.setProperty("--moa-hero-uploaded-bg","url("+JSON.stringify(imageUrl)+")");
+        heroSection.classList.add("has-uploaded-hero-background");
+        if(heroImage)heroImage.hidden=true;
+      }else if(heroSection){
+        heroSection.classList.remove("has-uploaded-hero-background");
+        heroSection.style.removeProperty("--moa-hero-uploaded-bg");
+        if(heroImage)heroImage.hidden=false;
+      }
       const homeArtImages=[
         [".feature-new > img",homeArt.new_character],
         [".feature-event > img",homeArt.welcome_event],
