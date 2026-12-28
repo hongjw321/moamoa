@@ -2269,3 +2269,101 @@ body.home-page .home-card-rank .rank-art img{
 
 /* The hero headline is artwork-only: never flash the legacy text while editor settings or the image load. */
 body.home-page .moa-hero-copy h1.moa-title-art-pending{visibility:hidden!important;}
+
+
+/* Live catalogue with a single recommendation: use a wide editorial card instead of leaving three empty grid columns. */
+body.home-page .home-card-products.has-single-product .product-grid{
+  grid-template-columns:minmax(0,1fr)!important;
+  height:10.6cqw!important;
+}
+body.home-page .home-card-products.has-single-product .home-product-item{
+  display:grid!important;
+  grid-template-columns:clamp(108px,10cqw,158px) minmax(0,1fr) auto!important;
+  grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;
+  align-items:center!important;
+  column-gap:1cqw!important;
+  row-gap:.3cqw!important;
+  padding:.55cqw!important;
+}
+body.home-page .home-card-products.has-single-product .product-art-slot{
+  grid-column:1!important;
+  grid-row:1 / span 2!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  flex:initial!important;
+  border-radius:.6cqw!important;
+}
+body.home-page .home-card-products.has-single-product .home-product-item b{
+  grid-column:2!important;
+  grid-row:1!important;
+  align-self:end!important;
+  white-space:normal!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  font-size:clamp(13px,.9cqw,17px)!important;
+}
+body.home-page .home-card-products.has-single-product .home-product-item small{
+  grid-column:2!important;
+  grid-row:2!important;
+  align-self:start!important;
+  font-size:clamp(12px,.8cqw,15px)!important;
+}
+body.home-page .home-card-products.has-single-product .home-product-cart{
+  grid-column:3!important;
+  grid-row:1 / span 2!important;
+  min-width:clamp(88px,8cqw,124px)!important;
+  min-height:clamp(34px,2.2cqw,42px)!important;
+  padding:0 1cqw!important;
+  font-size:clamp(11px,.72cqw,14px)!important;
+}
+@media(max-width:900px){
+  body.home-page .home-card-products.has-single-product .product-grid{
+    grid-template-columns:minmax(0,1fr)!important;
+    height:auto!important;
+  }
+  body.home-page .home-card-products.has-single-product .home-product-item{
+    grid-template-columns:clamp(88px,25vw,112px) minmax(0,1fr) auto!important;
+    min-height:116px!important;
+    column-gap:10px!important;
+    row-gap:5px!important;
+    padding:8px!important;
+  }
+  body.home-page .home-card-products.has-single-product .product-art-slot{
+    min-height:96px!important;
+    border-radius:9px!important;
+  }
+  body.home-page .home-card-products.has-single-product .home-product-item b{
+    font-size:13px!important;
+  }
+  body.home-page .home-card-products.has-single-product .home-product-item small{
+    font-size:12px!important;
+  }
+  body.home-page .home-card-products.has-single-product .home-product-cart{
+    min-width:78px!important;
+    min-height:36px!important;
+    padding:0 9px!important;
+    font-size:11px!important;
+  }
+}
+
+/* Secondary sections use content-box legacy styles; include their padding in the mobile viewport width. */
+@media(max-width:900px){
+  body.home-page .home-announcements,
+  body.home-page .home-promotions-below{
+    box-sizing:border-box!important;
+    width:calc(100% - 28px)!important;
+    max-width:calc(100% - 28px)!important;
+    min-width:0!important;
+  }
+  body.home-page .home-announcements .heading,
+  body.home-page .home-promotions-below .heading,
+  body.home-page .announcement-feed,
+  body.home-page .home-promotion-grid,
+  body.home-page .home-promotion-card{
+    box-sizing:border-box!important;
+    min-width:0!important;
+    max-width:100%!important;
+  }
+  body.home-page .home-promotion-card{overflow-wrap:anywhere!important}
+}
