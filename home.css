@@ -1045,3 +1045,17 @@ body.home-page .home-card-rank .rank-status{position:absolute!important;right:1.
 /* Character launch state badge; keeps the existing showcase card geometry. */
 body.home-page .home-card-new .new-card-badge{display:inline-flex;align-items:center;vertical-align:middle;margin:0 0 .45cqw .45cqw;padding:.18cqw .55cqw;border-radius:99px;background:#f18eaf;color:#fff;font:800 .62cqw/1.4 'Jua',sans-serif;letter-spacing:.02em}
 body.home-page .home-card-new .new-card-badge[hidden]{display:none!important}
+
+
+/* Desktop typography refinement: keep the reference composition while reducing visual weight. */
+@media(min-width:1101px){
+ body.home-page .moamoa-top .main-nav a{font-size:.96cqw!important;letter-spacing:-.015em!important}
+ body.home-page .moa-hero-copy h1{font-size:3.05cqw!important;line-height:1.32!important}
+ body.home-page .moa-hero-copy h1 em{font-size:3.88cqw!important}
+ body.home-page .moa-hero-sub{font-size:1.2cqw!important}
+ body.home-page .moa-main-cta{font-size:1.12cqw!important}
+ body.home-page .home-card-new h2,body.home-page .home-card-gacha h2,body.home-page .home-card-season h2{font-size:1.24cqw!important}
+ body.home-page .home-card-new .new-card-lead{font-size:1.32cqw!important}
+ body.home-page .home-card-rank h2{font-size:1.12cqw!important}
+ body.home-page .home-card-products .section-title-row h2{font-size:1.18cqw!important}
+}

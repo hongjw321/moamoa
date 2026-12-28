@@ -716,3 +716,17 @@ if 'rpc("get_available_character_catalog")' not in (ROOT / "cloud-sync.js").read
     fail("Client must load the server-filtered character release catalogue.")
 if "moamoa:character-catalog-ready" not in app_js or "getAvailablePeople()" not in app_js or "MOAMOA_IS_CHARACTER_AVAILABLE" not in app_js or "availablePeople.length>0&&n>=availablePeople.length" not in app_js:
     fail("Character collection and gacha UI must respect scheduled release availability.")
+
+
+# Public home ranking and character profile must not expose scheduled unreleased characters.
+release_popularity_migration = ROOT / "supabase" / "migrations" / "20261228213000_exclude_unreleased_characters_from_home_ranking.sql"
+if not release_popularity_migration.is_file():
+    fail("Scheduled release filtering for homepage popularity is missing.")
+else:
+    popularity_sql = release_popularity_migration.read_text(encoding="utf-8").lower()
+    if "announcement_type = 'character_news'" not in popularity_sql or "announcement.publish_at > now()" not in popularity_sql:
+        fail("Homepage popularity must exclude scheduled unreleased characters.")
+character_page = (ROOT / "character.html").read_text(encoding="utf-8")
+for required in ("MOAMOA_AVAILABLE_CHARACTER_IDS", "아직 공개 전인 친구예요.", "moamoa:character-catalog-ready"):
+    if required not in character_page:
+        fail(f"Character profile release gate is missing: {required}")

@@ -2858,3 +2858,14 @@ body.home-page .home-products .product-grid small {
   }
   .moamoa-top .mini-avatar { width:30px!important;height:30px!important; }
 }
+
+
+/* Uploaded brand mark scales cleanly on tablet and mobile navigation too. */
+@media (min-width:761px) and (max-width:1050px){
+ body:not(.home-page) .moamoa-brand img{width:104px!important;height:48px!important;object-fit:contain!important}
+ body:not(.home-page) .moamoa-brand>span{display:none!important}
+}
+@media(max-width:760px){
+ body:not(.home-page) .moamoa-brand img{width:112px!important;height:48px!important;max-width:42vw!important;object-fit:contain!important}
+ body:not(.home-page) .moamoa-brand>span{display:none!important}
+}

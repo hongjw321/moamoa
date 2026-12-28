@@ -5,11 +5,11 @@
 <meta name="theme-color" content="#fff0f6"><meta name="color-scheme" content="light">
 <meta name="description" content="모아모아 친구들의 성격과 이야기, 좋아하는 것까지 살펴보세요. 나만의 작은 친구 컬렉션을 완성해보세요.">
 <meta property="og:title" content="캐릭터 프로필 | MOAMOA"><meta property="og:description" content="작고 사랑스러운 모아모아 친구들을 만나보세요.">
-<title>캐릭터 프로필 | MOAMOA</title><link rel="stylesheet" href="styles.css?v=20261228at">
+<title>캐릭터 프로필 | MOAMOA</title><link rel="stylesheet" href="styles.css?v=20261228au">
 </head>
 <body><a class="skip-link" href="#main-content">본문 바로가기</a>
 <header class="top moamoa-top">
-<a class="brand moamoa-brand" href="index.html"><img src="assets/moamoa-app-icon.svg" alt=""><span><b>MOAMOA</b><small>Collect Your Little Friends!</small></span></a>
+<a class="brand moamoa-brand" href="index.html" aria-label="모아모아 홈"><img src="https://gugyczralmtvowfhulqe.supabase.co/storage/v1/object/public/moamoa-product-images/promotions/fe57428e-ee62-47b2-b136-22cc0be96b6a.png" alt="모아모아 로고"></a>
 <button class="hamb" id="hamb" aria-label="메뉴 열기" aria-expanded="false">MENU</button>
 <nav id="nav" class="main-nav" aria-label="주 메뉴"><a class="" href="index.html"><img src="assets/nav-home.svg" alt="">홈</a><a class="" href="gacha.html"><img src="assets/nav-gacha.svg" alt="">가챠</a><a class="active" href="collection.html"><img src="assets/nav-book.svg" alt="">캐릭터 도감</a><a class="" href="shop.html"><img src="assets/nav-shop.svg" alt="">샵</a><a class="" href="event.html"><img src="assets/nav-event.svg" alt="">이벤트</a></nav>
 <div class="top-actions"><a class="search-link" href="collection.html" aria-label="캐릭터 검색"><img src="assets/nav-search.svg" alt=""></a><a class="mypage-pill" href="mypage.html"><img class="mini-avatar" src="assets/tori.svg" alt=""><span>마이페이지</span><b>⌄</b></a></div>
@@ -21,12 +21,19 @@
 function renderCharacterDetail(){
 
 const characterId=new URLSearchParams(location.search).get('id');
-const character=people.find(item=>item.id===characterId);
 const detailRoot=document.getElementById('characterDetail');
-if(!character){detailRoot.innerHTML='<div class="tile"><h2>캐릭터를 찾을 수 없어요.</h2><p>도감에서 다른 친구들을 만나보세요.</p><a class="btn pink" href="collection.html">도감으로 이동</a></div>';}
+const availableIds=window.MOAMOA_AVAILABLE_CHARACTER_IDS;
+if(!(availableIds instanceof Set)){detailRoot.innerHTML='<p role="status">캐릭터 정보를 안전하게 확인하고 있어요.</p>';return;}
+const allCharacter=people.find(item=>item.id===characterId);
+const availablePeople=people.filter(item=>availableIds.has(item.id));
+const character=availablePeople.find(item=>item.id===characterId);
+if(!character){
+ const message=allCharacter?'<h2>아직 공개 전인 친구예요.</h2><p>출시일이 되면 이곳에서 프로필과 이야기를 만날 수 있어요.</p>':'<h2>캐릭터를 찾을 수 없어요.</h2><p>도감에서 다른 친구들을 만나보세요.</p>';
+ detailRoot.innerHTML='<div class="tile">'+message+'<a class="btn pink" href="collection.html">도감으로 이동</a></div>';
+}
 else{
- const owned=data.owned.includes(character.id),ownedCount=new Set(data.owned).size;
- const recommendations=people.filter(item=>item.id!==character.id).slice(0,3);
+ const owned=data.owned.includes(character.id),ownedCount=availablePeople.filter(item=>data.owned.includes(item.id)).length;
+ const recommendations=availablePeople.filter(item=>item.id!==character.id).slice(0,3);
  detailRoot.innerHTML=`
  <article class="detail-card">
   <div class="detail-visual"><img src="${character.img}" alt="${character.name} 캐릭터 일러스트"><div class="detail-visual-caption"><span>MOAMOA FRIEND</span><b>${character.animal} 친구</b></div></div>
@@ -34,7 +41,7 @@ else{
    <div class="detail-kickers"><span class="eyebrow">MOAMOA CHARACTER PROFILE</span><span class="chip">${character.rarity} 등급</span></div>
    <h1>${character.name}</h1><p class="detail-animal">${character.personality}</p><p class="detail-desc">${character.story}</p><p class="character-tagline">“${character.tagline||character.desc}”</p>
    <dl class="profile-facts"><div><dt>종류</dt><dd>${character.variety||character.animal}</dd></div><div><dt>성격</dt><dd>${character.personality}</dd></div><div><dt>좋아하는 것</dt><dd>${character.favorite}</dd></div><div><dt>대표 컬러</dt><dd>${character.color}</dd></div><div><dt>대표 소품</dt><dd>${character.accessory||"모아모아의 소중한 보물"}</dd></div><div><dt>수집 상태</dt><dd><span class="collection-state ${owned?'is-owned':'is-locked'}">${owned?'내 컬렉션에 있어요':'아직 만나지 못했어요'}</span></dd></div></dl>
-   <div class="profile-progress"><div><span>모아모아 친구 수집</span><b>${ownedCount} / ${people.length}</b></div><div class="progress-track"><i style="width:${ownedCount/people.length*100}%"></i></div></div>
+   <div class="profile-progress"><div><span>모아모아 친구 수집</span><b>${ownedCount} / ${availablePeople.length}</b></div><div class="progress-track"><i style="width:${(availablePeople.length?ownedCount/availablePeople.length*100:0)}%"></i></div></div>
    <a class="btn ${owned?'light':'pink'}" href="${owned?'collection.html':'gacha.html'}">${owned?'내 도감 확인하기':'무료 뽑기 도전하기'}</a>
   </div>
  </article>
@@ -46,4 +53,6 @@ else{
 renderCharacterDetail();
 document.addEventListener("moamoa:cloud-ready",renderCharacterDetail);
 document.addEventListener("moamoa:site-design-applied",renderCharacterDetail);
+document.addEventListener("moamoa:character-catalog-ready",renderCharacterDetail);
+document.addEventListener("moamoa:character-catalog-error",renderCharacterDetail);
 </script><script src="pwa.js?v=20261130d"></script></body></html>
