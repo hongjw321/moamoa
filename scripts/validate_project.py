@@ -55,7 +55,7 @@ if "title.textContent=hero.title||\"\"" in site_design_js or "title.textContent=
     fail("site-design.js: hero title image failure must not restore the removed text headline.")
 if "moa-title-art-pending" not in (ROOT / "home.css").read_text(encoding="utf-8"):
     fail("home.css: pending hero title artwork must remain hidden.")
-if 'has-single-product' not in site_design_js or 'data-product-count' not in site_design_js:
+if 'has-single-product' not in site_design_js or 'dataset.productCount' not in site_design_js:
     fail("site-design.js: homepage recommendations must adapt when only one live product is available.")
 if "home-announcements" not in (ROOT / "home.css").read_text(encoding="utf-8") or "box-sizing:border-box!important" not in (ROOT / "home.css").read_text(encoding="utf-8"):
     fail("home.css: secondary homepage sections must use mobile border-box sizing.")
