@@ -202,6 +202,14 @@ with sync_playwright() as p:
         except Exception:
             failures.append(f"{label}: TOP 3 must show three loaded character portraits")
 
+        rank_text = page.evaluate("""() => [...document.querySelectorAll('.home-card-rank .rankitems > div')].filter(card=>!card.hidden).map(card=>{
+          const name=card.querySelector('b'), meta=card.querySelector('small');
+          const visible=node=>!!node&&getComputedStyle(node).display!=='none'&&getComputedStyle(node).visibility!=='hidden'&&node.getBoundingClientRect().height>0;
+          return {name:name?.textContent?.trim()||'',meta:meta?.textContent?.trim()||'',nameVisible:visible(name),metaVisible:visible(meta)};
+        })""")
+        check(len(rank_text)==3 and all(item["name"] and item["meta"] and item["nameVisible"] and item["metaVisible"] for item in rank_text),
+              f"{label}: TOP 3 character names and rarity/ownership labels must remain visible; got {rank_text}")
+
         metrics = page.evaluate("""() => ({
           viewport: innerWidth,
           docWidth: document.documentElement.scrollWidth,
@@ -274,6 +282,22 @@ with sync_playwright() as p:
                   f"{label}: single recommended product does not use the available card width")
 
         page.screenshot(path=str(ARTIFACTS / f"homepage-{label}-guest.png"), full_page=True)
+
+        # Exercise the multi-item catalogue state even when production currently has only one active item.
+        page.evaluate("""() => document.dispatchEvent(new CustomEvent('moamoa:products-ready', {
+          detail: { products: [1,2,3,4].map(index=>({id:'audit-'+index,name:'테스트 상품 '+index,price_krw:1000*index,is_active:true})) }
+        }))""")
+        page.wait_for_function("""() => {
+          const section=document.querySelector('.home-card-products');
+          return section?.dataset.productCount==='4'&&[...section.querySelectorAll('.home-product-item')].filter(card=>!card.hidden).length===4;
+        }""", timeout=3000)
+        multi_columns=page.evaluate("""() => {
+          const grid=document.querySelector('.home-card-products .product-grid');
+          return getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length;
+        }""")
+        expected_multi_columns=4 if width>900 else 2
+        check(multi_columns==expected_multi_columns,
+              f"{label}: four-item recommendations must use {expected_multi_columns} columns, got {multi_columns}")
 
         if label in ("desktop-wide", "mobile"):
             page.evaluate("""() => document.dispatchEvent(new CustomEvent('moamoa:cloud-ready', {
