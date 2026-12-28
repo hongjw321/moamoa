@@ -8,12 +8,21 @@
     if(/^[a-zA-Z0-9_./#?=&%-]{1,300}$/.test(text))return text;
     return "";
   };
+  const hasText=value=>typeof value==="string"&&value.trim().length>0;
   const setText=(node,value)=>{
-    if(!node||typeof value!=="string")return;
+    if(!node||!hasText(value))return;
     const icons=Array.from(node.children).filter(child=>child.tagName==="IMG");
     node.replaceChildren(...icons);
     if(icons.length)node.appendChild(document.createTextNode(value));
     else node.textContent=value;
+  };
+  const setButtonLabel=(button,value)=>{
+    if(!button||!hasText(value))return;
+    const arrow=button.querySelector(":scope > span:not(.gift-icon-slot)");
+    const textNode=Array.from(button.childNodes).find(node=>node.nodeType===Node.TEXT_NODE);
+    if(textNode)textNode.nodeValue=value+" ";
+    else button.insertBefore(document.createTextNode(value+" "),arrow||null);
+    Array.from(button.childNodes).filter(node=>node.nodeType===Node.TEXT_NODE&&node!==textNode).forEach(node=>node.remove());
   };
   function pagesConfig(pages,key){
     if(!pages||typeof pages!=="object")return null;
@@ -34,33 +43,31 @@
     const foreground=/^#[0-9a-fA-F]{6}$/.test(theme.text||"")?theme.text:"#79465d";
     themeStyle.textContent=".btn.pink,.moa-main-cta,.moa-site-popup-cta{background:"+accent+"!important;border-color:"+accent+"!important}.eyebrow,.moa-ribbon,.chip{color:"+accent+"!important}.heading h2,.moa-hero-copy h1,.moa-hero-sub,.moamoa-brand b{color:"+foreground+"!important}.moa-hero-copy h1 em{color:"+accent+"!important}.top nav a:hover{color:"+accent+"!important;background:"+accent+"18!important}";
 
-    setText($(".moamoa-brand b"),header.logo_text||"MOAMOA");
-    setText($(".moamoa-brand small"),header.tagline||"Collect Your Little Friends!");
+    setText($(".moamoa-brand b"),header.logo_text);
+    setText($(".moamoa-brand small"),header.tagline);
     const logo=$(".moamoa-brand img"),logoUrl=safeUrl(header.logo_image_url);if(logo&&logoUrl)logo.src=logoUrl;
-    const navLabels=header.menu_labels||["홈","가챠","캐릭터 도감","샵","이벤트"];
+    const navLabels=Array.isArray(header.menu_labels)?header.menu_labels:null;
     const navLinks=Array.from(document.querySelectorAll("#nav a"));
-    navLinks.slice(0,5).forEach((node,index)=>setText(node,navLabels[index]||["홈","가챠","캐릭터 도감","샵","이벤트"][index]));
-    setText($("footer>b"),footer.title||"MOAMOA");
+    if(navLabels)navLinks.slice(0,5).forEach((node,index)=>setText(node,navLabels[index]));
+    setText($("footer>b"),footer.title);
     const footerSpans=document.querySelectorAll("footer>span");
-    setText(footerSpans[0],footer.copy||"작은 행운을 모으는 곳, 모아모아");
-    setText($("footer>small"),footer.notice||"© 2026 MOAMOA · Demo");
+    setText(footerSpans[0],footer.copy);
+    setText($("footer>small"),footer.notice);
 
     const main=$(".moa-home-v2");
     if(main){
       const home$=selector=>main.querySelector(selector);
-      setText(home$(".moa-ribbon"),hero.eyebrow||"♥ 귀여움이 가득한 특별한 세상! ♥");
+      setText(home$(".moa-ribbon"),hero.eyebrow);
       const title=home$(".moa-hero-copy h1");
       if(title&&typeof hero.title==="string"&&hero.title){
         const parts=hero.title.split("\n");
         title.replaceChildren(document.createTextNode(parts.shift()||""));
         if(parts.length){title.appendChild(document.createElement("br"));const em=document.createElement("em");em.textContent=parts.join(" ");title.appendChild(em);}
       }
-      setText(home$(".moa-hero-sub"),hero.subtitle||"지금 바로, 귀여운 친구들을 만나보세요!");
+      setText(home$(".moa-hero-sub"),hero.subtitle);
       const cta=home$(".moa-main-cta");
       if(cta){
-        if(typeof hero.button_label==="string"&&hero.button_label){
-          const icon=cta.querySelector("span");cta.textContent=hero.button_label+" ";if(icon)cta.appendChild(icon);
-        }
+        setButtonLabel(cta,hero.button_label);
         const href=safeUrl(hero.button_url);if(href)cta.href=href;
       }
       const heroSection=home$(".moa-hero-reference");
@@ -109,8 +116,7 @@
         items.forEach(item=>parent.appendChild(item.node));
       });
       const headingSelectors={intro:".moa-intro-strip h2",showcase:".feature-new h2",products:".home-products h3",daily:".season-promo h2",promotions:"#homePromotions .heading h2"};
-      const headingDefaults={intro:"열세 친구의 세계",showcase:"열세 친구가 모두 모였어요!",products:"추천 아이템",daily:"오늘의 작은 행운",promotions:"지금 진행 중인 혜택"};
-      Object.entries(headingSelectors).forEach(([key,selector])=>setText(home$(selector),sections[key]?.title||headingDefaults[key]));
+      Object.entries(headingSelectors).forEach(([key,selector])=>setText(home$(selector),sections[key]?.title));
     }
     if(!main){
       const pageKey=String(location.pathname.split("/").pop()||"index.html").replace(/\.html$/i,"");
