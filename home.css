@@ -59,7 +59,7 @@ body.home-page .showcase-tiles{top:35.8125cqw!important;height:15.625cqw!importa
 body.home-page .home-lower{top:53cqw!important;height:12.625cqw!important;grid-template-columns:61.9375cqw 31.125cqw!important;column-gap:1.3125cqw!important;padding-inline:2.875cqw!important}
 body.home-page .showcase-tiles>.tile,body.home-page .home-lower>.tile{position:relative!important;box-sizing:border-box!important;min-width:0!important;min-height:0!important;height:100%!important;max-height:none!important;margin:0!important;padding:1.05cqw!important;overflow:hidden!important;border:1px solid #f4dfe9!important;border-radius:1.25cqw!important;background:#fffffff0!important;box-shadow:0 .35cqw 1.2cqw #845c7217!important}
 body.home-page .home-card-new{background:linear-gradient(110deg,#fff 0%,#fff 55%,#fff1f7 100%)!important}
-body.home-page .home-card-copy{position:relative!important;z-index:2!important;width:68%!important}
+body.home-page .home-card-copy{position:relative!important;z-index:2!important;width:60%!important}
 body.home-page .home-card-new .eyebrow,body.home-page .home-card-gacha .eyebrow,body.home-page .home-card-season .eyebrow{display:none!important}
 body.home-page .home-card-new h2,body.home-page .home-card-gacha h2,body.home-page .home-card-season h2{margin:0 0 .55cqw!important;color:#684b69!important;font:800 1.35cqw/1.25 'Jua',sans-serif!important}
 body.home-page .home-card-new .new-card-lead{margin:0 0 .35cqw!important;color:#684b69!important;font:800 1.45cqw/1.35 'Jua',sans-serif!important}
@@ -68,7 +68,7 @@ body.home-page .home-card-new .btn,body.home-page .home-card-gacha .btn,body.hom
 body.home-page .home-card-new .btn b,body.home-page .home-card-gacha .btn b,body.home-page .home-card-season .btn b{font-size:1.1em!important}
 body.home-page .new-character-slot:not([src]){visibility:hidden!important}
 body.home-page .home-card-gacha .gift-art-slot:not([src]){visibility:hidden!important}
-body.home-page .new-character-slot{position:absolute!important;right:.8cqw!important;top:.65cqw!important;bottom:.65cqw!important;width:27%!important;height:calc(100% - 1.3cqw)!important;object-fit:contain!important;object-position:center!important;border:0!important;background:none!important}
+body.home-page .new-character-slot{position:absolute!important;right:.8cqw!important;top:50%!important;bottom:auto!important;width:37%!important;height:auto!important;aspect-ratio:7/5!important;transform:translateY(-50%)!important;object-fit:contain!important;object-position:center!important;border:0!important;background:none!important}
 body.home-page .home-art-slot{display:block!important;overflow:hidden!important;border:0!important;border-radius:.8cqw!important;background:transparent!important}
 body.home-page .home-art-slot img{display:none!important;width:100%!important;height:100%!important;object-fit:contain!important}
 body.home-page .home-art-slot img[src]:not([src=""]){display:block!important}
@@ -85,7 +85,7 @@ body.home-page .home-card-rank .rankitems small{color:#a9899c!important;font-siz
 body.home-page .home-card-gacha{padding:1.1cqw!important;background:linear-gradient(130deg,#fff7fa,#fff)!important}
 body.home-page .home-card-gacha h2{max-width:64%!important;margin:0 0 .55cqw!important;font-size:1.3cqw!important;line-height:1.25!important}
 body.home-page .home-card-gacha p{max-width:64%!important;margin:0 0 .55cqw!important;color:#8d7183!important;font:500 .72cqw/1.5 'Noto Sans KR',sans-serif!important}
-body.home-page .home-card-gacha .gift-art-slot{position:absolute!important;right:.9cqw!important;bottom:.9cqw!important;width:6.4cqw!important;height:6.4cqw!important;object-fit:contain!important;border:0!important;background:transparent!important}
+body.home-page .home-card-gacha .gift-art-slot{position:absolute!important;right:.9cqw!important;bottom:1.1cqw!important;width:7.2cqw!important;height:auto!important;aspect-ratio:7/5!important;object-fit:contain!important;border:0!important;background:transparent!important}
 body.home-page .home-card-products{padding:.85cqw!important}
 body.home-page .home-card-products .section-title-row{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 0 .4cqw!important}
 body.home-page .home-card-products .section-title-row h2{margin:0!important;color:#684b69!important;font:800 1.25cqw 'Jua',sans-serif!important}
@@ -182,7 +182,7 @@ body.home-page .home-card-new .eyebrow,body.home-page .home-card-gacha .eyebrow,
 body.home-page .home-card-new h2,body.home-page .home-card-gacha h2,body.home-page .home-card-season h2{font-size:20px!important}
 body.home-page .home-card-new p,body.home-page .home-card-gacha p,body.home-page .home-card-season p{font-size:12px!important}
 body.home-page .home-card-new .btn,body.home-page .home-card-gacha .btn,body.home-page .home-card-season .btn{min-height:38px!important;padding:9px 14px!important;font-size:12px!important}
-body.home-page .new-character-slot{right:10px!important;top:18px!important;bottom:18px!important;width:28%!important}
+body.home-page .new-character-slot{right:10px!important;top:50%!important;bottom:auto!important;width:38%!important;height:auto!important;aspect-ratio:7/5!important;transform:translateY(-50%)!important}
 body.home-page .home-card-rank h2,body.home-page .home-card-products .section-title-row h2{font-size:18px!important}
 body.home-page .home-card-rank .rankitems{height:auto!important;gap:10px!important}
 body.home-page .rank-art{width:min(22vw,110px)!important;height:min(22vw,110px)!important}
@@ -191,7 +191,7 @@ body.home-page .home-card-rank .rankitems b{font-size:13px!important}
 body.home-page .home-card-rank .rankitems small{font-size:10px!important}
 body.home-page .home-card-gacha{min-height:175px!important}
 body.home-page .home-card-gacha h2{font-size:19px!important}
-body.home-page .home-card-gacha .gift-art-slot{width:100px!important;height:100px!important;right:12px!important;bottom:12px!important}
+body.home-page .home-card-gacha .gift-art-slot{width:112px!important;height:auto!important;aspect-ratio:7/5!important;right:12px!important;bottom:12px!important}
 body.home-page .home-card-products .section-title-row h2{font-size:18px!important}
 body.home-page .home-card-products .section-title-row>a{font-size:11px!important}
 body.home-page .home-card-products .product-grid{height:auto!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
@@ -239,12 +239,12 @@ body.home-page .spring-art-slot:not([style*="background-image"])::after{content:
 
 /* The image elements themselves cannot paint ::after text; render empty-slot labels on their card parents. */
 body.home-page .feature-new:has(> .new-character-slot:not([src]))::after{
- content:"신규 캐릭터 이미지\A 700 × 500";position:absolute;z-index:2;right:.8cqw;top:.65cqw;bottom:.65cqw;width:27%;display:grid;place-content:center;box-sizing:border-box;padding:.5cqw;border:1.5px dashed #e4a9c2;border-radius:1cqw;background:linear-gradient(135deg,#fff8fb,#fceaf2);color:#b77c98;text-align:center;white-space:pre;font:700 .68cqw/1.65 'Noto Sans KR',sans-serif;pointer-events:none
+  content:"신규 캐릭터 이미지\A 700 × 500";position:absolute;z-index:2;right:.8cqw;top:50%;bottom:auto;width:37%;aspect-ratio:7/5;transform:translateY(-50%);display:grid;place-content:center;box-sizing:border-box;padding:.5cqw;border:1.5px dashed #e4a9c2;border-radius:1cqw;background:linear-gradient(135deg,#fff8fb,#fceaf2);color:#b77c98;text-align:center;white-space:pre;font:700 .68cqw/1.65 'Noto Sans KR',sans-serif;pointer-events:none
 }
 body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after{
- content:"가챠 홍보 이미지\A 700 × 500";position:absolute;z-index:2;right:.9cqw;bottom:.9cqw;width:6.4cqw;height:6.4cqw;display:grid;place-content:center;box-sizing:border-box;padding:.35cqw;border:1.5px dashed #e4a9c2;border-radius:.8cqw;background:linear-gradient(135deg,#fff8fb,#fceaf2);color:#b77c98;text-align:center;white-space:pre;font:700 .52cqw/1.55 'Noto Sans KR',sans-serif;pointer-events:none
+  content:"가챠 홍보 이미지\A 700 × 500";position:absolute;z-index:2;right:.9cqw;bottom:1.1cqw;width:7.2cqw;aspect-ratio:7/5;display:grid;place-content:center;box-sizing:border-box;padding:.35cqw;border:1.5px dashed #e4a9c2;border-radius:.8cqw;background:linear-gradient(135deg,#fff8fb,#fceaf2);color:#b77c98;text-align:center;white-space:pre;font:700 .52cqw/1.55 'Noto Sans KR',sans-serif;pointer-events:none
 }
 @media(max-width:900px){
- body.home-page .feature-new:has(> .new-character-slot:not([src]))::after{right:10px;top:18px;bottom:18px;width:28%;font-size:9px}
- body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after{right:12px;bottom:12px;width:100px;height:100px;font-size:9px}
+ body.home-page .feature-new:has(> .new-character-slot:not([src]))::after{right:10px;top:50%;bottom:auto;width:38%;aspect-ratio:7/5;transform:translateY(-50%);font-size:9px}
+ body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after{right:12px;bottom:12px;width:112px;aspect-ratio:7/5;font-size:9px}
 }
