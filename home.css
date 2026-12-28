@@ -1673,3 +1673,12 @@ body.home-page .home-card-rank .rankitems>div:nth-child(3) .rank-art{
     transform:translateX(-50%)!important;
   }
 }
+
+
+/* Remove medal ribbon tails; keep clean gold/silver/bronze circular badges. */
+@media(min-width:901px){
+  body.home-page .home-card-rank .rankitems>div .rank-medal::after{
+    content:none!important;
+    display:none!important;
+  }
+}
