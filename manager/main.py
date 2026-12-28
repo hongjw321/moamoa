@@ -3922,6 +3922,12 @@ class Manager(QMainWindow):
             self.site_design_status.setText("배너 이미지 업로드 완료. 미리보기를 확인한 뒤 저장하세요.")
         self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
 
+    def site_character_animal_group(self,value):
+        animal=str(value or "").strip()
+        if "고양이" in animal:return "고양이"
+        if animal=="웰시코기" or "강아지" in animal:return "강아지"
+        return animal or "기타"
+
     def render_site_character_cards(self):
         if not hasattr(self,"design_character_cards_layout"):return
         while self.design_character_cards_layout.count():
@@ -3931,20 +3937,20 @@ class Manager(QMainWindow):
         self.design_character_art={}
         selected=self.design_character_category.currentData() if hasattr(self,"design_character_category") else "all"
         query=self.design_character_search.text().strip().casefold() if hasattr(self,"design_character_search") else ""
-        animals=sorted({str(item.get("animal") or "기타") for item in self._site_characters},key=str.casefold)
+        animals=sorted({self.site_character_animal_group(item.get("animal")) for item in self._site_characters},key=str.casefold)
         if hasattr(self,"design_character_category"):
             previous=self.design_character_category.currentData()
             self.design_character_category.blockSignals(True)
             self.design_character_category.clear();self.design_character_category.addItem("동물 카테고리 선택","__choose__");self.design_character_category.addItem(f"전체 보기 ({len(self._site_characters)}종)","all")
             for animal in animals:
-                count=sum(1 for item in self._site_characters if str(item.get("animal") or "기타")==animal)
+                count=sum(1 for item in self._site_characters if self.site_character_animal_group(item.get("animal"))==animal)
                 self.design_character_category.addItem(f"{animal} ({count}종)",animal)
             index=self.design_character_category.findData(previous)
             self.design_character_category.setCurrentIndex(index if index>=0 else 0)
             self.design_character_category.blockSignals(False)
             selected=self.design_character_category.currentData()
         filtered=[item for item in self._site_characters
-            if (selected=="all" or (selected=="__choose__" and bool(query)) or (selected!="__choose__" and str(item.get("animal") or "기타")==selected))
+            if (selected=="all" or (selected=="__choose__" and bool(query)) or (selected!="__choose__" and self.site_character_animal_group(item.get("animal"))==selected))
             and (not query or query in " ".join(str(item.get(key,"")) for key in ("name","animal","rarity","id")).casefold())]
         self.design_character_count.setText(f"전체 {len(self._site_characters)}종 등록 · 현재 표시 {len(filtered)}종 · 동물 종류 {len(animals)}개")
         if not filtered:
@@ -3997,7 +4003,7 @@ class Manager(QMainWindow):
         self._site_characters.append({"id":character_id,"name":character_name,"animal":animal_name,"rarity":rarity.currentText(),
             "variety":variety_name or animal_name,"image_url":"","is_custom":True})
         self.render_site_character_cards()
-        index=self.design_character_category.findData(animal_name)
+        index=self.design_character_category.findData(self.site_character_animal_group(animal_name))
         if index>=0:self.design_character_category.setCurrentIndex(index)
         self.site_design_status.setText(f"{character_name} 캐릭터를 추가했습니다. 이미지를 연결하고 '저장 및 홈페이지 반영'을 눌러주세요.")
 
