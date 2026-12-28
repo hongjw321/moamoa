@@ -287,13 +287,14 @@ with sync_playwright() as p:
               f"{label}: hidden recommendation cards are still occupying or showing in the layout")
         check(product_state["single"] == (product_state["count"] == 1),
               f"{label}: single-product layout state is inconsistent")
-        expected_columns = 1 if product_state["count"] == 1 else (4 if width > 900 else 2)
+        expected_columns = 4 if width > 900 else 2
         print(f"PRODUCT_LAYOUT {label}: {product_state}")
         check(product_state["columns"] == expected_columns,
-              f"{label}: recommendation grid should have {expected_columns} columns, got {product_state['columns']}")
+              f"{label}: recommendation grid should retain {expected_columns} columns regardless of catalogue count, got {product_state['columns']}")
         if product_state["single"]:
-            check(product_state["cardWidths"][0] >= product_state["gridWidth"] * .85,
-                  f"{label}: single recommended product does not use the available card width")
+            max_single_width = product_state["gridWidth"] / expected_columns + 3
+            check(product_state["cardWidths"][0] <= max_single_width,
+                  f"{label}: one product must keep the same card width and position as the multi-item recommendation layout")
 
         page.screenshot(path=str(ARTIFACTS / f"homepage-{label}-guest.png"), full_page=True)
 
@@ -312,6 +313,14 @@ with sync_playwright() as p:
         expected_multi_columns=4 if width>900 else 2
         check(multi_columns==expected_multi_columns,
               f"{label}: four-item recommendations must use {expected_multi_columns} columns, got {multi_columns}")
+        single_columns=page.evaluate("""() => {
+          document.dispatchEvent(new CustomEvent('moamoa:products-ready', {
+            detail:{products:[{id:'audit-single',name:'테스트 상품',price_krw:1000,is_active:true}]}
+          }));
+          return getComputedStyle(document.querySelector('.home-card-products .product-grid')).gridTemplateColumns.split(' ').filter(Boolean).length;
+        }""")
+        check(single_columns==expected_multi_columns,
+              f"{label}: one-item recommendations must keep the same {expected_multi_columns}-column grid, got {single_columns}")
         multi_geometry=page.evaluate("""() => [...document.querySelectorAll('.home-card-products .home-product-item')].filter(card=>!card.hidden).map(card=>{
           const r=card.getBoundingClientRect();
           return {x:r.x,y:r.y,width:r.width,height:r.height};
