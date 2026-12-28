@@ -465,6 +465,20 @@ document.addEventListener('moamoa:signed-out',()=>{
  renderAttendance();
 });
 
+document.addEventListener("moamoa:site-design-applied",event=>{
+ const characterArt=event.detail?.settings?.character_art;
+ if(!characterArt||typeof characterArt!=="object")return;
+ let changed=false;
+ people.forEach(person=>{
+  const image=characterArt[person.id];
+  if(typeof image!=="string"||!image.trim())return;
+  const value=image.trim();
+  if(!value.startsWith("https://")&&!/^assets\/[a-zA-Z0-9_.-]+$/.test(value))return;
+  if(person.img!==value){person.img=value;changed=true;}
+ });
+ if(changed)refresh();
+});
+
 refresh();
 renderAttendance();
 
