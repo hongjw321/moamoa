@@ -1984,3 +1984,8 @@ html.moa-design-pending body.home-page .home-art-slot{
 
 /* Respect the native hidden state for guest-only and member-only profile content. */
 body.home-page .home-mypage-card [hidden]{display:none!important}
+
+
+/* Avoid showing the wrong member/guest action while the persisted session is resolving. */
+body.home-page.home-auth-pending .home-mypage-card #homeProfileCta,
+body.home-page.home-auth-pending .home-mypage-card #homeLogoutButton{visibility:hidden!important;pointer-events:none!important}
