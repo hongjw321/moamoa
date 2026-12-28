@@ -365,6 +365,10 @@ for required in ("moa-hero-reference", "moa-main-cta", "showcase-tiles", "home-l
         fail(f"Homepage reference layout missing required element: {required}")
 if "grid-template-columns:530fr 472fr 428fr" not in home_css or "grid-template-columns:726fr 442fr 270fr" not in home_css:
     fail("Homepage desktop card rows must preserve approved reference column ratios.")
+if "background-size:100% 100%!important" in home_css[home_css.rfind("/* Final reference typography"):] :
+    fail("Homepage uploaded hero artwork must not be stretched to fit the banner.")
+if "background-size:cover!important" not in home_css[home_css.rfind("/* Desktop geometry correction"):]:
+    fail("Homepage desktop hero must fill the banner without distorting uploaded artwork.")
 if "app.js?v=20261228f" not in home_html:
     fail("Homepage must load the current shared application script version.")
 
