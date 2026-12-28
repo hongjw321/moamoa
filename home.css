@@ -275,20 +275,6 @@ body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after{
     box-shadow:none!important;
     backdrop-filter:none!important;
   }
-  body.home-page .moamoa-top::before{
-    content:""!important;
-    position:absolute!important;
-    z-index:-1!important;
-    top:0!important;
-    bottom:0!important;
-    left:50%!important;
-    width:100vw!important;
-    transform:translateX(-50%)!important;
-    background:#ffffffdf!important;
-    box-shadow:0 .12cqw .8cqw #7b52701a!important;
-    backdrop-filter:blur(14px)!important;
-    pointer-events:none!important;
-  }
   body.home-page .moa-home-v2{
     inset:0 auto auto 50%!important;
     width:100%!important;

@@ -653,6 +653,8 @@ home_css = (ROOT / "home.css").read_text(encoding="utf-8")
 index_html = (ROOT / "index.html").read_text(encoding="utf-8")
 if "prefers-reduced-motion: reduce" not in home_css:
     fail("home.css: reduced-motion accessibility support is required.")
+if "body.home-page .moamoa-top::before" in home_css and "background:#ffffffdf" in home_css:
+    fail("home.css: desktop header must not add the non-reference translucent white band.")
 if not re.search(r'href="home[.]css[?]v=[^"]+"', index_html):
     fail("index.html: homepage stylesheet must use a cache-busted version.")
 
