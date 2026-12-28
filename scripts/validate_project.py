@@ -645,7 +645,7 @@ for page in pages:
     found = re.findall(r"styles[.]css[?]v=([A-Za-z0-9._-]+)", html)
     if found:
         shared_style_versions[page.name] = found
-if any(versions != ["20261228at"] for versions in shared_style_versions.values()):
+if any(versions != ["20261228au"] for versions in shared_style_versions.values()):
     fail(f"Pages must use the current shared styles.css version: {shared_style_versions}")
 
 # The homepage must respect operating-system reduced-motion preferences.
@@ -677,7 +677,7 @@ else:
     for required in ('rpc("get_character_popularity")', "owner_count", "moamoa:site-design-applied", "moamoa:cloud-ready"):
         if required not in ranking_source:
             fail(f"Homepage popularity ranking is missing: {required}")
-if 'home-ranking.js?v=20261228a' not in index_html or '"./home-ranking.js"' not in sw:
+if 'home-ranking.js?v=20261228b' not in index_html or '"./home-ranking.js"' not in sw:
     fail("Homepage popularity script must be loaded and included in the offline app shell.")
 
 announcement_source = (ROOT / "announcements.js").read_text(encoding="utf-8")
