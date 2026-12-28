@@ -2474,3 +2474,72 @@ body.home-page .home-card-products .home-product-item[hidden]{
     align-items:stretch!important;
   }
 }
+
+
+/* TOP 3 final geometry: enlarge the character portraits and use the card height instead of leaving unused space below the labels. */
+@media(min-width:901px){
+  body.home-page .home-card-rank{
+    display:flex!important;
+    flex-direction:column!important;
+  }
+  body.home-page .home-card-rank h2{
+    flex:0 0 auto!important;
+    margin:0 0 .35cqw!important;
+  }
+  body.home-page .home-card-rank .rankitems{
+    display:grid!important;
+    flex:1 1 auto!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    align-items:stretch!important;
+    height:auto!important;
+    min-height:0!important;
+    margin:0!important;
+    padding:0!important;
+    gap:.42cqw!important;
+  }
+  body.home-page .home-card-rank .rankitems>div{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-height:0!important;
+    padding:0 .08cqw!important;
+    gap:.22cqw!important;
+  }
+  body.home-page .home-card-rank .rank-art{
+    flex:0 0 clamp(108px,7.7cqw,148px)!important;
+    width:clamp(108px,7.7cqw,148px)!important;
+    height:clamp(108px,7.7cqw,148px)!important;
+    margin:0 auto .08cqw!important;
+    border-radius:50%!important;
+  }
+  body.home-page .home-card-rank .rankitems b{
+    flex:0 0 auto!important;
+    min-height:0!important;
+    margin:0!important;
+    line-height:1.22!important;
+    font-size:clamp(13px,.88cqw,16px)!important;
+  }
+  body.home-page .home-card-rank .rankitems small{
+    flex:0 0 auto!important;
+    min-height:0!important;
+    margin:0!important;
+    line-height:1.2!important;
+    font-size:clamp(11px,.68cqw,13px)!important;
+  }
+  body.home-page .home-card-rank .rank-status{
+    flex:0 0 auto!important;
+    margin:.16cqw 0 0!important;
+    line-height:1.2!important;
+  }
+}
+@media(max-width:900px){
+  body.home-page .home-card-rank .rankitems>div{
+    justify-content:flex-start!important;
+  }
+  body.home-page .home-card-rank .rank-art{
+    width:clamp(82px,25vw,124px)!important;
+    height:clamp(82px,25vw,124px)!important;
+    flex:0 0 auto!important;
+  }
+}
