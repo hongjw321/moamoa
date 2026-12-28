@@ -2488,3 +2488,17 @@ body.home-page .home-promotion-copy a{display:inline-flex!important;align-items:
  body.home-page footer .footer-links{width:100%!important;margin:4px 0 0!important;gap:8px 14px!important}
  body.home-page .home-promotion-art{flex-basis:88px!important;width:88px!important;height:88px!important}
 }
+
+
+/* Homepage shows product categories, not individual listings. */
+body.home-page .home-card-products .section-title-row h2{letter-spacing:-.02em!important}
+body.home-page .home-product-item{gap:.18cqw!important;padding:.32cqw!important;color:#76586f!important;text-decoration:none!important;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease!important}
+body.home-page .home-product-item:hover{transform:translateY(-2px)!important;border-color:#edc8d9!important;box-shadow:0 .3cqw .8cqw #885d7518!important}
+body.home-page .home-product-item .product-art-slot{display:block!important;flex:0 0 6.4cqw!important;width:100%!important;height:6.4cqw!important;border-radius:.48cqw!important;background-color:#fcf8fb!important;background-position:center!important;background-size:contain!important;background-repeat:no-repeat!important}
+body.home-page .home-product-item b{display:block!important;margin:.16cqw 0 0!important;color:#76586f!important;font:800 .78cqw/1.2 'Jua',sans-serif!important;text-align:center!important}
+body.home-page .home-product-item small{display:block!important;margin-top:auto!important;padding:.22cqw .3cqw!important;border-radius:999px!important;background:#fff1f6!important;color:#b66f8c!important;font:700 .58cqw/1.2 'Noto Sans KR',sans-serif!important;text-align:center!important}
+@media(max-width:900px){
+ body.home-page .home-product-item .product-art-slot{flex-basis:clamp(76px,18vw,112px)!important;height:clamp(76px,18vw,112px)!important}
+ body.home-page .home-product-item b{font-size:clamp(12px,3vw,15px)!important}
+ body.home-page .home-product-item small{font-size:10px!important;padding:4px 5px!important}
+}

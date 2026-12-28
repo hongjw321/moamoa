@@ -153,7 +153,8 @@ function addProductToCart(product,selections){
  persist();renderShop();return true;
 }
 
-let shopSearchTerm='',shopSortMode='latest',shopStockMode='all',shopCategoryFilter='all',shopHasLiveCatalogue=false,shopCatalogueError=false;
+const requestedShopCategory=new URLSearchParams(window.location.search).get('category')||'all';
+let shopSearchTerm='',shopSortMode='latest',shopStockMode='all',shopCategoryFilter=requestedShopCategory,shopHasLiveCatalogue=false,shopCatalogueError=false;
 function sanitizeCartForLiveCatalogue(){
  if(!shopHasLiveCatalogue)return false;
  const before=JSON.stringify(data.cart);
@@ -175,7 +176,7 @@ document.addEventListener('moamoa:products-ready',event=>{
   options:Array.isArray(row.option_groups)?row.option_groups:[],tag:String(row.sku||'MOAMOA GOODS'),fulfillmentMode:String(row.fulfillment_mode||'made_to_order'),stock:Math.max(0,Number(row.stock_quantity)||0)
  }));
  const categorySelect=$('shopCategory');
- if(categorySelect){const cats=[...new Set(products.map(p=>p.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));categorySelect.innerHTML='<option value="all">전체 카테고리</option>'+cats.map(cat=>'<option value="'+escapeHTML(cat)+'">'+escapeHTML(cat)+'</option>').join('');categorySelect.value='all';shopCategoryFilter='all';}
+ if(categorySelect){const cats=[...new Set(products.map(p=>p.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));categorySelect.innerHTML='<option value="all">전체 카테고리</option>'+cats.map(cat=>'<option value="'+escapeHTML(cat)+'">'+escapeHTML(cat)+'</option>').join('');shopCategoryFilter=cats.includes(requestedShopCategory)?requestedShopCategory:'all';categorySelect.value=shopCategoryFilter;}
  sanitizeCartForLiveCatalogue();
 });
 function visibleShopProducts(){

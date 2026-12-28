@@ -417,8 +417,16 @@ if "function showStarterRanking(message)" not in home_ranking_source or "assets/
     fail("Homepage TOP 3 must show safe starter artwork when ranking data is unavailable.")
 if "body.home-page .moa-home-v2,\n  body.home-page .moa-hero-reference" not in home_css or "box-sizing:border-box!important" not in home_css:
     fail("Mobile homepage main and hero must use border-box sizing to prevent horizontal overflow.")
-if "home.css?v=20261229x" not in home_html:
+if "home.css?v=20261229y" not in home_html:
     fail("Homepage must load the current artwork and product placeholder prevention styles.")
+site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
+if "distinct product categories" not in site_design_source or "data-category-count" not in site_design_source or "전체 카테고리" not in site_design_source:
+    fail("Homepage must render category tiles from active products and provide an all-categories route.")
+if "requestedShopCategory" not in app_js or "cats.includes(requestedShopCategory)" not in app_js:
+    fail("Shop must apply a homepage category link as its initial category filter.")
+if "굿즈 카테고리" not in home_html:
+    fail("Homepage must label the product panel as product categories.")
+
 if "Compact desktop header" not in home_css or "font-size:clamp(13px,.92cqw,16px)" not in home_css or "width:9.8cqw!important" not in home_css:
     fail("Homepage desktop header must keep navigation and account controls compact at wide viewport sizes.")
 if "TOP 3 portraits: enlarge the circular artwork while preserving the existing gold/silver/bronze podium and badges" not in home_css or "border-radius:50%!important" not in home_css or "background:radial-gradient(circle at 32% 25%,#fff8c9" not in home_css:

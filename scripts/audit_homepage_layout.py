@@ -300,11 +300,11 @@ with sync_playwright() as p:
 
         # Exercise the multi-item catalogue state even when production currently has only one active item.
         page.evaluate("""() => document.dispatchEvent(new CustomEvent('moamoa:products-ready', {
-          detail: { products: [1,2,3,4].map(index=>({id:'audit-'+index,name:'테스트 상품 '+index,price_krw:1000*index,is_active:true})) }
+          detail: { products: [1,2,3,4].map(index=>({id:'audit-'+index,name:'테스트 상품 '+index,category:'테스트 카테고리 '+index,price_krw:1000*index,is_active:true})) }
         }))""")
         page.wait_for_function("""() => {
           const section=document.querySelector('.home-card-products');
-          return section?.dataset.productCount==='4'&&[...section.querySelectorAll('.home-product-item')].filter(card=>!card.hidden).length===4;
+          return section?.dataset.categoryCount==='4'&&[...section.querySelectorAll('.home-product-item')].filter(card=>!card.hidden).length===4;
         }""", timeout=3000)
         multi_columns=page.evaluate("""() => {
           const grid=document.querySelector('.home-card-products .product-grid');
@@ -313,14 +313,6 @@ with sync_playwright() as p:
         expected_multi_columns=4 if width>900 else 2
         check(multi_columns==expected_multi_columns,
               f"{label}: four-item recommendations must use {expected_multi_columns} columns, got {multi_columns}")
-        single_columns=page.evaluate("""() => {
-          document.dispatchEvent(new CustomEvent('moamoa:products-ready', {
-            detail:{products:[{id:'audit-single',name:'테스트 상품',price_krw:1000,is_active:true}]}
-          }));
-          return getComputedStyle(document.querySelector('.home-card-products .product-grid')).gridTemplateColumns.split(' ').filter(Boolean).length;
-        }""")
-        check(single_columns==expected_multi_columns,
-              f"{label}: one-item recommendations must keep the same {expected_multi_columns}-column grid, got {single_columns}")
         multi_geometry=page.evaluate("""() => [...document.querySelectorAll('.home-card-products .home-product-item')].filter(card=>!card.hidden).map(card=>{
           const r=card.getBoundingClientRect();
           return {x:r.x,y:r.y,width:r.width,height:r.height};
@@ -338,6 +330,17 @@ with sync_playwright() as p:
                   abs(multi_geometry[2]["y"]-multi_geometry[3]["y"])<=2 and
                   multi_geometry[0]["y"]<multi_geometry[2]["y"],
                   f"{label}: mobile recommendations must use two columns across two rows; got {multi_geometry}")
+        single_columns=page.evaluate("""() => {
+          document.dispatchEvent(new CustomEvent('moamoa:products-ready', {
+            detail:{products:[{id:'audit-single',name:'테스트 상품',category:'단일 카테고리',price_krw:1000,is_active:true}]}
+          }));
+          const grid=document.querySelector('.home-card-products .product-grid');
+          return {columns:getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length,
+                  visible:[...grid.querySelectorAll('.home-product-item')].filter(card=>!card.hidden).length};
+        }""")
+        check(single_columns.columns==expected_multi_columns and single_columns.visible===1,
+              f"{label}: one-category homepage must show one category tile in the same {expected_multi_columns}-column grid, got {single_columns}")
+
 
         if label in ("desktop-wide", "mobile"):
             page.evaluate("""() => document.dispatchEvent(new CustomEvent('moamoa:cloud-ready', {
