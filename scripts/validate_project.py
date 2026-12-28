@@ -383,7 +383,7 @@ if "width:100vw!important" not in home_css or "height:66.6875vw!important" not i
     fail("Homepage desktop hero background must remain full-bleed at the matching 3:2 canvas ratio.")
 if "background-size:100% 100%!important" not in home_css or "background-image:var(--moa-hero-uploaded-bg)!important" not in home_css:
     fail("Homepage uploaded hero artwork must fill the matching-aspect-ratio banner background.")
-if "app.js?v=20261229b" not in home_html:
+if "app.js?v=20261229c" not in home_html:
     fail("Homepage must load the current shared application script version.")
 if "if(homeCollectionPanel)homeCollectionPanel.hidden=!user;" not in app_js or "if(homeProfileLinks)homeProfileLinks.hidden=!user;" not in app_js:
     fail("Homepage account summary and private navigation must only appear for signed-in members.")
@@ -391,8 +391,8 @@ if "body.home-page .home-mypage-card [hidden]{display:none!important}" not in ho
     fail("Homepage account card must respect hidden attributes despite component display styles.")
 if "home-auth-pending" not in home_html or "home-auth-pending" not in home_css or "home-auth-pending" not in home_html[home_html.find("const body=document.body"):]:
     fail("Homepage must prevent guest/member action flicker until the saved auth session resolves.")
-if "else window.setTimeout(()=>sync(null),2200);" not in home_html:
-    fail("Homepage must safely fall back to guest controls when the auth lookup times out.")
+if "let sessionResolved=false" not in home_html or "if(!sessionResolved)resolveSession(null)" not in home_html:
+    fail("Homepage auth timeout must not overwrite a session already resolved as signed in.")
 home_ranking_source = (ROOT / "home-ranking.js").read_text(encoding="utf-8")
 if "moamoa:character-catalog-ready" not in home_ranking_source or "requestVersion" not in home_ranking_source or "reloadRequested" not in home_ranking_source:
     fail("Homepage ranking must refresh after catalogue updates and discard stale asynchronous results.")
@@ -409,7 +409,7 @@ if 'products:".home-products h3"' in site_design_source:
 # Keep every application page on the same catalogue-aware script revision.
 for page_name in ("auth.html", "character.html", "collection.html", "event.html", "gacha.html", "mypage.html", "orders.html", "privacy.html", "shop.html", "terms.html"):
     page_source = (ROOT / page_name).read_text(encoding="utf-8")
-    if "app.js?v=20261229b" not in page_source:
+    if "app.js?v=20261229c" not in page_source:
         fail(f"{page_name}: application script cache version is out of sync.")
 
 app_source = (ROOT / "app.js").read_text(encoding="utf-8")
