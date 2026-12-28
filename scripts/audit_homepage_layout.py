@@ -238,15 +238,21 @@ with sync_playwright() as p:
         product_state = page.evaluate("""() => {
           const section=document.querySelector('.home-card-products');
           const visible=[...section.querySelectorAll('.home-product-item')].filter(card=>!card.hidden);
+          const grid=section.querySelector('.product-grid');
+          const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length;
           return {count:visible.length, declared:Number(section.dataset.productCount||0),
-            single:section.classList.contains('has-single-product'),
-            cardWidth:visible[0]?.getBoundingClientRect().width||0,
-            gridWidth:section.querySelector('.product-grid').getBoundingClientRect().width||0};
+            single:section.classList.contains('has-single-product'), className:section.className,
+            columns, cardWidths:visible.map(card=>Math.round(card.getBoundingClientRect().width)),
+            gridWidth:Math.round(grid.getBoundingClientRect().width)};
         }""")
         check(product_state["count"] == product_state["declared"],
               f"{label}: recommendation count does not match visible product cards")
         check(product_state["single"] == (product_state["count"] == 1),
               f"{label}: single-product layout state is inconsistent")
+        expected_columns = 1 if product_state["count"] == 1 else (4 if width > 900 else 2)
+        print(f"PRODUCT_LAYOUT {label}: {product_state}")
+        check(product_state["columns"] == expected_columns,
+              f"{label}: recommendation grid should have {expected_columns} columns, got {product_state['columns']}")
         if product_state["single"]:
             check(product_state["cardWidth"] >= product_state["gridWidth"] * .85,
                   f"{label}: single recommended product does not use the available card width")
