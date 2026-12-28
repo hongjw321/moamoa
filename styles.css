@@ -2899,3 +2899,17 @@ main,section,article,aside{min-width:0}
   .character,.goods-card,.home-product-item{min-width:0}
   input,select,textarea{max-width:100%;font-size:16px}
 }
+
+
+/* Shared site header touch targets remain comfortable across the full mobile breakpoint. */
+@media(max-width:760px){
+  .moamoa-top .hamb,
+  .moamoa-top .search-link,
+  .moamoa-top .mypage-pill{
+    min-width:44px!important;
+    min-height:44px!important;
+    touch-action:manipulation!important;
+  }
+  .moamoa-top .hamb{display:grid!important;place-items:center!important;padding:0 14px!important}
+  .moamoa-top .main-nav a{min-height:44px!important}
+}
