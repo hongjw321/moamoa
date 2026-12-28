@@ -20,7 +20,7 @@ let selected=null;const $=id=>document.getElementById(id);
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(error){console.error('MOAMOA local save failed:',error);const notice=$('accountStatus');if(notice)notice.textContent='기기 저장 공간이 부족해 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.';}refresh()}
 function renderMypageCollection(){const grid=$('mypageOwnedGrid');if(!grid)return;const owned=people.filter(p=>data.owned.includes(p.id));const caption=$('mypageCollectionCaption');if(caption)caption.textContent=owned.length?owned.length+'마리의 소중한 친구를 만났어요. 다음 친구도 만나볼까요?':'첫 번째 친구를 만나 나만의 도감을 시작해 보세요.';grid.innerHTML=owned.length?owned.map(p=>'<a class="mypage-owned-card" href="character.html?id='+encodeURIComponent(p.id)+'"><img src="'+escapeHTML(p.img)+'" alt="'+escapeHTML(p.name)+'"><span><b>'+escapeHTML(p.name)+'</b><small>'+escapeHTML(p.rarity)+' · '+escapeHTML(p.animal)+'</small></span><i>›</i></a>').join(''):'<div class="mypage-owned-empty"><span>♡</span><b>아직 만난 친구가 없어요</b><small>무료 체험 뽑기로 첫 친구를 만나보세요.</small><a class="btn pink" href="gacha.html">첫 친구 만나기</a></div>';}
-function refresh(){const n=new Set(data.owned).size;if($('ticket')){$('ticket').textContent=data.used?'사용 완료':'1회 남음';$('draw').disabled=data.used;$('draw').textContent=data.used?'무료 체험 완료':'친구 뽑기 시작'}if($('count'))$('count').textContent=`${n} / ${people.length} 수집`;const progressPercent=people.length?Math.min(100,Math.round(n/people.length*100)):0;if($('collectionProgressFill'))$('collectionProgressFill').style.width=progressPercent+'%';const progressBar=$('collectionProgressFill')?.parentElement;if(progressBar){progressBar.setAttribute('aria-valuenow',String(progressPercent));progressBar.setAttribute('aria-valuetext',`${n} / ${people.length} 수집`);}if($('collectionProgressText'))$('collectionProgressText').textContent=n>=people.length?'모든 친구를 만났어요! 🎉':`컬렉션 ${Math.round(n/people.length*100)}% 완성!`;if($('stats'))$('stats').textContent=`수집한 친구 ${n}명 · 무료 뽑기 ${data.history.length}회`;if($('history'))$('history').innerHTML=data.history.length?data.history.slice().reverse().map(x=>`<li>${escapeHTML(x.date)} · ${escapeHTML(x.name)} 친구를 만났어요</li>`).join(''):'<li>아직 뽑기 기록이 없어요.</li>';if($('characters'))renderCollection();if($('mypageOwnedGrid'))renderMypageCollection();if($('productList'))renderShop();renderGachaAnimalOptions();renderGachaRoster();renderHomeFriendRoster()}
+function refresh(){const ownedIds=new Set(data.owned);const n=people.reduce((total,person)=>total+(ownedIds.has(person.id)?1:0),0);if($('ticket')){$('ticket').textContent=data.used?'사용 완료':'1회 남음';$('draw').disabled=data.used;$('draw').textContent=data.used?'무료 체험 완료':'친구 뽑기 시작'}if($('count'))$('count').textContent=`${n} / ${people.length} 수집`;const progressPercent=people.length?Math.min(100,Math.round(n/people.length*100)):0;if($('collectionProgressFill'))$('collectionProgressFill').style.width=progressPercent+'%';const progressBar=$('collectionProgressFill')?.parentElement;if(progressBar){progressBar.setAttribute('aria-valuenow',String(progressPercent));progressBar.setAttribute('aria-valuetext',`${n} / ${people.length} 수집`);}if($('collectionProgressText'))$('collectionProgressText').textContent=n>=people.length?'모든 친구를 만났어요! 🎉':`컬렉션 ${Math.round(n/people.length*100)}% 완성!`;if($('stats'))$('stats').textContent=`수집한 친구 ${n}명 · 무료 뽑기 ${data.history.length}회`;if($('history'))$('history').innerHTML=data.history.length?data.history.slice().reverse().map(x=>`<li>${escapeHTML(x.date)} · ${escapeHTML(x.name)} 친구를 만났어요</li>`).join(''):'<li>아직 뽑기 기록이 없어요.</li>';if($('characters'))renderCollection();if($('mypageOwnedGrid'))renderMypageCollection();if($('productList'))renderShop();renderGachaAnimalOptions();renderGachaRoster();renderHomeFriendRoster()}
 function getAnimalGroup(character){const animal=String(character?.animal||'');if(animal.includes('고양이'))return '고양이';if(animal==='웰시코기'||animal.includes('강아지'))return '강아지';return animal;}
 const animalGroupIcons={'토끼':'🐰','곰':'🐻','펭귄':'🐧','고양이':'🐱','판다':'🐼','코알라':'🐨','다람쥐':'🐿️','강아지':'🐶','양':'🐑','호랑이':'🐯','햄스터':'🐹'};
 function getAnimalGroups(){const groups=new Map();people.forEach(person=>{const group=getAnimalGroup(person);if(!groups.has(group))groups.set(group,[]);groups.get(group).push(person);});return groups;}
@@ -472,12 +472,15 @@ document.addEventListener('moamoa:signed-out',()=>{
 document.addEventListener("moamoa:site-design-applied",event=>{
  const settings=event.detail?.settings||{};
  const characterArt=settings.character_art&&typeof settings.character_art==="object"?settings.character_art:{};
- const catalogue=Array.isArray(settings.characters)?settings.characters:[];
+ const hasCatalogue=Array.isArray(settings.characters);
+ const catalogue=hasCatalogue?settings.characters:[];
+ const catalogueIds=new Set();
  let changed=false;
  catalogue.forEach(record=>{
   if(!record||typeof record!=="object")return;
   const id=String(record.id||"").trim(),name=String(record.name||"").trim(),animal=String(record.animal||"").trim();
   if(!/^[a-zA-Z0-9_-]{1,60}$/.test(id)||!name||!animal)return;
+  catalogueIds.add(id);
   let person=people.find(item=>item.id===id);
   if(!person){
    person={id,name,animal,rarity:["일반","희귀","에픽","전설"].includes(record.rarity)?record.rarity:"일반",
@@ -499,6 +502,11 @@ document.addEventListener("moamoa:site-design-applied",event=>{
    if((value.startsWith("https://")||/^assets\/[a-zA-Z0-9_.-]+$/.test(value))&&person.img!==value){person.img=value;changed=true;}
   }
  });
+ if(hasCatalogue){
+  for(let index=people.length-1;index>=0;index--){
+   if(people[index].custom===true&&!catalogueIds.has(people[index].id)){people.splice(index,1);changed=true;}
+  }
+ }
  people.forEach(person=>{
   const image=characterArt[person.id];
   if(typeof image!=="string"||!image.trim())return;
