@@ -2177,3 +2177,33 @@ body.home-page .home-mypage-card .mypage-heading-icon {
      Keep the footer available below the reference viewport. */
   body.home-page [hidden] { display:none!important; }
 }
+
+
+/* Reference CTA: match the pink pill + white circular play control. */
+@media (min-width:1101px) {
+  body.home-page .moa-hero-reference .moa-main-cta {
+    box-sizing:border-box!important;
+    width:273px!important;height:82px!important;
+    display:inline-flex!important;align-items:center!important;justify-content:space-between!important;
+    gap:18px!important;margin-top:14px!important;padding:0 22px 0 39px!important;
+    border:0!important;border-radius:44px!important;
+    background:linear-gradient(110deg,#ff8eae 0%,#f65f91 100%)!important;
+    color:#fff!important;font-family:inherit!important;font-size:23px!important;
+    font-weight:900!important;letter-spacing:.2px!important;line-height:1!important;
+    text-decoration:none!important;
+    box-shadow:0 7px 17px rgba(232,91,137,.25)!important;
+    white-space:nowrap!important;
+  }
+  body.home-page .moa-hero-reference .moa-main-cta span {
+    flex:0 0 42px!important;width:42px!important;height:42px!important;
+    display:grid!important;place-items:center!important;
+    border-radius:50%!important;background:#fff!important;color:#f36d98!important;
+    font-family:Arial,sans-serif!important;font-size:17px!important;
+    line-height:1!important;padding-left:2px!important;
+    box-shadow:0 2px 5px rgba(191,75,115,.10)!important;
+  }
+  body.home-page .moa-hero-reference .moa-main-cta:hover {
+    transform:translateY(-2px)!important;
+    box-shadow:0 10px 21px rgba(232,91,137,.32)!important;
+  }
+}
