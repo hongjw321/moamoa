@@ -77,8 +77,7 @@
       }
       const homeArtImages=[
         [".feature-new > img",homeArt.new_character],
-        [".feature-event > img",homeArt.welcome_event],
-        [".season-promo > img",homeArt.season_event],
+        [".feature-event > img",homeArt.welcome_event||homeArt.season_event],
         [".rankitems > div:nth-child(1) img",homeArt.rank_1],
         [".rankitems > div:nth-child(2) img",homeArt.rank_2],
         [".rankitems > div:nth-child(3) img",homeArt.rank_3]
