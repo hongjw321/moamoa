@@ -320,3 +320,42 @@ body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after{
     height:7.2cqw!important;
   }
 }
+
+
+/* Desktop finishing pass: give the recommended-goods row enough vertical room
+   for large product artwork and readable names/prices without changing mobile. */
+@media (min-width:901px){
+  body.home-page .showcase-tiles{
+    height:14.55cqw!important;
+  }
+  body.home-page .home-lower{
+    top:50.72cqw!important;
+    height:15.75cqw!important;
+  }
+  body.home-page .home-card-products .product-grid{
+    height:12cqw!important;
+    gap:.62cqw!important;
+  }
+  body.home-page .home-card-products .section-title-row{
+    margin-bottom:.48cqw!important;
+  }
+  body.home-page .home-card-products .product-art-slot{
+    flex:0 0 8cqw!important;
+    height:8cqw!important;
+  }
+  body.home-page .home-product-item{
+    gap:.12cqw!important;
+    padding:.36cqw!important;
+  }
+  body.home-page .home-product-item b{
+    margin-top:.2cqw!important;
+    font-size:.72cqw!important;
+  }
+  body.home-page .home-product-item small{
+    font-size:.7cqw!important;
+  }
+  body.home-page .home-product-cart{
+    min-height:1.65cqw!important;
+    font-size:.62cqw!important;
+  }
+}
