@@ -396,6 +396,8 @@ if "else window.setTimeout(()=>sync(null),2200);" not in home_html:
 home_ranking_source = (ROOT / "home-ranking.js").read_text(encoding="utf-8")
 if "moamoa:character-catalog-ready" not in home_ranking_source or "requestVersion" not in home_ranking_source or "reloadRequested" not in home_ranking_source:
     fail("Homepage ranking must refresh after catalogue updates and discard stale asynchronous results.")
+if "function showStarterRanking(message)" not in home_ranking_source or "assets/tori.svg" not in home_ranking_source or "아직 인기 순위를 집계할 데이터가 없어 기본 캐릭터를 보여드려요." not in home_ranking_source:
+    fail("Homepage TOP 3 must show safe starter artwork when ranking data is unavailable.")
 if "home.css?v=20261229c" not in home_html:
     fail("Homepage must load the artwork placeholder flash prevention styles.")
 site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
@@ -708,7 +710,7 @@ else:
     for required in ('rpc("get_character_popularity")', "owner_count", "moamoa:site-design-applied", "moamoa:cloud-ready"):
         if required not in ranking_source:
             fail(f"Homepage popularity ranking is missing: {required}")
-if 'home-ranking.js?v=20261229d' not in index_html or '"./home-ranking.js"' not in sw:
+if 'home-ranking.js?v=20261229e' not in index_html or '"./home-ranking.js"' not in sw:
     fail("Homepage popularity script must be loaded and included in the offline app shell.")
 if 'grid.classList.add("rank-ready")' not in ranking_source or 'grid.classList.add("rank-ready")' not in ranking_source[ranking_source.find("catch(error)"):] :
     fail("Homepage ranking must reveal artwork only after live data or fallback resolution.")
