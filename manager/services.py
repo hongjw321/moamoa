@@ -710,14 +710,17 @@ class SettingsStore:
     def github_token(self):
         try: return keyring.get_password(APP_NAME,"github_token")
         except Exception: return None
-    def save_admin_session(self,access_token,email):
+    def save_admin_session(self,access_token,email,refresh_token=None):
         keyring.set_password(APP_NAME,"admin_access_token",access_token)
         keyring.set_password(APP_NAME,"admin_email",email)
+        if refresh_token:
+            keyring.set_password(APP_NAME,"admin_refresh_token",refresh_token)
     def admin_session(self):
         try:
             return {"access_token":keyring.get_password(APP_NAME,"admin_access_token"),
+                    "refresh_token":keyring.get_password(APP_NAME,"admin_refresh_token"),
                     "email":keyring.get_password(APP_NAME,"admin_email")}
-        except Exception: return {"access_token":None,"email":None}
+        except Exception: return {"access_token":None,"refresh_token":None,"email":None}
     def load_security_events(self):
         path=config_path().parent/"security-events.json"
         try:
@@ -734,7 +737,7 @@ class SettingsStore:
         self._atomic_write_json(path,rows[:300])
         return rows[:300]
     def clear_admin_session(self):
-        for key in ("admin_access_token","admin_email"):
+        for key in ("admin_access_token","admin_refresh_token","admin_email"):
             try: keyring.delete_password(APP_NAME,key)
             except Exception: pass
 
@@ -760,7 +763,7 @@ class SupabaseService:
             raise RuntimeError(msg or "로그인에 실패했습니다. 이메일과 비밀번호를 확인하세요.")
         data=r.json()
         if not data.get("access_token"): raise RuntimeError("로그인 세션을 받지 못했습니다.")
-        store.save_admin_session(data["access_token"],data.get("user",{}).get("email",email.strip()))
+        store.save_admin_session(data["access_token"],data.get("user",{}).get("email",email.strip()),data.get("refresh_token"))
         return data.get("user",{})
 
 class AdminUsersService:
@@ -775,14 +778,37 @@ class AdminUsersService:
         token=session.get("access_token")
         if not url or not key: raise RuntimeError("Supabase 연결 설정이 필요합니다.")
         if not token: raise RuntimeError("먼저 관리자 로그인을 해주세요.")
-        r=requests.post(url+"/functions/v1/admin-users",
-            headers={"apikey":key,"Authorization":"Bearer "+token,"Content-Type":"application/json"},
-            json=payload,timeout=30)
+
+        def send(access_token):
+            return requests.post(url+"/functions/v1/admin-users",
+                headers={"apikey":key,"Authorization":"Bearer "+access_token,"Content-Type":"application/json"},
+                json=payload,timeout=45)
+
+        r=send(token)
+        if r.status_code==401:
+            refresh_token=session.get("refresh_token")
+            if refresh_token:
+                try:
+                    refreshed=requests.post(url+"/auth/v1/token?grant_type=refresh_token",
+                        headers={"apikey":key,"Content-Type":"application/json"},
+                        json={"refresh_token":refresh_token},timeout=20)
+                    refreshed_data=refreshed.json()
+                except Exception:
+                    refreshed_data={}
+                    refreshed=None
+                if refreshed is not None and refreshed.status_code<400 and refreshed_data.get("access_token"):
+                    token=refreshed_data["access_token"]
+                    self.store.save_admin_session(token,session.get("email") or "",
+                        refreshed_data.get("refresh_token") or refresh_token)
+                    r=send(token)
+            if r.status_code==401:
+                self.store.clear_admin_session()
+                try: error_data=r.json()
+                except Exception: error_data={}
+                detail=error_data.get("error") or error_data.get("message")
+                raise RuntimeError(detail or "로그인 인증이 만료되었거나 거부되었습니다. 관리자 프로그램에서 다시 로그인해 주세요.")
         try: data=r.json()
         except Exception: data={}
-        if r.status_code==401:
-            self.store.clear_admin_session()
-            raise RuntimeError(data.get("error") or "로그인 세션이 만료되었습니다. 다시 로그인해 주세요.")
         if r.status_code>=400:
             raise RuntimeError(data.get("error") or f"관리자 API 오류 HTTP {r.status_code}")
         return data
