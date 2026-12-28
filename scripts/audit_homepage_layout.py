@@ -254,7 +254,7 @@ with sync_playwright() as p:
         check(product_state["columns"] == expected_columns,
               f"{label}: recommendation grid should have {expected_columns} columns, got {product_state['columns']}")
         if product_state["single"]:
-            check(product_state["cardWidth"] >= product_state["gridWidth"] * .85,
+            check(product_state["cardWidths"][0] >= product_state["gridWidth"] * .85,
                   f"{label}: single recommended product does not use the available card width")
 
         page.screenshot(path=str(ARTIFACTS / f"homepage-{label}-guest.png"), full_page=True)
