@@ -370,6 +370,10 @@ if 'fetchpriority="high"' not in home_html or "assets/moamoa-hero-scene.svg" not
 if '"./assets/moamoa-hero-scene.svg"' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
     fail("The fallback homepage hero artwork must be included in the offline app shell.")
 home_css = (ROOT / "styles.css").read_text(encoding="utf-8")
+home_css = (ROOT / "home.css").read_text(encoding="utf-8")
+for required in ("height:14.55cqw", "top:50.72cqw", "height:15.75cqw", "flex:0 0 8cqw", "height:8cqw"):
+    if required not in home_css:
+        fail(f"Desktop homepage recommended-products layout regression: {required}")
 for required in ("moa-hero-reference", "moa-main-cta", "showcase-tiles", "home-lower", "home-mypage-card", "무료 체험 뽑기"):
     if required not in home_html:
         fail(f"Homepage reference layout missing required element: {required}")
