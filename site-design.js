@@ -73,7 +73,12 @@
 
     setText($(".moamoa-brand b"),header.logo_text);
     setText($(".moamoa-brand small"),header.tagline);
-    const logo=$(".moamoa-brand img"),logoUrl=safeUrl(header.logo_image_url);if(logo&&logoUrl)logo.src=logoUrl;
+    const logo=$(".moamoa-brand img"),logoUrl=safeUrl(header.logo_image_url);
+    if(logo&&logoUrl){
+      const logoProbe=new Image();
+      logoProbe.onload=()=>{logo.src=logoUrl;};
+      logoProbe.src=logoUrl;
+    }
     const navLabels=Array.isArray(header.menu_labels)?header.menu_labels:null;
     const navLinks=Array.from(document.querySelectorAll("#nav a"));
     if(navLabels)navLinks.slice(0,5).forEach((node,index)=>setText(node,navLabels[index]));
