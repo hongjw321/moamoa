@@ -2213,8 +2213,8 @@ body.home-page .home-mypage-card .mypage-heading-icon {
 @media (min-width:1101px) {
   body.home-page .moamoa-brand:before { display:none!important;content:none!important; }
   body.home-page .moa-hero-reference {
-    background-size:100% 100%!important;
-    background-position:center top!important;
+    background-size:cover!important;
+    background-position:center center!important;
   }
   body.home-page .moa-hero-reference .moa-hero-copy { left:64px!important; }
   body.home-page .moa-hero-reference .moa-ribbon {
@@ -2269,7 +2269,7 @@ body.home-page .home-capsule-art .home-gacha-editor-art {
     height:clamp(420px,32.68vw,680px)!important;
     min-height:420px!important;max-height:680px!important;
     margin:0 calc(50% - 50vw) 0!important;
-    background-position:center top!important;background-size:100% 100%!important;
+    background-position:center center!important;background-size:cover!important;
   }
   body.home-page .moa-hero-reference .moa-hero-copy {
     left:64px!important;top:50%!important;transform:translateY(-50%)!important;
