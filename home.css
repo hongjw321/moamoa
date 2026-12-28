@@ -201,7 +201,7 @@ body.home-page .moa-site-popup-cta{display:inline-flex!important;margin-top:12px
 /* Reference design alignment */
 body.home-page .home-canvas{width:min(100vw,150svh)!important;max-width:none!important;margin-inline:auto!important;aspect-ratio:1600/1067!important}
 body.home-page .moamoa-top .main-nav a{font-size:1.0625cqw!important}
-body.home-page .moamoa-top .search-link{width:3.3125cqw!important;height:3.3125cqw!important;padding:0!important}
+body.home-page .moamoa-top .search-link{box-sizing:border-box!important;width:3.3125cqw!important;height:3.3125cqw!important;padding:0!important}
 body.home-page .moamoa-top .search-link img{width:1.5cqw!important;height:1.5cqw!important}
 body.home-page .moamoa-top .mypage-pill{width:10.6875cqw!important;height:3.6875cqw!important;box-sizing:border-box!important}
 body.home-page .moa-main-cta{background:#f4709a!important;border-radius:999px!important;box-shadow:0 .35cqw 0 #d65d86,0 .7cqw 1.2cqw #995d7d30!important;transform:none!important}
