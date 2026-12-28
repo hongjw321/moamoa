@@ -12,9 +12,38 @@
   });
   const setStatus=value=>{if(status)status.textContent=value||"";};
   const safeImage=value=>typeof value==="string"&&(/^https:\/\//i.test(value)||/^assets\/[a-zA-Z0-9_.-]+$/.test(value))?value:"";
+  const starter=[
+    {id:"tori",name:"토리",rarity:"전설",image:"assets/tori.svg"},
+    {id:"mongi",name:"몽이",rarity:"희귀",image:"assets/mongi.svg"},
+    {id:"paenggu",name:"팽구",rarity:"일반",image:"assets/paenggu.svg"}
+  ];
+  function showStarterRanking(message){
+    cards.forEach((card,index)=>{
+      const item=starter[index];
+      if(!item)return;
+      card.hidden=false;
+      card.dataset.characterId=item.id;
+      const image=card.querySelector("img");
+      const nameNode=card.querySelector("b");
+      const metaNode=card.querySelector("small");
+      const medal=card.querySelector(".rank-medal");
+      if(medal)medal.textContent=String(index+1);
+      if(image){
+        image.alt=item.name;
+        const src=safeImage(rankArtwork[index])||item.image;
+        if(image.getAttribute("src")!==src)image.setAttribute("src",src);
+        image.hidden=false;
+      }
+      if(nameNode)nameNode.textContent=item.name;
+      if(metaNode)metaNode.textContent=item.rarity;
+      card.title=item.name+" · 기본 추천 캐릭터";
+    });
+    grid.classList.add("rank-ready");
+    setStatus(message);
+  }
   async function load(){
     const client=window.MOAMOA_CLOUD&&window.MOAMOA_CLOUD.client;
-    if(!client||typeof client.rpc!=="function")return;
+    if(!client||typeof client.rpc!=="function"){showStarterRanking("인기 순위 연결 전 · 기본 추천 캐릭터");return;}
     if(loading){reloadRequested=true;return;}
     loading=true;
     const version=++requestVersion;
@@ -22,7 +51,8 @@
       const {data,error}=await client.rpc("get_character_popularity");
       if(version!==requestVersion)return;
       if(error)throw error;
-      const rows=Array.isArray(data)?data.slice(0,3):[];
+      const rows=(Array.isArray(data)?data:[]).filter(row=>{const id=String(row?.character_id||"");const count=Number(row?.owner_count);return /^[a-zA-Z0-9_-]{1,60}$/.test(id)&&Number.isSafeInteger(count)&&count>=1;}).slice(0,3);
+      if(!rows.length){showStarterRanking("아직 인기 순위를 집계할 데이터가 없어 기본 캐릭터를 보여드려요.");return;}
       const catalogue=typeof window.MOAMOA_CHARACTER_CATALOG==="function"?window.MOAMOA_CHARACTER_CATALOG():[];
       const byId=new Map((Array.isArray(catalogue)?catalogue:[]).map(item=>[item.id,item]));
       cards.forEach((card,index)=>{
@@ -30,7 +60,6 @@
         if(!row){card.hidden=true;return;}
         const id=String(row.character_id||"");
         const count=Number(row.owner_count);
-        if(!/^[a-zA-Z0-9_-]{1,60}$/.test(id)||!Number.isSafeInteger(count)||count<1){card.hidden=true;return;}
         const character=byId.get(id)||{};
         const name=String(character.name||id);
         const rarity=String(character.rarity||"");
@@ -58,12 +87,11 @@
       });
       grid.setAttribute("aria-label","보유 회원 수 기준 인기 캐릭터 순위");
       grid.classList.add("rank-ready");
-      setStatus(rows.length?"보유 회원 수 기준 · 동률은 캐릭터 ID 순":"아직 인기 순위를 집계할 데이터가 없어요.");
+      setStatus("보유 회원 수 기준 · 동률은 캐릭터 ID 순");
     }catch(error){
       if(version!==requestVersion)return;
       console.error("MOAMOA popularity ranking load failed:",error);
-      grid.classList.add("rank-ready");
-      setStatus("실제 순위를 불러오지 못해 기본 추천 캐릭터를 표시하고 있어요.");
+      showStarterRanking("실제 순위를 불러오지 못해 기본 추천 캐릭터를 표시하고 있어요.");
     }finally{
       loading=false;
       if(reloadRequested){
@@ -83,8 +111,8 @@
   document.addEventListener("moamoa:character-catalog-ready",load);
   document.addEventListener("moamoa:character-catalog-error",load);
   document.addEventListener("moamoa:cloud-error",()=>{
-    grid.classList.add("rank-ready");
-    setStatus("인기 순위를 불러오지 못해 기본 추천 캐릭터를 표시하고 있어요.");
+    requestVersion++;
+    showStarterRanking("인기 순위를 불러오지 못해 기본 추천 캐릭터를 표시하고 있어요.");
   });
   load();
 })();
