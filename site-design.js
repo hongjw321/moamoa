@@ -326,6 +326,10 @@
       if(!grouped.has(category))grouped.set(category,[]);
       grouped.get(category).push(product);
     });
+    // API response order can vary between page loads. Pick each category's
+    // representative product by a stable key so its artwork never rotates.
+    const stableProductKey=product=>String(product.id??product.slug??product.name??"").trim();
+    grouped.forEach(items=>items.sort((a,b)=>stableProductKey(a).localeCompare(stableProductKey(b),"ko")));
     const categories=Array.from(grouped.entries()).sort((a,b)=>a[0].localeCompare(b[0],"ko"));
     const entries=categories.length>4
       ?[...categories.slice(0,3).map(([name,items])=>({name,items,href:"shop.html?category="+encodeURIComponent(name)})),
