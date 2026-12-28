@@ -2869,3 +2869,33 @@ body.home-page .home-products .product-grid small {
  body:not(.home-page) .moamoa-brand img{width:112px!important;height:48px!important;max-width:42vw!important;object-fit:contain!important}
  body:not(.home-page) .moamoa-brand>span{display:none!important}
 }
+
+
+/* Shared accessibility and responsive interaction pass. */
+:where(a,button,input,select,textarea,[role="button"],[tabindex]):focus-visible{
+  outline:3px solid #df7b9e!important;
+  outline-offset:3px!important;
+}
+:where(button,a,[role="button"]){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled,[role="button"][aria-disabled="true"]{cursor:not-allowed}
+img{max-width:100%}
+main,section,article,aside{min-width:0}
+@media(prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    scroll-behavior:auto!important;
+    transition-duration:.01ms!important;
+  }
+}
+@media(max-width:650px){
+  .top .hamb{min-width:44px;min-height:44px;display:grid;place-items:center}
+  .top nav.open{z-index:30;max-height:calc(100dvh - 82px);overflow-y:auto;overscroll-behavior:contain}
+  .section,.shop-layout,.collection-tools,.shop-toolbar{min-width:0}
+  .heading{gap:12px;flex-wrap:wrap}
+  .heading h2{overflow-wrap:anywhere}
+  .collection-tools>* ,.shop-toolbar>*{min-width:0;max-width:100%}
+  .character,.goods-card,.home-product-item{min-width:0}
+  input,select,textarea{max-width:100%;font-size:16px}
+}
