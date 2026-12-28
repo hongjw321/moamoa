@@ -72,7 +72,6 @@ with sync_playwright() as p:
 
         required = [
             (".moamoa-brand", "logo"),
-            (".moa-hero-copy h1", "hero heading"),
             (".moa-hero-sub", "hero subtitle"),
             (".moa-main-cta", "main CTA"),
             (".showcase-tiles", "feature row"),
@@ -86,6 +85,11 @@ with sync_playwright() as p:
         for selector, name in required:
             item = page.locator(selector)
             check(item.count() == 1 and item.is_visible(), f"{label}: {name} missing or hidden")
+
+        hero_heading = page.locator(".moa-hero-copy h1")
+        check(hero_heading.count() == 1, f"{label}: artwork-only hero heading container missing")
+        check(hero_heading.inner_text().strip() == "" and not hero_heading.is_visible(),
+              f"{label}: hero fallback text must stay hidden until title artwork is loaded")
 
         check(not page.locator(".profile-links").is_visible(),
               f"{label}: guest profile links should be hidden")
