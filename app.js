@@ -611,9 +611,9 @@ renderAttendance();
   if(topLabel)topLabel.textContent=user?(nickname||'마이페이지'):'로그인';
   if(topPill)topPill.href=user?'mypage.html':'auth.html';
   if(homeTitle)homeTitle.textContent=user?(nickname?'반가워요! '+nickname+'님':'반가워요!'):'반가워요!';
-  if(homeEyebrow)homeEyebrow.textContent=user?'MOAMOA MEMBER':'MOAMOA MY PAGE';
-  if(homeSub)homeSub.textContent=user?'내 계정':'나만의 컬렉션을';
-  if(homeDescription)homeDescription.textContent=user?'나만의 컬렉션과 주문 내역을 확인해 보세요.':'확인해보세요!';
+  if(homeEyebrow)homeEyebrow.textContent=user?'MOAMOA MEMBER':'MOAMOA WELCOME';
+  if(homeSub)homeSub.textContent=user?'내 계정':'로그인하고';
+  if(homeDescription)homeDescription.textContent=user?'나만의 컬렉션과 주문 내역을 확인해 보세요.':'나만의 친구를 모아보세요.';
   if(homeCollection){homeCollection.href=user?'collection.html':'auth.html';homeCollection.innerHTML=user?'내 컬렉션 보기 <i>›</i>':'로그인 / 회원가입 <i>›</i>';}
   if(homeCollectionPanel)homeCollectionPanel.hidden=!user;
   if(homeProfileLinks){
