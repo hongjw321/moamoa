@@ -90,7 +90,7 @@
         [".rankitems > div:nth-child(2) img",homeArt.rank_2],
         [".rankitems > div:nth-child(3) img",homeArt.rank_3]
       ];
-      homeArtImages.forEach(([selector,url])=>{const node=home$(selector),safe=safeUrl(url);if(node&&safe&&node.src!==safe)node.src=safe;});
+      homeArtImages.forEach(([selector,url])=>{const node=home$(selector),safe=safeUrl(url);if(!node)return;if(safe){if(node.src!==safe)node.src=safe;}else node.removeAttribute("src");});
       const seasonArt=home$(".home-card-season .spring-art-slot");
       const seasonArtUrl=safeUrl(homeArt.season_event);
       if(seasonArt){
