@@ -400,12 +400,14 @@ if "moamoa:character-catalog-ready" not in home_ranking_source or "requestVersio
     fail("Homepage ranking must refresh after catalogue updates and discard stale asynchronous results.")
 if "function showStarterRanking(message)" not in home_ranking_source or "assets/tori.svg" not in home_ranking_source or "아직 인기 순위를 집계할 데이터가 없어 기본 캐릭터를 보여드려요." not in home_ranking_source:
     fail("Homepage TOP 3 must show safe starter artwork when ranking data is unavailable.")
-if "home.css?v=20261229j" not in home_html:
+if "home.css?v=20261229k" not in home_html:
     fail("Homepage must load the current artwork and product placeholder prevention styles.")
 if "Compact desktop header" not in home_css or "font-size:clamp(13px,.92cqw,16px)" not in home_css or "width:9.8cqw!important" not in home_css:
     fail("Homepage desktop header must keep navigation and account controls compact at wide viewport sizes.")
-if "TOP 3 character portraits circular" not in home_css or "border-radius:50%!important" not in home_css or "background:#fff0f6!important" not in home_css:
-    fail("Homepage TOP 3 portraits must remain circular with uniform, non-podium styling.")
+if "TOP 3 portraits: enlarge the circular artwork while preserving the existing gold/silver/bronze podium and badges" not in home_css or "border-radius:50%!important" not in home_css or "background:radial-gradient(circle at 32% 25%,#fff8c9" not in home_css:
+    fail("Homepage TOP 3 portraits must be circular while preserving the gold/silver/bronze podium styling.")
+if "Remove medal ribbon tails" not in home_css or "content:none!important" not in home_css[home_css.find("Remove medal ribbon tails"):]:
+    fail("Homepage TOP 3 medal ribbon tails must stay removed.")
 if "@media (min-width:901px) and (max-width:1200px)" not in home_css or "aspect-ratio:1600/1120" not in home_css or "font-size:clamp(16px,1.5cqw,19px)" not in home_css:
     fail("Homepage compact desktop layout must preserve readable typography and sufficient vertical space.")
 if "inset:0!important" not in home_css[home_css.find("Full-card artwork treatment"): ] or "object-fit:cover!important" not in home_css[home_css.find("Full-card artwork treatment"): ] or "background-size:cover!important" not in home_css[home_css.find("Full-card artwork treatment"): ]:
