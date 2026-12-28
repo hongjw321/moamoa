@@ -1912,3 +1912,34 @@ body.home-page .home-card-products .product-grid{min-width:0}
     transition-duration:.01ms!important;
   }
 }
+
+
+/* Final artwork loading rule: never expose editor placeholders or fallback boxes. */
+body.home-page .new-character-slot:not([src]),
+body.home-page .home-card-gacha .gift-art-slot:not([src]){
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+body.home-page .feature-new:has(> .new-character-slot:not([src]))::after,
+body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after,
+body.home-page .rank-art:has(img:not([src]))::after,
+body.home-page .product-art-slot:not([style*="background-image"])::after,
+body.home-page .spring-art-slot:not([style*="background-image"])::after{
+  content:none!important;
+  display:none!important;
+}
+body.home-page .product-art-slot:not([style*="background-image"]){
+  border:0!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+}
+body.home-page .spring-art-slot:not([style*="background-image"]){
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+body.home-page .rank-art:has(img:not([src])){
+  border:0!important;
+  background:transparent!important;
+}
