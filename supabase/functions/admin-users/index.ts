@@ -1519,13 +1519,32 @@ Deno.serve(async (req) => {
 
     return reply({ error: "지원하지 않는 요청입니다." }, 400);
   } catch (error) {
-    console.error("MOAMOA admin API error:", error);
+    const errorRecord = error && typeof error === "object"
+      ? error as Record<string, unknown>
+      : {};
+    const message = error instanceof Error
+      ? error.message
+      : typeof errorRecord.message === "string"
+        ? errorRecord.message
+        : typeof error === "string"
+          ? error
+          : JSON.stringify(error) || String(error);
+    const errorCode = typeof errorRecord.code === "string" ? errorRecord.code : "";
+    const errorDetails = typeof errorRecord.details === "string" ? errorRecord.details : "";
+    const errorHint = typeof errorRecord.hint === "string" ? errorRecord.hint : "";
+    console.error("MOAMOA admin API error:", JSON.stringify({
+      action: currentAction, code: errorCode, message, details: errorDetails, hint: errorHint,
+    }));
     if (adminClient) {
-      const message = error instanceof Error ? error.message : String(error);
       const { error: logError } = await adminClient.from("admin_error_logs").insert({
         source: "admin-users:" + currentAction,
         message: message.slice(0, 1500),
-        details: { action: currentAction, actor_email: actorEmail },
+        details: {
+          action: currentAction, actor_email: actorEmail,
+          ...(errorCode ? { error_code: errorCode } : {}),
+          ...(errorDetails ? { error_details: errorDetails.slice(0, 1000) } : {}),
+          ...(errorHint ? { error_hint: errorHint.slice(0, 500) } : {}),
+        },
       });
       if (logError) console.error("MOAMOA error log write failed:", logError.message);
     }
