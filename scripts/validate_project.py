@@ -632,7 +632,7 @@ else:
 site_design_versions = {}
 for page in pages:
     html = page.read_text(encoding="utf-8")
-    found = re.findall(r'site-design[.]js[?]v=([^"\\']+)', html)
+    found = re.findall(r"site-design[.]js[?]v=([^\\"']+)", html)
     if found:
         site_design_versions[page.name] = found
 if any(versions != ["20261228r"] for versions in site_design_versions.values()):
