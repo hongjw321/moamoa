@@ -42,6 +42,26 @@ with sync_playwright() as p:
         (390, 844, "mobile"),
         (360, 740, "mobile-small"),
     ]
+    # The hero headline must never expose fallback text during refresh.
+    title_page = browser.new_page(viewport={"width": 1440, "height": 900})
+    title_page.route("https://**/*", lambda route: route.abort())
+    title_page.goto(url, wait_until="domcontentloaded")
+    title = title_page.locator(".moa-hero-copy h1")
+    check(title.inner_text().strip() == "", "hero title: legacy headline text is present in initial HTML")
+    check(not title.is_visible(), "hero title: artwork-only heading is visible before settings load")
+    title_page.wait_for_function("!!window.MOAMOA_SITE_DESIGN?.apply", timeout=8000)
+    title_page.evaluate("""() => window.MOAMOA_SITE_DESIGN.apply({
+      hero: { title_image_url: "assets/hero-characters.svg", title: "MOAMOA title artwork" }
+    })""")
+    title_page.wait_for_function("""() => {
+      const heading=document.querySelector('.moa-hero-copy h1');
+      const image=heading?.querySelector('img.moa-hero-title-art');
+      return heading && !heading.classList.contains('moa-title-art-pending') &&
+        image && image.complete && image.naturalWidth>0;
+    }""", timeout=8000)
+    check(title.is_visible(), "hero title: configured title artwork did not become visible")
+    title_page.close()
+
     for width, height, label in viewports:
         page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
         page.route("https://**/*", lambda route: route.abort())
