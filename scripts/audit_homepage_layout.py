@@ -81,12 +81,12 @@ with sync_playwright() as p:
         page.route("https://**/*", route_public_assets)
         runtime_errors = []
         page.on("pageerror", lambda error: runtime_errors.append(error.stack or str(error)))
-        page.add_init_script("""() => {
+        page.add_init_script("""
           window.__moaAudit = { siteDesignReady: false };
           document.addEventListener('moamoa:site-design-ready', () => {
             window.__moaAudit.siteDesignReady = true;
           });
-        }""")
+        """)
         page.goto(url, wait_until="domcontentloaded")
         page.wait_for_function("!document.body.classList.contains('home-auth-pending')", timeout=8000)
         try:
@@ -112,8 +112,10 @@ with sync_playwright() as p:
 
         hero_heading = page.locator(".moa-hero-copy h1")
         check(hero_heading.count() == 1, f"{label}: artwork-only hero heading container missing")
-        check(hero_heading.inner_text().strip() == "" and not hero_heading.is_visible(),
-              f"{label}: hero fallback text must stay hidden until title artwork is loaded")
+        check(hero_heading.inner_text().strip() == "",
+              f"{label}: removed hero headline text must never return")
+        check(hero_heading.locator("img.moa-hero-title-art").count() == 1 and hero_heading.is_visible(),
+              f"{label}: uploaded title artwork must be visible after design settings load")
         art_state = page.evaluate("""() => {
           const hero=document.querySelector('.moa-hero-reference');
           const title=document.querySelector('.moa-hero-copy h1 img');
@@ -183,6 +185,25 @@ with sync_playwright() as p:
             page.locator(".moamoa-top .hamb").click()
             check(page.locator(".moamoa-top .main-nav").is_visible(),
                   f"{label}: mobile menu failed to open")
+            page.locator(".moamoa-top .hamb").click()
+            check(not page.locator(".moamoa-top .main-nav").is_visible(),
+                  f"{label}: mobile menu failed to close")
+
+        product_state = page.evaluate("""() => {
+          const section=document.querySelector('.home-card-products');
+          const visible=[...section.querySelectorAll('.home-product-item')].filter(card=>!card.hidden);
+          return {count:visible.length, declared:Number(section.dataset.productCount||0),
+            single:section.classList.contains('has-single-product'),
+            cardWidth:visible[0]?.getBoundingClientRect().width||0,
+            gridWidth:section.querySelector('.product-grid').getBoundingClientRect().width||0};
+        }""")
+        check(product_state["count"] == product_state["declared"],
+              f"{label}: recommendation count does not match visible product cards")
+        check(product_state["single"] == (product_state["count"] == 1),
+              f"{label}: single-product layout state is inconsistent")
+        if product_state["single"]:
+            check(product_state["cardWidth"] >= product_state["gridWidth"] * .85,
+                  f"{label}: single recommended product does not use the available card width")
 
         page.screenshot(path=str(ARTIFACTS / f"homepage-{label}-guest.png"), full_page=True)
 
