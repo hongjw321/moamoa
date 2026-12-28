@@ -40,8 +40,14 @@
         if(medal)medal.textContent=String(index+1);
         if(image){
           image.alt=name;
-          const src=safeImage(rankArtwork[index])||safeImage(character.img)||"assets/moamoa-app-icon.svg";
-          if(image.getAttribute("src")!==src)image.setAttribute("src",src);
+          const src=safeImage(rankArtwork[index])||safeImage(character.img);
+          if(src){
+            if(image.getAttribute("src")!==src)image.setAttribute("src",src);
+            image.hidden=false;
+          }else{
+            image.removeAttribute("src");
+            image.hidden=true;
+          }
         }
         if(nameNode)nameNode.textContent=name;
         if(metaNode)metaNode.textContent=(rarity?rarity+" · ":"")+count.toLocaleString("ko-KR")+"명 보유";
