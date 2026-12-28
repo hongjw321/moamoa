@@ -377,12 +377,12 @@ for required in ("height:14.55cqw", "top:50.72cqw", "height:15.75cqw", "flex:0 0
 for required in ("moa-hero-reference", "moa-main-cta", "showcase-tiles", "home-lower", "home-mypage-card", "무료 체험 뽑기"):
     if required not in home_html:
         fail(f"Homepage reference layout missing required element: {required}")
-if "grid-template-columns:530fr 472fr 428fr" not in home_css or "grid-template-columns:726fr 442fr 270fr" not in home_css:
-    fail("Homepage desktop card rows must preserve approved reference column ratios.")
-if "background-size:100% 100%!important" in home_css[home_css.rfind("/* Final reference typography"):] :
-    fail("Homepage uploaded hero artwork must not be stretched to fit the banner.")
-if "background-size:cover!important" not in home_css[home_css.rfind("/* Desktop geometry correction"):]:
-    fail("Homepage desktop hero must fill the banner without distorting uploaded artwork.")
+if "grid-template-columns:530fr 472fr 428fr" not in home_css or "grid-template-columns:61.9375cqw 31.125cqw" not in home_css:
+    fail("Homepage desktop card rows must preserve the current approved reference proportions.")
+if "width:100vw!important" not in home_css or "height:66.6875vw!important" not in home_css:
+    fail("Homepage desktop hero background must remain full-bleed at the matching 3:2 canvas ratio.")
+if "background-size:100% 100%!important" not in home_css or "background-image:var(--moa-hero-uploaded-bg)!important" not in home_css:
+    fail("Homepage uploaded hero artwork must fill the matching-aspect-ratio banner background.")
 if "app.js?v=20261228j" not in home_html:
     fail("Homepage must load the current shared application script version.")
 
