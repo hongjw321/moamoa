@@ -3712,6 +3712,16 @@ class Manager(QMainWindow):
                 character["image_url"]=str(character_art.get(character["id"],character.get("image_url","")) or "")
             self._site_characters=merged_characters
             self.render_site_character_cards()
+            if hasattr(self,"announcement_character"):
+                selected_character=self.announcement_character.currentData()
+                self.announcement_character.blockSignals(True)
+                self.announcement_character.clear()
+                self.announcement_character.addItem("연결할 캐릭터 없음","")
+                for character in self._site_characters:
+                    self.announcement_character.addItem(str(character.get("name") or character.get("id")),str(character.get("id") or ""))
+                selected_index=self.announcement_character.findData(selected_character)
+                self.announcement_character.setCurrentIndex(max(0,selected_index))
+                self.announcement_character.blockSignals(False)
             for key,fields in self.design_page_controls.items():
                 item=(settings.get("pages") or {}).get(key) or {}
                 fields[0].setText(str(item.get("eyebrow",""))); fields[1].setText(str(item.get("title",""))); fields[2].setText(str(item.get("subtitle",""))); fields[3].setText(str(item.get("image_url","")))
