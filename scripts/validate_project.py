@@ -400,7 +400,7 @@ if "moamoa:character-catalog-ready" not in home_ranking_source or "requestVersio
     fail("Homepage ranking must refresh after catalogue updates and discard stale asynchronous results.")
 if "function showStarterRanking(message)" not in home_ranking_source or "assets/tori.svg" not in home_ranking_source or "아직 인기 순위를 집계할 데이터가 없어 기본 캐릭터를 보여드려요." not in home_ranking_source:
     fail("Homepage TOP 3 must show safe starter artwork when ranking data is unavailable.")
-if "home.css?v=20261229g" not in home_html:
+if "home.css?v=20261229h" not in home_html:
     fail("Homepage must load the current artwork and product placeholder prevention styles.")
 if "@media (min-width:901px) and (max-width:1200px)" not in home_css or "aspect-ratio:1600/1120" not in home_css or "font-size:clamp(16px,1.5cqw,19px)" not in home_css:
     fail("Homepage compact desktop layout must preserve readable typography and sufficient vertical space.")
@@ -408,6 +408,8 @@ if "inset:0!important" not in home_css[home_css.find("Full-card artwork treatmen
     fail("Homepage new-character, gacha and seasonal artwork must cover their full feature cards.")
 if "Final artwork geometry guard: seasonal imagery must cover the entire card" not in home_css or "body.home-page .home-card-season>.spring-art-slot" not in home_css[home_css.find("Final artwork geometry guard: seasonal imagery must cover the entire card"):] or "width:100%!important" not in home_css[home_css.find("Final artwork geometry guard: seasonal imagery must cover the entire card"):]:
     fail("Homepage seasonal artwork must remain full-card width after all desktop overrides.")
+if "Recommended-products empty and error state visibility" not in home_css or "body.home-page .home-card-products .notice:not([hidden])" not in home_css or "display:flex!important" not in home_css[home_css.find("Recommended-products empty and error state visibility"):]:
+    fail("Homepage recommendation empty and error notices must remain visible when live products are unavailable.")
 site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
 if 'products:".home-products .section-title-row h2"' not in site_design_source:
     fail("Homepage editor must update the visible recommended-products heading.")
