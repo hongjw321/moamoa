@@ -34,6 +34,10 @@ else:
             fail(f"Homepage popularity ranking is missing: {required}")
 if 'home-ranking.js?v=20261228d' not in index_html or '"./home-ranking.js"' not in sw:
     fail("Homepage popularity script must be loaded and included in the offline app shell.")
+if 'grid.classList.add("rank-ready")' not in ranking_source or 'grid.classList.add("rank-ready")' not in ranking_source[ranking_source.find("catch(error)"):] :
+    fail("Homepage ranking must reveal artwork only after live data or fallback resolution.")
+if '.home-card-rank:not(.rank-ready) .rank-art img[src^="assets/"]' not in home_css:
+    fail("Homepage must hide starter SVG ranking artwork before live ranking resolves.")
 
 announcement_source = (ROOT / "announcements.js").read_text(encoding="utf-8")
 for required in ("character_news", "home-card-new", "image_url", "announcement_type", "publish_at", "show_teaser", "new_until", "출시 예정"):
