@@ -532,7 +532,7 @@ renderAttendance();
   const nickname=String(meta.nickname||meta.name||meta.full_name||'').trim().slice(0,20);
   if(topLabel)topLabel.textContent=user?(nickname||'마이페이지'):'로그인';
   if(topPill)topPill.href=user?'mypage.html':'auth.html';
-  if(homeTitle)homeTitle.textContent=user?(nickname?nickname+'님, 반가워요!':'반가워요!'):'지금까지 모은 캐릭터를';
+  if(homeTitle)homeTitle.textContent=user?(nickname?'반가워요! '+nickname+'님':'반가워요!'):'반가워요!';
   if(homeEyebrow)homeEyebrow.textContent=user?'MOAMOA MEMBER':'MOAMOA MY PAGE';
   if(homeSub)homeSub.textContent=user?'내 계정':'나만의 컬렉션을';
   if(homeDescription)homeDescription.textContent=user?'나만의 컬렉션과 주문 내역을 확인해 보세요.':'확인해보세요!';
