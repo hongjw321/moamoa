@@ -1878,3 +1878,6 @@ body.home-page .home-mypage-card .moa-profile-count{width:70%!important;max-widt
   body.home-page .moa-hero-reference .moa-hero-copy{top:58%!important}
   body.home-page .home-lower{grid-template-columns:1fr!important}
 }
+
+/* Tighten the hero-to-feature transition to the reference's edge-to-edge rhythm. */
+@media(min-width:761px){body.home-page .moa-hero-reference{margin-bottom:0!important}}
