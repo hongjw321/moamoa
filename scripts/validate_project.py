@@ -635,7 +635,7 @@ for page in pages:
     found = re.findall(r"site-design[.]js[?]v=([A-Za-z0-9._-]+)", html)
     if found:
         site_design_versions[page.name] = found
-if any(versions != ["20261228r"] for versions in site_design_versions.values()):
+if any(versions != ["20261228s"] for versions in site_design_versions.values()):
     fail(f"Pages must use the current shared site-design.js version: {site_design_versions}")
 
 # Keep the offline fallback on the same shared stylesheet revision as application pages.
@@ -655,6 +655,10 @@ if "prefers-reduced-motion: reduce" not in home_css:
     fail("home.css: reduced-motion accessibility support is required.")
 if "body.home-page .moamoa-top::before" in home_css and "background:#ffffffdf" in home_css:
     fail("home.css: desktop header must not add the non-reference translucent white band.")
+if "home-profile-art-slot" not in index_html or "모아모아 가챠" not in index_html or "가챠 시작하기" not in index_html:
+    fail("index.html: reference lower-row gacha and My Page composition is incomplete.")
+if "grid-template-columns:minmax(0,2.7fr) minmax(0,1.64fr) minmax(0,1fr)" not in home_css:
+    fail("home.css: desktop lower row must use the three-column reference composition.")
 if not re.search(r'href="home[.]css[?]v=[^"]+"', index_html):
     fail("index.html: homepage stylesheet must use a cache-busted version.")
 
