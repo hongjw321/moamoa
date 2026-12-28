@@ -9,6 +9,33 @@
     return "";
   };
   const hasText=value=>typeof value==="string"&&value.trim().length>0;
+  // Preserve the editor's empty-art placeholders when uploaded artwork cannot load.
+  const setImageSource=(node,url)=>{
+    if(!node)return;
+    node.onerror=null;
+    if(!url){node.removeAttribute("src");return;}
+    node.onerror=()=>{if(node.getAttribute("src")===url)node.removeAttribute("src");};
+    if(node.getAttribute("src")!==url)node.setAttribute("src",url);
+  };
+  const setBackgroundArtwork=(node,url)=>{
+    if(!node)return;
+    node.dataset.moaArtworkUrl=url||"";
+    node.style.removeProperty("background-image");
+    node.classList.remove("has-art");
+    if(!url)return;
+    const probe=new Image();
+    probe.onload=()=>{
+      if(node.dataset.moaArtworkUrl!==url)return;
+      node.style.setProperty("background-image","url("+JSON.stringify(url)+")","important");
+      node.classList.add("has-art");
+    };
+    probe.onerror=()=>{
+      if(node.dataset.moaArtworkUrl!==url)return;
+      node.style.removeProperty("background-image");
+      node.classList.remove("has-art");
+    };
+    probe.src=url;
+  };
   const setText=(node,value)=>{
     if(!node||!hasText(value))return;
     const icons=Array.from(node.children).filter(child=>child.tagName==="IMG");
@@ -75,10 +102,23 @@
       const heroImage=home$(".moa-hero-real-art img");
       const imageUrl=safeUrl(hero.image_url);
       if(heroSection&&imageUrl){
-        heroSection.style.setProperty("--moa-hero-uploaded-bg","url("+JSON.stringify(imageUrl)+")");
-        heroSection.classList.add("has-uploaded-hero-background");
-        if(heroImage)heroImage.hidden=true;
+        heroSection.dataset.moaHeroImageUrl=imageUrl;
+        const probe=new Image();
+        probe.onload=()=>{
+          if(heroSection.dataset.moaHeroImageUrl!==imageUrl)return;
+          heroSection.style.setProperty("--moa-hero-uploaded-bg","url("+JSON.stringify(imageUrl)+")");
+          heroSection.classList.add("has-uploaded-hero-background");
+          if(heroImage)heroImage.hidden=true;
+        };
+        probe.onerror=()=>{
+          if(heroSection.dataset.moaHeroImageUrl!==imageUrl)return;
+          heroSection.classList.remove("has-uploaded-hero-background");
+          heroSection.style.removeProperty("--moa-hero-uploaded-bg");
+          if(heroImage)heroImage.hidden=false;
+        };
+        probe.src=imageUrl;
       }else if(heroSection){
+        heroSection.dataset.moaHeroImageUrl="";
         heroSection.classList.remove("has-uploaded-hero-background");
         heroSection.style.removeProperty("--moa-hero-uploaded-bg");
         if(heroImage)heroImage.hidden=false;
@@ -90,18 +130,26 @@
         [".rankitems > div:nth-child(2) img",homeArt.rank_2],
         [".rankitems > div:nth-child(3) img",homeArt.rank_3]
       ];
-      homeArtImages.forEach(([selector,url])=>{const node=home$(selector),safe=safeUrl(url);if(!node)return;if(safe){if(node.src!==safe)node.src=safe;}else node.removeAttribute("src");});
+      homeArtImages.forEach(([selector,url])=>{const node=home$(selector);setImageSource(node,safeUrl(url));});
       ["product_1","product_2","product_3","product_4"].forEach((key,index)=>{
         const node=home$(".product-grid .home-product-item:nth-child("+(index+1)+") .product-art-slot");
         const safe=safeUrl(homeArt[key]);
-        if(node){if(safe){node.style.setProperty("background-image","url("+JSON.stringify(safe)+")","important");node.classList.add("has-art");}
-          else{node.style.removeProperty("background-image");node.classList.remove("has-art");}}
+        if(node)setBackgroundArtwork(node,safe);
       });
       const seasonArt=home$(".home-card-season .spring-art-slot");
       const seasonArtUrl=safeUrl(homeArt.season_event);
       if(seasonArt){
-        if(seasonArtUrl)seasonArt.style.setProperty("background-image","url("+JSON.stringify(seasonArtUrl)+")","important");
-        else seasonArt.style.removeProperty("background-image");
+        seasonArt.dataset.moaArtworkUrl=seasonArtUrl||"";
+        seasonArt.style.removeProperty("background-image");
+        if(seasonArtUrl){
+          const probe=new Image();
+          probe.onload=()=>{
+            if(seasonArt.dataset.moaArtworkUrl===seasonArtUrl)
+              seasonArt.style.setProperty("background-image","url("+JSON.stringify(seasonArtUrl)+")","important");
+          };
+          probe.onerror=()=>{if(seasonArt.dataset.moaArtworkUrl===seasonArtUrl)seasonArt.style.removeProperty("background-image");};
+          probe.src=seasonArtUrl;
+        }
       }
       const nodes={quick_links:home$(".moa-quick-links"),intro:home$(".moa-intro-strip"),showcase:home$(".showcase-tiles"),products:home$(".home-products"),daily:home$(".season-promo"),promotions:home$("#homePromotions")};
       Object.entries(nodes).forEach(([key,node])=>{
