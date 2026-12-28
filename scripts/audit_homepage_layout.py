@@ -6,6 +6,20 @@ from threading import Thread
 import sys
 from playwright.sync_api import sync_playwright
 
+ALLOWED_EXTERNAL_PREFIXES = (
+    "https://gugyczralmtvowfhulqe.supabase.co/",
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+    "https://fonts.googleapis.com/",
+    "https://fonts.gstatic.com/",
+)
+
+def route_public_assets(route):
+    url = route.request.url
+    if url.startswith(ALLOWED_EXTERNAL_PREFIXES):
+        route.continue_()
+    else:
+        route.abort()
+
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / "artifacts"
 ARTIFACTS.mkdir(exist_ok=True)
@@ -44,7 +58,7 @@ with sync_playwright() as p:
     ]
     # The hero headline must never expose fallback text during refresh.
     title_page = browser.new_page(viewport={"width": 1440, "height": 900})
-    title_page.route("https://**/*", lambda route: route.abort())
+    title_page.route("https://**/*", route_public_assets)
     title_page.goto(url, wait_until="domcontentloaded")
     title = title_page.locator(".moa-hero-copy h1")
     check(title.inner_text().strip() == "", "hero title: legacy headline text is present in initial HTML")
@@ -64,11 +78,21 @@ with sync_playwright() as p:
 
     for width, height, label in viewports:
         page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
-        page.route("https://**/*", lambda route: route.abort())
+        page.route("https://**/*", route_public_assets)
         runtime_errors = []
         page.on("pageerror", lambda error: runtime_errors.append(error.stack or str(error)))
+        page.add_init_script("""() => {
+          window.__moaAudit = { siteDesignReady: false };
+          document.addEventListener('moamoa:site-design-ready', () => {
+            window.__moaAudit.siteDesignReady = true;
+          });
+        }""")
         page.goto(url, wait_until="domcontentloaded")
         page.wait_for_function("!document.body.classList.contains('home-auth-pending')", timeout=8000)
+        try:
+            page.wait_for_function("window.__moaAudit?.siteDesignReady === true", timeout=12000)
+        except Exception:
+            failures.append(f"{label}: public homepage design settings did not load")
 
         required = [
             (".moamoa-brand", "logo"),
@@ -90,6 +114,26 @@ with sync_playwright() as p:
         check(hero_heading.count() == 1, f"{label}: artwork-only hero heading container missing")
         check(hero_heading.inner_text().strip() == "" and not hero_heading.is_visible(),
               f"{label}: hero fallback text must stay hidden until title artwork is loaded")
+        art_state = page.evaluate("""() => {
+          const hero=document.querySelector('.moa-hero-reference');
+          const title=document.querySelector('.moa-hero-copy h1 img');
+          const logo=document.querySelector('.moamoa-brand img');
+          const feature=document.querySelector('.new-character-slot');
+          const gift=document.querySelector('.gift-art-slot');
+          const loaded = image => !!image && image.complete && image.naturalWidth > 0;
+          return {
+            heroBackground: getComputedStyle(hero).backgroundImage !== 'none',
+            titleImage: loaded(title),
+            logoImage: loaded(logo),
+            featureImage: loaded(feature),
+            giftImage: loaded(gift)
+          };
+        }""")
+        check(art_state["heroBackground"], f"{label}: uploaded hero background is not visible")
+        check(art_state["titleImage"], f"{label}: uploaded hero title artwork did not load")
+        check(art_state["logoImage"], f"{label}: uploaded MOAMOA logo did not load")
+        check(art_state["featureImage"], f"{label}: new-character artwork did not load")
+        check(art_state["giftImage"], f"{label}: gacha feature artwork did not load")
 
         check(not page.locator(".profile-links").is_visible(),
               f"{label}: guest profile links should be hidden")
