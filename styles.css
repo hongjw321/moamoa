@@ -2796,3 +2796,39 @@ body.home-page .tile a:focus-visible {
     border-radius:0!important;
   }
 }
+
+
+/* HOME PRODUCT ART FIT — preserve the full product preview without cropping. */
+body.home-page .home-products .product-grid img {
+  display:block!important;
+  width:100%!important;
+  height:clamp(105px,9vw,138px)!important;
+  padding:8px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  border-radius:15px!important;
+  background:linear-gradient(145deg,#fffafd,#f7f1ff)!important;
+}
+body.home-page .home-products .product-grid>div {
+  min-width:0!important;
+  border:1px solid #f4e1eb!important;
+  border-radius:17px!important;
+  padding:8px 8px 38px!important;
+  background:#fff!important;
+  box-shadow:0 5px 15px rgba(157,103,132,.07)!important;
+}
+body.home-page .home-products .product-grid b {
+  display:block!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  line-height:1.5!important;
+}
+body.home-page .home-products .product-grid small {
+  display:block!important;
+  color:#c16c8c!important;
+  font-weight:800!important;
+}
+@media (max-width:760px) {
+  body.home-page .home-products .product-grid img { height:clamp(105px,31vw,145px)!important; }
+}
