@@ -81,6 +81,31 @@ jobs:
           for script in ("promotions.js", "site-design.js", "cloud-sync.js"):
               assert script in index, f"Missing homepage integration script: {script}"
           print("Homepage editor visibility and integration hooks are valid.")
+
+      - name: Validate homepage reference canvas and artwork bindings
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          css = Path("home.css").read_text(encoding="utf-8")
+          design = Path("site-design.js").read_text(encoding="utf-8")
+          index = Path("index.html").read_text(encoding="utf-8")
+          required_css = (
+              "max-width:1920px!important",
+              "aspect-ratio:1600/1067!important",
+              "width:100vw!important",
+              ".moa-hero-reference.has-uploaded-hero-background::before",
+              "@media(max-width:900px)",
+          )
+          for rule in required_css:
+              assert rule in css, f"Missing homepage reference layout rule: {rule}"
+          assert 'heroSection.classList.add("has-uploaded-hero-background")' in design
+          assert 'heroSection.style.setProperty("--moa-hero-uploaded-bg"' in design
+          assert 'background-image:var(--moa-hero-uploaded-bg)!important' in css
+          for slot in ("new-character-slot", "gift-art-slot", "rank-art", "product-art-slot", "spring-art-slot"):
+              assert slot in css, f"Missing editable homepage artwork slot: {slot}"
+          assert "site-design.js?v=" in index and "home.css?v=" in index
+          print("Homepage desktop canvas, full-bleed background, mobile breakpoint and editor artwork bindings are valid.")
+          PY
           PY
       - name: Validate local HTML assets
         run: |
