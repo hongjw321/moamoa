@@ -51,10 +51,11 @@ body.home-page .home-mypage-card #collectionProgressText{display:block!important
 body.home-page .home-mypage-card .profile-links{display:grid!important;grid-template-columns:1fr!important;gap:.38cqw!important;margin:0!important;padding:0!important}
 body.home-page .home-mypage-card .profile-links a{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:2.15cqw!important;box-sizing:border-box!important;padding:.45cqw .65cqw!important;border:1px solid #f2e3eb!important;border-radius:.65cqw!important;background:#fff!important;color:#76586f!important;font:700 .67cqw/1.3 'Noto Sans KR',sans-serif!important;text-decoration:none!important}
 body.home-page .home-mypage-card .profile-links a span,body.home-page .home-mypage-card .profile-links a i{color:#d28aa6!important;font-style:normal!important;font-size:1.05em!important}
-body.home-page .moa-profile-head{display:flex!important;align-items:center!important;gap:.8cqw!important;min-height:4cqw!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
-body.home-page .profile-avatar-slot{flex:0 0 3.2cqw!important;width:3.2cqw!important;height:3.2cqw!important;border:1px dashed #e6c8d8!important;border-radius:50%!important;background:#f8edf3!important}
+body.home-page .moa-profile-head{display:flex!important;align-items:center!important;gap:.8cqw!important;min-height:5.1cqw!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+body.home-page .profile-avatar-slot{flex:0 0 3.2cqw!important;width:3.2cqw!important;height:3.2cqw!important;border:1px dashed #e6c8d8!important;border-radius:50%!important;background:#f8edf3 url("assets/moamoa-app-icon.svg") center/cover no-repeat!important}
 body.home-page .moa-profile-head>div{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;gap:.25cqw!important}
-body.home-page .moa-profile-head small{display:none!important}
+body.home-page .moa-profile-head small{display:block!important;color:#c58aa2!important;font:800 .5cqw/1.2 'Noto Sans KR',sans-serif!important;letter-spacing:.08em!important}
+body.home-page .moa-profile-head>div>span{display:block!important;color:#a58b9b!important;font:500 .58cqw/1.35 'Noto Sans KR',sans-serif!important}
 body.home-page .moa-profile-head b{display:block!important;width:auto!important;color:#694765!important;font:800 1.02cqw/1.5 'Jua',sans-serif!important}
 body.home-page .profile-login-hint{display:none!important}
 body.home-page .home-mypage-card #homeLogoutButton{display:none!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:2.5cqw!important;margin:auto 0 0!important;padding:.5cqw!important;border:0!important;border-radius:999px!important;background:var(--moa-pink)!important;color:#fff!important;font:800 .85cqw 'Jua',sans-serif!important;cursor:pointer!important}
