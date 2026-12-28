@@ -2371,3 +2371,30 @@ body.home-page .tile a:focus-visible {
   body.home-page .home-mypage-card .moa-profile-head img { width:166px!important;height:178px!important;right:0!important;top:-17px!important; }
   body.home-page .home-mypage-card .moa-profile-count { width:72%!important;max-width:72%!important; }
 }
+
+
+/* Homepage navigation: restore the generous spacing visible in the supplied reference. */
+@media (min-width:1281px) {
+  body.home-page .moamoa-top {
+    display:flex!important;justify-content:space-between!important;
+    column-gap:34px!important;padding-left:48px!important;padding-right:48px!important;
+  }
+  body.home-page .moamoa-top .main-nav {
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    gap:14px!important;padding:9px 17px!important;
+    min-width:0!important;width:max-content!important;
+    border-radius:42px!important;
+  }
+  body.home-page .moamoa-top .main-nav a {
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    gap:10px!important;padding:13px 23px!important;min-height:48px!important;
+    border-radius:30px!important;font-size:15px!important;letter-spacing:0!important;
+  }
+  body.home-page .moamoa-top .main-nav a img {
+    width:23px!important;height:23px!important;flex:0 0 23px!important;
+  }
+}
+@media (min-width:1101px) and (max-width:1280px) {
+  body.home-page .moamoa-top .main-nav { gap:10px!important;padding:7px 12px!important; }
+  body.home-page .moamoa-top .main-nav a { padding:11px 16px!important;gap:8px!important; }
+}
