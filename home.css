@@ -893,3 +893,99 @@ body.home-page .home-lower{scroll-margin-top:84px!important}
   }
 }
 
+
+
+/* Desktop typography refinement: calmer hierarchy on full-width displays. */
+@media (min-width:901px){
+  body.home-page .moamoa-top .main-nav a{
+    font-size:clamp(12px,.84cqw,16px)!important;
+    letter-spacing:-.015em!important;
+  }
+  body.home-page .moamoa-top .mypage-pill{
+    font-size:clamp(11px,.76cqw,14px)!important;
+  }
+  body.home-page .moamoa-top .mypage-pill b{font-size:1em!important}
+  body.home-page .moa-hero-copy h1{
+    font-size:clamp(34px,2.65cqw,48px)!important;
+    line-height:1.34!important;
+    letter-spacing:-.055em!important;
+  }
+  body.home-page .moa-hero-copy h1 em{
+    font-size:clamp(40px,3.2cqw,58px)!important;
+  }
+  body.home-page .moa-hero-sub{
+    font-size:clamp(14px,1.05cqw,18px)!important;
+    letter-spacing:-.025em!important;
+  }
+  body.home-page .moa-main-cta{
+    font-size:clamp(14px,1cqw,18px)!important;
+  }
+  body.home-page .moa-main-cta>span:not(.gift-icon-slot){
+    font-size:clamp(13px,.9cqw,17px)!important;
+  }
+  body.home-page .home-mypage-card .profile-count-line{
+    font-size:clamp(10px,.62cqw,12px)!important;
+  }
+  body.home-page .home-mypage-card .profile-count-line b{
+    font-size:clamp(11px,.7cqw,13px)!important;
+  }
+  body.home-page .home-mypage-card #collectionProgressText{
+    font-size:clamp(9px,.54cqw,10px)!important;
+  }
+  body.home-page .home-mypage-card .profile-links a{
+    font-size:clamp(10px,.62cqw,12px)!important;
+  }
+  body.home-page .moa-profile-head small{
+    font-size:clamp(8px,.46cqw,9px)!important;
+  }
+  body.home-page .moa-profile-head>div>span{
+    font-size:clamp(9px,.54cqw,10px)!important;
+  }
+  body.home-page .moa-profile-head b{
+    font-size:clamp(14px,.88cqw,17px)!important;
+  }
+  body.home-page .home-card-new h2,
+  body.home-page .home-card-gacha h2,
+  body.home-page .home-card-season h2{
+    font-size:clamp(17px,1.2cqw,22px)!important;
+    letter-spacing:-.035em!important;
+  }
+  body.home-page .home-card-new .new-card-lead{
+    font-size:clamp(16px,1.25cqw,23px)!important;
+    line-height:1.4!important;
+  }
+  body.home-page .home-card-new .new-card-caption,
+  body.home-page .home-card-gacha p,
+  body.home-page .home-card-season p{
+    font-size:clamp(11px,.68cqw,13px)!important;
+    line-height:1.55!important;
+  }
+  body.home-page .home-card-new .btn,
+  body.home-page .home-card-gacha .btn,
+  body.home-page .home-card-season .btn{
+    font-size:clamp(11px,.66cqw,13px)!important;
+  }
+  body.home-page .home-card-rank h2,
+  body.home-page .home-card-products .section-title-row h2{
+    font-size:clamp(16px,1.05cqw,20px)!important;
+    letter-spacing:-.025em!important;
+  }
+  body.home-page .home-card-rank .rankitems b{
+    font-size:clamp(11px,.72cqw,14px)!important;
+  }
+  body.home-page .home-card-rank .rankitems small{
+    font-size:clamp(9px,.56cqw,11px)!important;
+  }
+  body.home-page .home-card-products .section-title-row>a{
+    font-size:clamp(10px,.62cqw,12px)!important;
+  }
+  body.home-page .home-product-item b{
+    font-size:clamp(11px,.68cqw,13px)!important;
+  }
+  body.home-page .home-product-item small{
+    font-size:clamp(10px,.62cqw,12px)!important;
+  }
+  body.home-page .home-product-cart{
+    font-size:clamp(10px,.58cqw,11px)!important;
+  }
+}
