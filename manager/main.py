@@ -3355,6 +3355,13 @@ class Manager(QMainWindow):
         self.announcement_title=QLineEdit(); self.announcement_title.setPlaceholderText("공지사항 제목 (최대 120자)")
         self.announcement_body=QTextEdit(); self.announcement_body.setPlaceholderText("공지사항 내용을 입력하세요."); self.announcement_body.setMinimumHeight(100)
         self.announcement_published=QCheckBox("홈페이지에 게시")
+        self.announcement_type=QComboBox(); self.announcement_type.addItem("일반 공지","notice"); self.announcement_type.addItem("신규 캐릭터 소식","character_news")
+        self.announcement_character=QComboBox(); self.announcement_character.addItem("연결할 캐릭터 없음","")
+        for character in getattr(self,"_site_characters",[]):
+            self.announcement_character.addItem(str(character.get("name") or character.get("id")),str(character.get("id") or ""))
+        self.announcement_image=QLineEdit(); self.announcement_image.setPlaceholderText("선택 사항 · 캐릭터 소식 이미지 HTTPS 주소")
+        form.addRow("게시 유형",self.announcement_type); form.addRow("연결 캐릭터",self.announcement_character)
+        form.addRow("소식 이미지 주소",self.announcement_image)
         form.addRow("제목",self.announcement_title); form.addRow("내용",self.announcement_body); form.addRow("",self.announcement_published)
         al.addLayout(form)
         ann_buttons=QHBoxLayout()
@@ -4625,9 +4632,13 @@ class Manager(QMainWindow):
         self.announcement_title.setText(announcement.get("title",""))
         self.announcement_body.setPlainText(announcement.get("body",""))
         self.announcement_published.setChecked(bool(announcement.get("is_published")))
+        self.announcement_type.setCurrentIndex(max(0,self.announcement_type.findData(announcement.get("announcement_type") or "notice")))
+        self.announcement_character.setCurrentIndex(max(0,self.announcement_character.findData(announcement.get("character_id") or "")))
+        self.announcement_image.setText(announcement.get("image_url") or "")
     def new_announcement(self):
         self.announcement_table.clearSelection()
         self.announcement_title.clear(); self.announcement_body.clear(); self.announcement_published.setChecked(False)
+        self.announcement_type.setCurrentIndex(0); self.announcement_character.setCurrentIndex(0); self.announcement_image.clear()
         self.announcement_title.setFocus()
     def save_announcement(self):
         if not self.require_ops_login(self.announcement_status): return
@@ -4642,7 +4653,8 @@ class Manager(QMainWindow):
                 self.announcement_status.setText("저장 실패: "+error); QMessageBox.warning(self,"저장 실패",error); return
             self.announcement_status.setText("공지사항 저장 완료")
             self.load_announcements()
-        self.run_async(lambda:self.admin_users.save_announcement(announcement_id,title,body,self.announcement_published.isChecked()),done)
+        self.run_async(lambda:self.admin_users.save_announcement(announcement_id,title,body,self.announcement_published.isChecked(),
+                self.announcement_type.currentData(),self.announcement_character.currentData(),self.announcement_image.text().strip()),done)
     def delete_announcement(self):
         row=self.announcement_table.currentRow()
         if row<0:

@@ -1182,7 +1182,7 @@ Deno.serve(async (req) => {
 
     if (action === "list_announcements") {
       const { data, error } = await admin.from("announcements")
-        .select("id,title,body,is_published,created_at,updated_at,published_at")
+        .select("id,title,body,is_published,created_at,updated_at,published_at,announcement_type,character_id,image_url")
         .order("created_at", { ascending: false }).limit(200);
       if (error) throw error;
       return reply({ announcements: data || [] });
@@ -1193,11 +1193,18 @@ Deno.serve(async (req) => {
       const title = String(body.title || "").trim();
       const content = String(body.body || "").trim();
       const isPublished = body.is_published === true;
-      if (!title || title.length > 120 || !content || content.length > 10000) {
-        return reply({ error: "제목은 1~120자, 내용은 1~10,000자로 입력해 주세요." }, 400);
+      const announcementType = String(body.announcement_type || "notice");
+      const characterId = String(body.character_id || "").trim();
+      const imageUrl = String(body.image_url || "").trim();
+      if (!title || title.length > 120 || !content || content.length > 10000 ||
+          !["notice","character_news"].includes(announcementType) ||
+          (characterId && !/^[a-zA-Z0-9_-]{1,60}$/.test(characterId)) ||
+          (imageUrl && (!/^https:\/\//i.test(imageUrl) || imageUrl.length > 2000))) {
+        return reply({ error: "제목·내용·게시 유형·캐릭터 또는 이미지 주소를 확인해 주세요." }, 400);
       }
       const values = {
         title, body: content, is_published: isPublished,
+        announcement_type: announcementType, character_id: characterId || null, image_url: imageUrl || null,
         updated_at: new Date().toISOString(),
         published_at: isPublished ? new Date().toISOString() : null,
       };
@@ -1205,7 +1212,7 @@ Deno.serve(async (req) => {
         ? await admin.from("announcements").update(values).eq("id", id).select("id").single()
         : await admin.from("announcements").insert(values).select("id").single();
       if (result.error) throw result.error;
-      await audit(id ? "공지사항 수정" : "공지사항 등록", null, { announcement_id: result.data.id, title });
+      await audit(id ? "소식 수정" : "소식 등록", null, { announcement_id: result.data.id, title, announcement_type: announcementType });
       return reply({ saved: true, id: result.data.id });
     }
 
