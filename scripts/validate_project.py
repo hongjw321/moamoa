@@ -658,6 +658,28 @@ if "body.home-page .moamoa-top::before" in home_css and "background:#ffffffdf" i
 if not re.search(r'href="home[.]css[?]v=[^"]+"', index_html):
     fail("index.html: homepage stylesheet must use a cache-busted version.")
 
+# Homepage popularity must use the privacy-preserving server aggregate and current character catalogue.
+popularity_migration = ROOT / "supabase" / "migrations" / "20261228190000_moamoa_public_character_popularity.sql"
+if not popularity_migration.is_file():
+    fail("Public character popularity migration is missing.")
+else:
+    popularity_sql = popularity_migration.read_text(encoding="utf-8").lower()
+    for required in ("get_character_popularity", "security definer", "count(distinct", "revoke all on function", "grant execute on function public.get_character_popularity() to anon, authenticated"):
+        if required not in popularity_sql:
+            fail(f"Popularity migration is missing security or aggregation requirement: {required}")
+if "window.MOAMOA_CHARACTER_CATALOG" not in app_js:
+    fail("app.js must expose the current in-memory character catalogue for homepage ranking labels and artwork.")
+ranking_script = ROOT / "home-ranking.js"
+if not ranking_script.is_file():
+    fail("Homepage live popularity ranking script is missing.")
+else:
+    ranking_source = ranking_script.read_text(encoding="utf-8")
+    for required in ('rpc("get_character_popularity")', "owner_count", "moamoa:site-design-applied", "moamoa:cloud-ready"):
+        if required not in ranking_source:
+            fail(f"Homepage popularity ranking is missing: {required}")
+if 'home-ranking.js?v=20261228a' not in index_html or '"./home-ranking.js"' not in sw:
+    fail("Homepage popularity script must be loaded and included in the offline app shell.")
+
 if ERRORS:
     print("\\n".join(ERRORS))
     sys.exit(1)

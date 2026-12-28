@@ -85,7 +85,7 @@ body.home-page .home-art-slot img[src]:not([src=""]){display:block!important}
 body.home-page .home-card-rank{padding:1.05cqw!important}
 body.home-page .home-card-rank h2{margin:0 0 .55cqw!important;color:#694d6d!important;text-align:left!important;font:800 1.2cqw 'Jua',sans-serif!important}
 body.home-page .home-card-rank h2 span{display:inline-block!important;margin-right:.35cqw!important;color:#e5ad45!important}
-body.home-page .home-card-rank .rankitems{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.7cqw!important;height:calc(100% - 1.9cqw)!important;margin:0!important;padding:0!important}
+body.home-page .home-card-rank .rankitems{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.7cqw!important;height:calc(100% - 2.45cqw)!important;margin:0!important;padding:0!important}
 body.home-page .home-card-rank .rankitems>div{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:.22cqw!important;min-width:0!important;margin:0!important;padding:.2cqw!important;border:0!important;background:transparent!important}
 body.home-page .home-card-rank .rank-medal{position:absolute!important;left:.15cqw!important;top:.1cqw!important;z-index:2!important;display:grid!important;place-items:center!important;width:1.35cqw!important;height:1.35cqw!important;border-radius:50%!important;background:#f5e3b6!important;color:#8d6c3d!important;font:800 .68cqw 'Jua',sans-serif!important}
 body.home-page .rank-art{display:grid!important;place-items:center!important;width:5.45cqw!important;height:5.45cqw!important;margin:0 auto!important;border-radius:1cqw!important;background:#fff8fb!important}
@@ -1039,3 +1039,5 @@ body.home-page .home-lower{scroll-margin-top:84px!important}
   body.home-page .moamoa-top .search-link{width:38px!important}
   body.home-page .moamoa-top .mypage-pill .mini-avatar{width:24px!important;height:24px!important}
 }
+
+body.home-page .home-card-rank .rank-status{position:absolute!important;right:1.05cqw!important;bottom:.38cqw!important;left:1.05cqw!important;margin:0!important;color:#a9899c!important;font:500 8px/1.3 'Noto Sans KR',sans-serif!important;text-align:center!important;pointer-events:none!important}
