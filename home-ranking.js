@@ -69,5 +69,6 @@
   });
   document.addEventListener("moamoa:cloud-ready",load);
   document.addEventListener("moamoa:auth-session",load);
+  document.addEventListener("moamoa:cloud-error",()=>grid.classList.add("rank-ready"));
   load();
 })();
