@@ -2397,3 +2397,10 @@ body.home-page .home-card-products.has-single-product .home-product-cart{
     width:auto!important;
   }
 }
+
+
+/* Hidden catalogue cards must stay out of layout even when component styles use !important display rules. */
+body.home-page .home-card-products .home-product-item[hidden]{
+  display:none!important;
+  visibility:hidden!important;
+}
