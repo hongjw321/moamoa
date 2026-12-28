@@ -1216,3 +1216,62 @@ body.home-page .moa-hero-copy h1 .moa-hero-title-art{display:block!important;wid
     border-radius:.86cqw!important;
   }
 }
+
+
+/* Recommended goods: keep artwork generous but reserve visible space for title, price and action. */
+@media(min-width:901px){
+  body.home-page .home-card-products{
+    display:flex!important;
+    flex-direction:column!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  body.home-page .home-card-products .section-title-row{
+    flex:0 0 auto!important;
+    margin-bottom:.42cqw!important;
+  }
+  body.home-page .home-card-products .product-grid{
+    flex:1 1 auto!important;
+    height:auto!important;
+    min-height:0!important;
+    gap:.58cqw!important;
+    align-items:stretch!important;
+  }
+  body.home-page .home-product-item{
+    min-height:0!important;
+    height:100%!important;
+    justify-content:flex-start!important;
+    gap:.12cqw!important;
+    padding:.3cqw!important;
+  }
+  body.home-page .home-product-item .product-art-slot{
+    flex:1 1 auto!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:6.9cqw!important;
+    margin:0!important;
+  }
+  body.home-page .home-product-item b{
+    display:block!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    min-height:1.05em!important;
+    margin:.12cqw 0 0!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+    line-height:1.25!important;
+  }
+  body.home-page .home-product-item small{
+    display:block!important;
+    flex:0 0 auto!important;
+    min-height:1.1em!important;
+    line-height:1.2!important;
+  }
+  body.home-page .home-product-cart{
+    flex:0 0 auto!important;
+    min-height:1.35cqw!important;
+    margin-top:.12cqw!important;
+  }
+}
