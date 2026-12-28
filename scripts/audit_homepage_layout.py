@@ -46,7 +46,7 @@ with sync_playwright() as p:
         page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
         page.route("https://**/*", lambda route: route.abort())
         runtime_errors = []
-        page.on("pageerror", lambda error: runtime_errors.append(str(error)))
+        page.on("pageerror", lambda error: runtime_errors.append(error.stack or str(error)))
         page.goto(url, wait_until="domcontentloaded")
         page.wait_for_function("!document.body.classList.contains('home-auth-pending')", timeout=8000)
 
@@ -67,9 +67,9 @@ with sync_playwright() as p:
             item = page.locator(selector)
             check(item.count() == 1 and item.is_visible(), f"{label}: {name} missing or hidden")
 
-        check(page.locator(".profile-links").get_attribute("hidden") is not None,
+        check(not page.locator(".profile-links").is_visible(),
               f"{label}: guest profile links should be hidden")
-        check(page.locator(".profile-collection").get_attribute("hidden") is not None,
+        check(not page.locator(".profile-collection").is_visible(),
               f"{label}: guest collection panel should be hidden")
         check(page.locator("#homeProfileCta").is_visible(), f"{label}: guest login CTA missing")
         check(not page.locator("#homeLogoutButton").is_visible(), f"{label}: guest logout action exposed")
@@ -116,9 +116,9 @@ with sync_playwright() as p:
               detail: { user: { id: 'audit-user', user_metadata: { nickname: '테스트회원' } } }
             }))""")
             page.wait_for_timeout(100)
-            check(page.locator(".profile-links").get_attribute("hidden") is None,
+            check(page.locator(".profile-links").is_visible(),
                   f"{label}: signed-in profile links remain hidden")
-            check(page.locator(".profile-collection").get_attribute("hidden") is None,
+            check(page.locator(".profile-collection").is_visible(),
                   f"{label}: signed-in collection panel remains hidden")
             check(page.locator("#homeLogoutButton").is_visible(),
                   f"{label}: signed-in logout action missing")
