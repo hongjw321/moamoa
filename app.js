@@ -104,7 +104,7 @@ function renderAnimalFilterOptions(){
  const select=$('animalFilter');if(!select)return;
  const previous=select.value||'all';
  const options=[...getAnimalGroups().entries()].map(([group,members])=>'<option value="'+escapeHTML(group)+'">'+(animalGroupIcons[group]||'🐾')+' '+escapeHTML(group)+' 도감 ('+members.length+'종)</option>').join('');
- select.innerHTML='<option value="all">모든 동물 도감 ('+people.length+'종)</option>'+options;
+ select.innerHTML='<option value="all">모든 동물 도감 ('+getAvailablePeople().length+'종)</option>'+options;
  select.value=previous==='all'||getAnimalGroups().has(previous)?previous:'all';
 }
 function renderCollection(){
