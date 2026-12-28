@@ -71,7 +71,7 @@ begin
 end;
 $function$;
 
-create or replace function public.get_available_character_catalog()
+create or replace function private.moamoa_get_available_character_catalog()
 returns table(character_id text, animal_group text)
 language sql stable security definer set search_path = pg_catalog, public
 as $function$
@@ -88,7 +88,16 @@ as $function$
     )
   order by c.animal_group, c.character_id;
 $function$;
+revoke all on function private.moamoa_get_available_character_catalog() from public, anon, authenticated;
+grant execute on function private.moamoa_get_available_character_catalog() to anon, authenticated;
+grant usage on schema private to anon, authenticated;
 
+create or replace function public.get_available_character_catalog()
+returns table(character_id text, animal_group text)
+language sql stable security invoker set search_path = pg_catalog, public
+as $function$
+  select * from private.moamoa_get_available_character_catalog();
+$function$;
 revoke all on function public.get_available_character_catalog() from public;
 grant execute on function public.get_available_character_catalog() to anon, authenticated;
 notify pgrst, 'reload schema';

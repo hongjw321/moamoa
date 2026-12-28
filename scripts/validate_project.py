@@ -709,7 +709,7 @@ if not release_migration.is_file():
     fail("Scheduled character release gating migration is missing.")
 else:
     release_sql = release_migration.read_text(encoding="utf-8").lower()
-    for required in ("get_available_character_catalog", "announcement_type = 'character_news'", "a.publish_at > now()", "private.moamoa_draw_free_character", "private.moamoa_draw_free_character_for_animal"):
+    for required in ("get_available_character_catalog", "moamoa_get_available_character_catalog", "security invoker", "announcement_type = 'character_news'", "a.publish_at > now()", "private.moamoa_draw_free_character", "private.moamoa_draw_free_character_for_animal"):
         if required not in release_sql:
             fail(f"Scheduled character release gating migration is missing: {required}")
 if 'rpc("get_available_character_catalog")' not in (ROOT / "cloud-sync.js").read_text(encoding="utf-8"):
