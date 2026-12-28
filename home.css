@@ -1953,3 +1953,21 @@ body.home-page .home-card-rank:not(.rank-ready) .rank-art{
   border-color:transparent!important;
   background:transparent!important;
 }
+
+
+/* Mobile header controls meet the minimum touch target on every page width. */
+@media(max-width:900px){
+  body.home-page .moamoa-top .hamb,
+  body.home-page .moamoa-top .search-link,
+  body.home-page .moamoa-top .mypage-pill{
+    min-width:44px!important;
+    min-height:44px!important;
+    touch-action:manipulation!important;
+  }
+  body.home-page .moamoa-top .hamb{
+    display:grid!important;
+    place-items:center!important;
+    padding:0 12px!important;
+  }
+  body.home-page .moamoa-top .main-nav a{min-height:44px!important}
+}
