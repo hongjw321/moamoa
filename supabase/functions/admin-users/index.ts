@@ -943,16 +943,16 @@ Deno.serve(async (req) => {
       if(settings.characters!==undefined){
         if(!Array.isArray(settings.characters)||settings.characters.length<1||settings.characters.length>300)
           return reply({error:"캐릭터는 1~300종 범위로 등록해 주세요."},400);
-        const seenCharacterIds=new Set();
-        const characterRows=settings.characters.map((item:any)=>{
-          const id=String(item?.id||"").trim(),name=String(item?.name||"").trim(),animal=String(item?.animal||"").trim();
-          const rarity=String(item?.rarity||"일반").trim(),variety=String(item?.variety||animal).trim();
-          if(!/^[a-zA-Z0-9_-]{1,60}$/.test(id)||!name||name.length>40||!animal||animal.length>40||
-             !["일반","희귀","에픽","전설"].includes(rarity)||variety.length>60||seenCharacterIds.has(id))
-            throw new Error("캐릭터 이름, 동물 종류, 등급 또는 중복 식별자를 확인해 주세요.");
-          seenCharacterIds.add(id);
-          return {id,name,animal,rarity,variety};
-        });
+        const characterRows=settings.characters.map((item:any)=>({
+          id:String(item?.id||"").trim(),name:String(item?.name||"").trim(),
+          animal:String(item?.animal||"").trim(),rarity:String(item?.rarity||"일반").trim(),
+          variety:String(item?.variety||item?.animal||"").trim()
+        }));
+        const ids=characterRows.map((item:any)=>item.id);
+        if(characterRows.some((item:any)=>!/^[a-zA-Z0-9_-]{1,60}$/.test(item.id)||!item.name||item.name.length>40||
+             !item.animal||item.animal.length>40||!["일반","희귀","에픽","전설"].includes(item.rarity)||item.variety.length>60)||
+             new Set(ids).size!==ids.length)
+          return reply({error:"캐릭터 이름, 동물 종류, 등급 또는 중복 식별자를 확인해 주세요."},400);
         settings.characters=characterRows;
       }
       const header=settings.header||{},footer=settings.footer||{},popup=settings.popup||{},pages=settings.pages||{};
