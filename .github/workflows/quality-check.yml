@@ -17,7 +17,7 @@ jobs:
           python-version: "3.11"
       - name: Check JavaScript syntax
         run: |
-          for file in app.js cloud-sync.js auth-page.js mypage.js announcements.js supabase-config.js pwa.js sw.js payment-result.js; do
+          for file in app.js cloud-sync.js auth-page.js mypage.js announcements.js promotions.js site-design.js supabase-config.js pwa.js sw.js payment-result.js; do
             node --check "$file"
           done
       - name: Check Python syntax
@@ -68,6 +68,19 @@ jobs:
               if not Path(item).is_file():
                   raise SystemExit(f"Missing offline app file: {item}")
           print("PWA manifest and offline shell are valid.")
+          PY
+      - name: Validate homepage editor section visibility
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          css = Path("styles.css").read_text(encoding="utf-8")
+          index = Path("index.html").read_text(encoding="utf-8")
+          assert "body.home-page .moa-quick-links,body.home-page .moa-intro-strip{display:none!important}" not in css
+          for selector in (".moa-quick-links[hidden]", ".moa-intro-strip[hidden]", "#homePromotions[hidden]", "#announcements[hidden]"):
+              assert selector in css, f"Missing hidden-state rule: {selector}"
+          for script in ("promotions.js", "site-design.js", "cloud-sync.js"):
+              assert script in index, f"Missing homepage integration script: {script}"
+          print("Homepage editor visibility and integration hooks are valid.")
           PY
       - name: Validate local HTML assets
         run: |
