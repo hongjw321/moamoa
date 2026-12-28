@@ -989,3 +989,17 @@ body.home-page .home-lower{scroll-margin-top:84px!important}
     font-size:clamp(10px,.58cqw,11px)!important;
   }
 }
+
+
+/* Header typography: keep desktop navigation compact and visually balanced. */
+@media (min-width:901px){
+  body.home-page .moamoa-top .main-nav a{
+    font-size:clamp(11px,.70cqw,13px)!important;
+    letter-spacing:-.025em!important;
+  }
+  body.home-page .moamoa-top .mypage-pill{
+    font-size:clamp(10px,.66cqw,12px)!important;
+    letter-spacing:-.02em!important;
+  }
+  body.home-page .moamoa-top .mypage-pill b{font-size:1em!important}
+}
