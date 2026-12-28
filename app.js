@@ -520,6 +520,7 @@ renderAttendance();
 
 (function(){
  const topLabel=document.querySelector('.mypage-pill span');
+ const topPill=document.querySelector('.mypage-pill');
  const homeTitle=document.getElementById('homeAccountTitle');
  const homeEyebrow=document.getElementById('homeAccountEyebrow');
  const homeSub=document.getElementById('homeAccountSub');
@@ -530,12 +531,13 @@ renderAttendance();
   const meta=user?.user_metadata||{};
   const nickname=String(meta.nickname||meta.name||meta.full_name||'').trim().slice(0,20);
   if(topLabel)topLabel.textContent=user?(nickname||'마이페이지'):'로그인';
-  if(homeTitle)homeTitle.textContent=user?(nickname?nickname+'님, 반가워요!':'반가워요!'):'로그인이 필요해요';
-  if(homeEyebrow)homeEyebrow.textContent=user?'MOAMOA MEMBER':'로그인 전이에요';
-  if(homeSub)homeSub.textContent=user?'내 계정':'로그인하면';
-  if(homeDescription)homeDescription.textContent=user?'나만의 컬렉션과 주문 내역을 확인해 보세요.':'내 컬렉션과 주문 내역을 안전하게 보관할 수 있어요.';
+  if(topPill)topPill.href=user?'mypage.html':'auth.html';
+  if(homeTitle)homeTitle.textContent=user?(nickname?nickname+'님, 반가워요!':'반가워요!'):'지금까지 모은 캐릭터를';
+  if(homeEyebrow)homeEyebrow.textContent=user?'MOAMOA MEMBER':'MOAMOA MY PAGE';
+  if(homeSub)homeSub.textContent=user?'내 계정':'나만의 컬렉션을';
+  if(homeDescription)homeDescription.textContent=user?'나만의 컬렉션과 주문 내역을 확인해 보세요.':'확인해보세요!';
   if(homeCollection){homeCollection.href=user?'collection.html':'auth.html';homeCollection.innerHTML=user?'내 컬렉션 보기 <i>›</i>':'로그인 / 회원가입 <i>›</i>';}
-  if(homeCta){homeCta.href=user?'gacha.html':'auth.html';homeCta.innerHTML=(user?'행운의 친구 뽑기':'로그인하고 시작하기')+' <i>›</i>';}
+  if(homeCta){homeCta.href=user?'gacha.html':'auth.html';homeCta.innerHTML=(user?'행운의 친구 뽑기':'로그인하기')+' <i>›</i>';}
  };
  document.addEventListener('moamoa:auth-session',event=>updateAccount(event.detail?.user||null));
  document.addEventListener('moamoa:cloud-ready',event=>updateAccount(event.detail?.user));
