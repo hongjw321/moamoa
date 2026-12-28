@@ -2060,3 +2060,96 @@ body.home-page.home-auth-pending .home-mypage-card #homeLogoutButton{visibility:
   body.home-page .home-product-cart{min-height:1.65cqw!important;font-size:clamp(9px,.76cqw,10px)!important}
   body.home-page .home-card-season h3{font-size:clamp(12px,1.08cqw,14px)!important}
 }
+
+
+/* Full-card artwork treatment: uploaded feature images cover each card edge-to-edge.
+   Keep all copy and actions above the image; no pale wash is placed over the artwork. */
+body.home-page .feature-new,
+body.home-page .feature-event,
+body.home-page .home-card-season{
+  isolation:isolate!important;
+}
+body.home-page .feature-new>.new-character-slot,
+body.home-page .feature-event>.gift-art-slot{
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+  transform:none!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  border:0!important;
+  border-radius:inherit!important;
+  background:transparent!important;
+}
+body.home-page .feature-new>.home-card-copy{
+  position:relative!important;
+  z-index:2!important;
+  width:60%!important;
+  max-width:60%!important;
+}
+body.home-page .feature-new .home-card-copy h2,
+body.home-page .feature-new .home-card-copy p,
+body.home-page .feature-event>h2,
+body.home-page .feature-event>p,
+body.home-page .feature-event>.btn,
+body.home-page .home-card-season>h2,
+body.home-page .home-card-season>h3,
+body.home-page .home-card-season>p,
+body.home-page .home-card-season>.btn{
+  position:relative!important;
+  z-index:2!important;
+  text-shadow:0 1px 3px rgba(255,255,255,.96),0 0 9px rgba(255,255,255,.78)!important;
+}
+body.home-page .feature-event>h2,
+body.home-page .feature-event>p,
+body.home-page .feature-event>.btn,
+body.home-page .home-card-season>h2,
+body.home-page .home-card-season>h3,
+body.home-page .home-card-season>p,
+body.home-page .home-card-season>.btn{
+  max-width:62%!important;
+}
+body.home-page .feature-event>.gift-art-slot{
+  pointer-events:none!important;
+}
+body.home-page .home-card-season>.spring-art-slot{
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+  transform:none!important;
+  border:0!important;
+  border-radius:inherit!important;
+  background-position:center!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  pointer-events:none!important;
+}
+@media(max-width:900px){
+  body.home-page .feature-new>.new-character-slot,
+  body.home-page .feature-event>.gift-art-slot{
+    object-fit:cover!important;
+    object-position:center!important;
+  }
+  body.home-page .feature-new>.home-card-copy{
+    width:68%!important;
+    max-width:68%!important;
+  }
+  body.home-page .feature-event>h2,
+  body.home-page .feature-event>p,
+  body.home-page .home-card-season>h2,
+  body.home-page .home-card-season>h3,
+  body.home-page .home-card-season>p{
+    max-width:68%!important;
+  }
+}
