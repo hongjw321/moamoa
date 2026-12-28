@@ -312,6 +312,23 @@ with sync_playwright() as p:
         expected_multi_columns=4 if width>900 else 2
         check(multi_columns==expected_multi_columns,
               f"{label}: four-item recommendations must use {expected_multi_columns} columns, got {multi_columns}")
+        multi_geometry=page.evaluate("""() => [...document.querySelectorAll('.home-card-products .home-product-item')].filter(card=>!card.hidden).map(card=>{
+          const r=card.getBoundingClientRect();
+          return {x:r.x,y:r.y,width:r.width,height:r.height};
+        })""")
+        if width>900:
+            check(len(multi_geometry)==4 and all(abs(item["y"]-multi_geometry[0]["y"])<=2 for item in multi_geometry),
+                  f"{label}: desktop recommendations must remain in one horizontal row; got {multi_geometry}")
+            check(all(multi_geometry[i]["x"]<multi_geometry[i+1]["x"] for i in range(3)),
+                  f"{label}: desktop recommendation order must run left-to-right; got {multi_geometry}")
+            check(max(item["width"] for item in multi_geometry)-min(item["width"] for item in multi_geometry)<=3,
+                  f"{label}: desktop recommendation cards must have equal widths; got {multi_geometry}")
+        else:
+            check(len(multi_geometry)==4 and
+                  abs(multi_geometry[0]["y"]-multi_geometry[1]["y"])<=2 and
+                  abs(multi_geometry[2]["y"]-multi_geometry[3]["y"])<=2 and
+                  multi_geometry[0]["y"]<multi_geometry[2]["y"],
+                  f"{label}: mobile recommendations must use two columns across two rows; got {multi_geometry}")
 
         if label in ("desktop-wide", "mobile"):
             page.evaluate("""() => document.dispatchEvent(new CustomEvent('moamoa:cloud-ready', {
