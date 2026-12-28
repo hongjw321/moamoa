@@ -655,10 +655,6 @@ if "prefers-reduced-motion: reduce" not in home_css:
     fail("home.css: reduced-motion accessibility support is required.")
 if "body.home-page .moamoa-top::before" in home_css and "background:#ffffffdf" in home_css:
     fail("home.css: desktop header must not add the non-reference translucent white band.")
-if "home-profile-art-slot" not in index_html or "모아모아 가챠" not in index_html or "가챠 시작하기" not in index_html:
-    fail("index.html: reference lower-row gacha and My Page composition is incomplete.")
-if "grid-template-columns:minmax(0,2.7fr) minmax(0,1.64fr) minmax(0,1fr)" not in home_css:
-    fail("home.css: desktop lower row must use the three-column reference composition.")
 if not re.search(r'href="home[.]css[?]v=[^"]+"', index_html):
     fail("index.html: homepage stylesheet must use a cache-busted version.")
 

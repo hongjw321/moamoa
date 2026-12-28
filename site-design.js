@@ -85,11 +85,10 @@
       }
       const homeArtImages=[
         [".feature-new > img",homeArt.new_character],
-        [".feature-event > img",homeArt.welcome_event],
+        [".feature-event > img",homeArt.gacha_promo||homeArt.welcome_event],
         [".rankitems > div:nth-child(1) img",homeArt.rank_1],
         [".rankitems > div:nth-child(2) img",homeArt.rank_2],
-        [".rankitems > div:nth-child(3) img",homeArt.rank_3],
-        [".home-profile-art-slot",homeArt.profile_art]
+        [".rankitems > div:nth-child(3) img",homeArt.rank_3]
       ];
       homeArtImages.forEach(([selector,url])=>{const node=home$(selector),safe=safeUrl(url);if(!node)return;if(safe){if(node.src!==safe)node.src=safe;}else node.removeAttribute("src");});
       ["product_1","product_2","product_3","product_4"].forEach((key,index)=>{
@@ -99,7 +98,7 @@
           else{node.style.removeProperty("background-image");node.classList.remove("has-art");}}
       });
       const seasonArt=home$(".home-card-season .spring-art-slot");
-      const seasonArtUrl=safeUrl(homeArt.gacha_promo||homeArt.season_event);
+      const seasonArtUrl=safeUrl(homeArt.season_event);
       if(seasonArt){
         if(seasonArtUrl)seasonArt.style.setProperty("background-image","url("+JSON.stringify(seasonArtUrl)+")","important");
         else seasonArt.style.removeProperty("background-image");

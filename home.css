@@ -893,33 +893,3 @@ body.home-page .home-lower{scroll-margin-top:84px!important}
   }
 }
 
-
-/* Match the reference lower row: recommended goods, gacha promotion, then My Page. */
-@media(min-width:901px){
- body.home-page .home-lower{grid-template-columns:minmax(0,2.7fr) minmax(0,1.64fr) minmax(0,1fr)!important;column-gap:1cqw!important}
- body.home-page .home-card-season h2,body.home-page .home-card-season h3,body.home-page .home-card-season p,body.home-page .home-card-season>.btn{max-width:68%!important}
- body.home-page .home-card-season h3{font-size:1.55cqw!important;line-height:1.28!important}
- body.home-page .home-card-season p{font-size:.76cqw!important;line-height:1.55!important}
- body.home-page .home-mypage-card{position:relative!important;inset:auto!important;z-index:2!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;padding:1cqw!important;overflow:hidden!important;border:1px solid #f4dfe9!important;border-radius:1.15cqw!important;background:#fff!important;box-shadow:0 .35cqw 1.2cqw #845c7217!important;backdrop-filter:none!important}
- body.home-page .home-profile-title{position:relative!important;z-index:3!important;display:flex!important;align-items:center!important;gap:.42cqw!important;color:#78536f!important;font:800 1.05cqw/1.3 'Jua',sans-serif!important}
- body.home-page .home-profile-title>span{color:#a46b88!important;font-size:1.12cqw!important}
- body.home-page .home-profile-copy{position:relative!important;z-index:3!important;width:68%!important;margin:1.2cqw 0 0!important;color:#795d73!important;font:600 .82cqw/1.7 'Noto Sans KR',sans-serif!important}
- body.home-page .home-profile-art-slot{position:absolute!important;right:.1cqw!important;bottom:.35cqw!important;z-index:1!important;display:block!important;width:9.2cqw!important;height:9.2cqw!important;max-width:60%!important;max-height:72%!important;object-fit:contain!important;pointer-events:none!important}
- body.home-page .home-mypage-card .moa-profile-head{display:none!important}
- body.home-page .home-mypage-card .profile-collection{position:relative!important;z-index:3!important;width:63%!important;margin:.55cqw 0 0!important;padding:.42cqw!important}
- body.home-page .home-mypage-card .profile-links{position:relative!important;z-index:3!important;width:63%!important;gap:.18cqw!important;margin:.3cqw 0 0!important}
- body.home-page .home-mypage-card .profile-links a{min-height:1.45cqw!important;padding:.22cqw .35cqw!important;font-size:.58cqw!important}
- body.home-page .home-mypage-card #homeProfileCta,body.home-page .home-mypage-card #homeLogoutButton{position:absolute!important;left:.8cqw!important;bottom:.72cqw!important;z-index:4!important;width:8.3cqw!important;min-height:2cqw!important;margin:0!important;font-size:.7cqw!important}
- body.home-page .home-mypage-card [hidden]{display:none!important}
- body.home-page:not(.home-signed-out) .home-profile-copy{display:none!important}
-}
-@media(max-width:900px){
- body.home-page .home-mypage-card{position:relative!important;inset:auto!important;display:block!important;width:100%!important;height:auto!important;min-height:220px!important;margin:0!important;padding:16px!important;border:1px solid #f4dfe9!important;border-radius:15px!important;background:#fff!important;overflow:hidden!important}
- body.home-page .home-profile-title{position:relative!important;z-index:2!important;display:flex!important;align-items:center!important;gap:7px!important;color:#78536f!important;font:800 17px/1.3 'Jua',sans-serif!important}
- body.home-page .home-profile-copy{position:relative!important;z-index:2!important;width:65%!important;margin:18px 0 0!important;color:#795d73!important;font:600 13px/1.7 'Noto Sans KR',sans-serif!important}
- body.home-page .home-profile-art-slot{position:absolute!important;right:4px!important;bottom:8px!important;z-index:1!important;display:block!important;width:min(42%,180px)!important;height:auto!important;aspect-ratio:1!important;object-fit:contain!important;pointer-events:none!important}
- body.home-page .home-mypage-card .moa-profile-head{display:none!important}
- body.home-page .home-mypage-card #homeProfileCta,body.home-page .home-mypage-card #homeLogoutButton{position:relative!important;z-index:3!important;left:auto!important;bottom:auto!important;width:auto!important;min-width:130px!important;min-height:38px!important;margin:14px 0 0!important;padding:8px 16px!important;font-size:12px!important}
- body.home-page .home-mypage-card [hidden]{display:none!important}
- body.home-page:not(.home-signed-out) .home-profile-copy{display:none!important}
-}
