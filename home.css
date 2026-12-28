@@ -1298,3 +1298,66 @@ body.home-page .home-card-season::before{
     text-shadow:0 1px 2px rgba(255,255,255,.88),0 0 7px rgba(255,255,255,.62)!important;
   }
 }
+
+/* TOP3 portraits: larger circular character portraits, retaining the full artwork inside the crop. */
+@media(min-width:901px){
+  body.home-page .home-card-rank .rankitems{
+    gap:.42cqw!important;
+    align-items:start!important;
+  }
+  body.home-page .home-card-rank .rankitems>div{
+    align-items:center!important;
+    justify-content:flex-start!important;
+    min-width:0!important;
+  }
+  body.home-page .rank-art{
+    width:7.65cqw!important;
+    height:7.65cqw!important;
+    flex:0 0 7.65cqw!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+    border:2px solid #f5dce8!important;
+    border-radius:50%!important;
+    background:linear-gradient(145deg,#fff7fb,#fcebf3)!important;
+    box-shadow:0 .18cqw .55cqw rgba(117,76,100,.12)!important;
+  }
+  body.home-page .rank-art img{
+    display:block!important;
+    width:100%!important;
+    height:100%!important;
+    border-radius:50%!important;
+    object-fit:contain!important;
+    object-position:center!important;
+  }
+  body.home-page .home-card-rank .rank-medal{
+    left:0!important;
+    top:0!important;
+    width:1.62cqw!important;
+    height:1.62cqw!important;
+    font-size:.8cqw!important;
+  }
+}
+
+/* Header and hero alignment: keep the reference spacing consistent on very wide monitors. */
+@media(min-width:1601px){
+  body.home-page .moamoa-brand{
+    top:min(.25cqw,4px)!important;
+    width:min(17cqw,272px)!important;
+    height:min(4.25cqw,68px)!important;
+  }
+  body.home-page .moamoa-top .main-nav{
+    top:min(1.0625cqw,17px)!important;
+    height:min(3.75cqw,60px)!important;
+  }
+  body.home-page .moamoa-top .main-nav a{
+    font-size:min(.96cqw,15.36px)!important;
+  }
+  body.home-page .moa-hero-copy{
+    left:5.3125cqw!important;
+    top:8.35cqw!important;
+  }
+  body.home-page .moa-hero-copy h1 .moa-hero-title-art{
+    width:min(30cqw,480px)!important;
+    max-height:min(9.4cqw,150px)!important;
+  }
+}
