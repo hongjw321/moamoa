@@ -2767,3 +2767,32 @@ body.home-page .tile a:focus-visible {
   body.home-page .home-products .product-grid img { height:120px!important; }
   body.home-page .home-products .product-grid>div { height:auto!important;min-height:170px!important; }
 }
+
+
+/* MOBILE HERO ART VISIBILITY PASS — keep the character scene present on narrow screens. */
+@media (max-width:760px) {
+  body.home-page .moa-hero-reference .moa-hero-art {
+    display:block!important;
+    position:relative!important;
+    inset:auto!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:250px!important;
+    aspect-ratio:1100 / 680!important;
+    margin:0 auto!important;
+    overflow:visible!important;
+    background:transparent!important;
+    border:0!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-art img {
+    display:block!important;
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:250px!important;
+    object-fit:contain!important;
+    object-position:center!important;
+    border-radius:0!important;
+  }
+}
