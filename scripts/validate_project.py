@@ -379,7 +379,7 @@ if "background-size:100% 100%!important" in home_css[home_css.rfind("/* Final re
     fail("Homepage uploaded hero artwork must not be stretched to fit the banner.")
 if "background-size:cover!important" not in home_css[home_css.rfind("/* Desktop geometry correction"):]:
     fail("Homepage desktop hero must fill the banner without distorting uploaded artwork.")
-if "app.js?v=20261228i" not in home_html:
+if "app.js?v=20261228j" not in home_html:
     fail("Homepage must load the current shared application script version.")
 
 shop_source = (ROOT / "app.js").read_text(encoding="utf-8")
