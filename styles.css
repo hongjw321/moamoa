@@ -2207,3 +2207,47 @@ body.home-page .home-mypage-card .mypage-heading-icon {
     box-shadow:0 10px 21px rgba(232,91,137,.32)!important;
   }
 }
+
+
+/* Final reference alignment: remove leftover template ornaments and lock desktop spacing. */
+@media (min-width:1101px) {
+  body.home-page .moamoa-brand:before { display:none!important;content:none!important; }
+  body.home-page .moa-hero-reference {
+    background-size:100% 100%!important;
+    background-position:center top!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-copy { left:64px!important; }
+  body.home-page .moa-hero-reference .moa-ribbon {
+    display:inline-block!important;padding:0!important;margin:0!important;
+    border:0!important;border-radius:0!important;background:transparent!important;
+    color:#98516d!important;font-size:15px!important;font-weight:900!important;
+    letter-spacing:-.2px!important;box-shadow:none!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-pager { display:none!important; }
+  body.home-page .showcase-tiles { margin-bottom:20px!important; }
+  body.home-page .home-mypage-card .moa-profile-head img {
+    border-radius:0!important;background:transparent!important;
+  }
+}
+@media (max-width:1100px) {
+  body.home-page .moamoa-brand:before { display:none!important;content:none!important; }
+  body.home-page .moa-hero-reference .moa-hero-pager { display:none!important; }
+}
+
+/* Optional gacha-card artwork is uploaded from the desktop design editor. */
+body.home-page .home-capsule-art.has-editor-image {
+  display:block!important;background:transparent!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;transform:none!important;
+  overflow:visible!important;
+}
+body.home-page .home-capsule-art.has-editor-image>i,
+body.home-page .home-capsule-art.has-editor-image>b { display:none!important; }
+body.home-page .home-capsule-art .home-gacha-editor-art {
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:center bottom!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;
+}
+@media (max-width:760px) {
+  body.home-page .home-capsule-art.has-editor-image { right:0!important;bottom:0!important;width:48%!important;height:78%!important; }
+}
