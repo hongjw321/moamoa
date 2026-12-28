@@ -2398,3 +2398,86 @@ body.home-page .tile a:focus-visible {
   body.home-page .moamoa-top .main-nav { gap:10px!important;padding:7px 12px!important; }
   body.home-page .moamoa-top .main-nav a { padding:11px 16px!important;gap:8px!important; }
 }
+
+
+/* MOAMOA desktop reference finish: rounded Korean display type and soft dimensional effects. */
+@import url('https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap');
+@media (min-width:1101px) {
+  body.home-page { font-family:'Gowun Dodum','Noto Sans KR',sans-serif!important; }
+  body.home-page .moamoa-top .main-nav {
+    gap:16px!important;padding:8px 18px!important;
+    background:rgba(255,255,255,.88)!important;
+    border:1px solid rgba(245,205,222,.95)!important;
+    box-shadow:0 8px 24px rgba(164,103,132,.13),inset 0 1px 0 #fff!important;
+    backdrop-filter:blur(14px)!important;
+  }
+  body.home-page .moamoa-top .main-nav a {
+    padding:12px 21px!important;gap:9px!important;
+    font-family:'Jua','Gowun Dodum',sans-serif!important;
+    font-size:17px!important;font-weight:400!important;letter-spacing:.1px!important;
+    color:#81516a!important;transition:background .2s,transform .2s,box-shadow .2s!important;
+  }
+  body.home-page .moamoa-top .main-nav a.active {
+    background:linear-gradient(135deg,#ffe2ed,#f4e8ff)!important;
+    box-shadow:inset 0 1px 0 #fff,0 3px 9px rgba(213,133,164,.16)!important;
+    color:#d95f8c!important;
+  }
+  body.home-page .moamoa-top .main-nav a:hover {
+    transform:translateY(-2px)!important;
+    box-shadow:0 5px 12px rgba(213,133,164,.17)!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-copy { top:53%!important; }
+  body.home-page .moa-hero-reference .moa-hero-copy h1 {
+    font-family:'Jua',sans-serif!important;font-size:clamp(43px,3.25vw,54px)!important;
+    line-height:1.24!important;letter-spacing:-1.2px!important;
+    color:#80516a!important;
+    text-shadow:0 2px 0 #fff,0 4px 0 rgba(255,255,255,.82),0 8px 17px rgba(167,103,139,.18)!important;
+    margin:17px 0 12px!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-copy h1 em {
+    color:#ed79a1!important;
+    text-shadow:0 2px 0 #fff,0 5px 12px rgba(225,112,157,.22)!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-sub {
+    font-family:'Gowun Dodum','Noto Sans KR',sans-serif!important;
+    font-size:17px!important;font-weight:700!important;letter-spacing:-.25px!important;
+    color:#8d687b!important;text-shadow:0 1px 0 rgba(255,255,255,.9)!important;
+    margin:12px 0 0!important;
+  }
+  body.home-page .moa-hero-reference .moa-main-cta {
+    font-family:'Jua',sans-serif!important;font-size:25px!important;
+    letter-spacing:.2px!important;
+    box-shadow:0 8px 0 rgba(213,76,126,.12),0 12px 24px rgba(229,91,139,.25)!important;
+    text-shadow:0 1px 1px rgba(173,63,108,.12)!important;
+  }
+  body.home-page .showcase-tiles .tile,
+  body.home-page .home-lower .tile,
+  body.home-page .home-mypage-card {
+    border:1px solid rgba(245,211,225,.96)!important;
+    box-shadow:0 9px 24px rgba(173,111,141,.13),inset 0 1px 0 rgba(255,255,255,.85)!important;
+  }
+  body.home-page .showcase-tiles .feature-new h2,
+  body.home-page .showcase-tiles .feature-event h2,
+  body.home-page .home-gacha-promo h2 {
+    font-family:'Jua',sans-serif!important;letter-spacing:-.35px!important;
+    text-shadow:0 2px 0 rgba(255,255,255,.9),0 4px 10px rgba(160,111,145,.12)!important;
+  }
+  body.home-page .showcase-tiles .eyebrow,
+  body.home-page .showcase-tiles .feature-rank h3,
+  body.home-page .home-products .section-title-row h3,
+  body.home-page .home-mypage-card h3 {
+    font-family:'Jua',sans-serif!important;font-weight:400!important;
+    letter-spacing:.15px!important;
+  }
+  body.home-page .showcase-tiles .btn,
+  body.home-page .home-lower .btn,
+  body.home-page .home-mypage-card .moa-profile-cta {
+    font-family:'Jua',sans-serif!important;font-size:15px!important;
+    box-shadow:0 5px 12px rgba(196,117,151,.16)!important;
+  }
+  body.home-page .feature-new>img,
+  body.home-page .gift-visual,
+  body.home-page .home-capsule-art {
+    filter:drop-shadow(0 9px 12px rgba(151,102,130,.20))!important;
+  }
+}
