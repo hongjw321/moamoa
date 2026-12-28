@@ -1943,3 +1943,13 @@ body.home-page .rank-art:has(img:not([src])){
   border:0!important;
   background:transparent!important;
 }
+
+
+/* Keep starter SVGs out of the first paint until the live TOP 3 is resolved. */
+body.home-page .home-card-rank:not(.rank-ready) .rank-art img[src^="assets/"]{
+  visibility:hidden!important;
+}
+body.home-page .home-card-rank:not(.rank-ready) .rank-art{
+  border-color:transparent!important;
+  background:transparent!important;
+}
