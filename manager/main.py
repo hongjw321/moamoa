@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.83.0"
+APP_VERSION = "1.84.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3528,6 +3528,10 @@ class Manager(QMainWindow):
             ("rank_2","인기 캐릭터 TOP 3 · 2위","512×512px · 정사각형"),
             ("rank_3","인기 캐릭터 TOP 3 · 3위","512×512px · 정사각형"),
             ("gacha_promo","가챠 홍보 카드 이미지","700×500px · 가로 7:5"),
+            ("product_1","추천 상품 이미지 · 모아모아 케이스","800×800px · 정사각형"),
+            ("product_2","추천 상품 이미지 · 모아모아 키링","800×800px · 정사각형"),
+            ("product_3","추천 상품 이미지 · 모아모아 그립톡","800×800px · 정사각형"),
+            ("product_4","추천 상품 이미지 · 모아모아 스티커 세트","800×800px · 정사각형"),
         ]:
             field=QLineEdit(); field.setPlaceholderText("이미지 업로드 후 주소가 자동 입력됩니다.")
             preview=QLabel(f"{art_label} 미리보기 · 권장 {ratio}")
@@ -3833,7 +3837,7 @@ class Manager(QMainWindow):
         def done(url,error):
             if error:self.site_design_status.setText("배너 이미지 업로드 실패: "+str(error));return
             field.setText(url)
-            self.set_site_design_image_preview(preview,url,{"new_character":"700×500px","welcome_event":"600×600px","season_event":"1200×500px","rank_1":"512×512px","rank_2":"512×512px","rank_3":"512×512px","gacha_promo":"700×500px"}.get(art_key,""))
+            self.set_site_design_image_preview(preview,url,{"new_character":"700×500px","welcome_event":"600×600px","season_event":"1200×500px","rank_1":"512×512px","rank_2":"512×512px","rank_3":"512×512px","gacha_promo":"700×500px","product_1":"800×800px","product_2":"800×800px","product_3":"800×800px","product_4":"800×800px"}.get(art_key,""))
             self.site_design_status.setText("배너 이미지 업로드 완료. 미리보기를 확인한 뒤 저장하세요.")
         self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
 
