@@ -565,8 +565,8 @@ else:
 
 
 manager_ui_source = (ROOT / "manager" / "main.py").read_text(encoding="utf-8")
-if 'APP_VERSION = "1.85.2"' not in manager_ui_source:
-    fail("Manager application version must be 1.85.2.")
+if 'APP_VERSION = "1.85.3"' not in manager_ui_source:
+    fail("Manager application version must be 1.85.3.")
 for required in ("self.sidebar=side", "self.compact_nav=QComboBox()", "def resizeEvent(self, event):", "self.width() < 900"):
     if required not in manager_ui_source:
         fail(f"Manager compact navigation is missing: {required}")
