@@ -12,13 +12,13 @@
       .sort((a,b)=>new Date(b.publish_at||b.published_at||b.created_at||0)-new Date(a.publish_at||a.published_at||a.created_at||0));
     const upcoming=news.filter(item=>item.show_teaser===true&&item.publish_at&&new Date(item.publish_at).getTime()>now)
       .sort((a,b)=>new Date(a.publish_at)-new Date(b.publish_at));
-    const chosen=active[0]||upcoming[0];
+    const chosen=upcoming[0]||active[0];
     if(chosen){
       const card=document.querySelector(".home-card-new");
       if(card){
         const heading=card.querySelector("h2"),lead=card.querySelector(".new-card-lead"),caption=card.querySelector(".new-card-caption");
         const link=card.querySelector(".home-card-copy a"),art=card.querySelector(".new-character-slot"),badge=card.querySelector(".new-card-badge");
-        const isUpcoming=!active.length&&!!upcoming.length;
+        const isUpcoming=!!upcoming.length&&chosen===upcoming[0];
         const publishDate=chosen.publish_at?new Date(chosen.publish_at):null;
         const newUntil=chosen.new_until?new Date(chosen.new_until).getTime():0;
         const showNew=!isUpcoming&&!!chosen.new_until&&newUntil>now;
