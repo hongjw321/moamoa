@@ -82,17 +82,26 @@ with sync_playwright() as p:
         runtime_errors = []
         page.on("pageerror", lambda error: runtime_errors.append(error.stack or str(error)))
         page.add_init_script("""
-          window.__moaAudit = { siteDesignReady: false };
+          window.__moaAudit = { siteDesignReady: false, siteDesignApplied: false, productReady: false };
           document.addEventListener('moamoa:site-design-ready', () => {
             window.__moaAudit.siteDesignReady = true;
+          });
+          document.addEventListener('moamoa:site-design-applied', event => {
+            window.__moaAudit.siteDesignApplied = true;
+            window.__moaAudit.settings = event.detail?.settings || {};
+          });
+          document.addEventListener('moamoa:products-ready', event => {
+            window.__moaAudit.productReady = true;
+            window.__moaAudit.productCount = Array.isArray(event.detail?.products) ? event.detail.products.length : 0;
           });
         """)
         page.goto(url, wait_until="domcontentloaded")
         page.wait_for_function("!document.body.classList.contains('home-auth-pending')", timeout=8000)
         try:
-            page.wait_for_function("window.__moaAudit?.siteDesignReady === true", timeout=12000)
+            page.wait_for_function("window.__moaAudit?.siteDesignApplied === true", timeout=12000)
+            page.wait_for_function("window.__moaAudit?.productReady === true", timeout=10000)
         except Exception:
-            failures.append(f"{label}: public homepage design settings did not load")
+            failures.append(f"{label}: homepage design settings were not applied")
 
         required = [
             (".moamoa-brand", "logo"),
@@ -114,8 +123,20 @@ with sync_playwright() as p:
         check(hero_heading.count() == 1, f"{label}: artwork-only hero heading container missing")
         check(hero_heading.inner_text().strip() == "",
               f"{label}: removed hero headline text must never return")
-        check(hero_heading.locator("img.moa-hero-title-art").count() == 1 and hero_heading.is_visible(),
-              f"{label}: uploaded title artwork must be visible after design settings load")
+        title_state = page.evaluate("""() => {
+          const heading=document.querySelector('.moa-hero-copy h1');
+          const titleImage=heading?.querySelector('img.moa-hero-title-art');
+          const settings=window.__moaAudit?.settings||{};
+          const expectsTitleImage=!!settings.hero?.title_image_url;
+          return {expectsTitleImage, loaded:!!titleImage&&titleImage.complete&&titleImage.naturalWidth>0,
+            visible:!!titleImage&&getComputedStyle(heading).visibility!=='hidden'};
+        }""")
+        if title_state["expectsTitleImage"]:
+            check(title_state["loaded"] and title_state["visible"],
+                  f"{label}: configured separate hero title artwork did not load")
+        else:
+            check(not hero_heading.is_visible(),
+                  f"{label}: text heading must remain hidden when the banner image contains its title")
         art_state = page.evaluate("""() => {
           const hero=document.querySelector('.moa-hero-reference');
           const title=document.querySelector('.moa-hero-copy h1 img');
@@ -131,11 +152,24 @@ with sync_playwright() as p:
             giftImage: loaded(gift)
           };
         }""")
-        check(art_state["heroBackground"], f"{label}: uploaded hero background is not visible")
-        check(art_state["titleImage"], f"{label}: uploaded hero title artwork did not load")
-        check(art_state["logoImage"], f"{label}: uploaded MOAMOA logo did not load")
-        check(art_state["featureImage"], f"{label}: new-character artwork did not load")
-        check(art_state["giftImage"], f"{label}: gacha feature artwork did not load")
+        design_state = page.evaluate("""() => {
+          const settings=window.__moaAudit?.settings||{};
+          const hero=settings.hero||{}, art=settings.home_art||{}, header=settings.header||{};
+          return {
+            expectsHero:!!hero.image_url,
+            expectsFeature:!!art.new_character,
+            expectsGift:!!(art.gacha_promo||art.welcome_event),
+            expectsLogo:!!header.logo_image_url
+          };
+        }""")
+        check(not design_state["expectsHero"] or art_state["heroBackground"],
+              f"{label}: configured hero background is not visible")
+        check(not design_state["expectsLogo"] or art_state["logoImage"],
+              f"{label}: configured MOAMOA logo did not load")
+        check(not design_state["expectsFeature"] or art_state["featureImage"],
+              f"{label}: configured new-character artwork did not load")
+        check(not design_state["expectsGift"] or art_state["giftImage"],
+              f"{label}: configured gacha feature artwork did not load")
 
         check(not page.locator(".profile-links").is_visible(),
               f"{label}: guest profile links should be hidden")
