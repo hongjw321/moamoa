@@ -2532,3 +2532,238 @@ body.home-page .tile a:focus-visible {
     font-size:19px!important;
   }
 }
+
+
+
+/* FINAL HOMEPAGE PASS — integrated account panel inside the hero, balanced desktop grid,
+   and a deliberate stacked layout on tablet/mobile. */
+@media (min-width:1101px) {
+  body.home-page .moa-home-v2 { padding:0 40px 42px!important; }
+  body.home-page .moa-hero-reference {
+    display:block!important;
+    position:relative!important;
+    isolation:isolate!important;
+    height:clamp(500px,38vw,690px)!important;
+    min-height:500px!important;
+    max-height:690px!important;
+    overflow:hidden!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-copy {
+    left:clamp(42px,5.1vw,92px)!important;
+    top:51%!important;
+    width:min(37vw,560px)!important;
+    max-width:560px!important;
+    transform:translateY(-50%)!important;
+    z-index:4!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-copy h1 {
+    font-size:clamp(48px,3.55vw,62px)!important;
+    line-height:1.22!important;
+    margin:18px 0 13px!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-sub {
+    font-size:clamp(15px,1.12vw,18px)!important;
+    line-height:1.8!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-art {
+    display:block!important;
+    position:absolute!important;
+    z-index:1!important;
+    top:9%!important;right:15%!important;bottom:5%!important;left:38%!important;
+    width:auto!important;height:auto!important;min-height:0!important;
+    overflow:visible!important;border:0!important;border-radius:0!important;
+    background:transparent!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-art img {
+    width:100%!important;height:100%!important;min-height:0!important;
+    object-fit:contain!important;object-position:center bottom!important;
+    border-radius:0!important;filter:drop-shadow(0 14px 20px rgba(132,83,113,.15))!important;
+  }
+  body.home-page .moa-hero-reference .home-mypage-card {
+    display:block!important;
+    position:absolute!important;
+    z-index:6!important;
+    top:50%!important;right:clamp(24px,3.1vw,52px)!important;
+    transform:translateY(-50%)!important;
+    width:clamp(218px,17vw,258px)!important;
+    min-height:0!important;height:auto!important;max-height:none!important;
+    padding:19px 17px 17px!important;
+    border:1px solid rgba(255,255,255,.88)!important;
+    border-radius:25px!important;
+    background:rgba(255,255,255,.91)!important;
+    box-shadow:0 16px 38px rgba(116,76,101,.18),inset 0 1px 0 #fff!important;
+    backdrop-filter:blur(14px)!important;
+    overflow:hidden!important;
+  }
+  body.home-page .home-mypage-card h3 {
+    display:flex!important;align-items:center!important;gap:8px!important;
+    position:static!important;margin:0 0 15px!important;
+    color:#86536f!important;font:21px Jua,sans-serif!important;
+  }
+  body.home-page .home-mypage-card .mypage-heading-icon {
+    display:grid!important;place-items:center!important;width:32px!important;height:32px!important;
+    border-radius:11px!important;background:#fff0f6!important;color:#df7b9e!important;
+    font-size:17px!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-head {
+    display:flex!important;align-items:center!important;gap:10px!important;
+    position:relative!important;width:100%!important;max-width:none!important;
+    min-height:68px!important;margin:0!important;padding:0 0 13px!important;
+    border-bottom:1px solid #f4e3eb!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-head img {
+    position:static!important;flex:0 0 58px!important;width:58px!important;height:58px!important;
+    object-fit:contain!important;border-radius:16px!important;background:#fff3f8!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-head small {
+    display:block!important;font-size:9px!important;letter-spacing:.5px!important;color:#b18a9e!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-head b {
+    display:block!important;width:auto!important;max-width:none!important;
+    margin-top:4px!important;font:16px/1.4 Jua,sans-serif!important;color:#80536a!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-count {
+    display:flex!important;align-items:center!important;gap:10px!important;
+    position:static!important;width:100%!important;max-width:none!important;
+    margin:0!important;padding:13px 0!important;background:transparent!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-count>span {
+    display:grid!important;place-items:center!important;flex:0 0 34px!important;
+    width:34px!important;height:34px!important;border-radius:12px!important;
+    background:#fff1d5!important;color:#e3aa4b!important;font-size:19px!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-count small {
+    display:block!important;font-size:10px!important;color:#b18a9e!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-count b {
+    display:block!important;font-size:12px!important;line-height:1.45!important;color:#91677e!important;
+  }
+  body.home-page .home-mypage-card>a:not(.moa-profile-cta) {
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    padding:9px 10px!important;margin:5px 0 0!important;border-radius:11px!important;
+    background:#fff5f9!important;color:#90677d!important;text-decoration:none!important;
+    font-size:11px!important;font-weight:800!important;
+  }
+  body.home-page .home-mypage-card>a:not(.moa-profile-cta) i {
+    font-style:normal!important;color:#df7b9e!important;font-size:17px!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-cta {
+    position:static!important;display:flex!important;align-items:center!important;
+    justify-content:center!important;width:100%!important;margin:12px 0 0!important;
+    padding:12px 10px!important;border-radius:15px!important;
+    background:linear-gradient(110deg,#f78bad,#e96e9c)!important;
+    color:#fff!important;font:16px Jua,sans-serif!important;
+  }
+  body.home-page .home-lower { grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr)!important; }
+}
+@media (min-width:761px) and (max-width:1100px) {
+  body.home-page .moa-home-v2 { padding:0 22px 34px!important; }
+  body.home-page .moa-hero-reference {
+    height:auto!important;min-height:590px!important;max-height:none!important;
+    padding:100px 22px 24px!important;overflow:hidden!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-copy {
+    position:relative!important;left:auto!important;top:auto!important;
+    transform:none!important;width:47%!important;max-width:47%!important;
+    padding:0!important;margin:0!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-copy h1 { font-size:clamp(38px,5vw,52px)!important; }
+  body.home-page .moa-hero-reference .moa-hero-art {
+    display:block!important;position:absolute!important;left:43%!important;right:2%!important;
+    top:16%!important;bottom:26%!important;width:auto!important;height:auto!important;
+    min-height:0!important;background:transparent!important;overflow:visible!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-art img {
+    width:100%!important;height:100%!important;min-height:0!important;
+    object-fit:contain!important;object-position:center bottom!important;
+  }
+  body.home-page .moa-hero-reference .home-mypage-card {
+    display:grid!important;grid-template-columns:1.2fr 1fr 1fr 1fr 1.2fr!important;
+    align-items:center!important;gap:8px!important;
+    position:absolute!important;left:22px!important;right:22px!important;bottom:18px!important;
+    top:auto!important;transform:none!important;width:auto!important;min-height:0!important;
+    height:auto!important;padding:12px 14px!important;border-radius:19px!important;
+    background:rgba(255,255,255,.94)!important;backdrop-filter:blur(12px)!important;
+  }
+  body.home-page .home-mypage-card h3 { margin:0!important;font:17px Jua!important; }
+  body.home-page .home-mypage-card .moa-profile-head { display:flex!important;min-height:0!important;border:0!important;padding:0!important; }
+  body.home-page .home-mypage-card .moa-profile-head img { position:static!important;width:42px!important;height:42px!important;flex:0 0 42px!important; }
+  body.home-page .home-mypage-card .moa-profile-head small { display:none!important; }
+  body.home-page .home-mypage-card .moa-profile-head b { width:auto!important;font:13px Jua!important; }
+  body.home-page .home-mypage-card .moa-profile-count { display:none!important; }
+  body.home-page .home-mypage-card>a:not(.moa-profile-cta) { display:flex!important;margin:0!important;padding:9px 8px!important; }
+  body.home-page .home-mypage-card .moa-profile-cta { position:static!important;margin:0!important;padding:10px 8px!important; }
+  body.home-page .home-lower { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important; }
+}
+@media (max-width:760px) {
+  body.home-page .moa-home-v2 { padding:0 12px 28px!important; }
+  body.home-page .moa-hero-reference {
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    width:100vw!important;height:auto!important;min-height:0!important;max-height:none!important;
+    aspect-ratio:auto!important;margin:0 calc(50% - 50vw) 14px!important;
+    padding:86px 15px 16px!important;gap:14px!important;
+    border-radius:0 0 24px 24px!important;overflow:hidden!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-copy {
+    position:relative!important;left:auto!important;top:auto!important;transform:none!important;
+    width:100%!important;max-width:100%!important;padding:0 4px!important;margin:0!important;
+    text-align:center!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-copy h1 {
+    font-size:clamp(30px,8vw,39px)!important;line-height:1.2!important;
+    margin:12px 0 8px!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-sub { font-size:12px!important; }
+  body.home-page .moa-hero-reference .moa-main-cta {
+    width:auto!important;height:auto!important;min-height:48px!important;
+    margin-top:12px!important;padding:10px 18px!important;font-size:16px!important;
+  }
+  body.home-page .moa-hero-reference .moa-main-cta span {
+    width:28px!important;height:28px!important;flex-basis:28px!important;font-size:12px!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-art {
+    display:none!important;position:static!important;
+  }
+  body.home-page .moa-hero-reference .home-mypage-card {
+    display:block!important;position:relative!important;left:auto!important;right:auto!important;
+    top:auto!important;bottom:auto!important;transform:none!important;width:100%!important;
+    min-height:0!important;height:auto!important;max-height:none!important;
+    padding:14px!important;border-radius:18px!important;
+    background:rgba(255,255,255,.94)!important;box-shadow:0 8px 20px rgba(145,91,119,.12)!important;
+  }
+  body.home-page .home-mypage-card h3 { margin:0 0 10px!important;font:18px Jua!important; }
+  body.home-page .home-mypage-card .moa-profile-head {
+    display:flex!important;position:relative!important;min-height:0!important;
+    width:100%!important;max-width:none!important;padding:0 0 10px!important;
+    border-bottom:1px solid #f4e3eb!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-head img {
+    position:static!important;width:48px!important;height:48px!important;flex:0 0 48px!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-head small { display:block!important;font-size:9px!important; }
+  body.home-page .home-mypage-card .moa-profile-head b { width:auto!important;font:15px Jua!important; }
+  body.home-page .home-mypage-card .moa-profile-count {
+    display:flex!important;position:static!important;width:100%!important;max-width:none!important;
+    margin:0!important;padding:10px 0!important;background:transparent!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-count>span { display:grid!important; }
+  body.home-page .home-mypage-card .moa-profile-count small { display:block!important; }
+  body.home-page .home-mypage-card .moa-profile-count b { display:block!important;font-size:11px!important; }
+  body.home-page .home-mypage-card>a:not(.moa-profile-cta) {
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    padding:9px 10px!important;margin:5px 0 0!important;border-radius:10px!important;
+    background:#fff5f9!important;font-size:11px!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-cta {
+    position:static!important;display:flex!important;justify-content:center!important;
+    width:100%!important;margin:10px 0 0!important;padding:11px!important;
+    font:15px Jua!important;
+  }
+  body.home-page .showcase-tiles { grid-template-columns:1fr!important; }
+  body.home-page .home-lower { grid-template-columns:1fr!important; }
+  body.home-page .showcase-tiles>.tile { height:auto!important;min-height:205px!important;max-height:none!important; }
+  body.home-page .home-lower>.tile { height:auto!important;min-height:210px!important;max-height:none!important; }
+  body.home-page .home-products .product-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  body.home-page .home-products .product-grid img { height:120px!important; }
+  body.home-page .home-products .product-grid>div { height:auto!important;min-height:170px!important; }
+}
