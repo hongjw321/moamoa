@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Responsive browser smoke tests for homepage layout and guest/member states."""
+from pathlib import Path
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+import sys
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+ARTIFACTS = ROOT / "artifacts"
+ARTIFACTS.mkdir(exist_ok=True)
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *_args):
+        pass
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), lambda *a, **kw: QuietHandler(*a, directory=str(ROOT), **kw))
+Thread(target=server.serve_forever, daemon=True).start()
+url = f"http://127.0.0.1:{server.server_port}/index.html"
+failures = []
+
+def check(ok, message):
+    if not ok:
+        failures.append(message)
+
+def box(page, selector):
+    return page.locator(selector).bounding_box()
+
+def overlaps(a, b):
+    return not (a["x"] + a["width"] <= b["x"] + 1 or
+                b["x"] + b["width"] <= a["x"] + 1 or
+                a["y"] + a["height"] <= b["y"] + 1 or
+                b["y"] + b["height"] <= a["y"] + 1)
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    viewports = [
+        (1920, 1080, "desktop-wide"),
+        (1440, 900, "desktop"),
+        (1024, 768, "tablet-landscape"),
+        (768, 1024, "tablet-portrait"),
+        (390, 844, "mobile"),
+        (360, 740, "mobile-small"),
+    ]
+    for width, height, label in viewports:
+        page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
+        page.route("https://**/*", lambda route: route.abort())
+        runtime_errors = []
+        page.on("pageerror", lambda error: runtime_errors.append(str(error)))
+        page.goto(url, wait_until="domcontentloaded")
+        page.wait_for_function("!document.body.classList.contains('home-auth-pending')", timeout=8000)
+
+        required = [
+            (".moamoa-brand", "logo"),
+            (".moa-hero-copy h1", "hero heading"),
+            (".moa-hero-sub", "hero subtitle"),
+            (".moa-main-cta", "main CTA"),
+            (".showcase-tiles", "feature row"),
+            (".home-lower", "lower row"),
+            (".home-card-new", "new-character card"),
+            (".home-card-rank", "TOP 3 card"),
+            (".home-card-gacha", "gacha card"),
+            (".home-card-products", "recommended-products card"),
+            (".home-card-season", "season card"),
+        ]
+        for selector, name in required:
+            item = page.locator(selector)
+            check(item.count() == 1 and item.is_visible(), f"{label}: {name} missing or hidden")
+
+        check(page.locator(".profile-links").get_attribute("hidden") is not None,
+              f"{label}: guest profile links should be hidden")
+        check(page.locator(".profile-collection").get_attribute("hidden") is not None,
+              f"{label}: guest collection panel should be hidden")
+        check(page.locator("#homeProfileCta").is_visible(), f"{label}: guest login CTA missing")
+        check(not page.locator("#homeLogoutButton").is_visible(), f"{label}: guest logout action exposed")
+
+        metrics = page.evaluate("""() => ({
+          viewport: innerWidth,
+          docWidth: document.documentElement.scrollWidth,
+          bodyWidth: document.body.scrollWidth,
+          canvas: document.querySelector('.home-canvas').getBoundingClientRect().toJSON(),
+          feature: document.querySelector('.showcase-tiles').getBoundingClientRect().toJSON(),
+          lower: document.querySelector('.home-lower').getBoundingClientRect().toJSON()
+        })""")
+        check(metrics["docWidth"] <= width + 2 and metrics["bodyWidth"] <= width + 2,
+              f"{label}: horizontal page overflow")
+        check(metrics["feature"]["bottom"] <= metrics["lower"]["top"] + 3,
+              f"{label}: feature row overlaps lower row")
+
+        feature_cards = [box(page, s) for s in (".home-card-new", ".home-card-rank", ".home-card-gacha")]
+        lower_cards = [box(page, s) for s in (".home-card-products", ".home-card-season")]
+        for group_name, group in (("feature", feature_cards), ("lower", lower_cards)):
+            for i, first in enumerate(group):
+                for second in group[i + 1:]:
+                    check(not overlaps(first, second), f"{label}: {group_name} cards overlap")
+
+        if width > 900:
+            check(not overlaps(box(page, ".moa-hero-copy"), box(page, ".home-mypage-card")),
+                  f"{label}: hero copy overlaps account panel")
+            check(not overlaps(box(page, ".moamoa-brand"), box(page, ".moamoa-top .main-nav")),
+                  f"{label}: logo overlaps navigation")
+            check(metrics["lower"]["bottom"] <= metrics["canvas"]["bottom"] + 3,
+                  f"{label}: lower row is clipped by the desktop canvas")
+        else:
+            check(page.locator(".moamoa-top .hamb").is_visible(), f"{label}: mobile menu button missing")
+            check(not page.locator(".moamoa-top .main-nav").is_visible(),
+                  f"{label}: mobile menu should start collapsed")
+            page.locator(".moamoa-top .hamb").click()
+            check(page.locator(".moamoa-top .main-nav").is_visible(),
+                  f"{label}: mobile menu failed to open")
+
+        page.screenshot(path=str(ARTIFACTS / f"homepage-{label}-guest.png"), full_page=True)
+
+        if label in ("desktop-wide", "mobile"):
+            page.evaluate("""() => document.dispatchEvent(new CustomEvent('moamoa:cloud-ready', {
+              detail: { user: { id: 'audit-user', user_metadata: { nickname: '테스트회원' } } }
+            }))""")
+            page.wait_for_timeout(100)
+            check(page.locator(".profile-links").get_attribute("hidden") is None,
+                  f"{label}: signed-in profile links remain hidden")
+            check(page.locator(".profile-collection").get_attribute("hidden") is None,
+                  f"{label}: signed-in collection panel remains hidden")
+            check(page.locator("#homeLogoutButton").is_visible(),
+                  f"{label}: signed-in logout action missing")
+            check(not page.locator("#homeProfileCta").is_visible(),
+                  f"{label}: signed-in login CTA should be hidden")
+            page.screenshot(path=str(ARTIFACTS / f"homepage-{label}-member.png"), full_page=True)
+
+        failures.extend(f"{label}: browser runtime error: {e}" for e in runtime_errors)
+        page.close()
+    browser.close()
+server.shutdown()
+
+if failures:
+    print("\\n".join("FAIL: " + failure for failure in failures))
+    sys.exit(1)
+print(f"Homepage browser smoke tests passed at {len(viewports)} viewport sizes.")
+print(f"Screenshots: {ARTIFACTS}")
