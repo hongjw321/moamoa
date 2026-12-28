@@ -10,12 +10,22 @@
   };
   const hasText=value=>typeof value==="string"&&value.trim().length>0;
   // Preserve the editor's empty-art placeholders when uploaded artwork cannot load.
-  const setImageSource=(node,url)=>{
+  const setImageSource=(node,url,fallbackUrl="")=>{
     if(!node)return;
     node.onerror=null;
-    if(!url){node.removeAttribute("src");return;}
-    node.onerror=()=>{if(node.getAttribute("src")===url)node.removeAttribute("src");};
-    if(node.getAttribute("src")!==url)node.setAttribute("src",url);
+    const primary=url||"";
+    const fallback=fallbackUrl||"";
+    if(!primary&&!fallback){node.removeAttribute("src");return;}
+    const applyFallback=()=>{
+      node.onerror=null;
+      if(fallback&&node.getAttribute("src")!==fallback){
+        node.onerror=()=>{if(node.getAttribute("src")===fallback)node.removeAttribute("src");};
+        node.setAttribute("src",fallback);
+      }else if(!fallback){node.removeAttribute("src");}
+    };
+    if(!primary){node.setAttribute("src",fallback);node.onerror=()=>{if(node.getAttribute("src")===fallback)node.removeAttribute("src");};return;}
+    node.onerror=()=>{if(node.getAttribute("src")===primary)applyFallback();};
+    if(node.getAttribute("src")!==primary)node.setAttribute("src",primary);
   };
   const setBackgroundArtwork=(node,url)=>{
     if(!node)return;
@@ -139,13 +149,13 @@
         if(heroImage)heroImage.hidden=false;
       }
       const homeArtImages=[
-        [".feature-new > img",homeArt.new_character],
-        [".feature-event > img",homeArt.gacha_promo||homeArt.welcome_event],
-        [".rankitems > div:nth-child(1) img",homeArt.rank_1],
-        [".rankitems > div:nth-child(2) img",homeArt.rank_2],
-        [".rankitems > div:nth-child(3) img",homeArt.rank_3]
+        [".feature-new > img",homeArt.new_character,""],
+        [".feature-event > img",homeArt.gacha_promo||homeArt.welcome_event,""],
+        [".rankitems > div:nth-child(1) img",homeArt.rank_1,"assets/tori.svg"],
+        [".rankitems > div:nth-child(2) img",homeArt.rank_2,"assets/mongi.svg"],
+        [".rankitems > div:nth-child(3) img",homeArt.rank_3,"assets/paenggu.svg"]
       ];
-      homeArtImages.forEach(([selector,url])=>{const node=home$(selector);setImageSource(node,safeUrl(url));});
+      homeArtImages.forEach(([selector,url,fallback])=>{const node=home$(selector);setImageSource(node,safeUrl(url),fallback);});
       ["product_1","product_2","product_3","product_4"].forEach((key,index)=>{
         const node=home$(".product-grid .home-product-item:nth-child("+(index+1)+") .product-art-slot");
         const safe=safeUrl(homeArt[key]);
