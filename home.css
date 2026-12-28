@@ -1791,3 +1791,30 @@ body.home-page .home-card-rank .rankitems>div:nth-child(3) .rank-art{
     background:linear-gradient(145deg,#fff8fb,#fceef4)!important;
   }
 }
+
+
+/* Never flash editor placeholder boxes or legacy SVG stand-ins while current artwork loads. */
+body.home-page .new-character-slot:not([src]),
+body.home-page .gift-art-slot:not([src]){
+  visibility:hidden!important;
+  border:0!important;
+  background:none!important;
+}
+body.home-page .feature-new:has(> .new-character-slot:not([src]))::after,
+body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after,
+body.home-page .rank-art:has(img:not([src]))::after,
+body.home-page .rank-art:has(img:not([src])),
+body.home-page .product-art-slot:not(.has-art)::after,
+body.home-page .spring-art-slot:not([style*="background-image"])::after{
+  content:none!important;
+  display:none!important;
+}
+body.home-page .rank-art:has(img:not([src])){
+  border-color:transparent!important;
+  background:transparent!important;
+}
+body.home-page .product-art-slot:not(.has-art){
+  border-color:transparent!important;
+  background-color:transparent!important;
+}
+body.home-page .product-art-slot:not(.has-art)::after{content:none!important;display:none!important}
