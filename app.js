@@ -531,17 +531,34 @@ renderAttendance();
 (function(){
  const nav=document.getElementById('nav');
  const toggle=document.getElementById('hamb');
+ const closeNav=({restoreFocus=false}={})=>{
+  if(!nav)return;
+  nav.classList.remove('open');
+  if(toggle){
+   toggle.setAttribute('aria-expanded','false');
+   toggle.setAttribute('aria-label','메뉴 열기');
+   if(restoreFocus)toggle.focus();
+  }
+ };
  if(nav){
-  nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{
-   nav.classList.remove('open');
-   if(toggle){toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','메뉴 열기');}
-  }));
+  if(toggle){
+   toggle.addEventListener('click',()=>{
+    const willOpen=!nav.classList.contains('open');
+    nav.classList.toggle('open',willOpen);
+    toggle.setAttribute('aria-expanded',String(willOpen));
+    toggle.setAttribute('aria-label',willOpen?'메뉴 닫기':'메뉴 열기');
+   });
+  }
+  nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>closeNav()));
+  document.addEventListener('pointerdown',event=>{
+   if(nav.classList.contains('open')&&!nav.contains(event.target)&&!toggle?.contains(event.target))closeNav();
+  });
+  window.addEventListener('resize',()=>{
+   if(window.matchMedia('(min-width: 651px)').matches)closeNav();
+  },{passive:true});
  }
  document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&nav?.classList.contains('open')){
-   nav.classList.remove('open');
-   if(toggle){toggle.setAttribute('aria-expanded','false');toggle.focus();}
-  }
+  if(event.key==='Escape'&&nav?.classList.contains('open'))closeNav({restoreFocus:true});
  });
  const machine=document.querySelector('.machine');
  const drawButton=document.getElementById('draw');
