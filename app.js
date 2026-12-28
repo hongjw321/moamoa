@@ -554,7 +554,7 @@ renderAttendance();
    if(nav.classList.contains('open')&&!nav.contains(event.target)&&!toggle?.contains(event.target))closeNav();
   });
   window.addEventListener('resize',()=>{
-   if(window.matchMedia('(min-width: 761px)').matches)closeNav();
+   if(window.matchMedia('(min-width: 901px)').matches)closeNav();
   },{passive:true});
  }
  document.addEventListener('keydown',event=>{
