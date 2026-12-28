@@ -94,7 +94,7 @@
       ["product_1","product_2","product_3","product_4"].forEach((key,index)=>{
         const node=home$(".product-grid .home-product-item:nth-child("+(index+1)+") .product-art-slot");
         const safe=safeUrl(homeArt[key]);
-        if(node){if(safe){node.style.setProperty("background-image","url("+JSON.stringify(safe)+")");node.classList.add("has-art");}
+        if(node){if(safe){node.style.setProperty("background-image","url("+JSON.stringify(safe)+")","important");node.classList.add("has-art");}
           else{node.style.removeProperty("background-image");node.classList.remove("has-art");}}
       });
       const seasonArt=home$(".home-card-season .spring-art-slot");
