@@ -398,8 +398,10 @@ if "moamoa:character-catalog-ready" not in home_ranking_source or "requestVersio
     fail("Homepage ranking must refresh after catalogue updates and discard stale asynchronous results.")
 if "function showStarterRanking(message)" not in home_ranking_source or "assets/tori.svg" not in home_ranking_source or "아직 인기 순위를 집계할 데이터가 없어 기본 캐릭터를 보여드려요." not in home_ranking_source:
     fail("Homepage TOP 3 must show safe starter artwork when ranking data is unavailable.")
-if "home.css?v=20261229c" not in home_html:
+if "home.css?v=20261229d" not in home_html:
     fail("Homepage must load the artwork placeholder flash prevention styles.")
+if "@media (min-width:901px) and (max-width:1200px)" not in home_css or "aspect-ratio:1600/1120" not in home_css or "font-size:clamp(16px,1.5cqw,19px)" not in home_css:
+    fail("Homepage compact desktop layout must preserve readable typography and sufficient vertical space.")
 site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
 if 'products:".home-products .section-title-row h2"' not in site_design_source:
     fail("Homepage editor must update the visible recommended-products heading.")
