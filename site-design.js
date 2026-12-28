@@ -192,12 +192,27 @@
         const close=document.createElement("button");close.type="button";close.className="moa-site-popup-close";close.setAttribute("aria-label","팝업 닫기");close.textContent="×";
         const heading=document.createElement("h2");heading.id="moaSitePopupTitle";heading.textContent=popup.title;
         panel.append(close,heading);
-        const imageUrl=safeUrl(popup.image_url);if(imageUrl){const img=document.createElement("img");img.src=imageUrl;img.alt="";panel.appendChild(img);}
+        const imageUrl=safeUrl(popup.image_url);if(imageUrl){const img=document.createElement("img");img.src=imageUrl;img.alt="";img.onerror=()=>img.remove();panel.appendChild(img);}
         if(popup.body){const body=document.createElement("p");body.textContent=popup.body;panel.appendChild(body);}
         const buttonUrl=safeUrl(popup.button_url);if(buttonUrl&&popup.button_label){const link=document.createElement("a");link.href=buttonUrl;link.className="moa-site-popup-cta";link.textContent=popup.button_label;panel.appendChild(link);}
-        overlay.appendChild(panel);document.body.appendChild(overlay);
-        const dismiss=()=>{overlay.remove();try{sessionStorage.setItem("moamoa-home-popup-dismissed","1");}catch(_){}};
-        close.addEventListener("click",dismiss);overlay.addEventListener("click",event=>{if(event.target===overlay)dismiss();});
+        overlay.appendChild(panel);
+        const previousFocus=document.activeElement;
+        document.body.appendChild(overlay);
+        const focusable=()=>Array.from(panel.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(node=>!node.hidden);
+        const dismiss=()=>{overlay.remove();document.removeEventListener("keydown",handlePopupKeydown,true);if(previousFocus&&typeof previousFocus.focus==="function")previousFocus.focus();try{sessionStorage.setItem("moamoa-home-popup-dismissed","1");}catch(_){}};
+        const handlePopupKeydown=event=>{
+          if(event.key==="Escape"){event.preventDefault();dismiss();return;}
+          if(event.key!=="Tab")return;
+          const items=focusable();
+          if(!items.length){event.preventDefault();close.focus();return;}
+          const first=items[0],last=items[items.length-1];
+          if(event.shiftKey&&(document.activeElement===first||document.activeElement===panel)){event.preventDefault();last.focus();}
+          else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+        };
+        close.addEventListener("click",dismiss);
+        overlay.addEventListener("click",event=>{if(event.target===overlay)dismiss();});
+        document.addEventListener("keydown",handlePopupKeydown,true);
+        close.focus();
       }
     }
     document.dispatchEvent(new CustomEvent("moamoa:site-design-applied",{detail:{settings}}));
