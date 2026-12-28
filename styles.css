@@ -2272,7 +2272,7 @@ body.home-page .home-capsule-art .home-gacha-editor-art {
     background-position:center top!important;background-size:100% 100%!important;
   }
   body.home-page .moa-hero-reference .moa-hero-copy {
-    left:40px!important;top:50%!important;transform:translateY(-50%)!important;
+    left:64px!important;top:50%!important;transform:translateY(-50%)!important;
     width:min(43vw,610px)!important;max-width:610px!important;
   }
   body.home-page .showcase-tiles {
