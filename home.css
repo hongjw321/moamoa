@@ -6,8 +6,8 @@ body.home-page [hidden]{display:none!important}
 body.home-page .skip-link{position:absolute!important;left:-9999px!important;top:8px!important;z-index:10000!important;padding:10px 14px!important;border-radius:8px!important;background:#fff!important;color:#573d75!important}
 body.home-page .skip-link:focus{left:10px!important}
 
-/* Desktop reference canvas: 1600 × 1067 (3:2). */
-body.home-page .home-canvas{position:relative!important;width:min(100vw,1600px)!important;max-width:1600px!important;margin:0 auto!important;aspect-ratio:1600/1067!important;container-type:inline-size!important;overflow:hidden!important;background:#fff2f6!important}
+/* Desktop reference canvas: full viewport width, preserving the 1600 × 1067 (3:2) composition. */
+body.home-page .home-canvas{position:relative!important;width:100vw!important;max-width:none!important;margin:0 auto!important;aspect-ratio:1600/1067!important;container-type:inline-size!important;overflow:hidden!important;background:#fff2f6!important}
 body.home-page .home-canvas:before{content:"";position:absolute;inset:0;z-index:0;background:#fff2f6!important}
 body.home-page .moa-home-v2{position:absolute!important;inset:0!important;z-index:1!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;padding:0!important}
 body.home-page .moa-hero-reference{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
