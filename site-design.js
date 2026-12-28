@@ -142,12 +142,30 @@
       const title=home$(".moa-hero-copy h1");
       if(title){
         const titleImageUrl=safeUrl(hero.title_image_url);
+        title.classList.add("moa-title-art-pending");
+        title.classList.remove("has-title-art");
+        title.replaceChildren();
+        title.dataset.moaTitleImageRequest=titleImageUrl;
         if(titleImageUrl){
-          const image=document.createElement("img");image.className="moa-hero-title-art";image.src=titleImageUrl;image.alt=typeof hero.title==="string"&&hero.title?hero.title.replace(/\n/g," "):"모아모아와 함께하는 행복한 캐릭터 수집!";image.decoding="async";image.onerror=()=>{if(image.parentNode===title){image.remove();title.textContent=hero.title||"";}};
-          title.replaceChildren(image);title.classList.add("has-title-art");
-        }else{
-          title.classList.remove("has-title-art");
-          if(typeof hero.title==="string"&&hero.title){const parts=hero.title.split("\n");title.replaceChildren(document.createTextNode(parts.shift()||""));if(parts.length){title.appendChild(document.createElement("br"));const em=document.createElement("em");em.textContent=parts.join(" ");title.appendChild(em);}}
+          const image=new Image();
+          image.className="moa-hero-title-art";
+          image.alt=typeof hero.title==="string"&&hero.title?hero.title.replace(/\n/g," "):"모아모아와 함께하는 행복한 캐릭터 수집";
+          image.decoding="async";
+          const revealTitleImage=()=>{
+            if(title.dataset.moaTitleImageRequest!==titleImageUrl)return;
+            title.replaceChildren(image);
+            title.classList.add("has-title-art");
+            title.classList.remove("moa-title-art-pending");
+          };
+          image.onload=revealTitleImage;
+          image.onerror=()=>{
+            if(title.dataset.moaTitleImageRequest!==titleImageUrl)return;
+            title.replaceChildren();
+            title.classList.remove("has-title-art");
+            title.classList.add("moa-title-art-pending");
+          };
+          image.src=titleImageUrl;
+          if(image.complete&&image.naturalWidth>0)revealTitleImage();
         }
       }
       setText(home$(".moa-hero-sub"),hero.subtitle);
