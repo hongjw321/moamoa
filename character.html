@@ -38,7 +38,7 @@ else{
    <a class="btn ${owned?'light':'pink'}" href="${owned?'collection.html':'gacha.html'}">${owned?'내 도감 확인하기':'무료 뽑기 도전하기'}</a>
   </div>
  </article>
- <section class="related-friends"><div class="heading"><div><span class="eyebrow">MEET MORE FRIENDS</span><h2>다른 친구들도 만나볼까요?</h2><p>모아모아 마을의 열세 친구를 모두 만나보세요.</p></div><a class="back-link" href="collection.html">전체 도감 보기 →</a></div>
+ <section class="related-friends"><div class="heading"><div><span class="eyebrow">MEET MORE FRIENDS</span><h2>다른 친구들도 만나볼까요?</h2><p>모아모아 마을의 다양한 친구들을 만나보세요.</p></div><a class="back-link" href="collection.html">전체 도감 보기 →</a></div>
  <div class="related-grid">${recommendations.map(item=>`<a class="related-card" href="character.html?id=${item.id}"><img src="${item.img}" alt="${item.name} 캐릭터 일러스트"><div><span class="chip">${item.rarity}</span><h3>${item.name}</h3><p>${item.desc}</p></div><span class="related-arrow">↗</span></a>`).join('')}</div></section>`;
 }
 
