@@ -100,6 +100,18 @@ with sync_playwright() as p:
         try:
             page.wait_for_function("window.__moaAudit?.siteDesignApplied === true", timeout=12000)
             page.wait_for_function("window.__moaAudit?.productReady === true", timeout=10000)
+            page.wait_for_function("""() => {
+              const settings=window.__moaAudit?.settings||{};
+              const hero=settings.hero||{}, art=settings.home_art||{}, header=settings.header||{};
+              const loaded=image=>!!image&&image.complete&&image.naturalWidth>0;
+              const imageFor=selector=>document.querySelector(selector);
+              const heroReady=!hero.image_url||document.querySelector('.moa-hero-reference')?.classList.contains('has-uploaded-hero-background');
+              const titleReady=!hero.title_image_url||loaded(imageFor('.moa-hero-copy h1 img.moa-hero-title-art'));
+              const logoReady=!header.logo_image_url||loaded(imageFor('.moamoa-brand img'));
+              const featureReady=!art.new_character||loaded(imageFor('.new-character-slot'));
+              const giftReady=!(art.gacha_promo||art.welcome_event)||loaded(imageFor('.gift-art-slot'));
+              return heroReady&&titleReady&&logoReady&&featureReady&&giftReady;
+            }""", timeout=12000)
         except Exception:
             failures.append(f"{label}: homepage design settings were not applied")
 
