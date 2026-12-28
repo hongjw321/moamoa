@@ -1881,3 +1881,148 @@ body.home-page .home-mypage-card .moa-profile-count{width:70%!important;max-widt
 
 /* Tighten the hero-to-feature transition to the reference's edge-to-edge rhythm. */
 @media(min-width:761px){body.home-page .moa-hero-reference{margin-bottom:0!important}}
+
+
+/* MOAMOA — authoritative reference layout (1536x1024 desktop artboard).
+   Keep this block last: it replaces conflicting legacy homepage geometry. */
+@media (min-width: 1101px) {
+  body.home-page { overflow-x:hidden; }
+  body.home-page .moamoa-top {
+    position:absolute!important; inset:0 0 auto!important; width:100%!important;
+    height:92px!important; padding:0 40px!important; z-index:80!important;
+    display:flex!important; align-items:center!important; justify-content:space-between!important;
+    background:linear-gradient(180deg,rgba(255,255,255,.34),transparent)!important;
+    border:0!important; box-shadow:none!important; backdrop-filter:none!important;
+  }
+  body.home-page .moamoa-top .main-nav {
+    position:absolute!important; left:50%!important; top:18px!important;
+    transform:translateX(-50%)!important; display:flex!important;
+    align-items:center!important; gap:4px!important; height:56px!important;
+    padding:5px 9px!important; border-radius:32px!important;
+    background:rgba(255,250,253,.91)!important; border:1px solid #fff!important;
+    box-shadow:0 5px 22px rgba(125,83,111,.16)!important;
+  }
+  body.home-page .moamoa-top .main-nav a {
+    display:flex!important; align-items:center!important; gap:7px!important;
+    height:44px!important; padding:0 17px!important; border-radius:24px!important;
+    white-space:nowrap!important; font-size:13px!important;
+  }
+  body.home-page .moamoa-top .main-nav a img { width:22px!important;height:22px!important; }
+  body.home-page .moamoa-top .main-nav a.active {
+    background:linear-gradient(120deg,#ffd5e2,#fff0f5)!important;color:#d85f89!important;
+  }
+  body.home-page .moamoa-top .top-actions { display:flex!important;align-items:center!important;gap:13px!important; }
+  body.home-page .moamoa-top .search-link,
+  body.home-page .moamoa-top .mypage-pill {
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    height:50px!important;border:1px solid #fff!important;
+    background:rgba(255,250,253,.9)!important;box-shadow:0 4px 16px rgba(125,83,111,.12)!important;
+  }
+  body.home-page .moamoa-top .search-link { width:50px!important;border-radius:50%!important; }
+  body.home-page .moamoa-top .mypage-pill { padding:0 17px!important;border-radius:28px!important; }
+  body.home-page .moa-home-v2 {
+    display:block!important;width:100%!important;max-width:none!important;
+    margin:0!important;padding:0 40px 34px!important;
+  }
+  body.home-page .moa-hero-reference {
+    display:block!important;position:relative!important;
+    width:100vw!important;height:32.7vw!important;min-height:0!important;
+    max-height:680px!important;aspect-ratio:auto!important;
+    margin:0 calc(50% - 50vw) 0!important;padding:0!important;
+    overflow:hidden!important;border:0!important;border-radius:0!important;
+    background-size:cover!important;background-position:center center!important;
+    box-shadow:none!important;
+  }
+  body.home-page .moa-hero-reference.has-uploaded-hero-background {
+    background-image:var(--moa-hero-uploaded-bg)!important;
+  }
+  body.home-page .moa-hero-reference:before { display:none!important; }
+  body.home-page .moa-hero-reference .moa-hero-copy {
+    position:absolute!important;top:56%!important;left:40px!important;
+    transform:translateY(-50%)!important;width:570px!important;max-width:39vw!important;
+    padding:0!important;margin:0!important;z-index:4!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-copy h1 {
+    font-size:clamp(42px,3.5vw,56px)!important;line-height:1.18!important;
+    letter-spacing:-1.5px!important;margin:14px 0!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-sub { font-size:16px!important; }
+  body.home-page .moa-hero-reference .moa-main-cta { margin-top:18px!important;padding:15px 26px!important; }
+  body.home-page .moa-hero-reference .moa-hero-art { display:none!important; }
+  body.home-page .showcase-tiles,
+  body.home-page .home-lower {
+    display:grid!important;width:100%!important;max-width:none!important;
+    margin-left:auto!important;margin-right:auto!important;padding:0!important;
+    gap:13px!important;
+  }
+  body.home-page .showcase-tiles {
+    grid-template-columns:1.12fr 1fr .91fr!important;
+    margin-top:0!important;margin-bottom:18px!important;
+  }
+  body.home-page .showcase-tiles>.tile {
+    height:241px!important;min-height:241px!important;max-height:241px!important;
+    padding:20px 22px!important;border-radius:25px!important;
+  }
+  body.home-page .feature-new h2,
+  body.home-page .feature-event h2 { font-size:26px!important;line-height:1.25!important; }
+  body.home-page .feature-rank .rankitems { height:165px!important;align-items:end!important; }
+  body.home-page .feature-rank .rankitems img { width:100px!important;height:100px!important; }
+  body.home-page .feature-event .gift-visual { width:43%!important;height:88%!important;right:1%!important;bottom:0!important; }
+  body.home-page .home-lower {
+    grid-template-columns:1.65fr 1fr .62fr!important;
+    margin-top:0!important;margin-bottom:0!important;
+  }
+  body.home-page .home-lower>.tile,
+  body.home-page .home-lower>.moa-hero-profile {
+    height:228px!important;min-height:228px!important;max-height:228px!important;
+    border-radius:25px!important;
+  }
+  body.home-page .home-products { padding:15px 16px!important; }
+  body.home-page .home-products .section-title-row { margin-bottom:8px!important; }
+  body.home-page .home-products .product-grid { grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important; }
+  body.home-page .home-products .product-grid>div { min-width:0!important;padding:5px!important; }
+  body.home-page .home-products .product-grid img { height:100px!important;padding:4px!important; }
+  body.home-page .home-products .product-grid b { font-size:10px!important;white-space:nowrap!important; }
+  body.home-page .home-products .product-grid small { font-size:10px!important; }
+  body.home-page .home-gacha-promo { padding:18px 17px!important; }
+  body.home-page .home-gacha-promo h2 { font-size:24px!important; }
+  body.home-page .home-mypage-card { padding:17px 15px!important; }
+  body.home-page .home-mypage-card .moa-profile-head img {
+    right:-37%!important;top:-30px!important;width:132px!important;height:166px!important;
+  }
+}
+@media (min-width:761px) and (max-width:1100px) {
+  body.home-page .moamoa-top { position:absolute!important;height:78px!important;padding:0 22px!important; }
+  body.home-page .moamoa-top .main-nav { position:static!important;transform:none!important; }
+  body.home-page .moa-home-v2 { padding:0 22px 34px!important; }
+  body.home-page .moa-hero-reference { height:42vw!important;min-height:360px!important;max-height:520px!important; }
+  body.home-page .showcase-tiles { grid-template-columns:1fr 1fr!important; }
+  body.home-page .feature-event { grid-column:1/-1!important; }
+  body.home-page .home-lower { grid-template-columns:1.5fr 1fr!important; }
+  body.home-page .home-mypage-card { grid-column:1/-1!important; }
+}
+@media (max-width:760px) {
+  body.home-page .moamoa-top { position:absolute!important;height:68px!important;padding:0 12px!important; }
+  body.home-page .moamoa-top .main-nav { position:absolute!important;left:10px!important;right:10px!important;top:66px!important;transform:none!important; }
+  body.home-page .moa-home-v2 { padding:0 12px 28px!important; }
+  body.home-page .moa-hero-reference {
+    display:block!important;width:100vw!important;height:auto!important;min-height:0!important;
+    aspect-ratio:16/9!important;margin:0 calc(50% - 50vw) 14px!important;
+    padding:0!important;border-radius:0!important;background-size:cover!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-copy {
+    top:58%!important;left:16px!important;width:58%!important;max-width:58%!important;
+    transform:translateY(-50%)!important;
+  }
+  body.home-page .moa-hero-reference .moa-hero-copy h1 { font-size:clamp(20px,5vw,34px)!important; }
+  body.home-page .moa-hero-reference .moa-hero-sub { font-size:11px!important; }
+  body.home-page .moa-hero-reference .moa-main-cta { padding:9px 13px!important;font-size:11px!important; }
+  body.home-page .moa-hero-reference .moa-hero-art { display:none!important; }
+  body.home-page .showcase-tiles,
+  body.home-page .home-lower { grid-template-columns:1fr!important;gap:11px!important; }
+  body.home-page .showcase-tiles>.tile { height:220px!important;min-height:220px!important; }
+  body.home-page .home-lower>.tile,
+  body.home-page .home-lower>.moa-hero-profile { height:auto!important;min-height:220px!important;max-height:none!important; }
+  body.home-page .home-products .product-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  body.home-page .home-products .product-grid img { height:125px!important; }
+}
