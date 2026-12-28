@@ -383,9 +383,13 @@ if "width:100vw!important" not in home_css or "height:66.6875vw!important" not i
     fail("Homepage desktop hero background must remain full-bleed at the matching 3:2 canvas ratio.")
 if "background-size:100% 100%!important" not in home_css or "background-image:var(--moa-hero-uploaded-bg)!important" not in home_css:
     fail("Homepage uploaded hero artwork must fill the matching-aspect-ratio banner background.")
-if "app.js?v=20261228s" not in home_html:
+if "app.js?v=20261229b" not in home_html:
     fail("Homepage must load the current shared application script version.")
-if "home.css?v=20261229a" not in home_html:
+if "if(homeCollectionPanel)homeCollectionPanel.hidden=!user;" not in app_js or "if(homeProfileLinks)homeProfileLinks.hidden=!user;" not in app_js:
+    fail("Homepage account summary and private navigation must only appear for signed-in members.")
+if "body.home-page .home-mypage-card [hidden]{display:none!important}" not in home_css:
+    fail("Homepage account card must respect hidden attributes despite component display styles.")
+if "home.css?v=20261229b" not in home_html:
     fail("Homepage must load the artwork placeholder flash prevention styles.")
 site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
 if 'products:".home-products .section-title-row h2"' not in site_design_source:
