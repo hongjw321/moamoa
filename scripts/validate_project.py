@@ -681,13 +681,20 @@ if 'home-ranking.js?v=20261228a' not in index_html or '"./home-ranking.js"' not 
     fail("Homepage popularity script must be loaded and included in the offline app shell.")
 
 announcement_source = (ROOT / "announcements.js").read_text(encoding="utf-8")
-for required in ("character_news", "home-card-new", "image_url", "announcement_type"):
+for required in ("character_news", "home-card-new", "image_url", "announcement_type", "publish_at", "show_teaser", "new_until", "COMING SOON"):
     if required not in announcement_source: fail(f"Character launch news rendering is missing: {required}")
 manager_source = (ROOT / "manager" / "main.py").read_text(encoding="utf-8")
-if 'self.announcement_type=QComboBox()' not in manager_source or 'self.announcement_character=QComboBox()' not in manager_source or 'def upload_announcement_art(self):' not in manager_source:
+if 'self.announcement_type=QComboBox()' not in manager_source or 'self.announcement_character=QComboBox()' not in manager_source or 'def upload_announcement_art(self):' not in manager_source or 'self.announcement_schedule_enabled=QCheckBox' not in manager_source or 'self.announcement_teaser=QCheckBox' not in manager_source:
     fail("Manager must provide announcement type and linked character controls.")
+schedule_migration = ROOT / "supabase" / "migrations" / "20261228210000_announcement_scheduling_and_teasers.sql"
+if not schedule_migration.exists():
+    fail("Announcement scheduling migration is missing.")
+else:
+    migration_source = schedule_migration.read_text(encoding="utf-8")
+    for required in ("publish_at", "show_teaser", "new_until", "enable row level security"):
+        if required not in migration_source.lower(): fail(f"Announcement schedule migration is missing: {required}")
 admin_api = (ROOT / "supabase" / "functions" / "admin-users" / "index.ts").read_text(encoding="utf-8")
-if 'announcement_type: announcementType' not in admin_api or 'character_id: characterId || null' not in admin_api:
+if 'announcement_type: announcementType' not in admin_api or 'character_id: characterId || null' not in admin_api or 'publish_at: publishAt ? publishAt.toISOString() : null' not in admin_api:
     fail("Admin API must persist typed character launch news metadata.")
 
 if ERRORS:
