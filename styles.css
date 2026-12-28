@@ -2173,9 +2173,7 @@ body.home-page .home-mypage-card .mypage-heading-icon {
     display:inline-flex!important;padding:9px 17px!important;border-radius:24px!important;
     font-size:12px!important;
   }
-  body.home-page .moa-quick-links,
-  body.home-page .moa-intro-strip,
-  body.home-page .home-promotions-section,
-  body.home-page .announcement-section,
-  body.home-page>footer { display:none!important; }
+  /* Section visibility is controlled by the site-design editor via the hidden attribute.
+     Keep the footer available below the reference viewport. */
+  body.home-page [hidden] { display:none!important; }
 }
