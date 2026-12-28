@@ -2,7 +2,7 @@
 :root{--hc:#fff4d7;--ink:#624565;--pink:#e98ead}
 body.home-page{margin:0!important;background:#fff7fa!important;color:var(--ink)!important;font-family:'Noto Sans KR',sans-serif!important;overflow-x:hidden!important}
 body.home-page .home-canvas{position:relative!important;width:100%!important;max-width:1600px!important;margin:0 auto!important;aspect-ratio:1600/1067!important;container-type:inline-size!important;overflow:hidden!important;background:#fff2f6!important}
-body.home-page .home-canvas:before{content:"";position:absolute;inset:0;z-index:0;background:#fff2f6}
+body.home-page .home-canvas:before{content:"";position:absolute;inset:0;z-index:0;background-color:#fff2f6;background-image:url("assets/main-bg.jpg");background-size:cover;background-position:center;background-repeat:no-repeat}
 body.home-page .moamoa-top{position:absolute!important;z-index:20!important;inset:0 0 auto!important;width:100%!important;height:5.5cqw!important;min-height:0!important;margin:0!important;padding:0!important;display:block!important;background:#ffffffd9!important;border:0!important;border-radius:0!important;box-shadow:0 .12cqw .8cqw #7b52701a!important;backdrop-filter:blur(14px)!important}
 body.home-page .moamoa-brand{position:absolute!important;left:3.125cqw!important;top:.875cqw!important;width:17.2cqw!important;height:4.375cqw!important;display:flex!important;align-items:center!important;gap:.55cqw!important;text-decoration:none!important}
 body.home-page .moamoa-brand>img{width:3.25cqw!important;height:3.25cqw!important;object-fit:contain!important}
