@@ -645,7 +645,7 @@ for page in pages:
     found = re.findall(r"styles[.]css[?]v=([A-Za-z0-9._-]+)", html)
     if found:
         shared_style_versions[page.name] = found
-if any(versions != ["20261228au"] for versions in shared_style_versions.values()):
+if any(versions != ["20261228av"] for versions in shared_style_versions.values()):
     fail(f"Pages must use the current shared styles.css version: {shared_style_versions}")
 
 # The homepage must respect operating-system reduced-motion preferences.
