@@ -19,10 +19,11 @@
   const setButtonLabel=(button,value)=>{
     if(!button||!hasText(value))return;
     const arrow=button.querySelector(":scope > span:not(.gift-icon-slot)");
-    const textNode=Array.from(button.childNodes).find(node=>node.nodeType===Node.TEXT_NODE);
-    if(textNode)textNode.nodeValue=value+" ";
-    else button.insertBefore(document.createTextNode(value+" "),arrow||null);
-    Array.from(button.childNodes).filter(node=>node.nodeType===Node.TEXT_NODE&&node!==textNode).forEach(node=>node.remove());
+    const textNodes=Array.from(button.childNodes).filter(node=>node.nodeType===Node.TEXT_NODE);
+    const labelNode=textNodes.shift()||document.createTextNode("");
+    labelNode.nodeValue=value+" ";
+    if(!labelNode.parentNode)button.insertBefore(labelNode,arrow||null);
+    textNodes.forEach(node=>node.remove());
   };
   function pagesConfig(pages,key){
     if(!pages||typeof pages!=="object")return null;
