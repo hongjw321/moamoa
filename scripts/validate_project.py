@@ -55,6 +55,10 @@ if "title.textContent=hero.title||\"\"" in site_design_js or "title.textContent=
     fail("site-design.js: hero title image failure must not restore the removed text headline.")
 if "moa-title-art-pending" not in (ROOT / "home.css").read_text(encoding="utf-8"):
     fail("home.css: pending hero title artwork must remain hidden.")
+if 'has-single-product' not in site_design_js or 'data-product-count' not in site_design_js:
+    fail("site-design.js: homepage recommendations must adapt when only one live product is available.")
+if "home-announcements" not in (ROOT / "home.css").read_text(encoding="utf-8") or "box-sizing:border-box!important" not in (ROOT / "home.css").read_text(encoding="utf-8"):
+    fail("home.css: secondary homepage sections must use mobile border-box sizing.")
 
 # Core pages must share one consistent main navigation.
 core_pages = ["index.html", "gacha.html", "collection.html", "character.html", "shop.html", "event.html"]
@@ -413,7 +417,7 @@ if "function showStarterRanking(message)" not in home_ranking_source or "assets/
     fail("Homepage TOP 3 must show safe starter artwork when ranking data is unavailable.")
 if "body.home-page .moa-home-v2,\n  body.home-page .moa-hero-reference" not in home_css or "box-sizing:border-box!important" not in home_css:
     fail("Mobile homepage main and hero must use border-box sizing to prevent horizontal overflow.")
-if "home.css?v=20261229q" not in home_html:
+if "home.css?v=20261229r" not in home_html:
     fail("Homepage must load the current artwork and product placeholder prevention styles.")
 if "Compact desktop header" not in home_css or "font-size:clamp(13px,.92cqw,16px)" not in home_css or "width:9.8cqw!important" not in home_css:
     fail("Homepage desktop header must keep navigation and account controls compact at wide viewport sizes.")
