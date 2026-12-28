@@ -322,6 +322,9 @@
     const rows=Array.isArray(event.detail?.products)?event.detail.products:[];
     const products=rows.filter(row=>row&&row.is_active!==false&&String(row.name||"").trim())
       .slice(0,cards.length);
+    const productsCard=grid.closest(".home-card-products");
+    if(productsCard)productsCard.classList.toggle("has-single-product",products.length===1);
+    if(productsCard)productsCard.dataset.productCount=String(products.length);
     cards.forEach((card,index)=>{
       const product=products[index];
       card.hidden=!product;
