@@ -13,6 +13,11 @@ create table if not exists private.moamoa_character_catalog (
   is_active boolean not null default true,
   created_at timestamptz not null default now()
 );
+alter table private.moamoa_character_catalog
+  drop constraint if exists moamoa_character_catalog_animal_group_check;
+alter table private.moamoa_character_catalog
+  add constraint moamoa_character_catalog_animal_group_check
+  check (char_length(btrim(animal_group)) between 1 and 40);
 alter table private.moamoa_character_catalog enable row level security;
 revoke all on table private.moamoa_character_catalog from public, anon, authenticated;
 
