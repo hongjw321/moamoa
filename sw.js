@@ -9,7 +9,7 @@ const APP_SHELL = [
   "./assets/nav-book.svg","./assets/nav-shop.svg","./assets/nav-event.svg",
   "./assets/nav-search.svg","./assets/icon-star.svg","./assets/icon-crown.svg",
   "./assets/icon-heart.svg","./assets/gift-box.svg","./assets/hero-characters.svg",
-  "./assets/hero-world.jpg","./assets/event-art.jpg","./assets/tori.svg",
+  "./assets/hero-world.jpg","./assets/moamoa-hero-scene.svg","./assets/event-art.jpg","./assets/tori.svg",
   "./assets/mongi.svg","./assets/paenggu.svg","./assets/nabi.svg","./assets/mochi.svg",
   "./assets/ppiyak.svg","./assets/goods-case.svg","./assets/goods-keyring.svg",
   "./assets/goods-grip.svg","./assets/goods-sticker.svg"
