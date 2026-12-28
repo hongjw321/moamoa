@@ -12,24 +12,45 @@
   // Preserve the editor's empty-art placeholders when uploaded artwork cannot load.
   const setImageSource=(node,url,fallbackUrl="")=>{
     if(!node)return;
+    const primary=url||"",fallback=fallbackUrl||"";
+    const requestKey=primary+"|"+fallback;
+    if(node.dataset.moaImageRequest===requestKey&&node.getAttribute("src"))return;
+    node.dataset.moaImageRequest=requestKey;
     node.onerror=null;
-    const primary=url||"";
-    const fallback=fallbackUrl||"";
-    if(!primary&&!fallback){node.removeAttribute("src");return;}
     node.decoding="async";
     const isFeatured=node.classList.contains("new-character-slot")||node.classList.contains("gift-art-slot");
     node.loading=isFeatured?"eager":"lazy";
     if("fetchPriority" in node)node.fetchPriority=isFeatured?"high":"auto";
-    const applyFallback=()=>{
+    node.style.visibility="hidden";
+    const reveal=source=>{
+      if(node.dataset.moaImageRequest!==requestKey)return;
       node.onerror=null;
-      if(fallback&&node.getAttribute("src")!==fallback){
-        node.onerror=()=>{if(node.getAttribute("src")===fallback)node.removeAttribute("src");};
-        node.setAttribute("src",fallback);
-      }else if(!fallback){node.removeAttribute("src");}
+      node.onload=()=>{
+        if(node.dataset.moaImageRequest===requestKey)node.style.visibility="";
+      };
+      node.onerror=()=>{
+        if(node.dataset.moaImageRequest!==requestKey)return;
+        node.removeAttribute("src");
+        node.style.visibility="";
+      };
+      node.setAttribute("src",source);
+      if(node.complete&&node.naturalWidth>0)node.style.visibility="";
     };
-    if(!primary){node.setAttribute("src",fallback);node.onerror=()=>{if(node.getAttribute("src")===fallback)node.removeAttribute("src");};return;}
-    node.onerror=()=>{if(node.getAttribute("src")===primary)applyFallback();};
-    if(node.getAttribute("src")!==primary)node.setAttribute("src",primary);
+    const probeSource=source=>{
+      if(!source){
+        if(node.dataset.moaImageRequest===requestKey){node.removeAttribute("src");node.style.visibility="";}
+        return;
+      }
+      const probe=new Image();
+      probe.onload=()=>reveal(source);
+      probe.onerror=()=>{
+        if(node.dataset.moaImageRequest!==requestKey)return;
+        if(source===primary&&fallback)probeSource(fallback);
+        else{node.removeAttribute("src");node.style.visibility="";}
+      };
+      probe.src=source;
+    };
+    probeSource(primary||fallback);
   };
   const setBackgroundArtwork=(node,url)=>{
     if(!node)return;
@@ -98,10 +119,13 @@
     setText($(".moamoa-brand b"),header.logo_text);
     setText($(".moamoa-brand small"),header.tagline);
     const logo=$(".moamoa-brand img"),logoUrl=safeUrl(header.logo_image_url);
-    if(logo&&logoUrl){
-      const logoProbe=new Image();
-      logoProbe.onload=()=>{logo.src=logoUrl;};
-      logoProbe.src=logoUrl;
+    if(logo){
+      logo.dataset.moaLogoRequest=logoUrl;
+      if(logoUrl){
+        const logoProbe=new Image();
+        logoProbe.onload=()=>{if(logo.dataset.moaLogoRequest===logoUrl)logo.src=logoUrl;};
+        logoProbe.src=logoUrl;
+      }
     }
     const navLabels=Array.isArray(header.menu_labels)?header.menu_labels:null;
     const navLinks=Array.from(document.querySelectorAll("#nav a"));
@@ -137,6 +161,9 @@
       const imageUrl=safeUrl(hero.image_url);
       if(heroSection&&imageUrl){
         heroSection.dataset.moaHeroImageUrl=imageUrl;
+        heroSection.classList.remove("has-uploaded-hero-background");
+        heroSection.style.removeProperty("--moa-hero-uploaded-bg");
+        if(heroImage)heroImage.hidden=true;
         const probe=new Image();
         probe.onload=()=>{
           if(heroSection.dataset.moaHeroImageUrl!==imageUrl)return;
@@ -210,7 +237,21 @@
         let pageImage=imageHost?.querySelector(":scope > .moamoa-page-editor-image");
         if(pageImageUrl&&imageHost){
           if(!pageImage){pageImage=document.createElement("div");pageImage.className="moamoa-page-editor-image";const img=document.createElement("img");img.alt="";pageImage.appendChild(img);imageHost.insertBefore(pageImage,imageHost.firstElementChild);}
-          const img=pageImage.querySelector("img");if(img&&img.src!==pageImageUrl)img.src=pageImageUrl;
+          const img=pageImage.querySelector("img");
+          if(img&&img.dataset.moaPageImageUrl!==pageImageUrl){
+            img.dataset.moaPageImageUrl=pageImageUrl;
+            img.loading="lazy";img.decoding="async";img.alt="";
+            img.removeAttribute("src");img.style.visibility="hidden";
+            const pageImageProbe=new Image();
+            pageImageProbe.onload=()=>{
+              if(img.dataset.moaPageImageUrl!==pageImageUrl)return;
+              img.src=pageImageUrl;img.style.visibility="";
+            };
+            pageImageProbe.onerror=()=>{
+              if(img.dataset.moaPageImageUrl===pageImageUrl)pageImage.remove();
+            };
+            pageImageProbe.src=pageImageUrl;
+          }
         }else if(pageImage){pageImage.remove();}
         if(pageConfig.title)setText(heading,pageConfig.title);
         if(pageConfig.subtitle)setText(subtitle,pageConfig.subtitle);
