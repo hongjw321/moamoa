@@ -4711,6 +4711,11 @@ class Manager(QMainWindow):
             QMessageBox.warning(self,"출시 예정 미리보기","미리보기는 게시 상태인 신규 캐릭터 소식에 예약 공개 시간을 지정했을 때 사용할 수 있습니다."); return
         row=self.announcement_table.currentRow()
         announcement_id=self.announcement_table.item(row,0).data(Qt.UserRole) if row>=0 and self.announcement_table.item(row,0) else None
+        publish_at_value=self.announcement_publish_at.dateTime().toString(Qt.ISODate) if self.announcement_schedule_enabled.isChecked() else ""
+        new_until_value=self.announcement_new_until.dateTime().toString(Qt.ISODate) if self.announcement_new_until_enabled.isChecked() else ""
+        if publish_at_value and new_until_value and self.announcement_new_until.dateTime()<=self.announcement_publish_at.dateTime():
+            self.announcement_new_until.setDateTime(self.announcement_publish_at.dateTime().addDays(7))
+            new_until_value=self.announcement_new_until.dateTime().toString(Qt.ISODate)
         self.announcement_status.setText("공지사항을 저장하는 중...")
         def done(result,error):
             if error:
@@ -4719,9 +4724,7 @@ class Manager(QMainWindow):
             self.load_announcements()
         self.run_async(lambda:self.admin_users.save_announcement(announcement_id,title,body,self.announcement_published.isChecked(),
                 self.announcement_type.currentData(),self.announcement_character.currentData(),self.announcement_image.text().strip(),
-                self.announcement_publish_at.dateTime().toString(Qt.ISODate) if self.announcement_schedule_enabled.isChecked() else "",
-                self.announcement_teaser.isChecked(),
-                self.announcement_new_until.dateTime().toString(Qt.ISODate) if self.announcement_new_until_enabled.isChecked() else ""),done)
+                publish_at_value,self.announcement_teaser.isChecked(),new_until_value),done)
     def delete_announcement(self):
         row=self.announcement_table.currentRow()
         if row<0:
