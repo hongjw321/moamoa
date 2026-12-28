@@ -9,6 +9,12 @@
   }
   const client=window.supabase.createClient(cfg.url,cfg.anonKey);
   window.MOAMOA_CLOUD.client=client;
+  // The server filters scheduled character releases before the client renders the catalogue.
+  client.rpc("get_available_character_catalog").then(({data,error})=>{
+    if(error){console.warn("MOAMOA character release catalogue unavailable:",error.message);document.dispatchEvent(new CustomEvent("moamoa:character-catalog-error",{detail:{message:error.message}}));return;}
+    const characterIds=(Array.isArray(data)?data:[]).map(row=>row.character_id).filter(id=>typeof id==="string");
+    document.dispatchEvent(new CustomEvent("moamoa:character-catalog-ready",{detail:{characterIds}}));
+  }).catch(error=>{console.warn("MOAMOA character release catalogue failed:",error);document.dispatchEvent(new CustomEvent("moamoa:character-catalog-error",{detail:{message:String(error?.message||error)}}));});
   // Public catalogue is readable only for active products under the products table RLS policy.
   client.from("moamoa_products")
     .select("id,sku,name,description,price_krw,stock_quantity,fulfillment_mode,image_url,category,gallery_urls,option_groups")

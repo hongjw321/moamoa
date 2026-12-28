@@ -701,3 +701,18 @@ if ERRORS:
     print("\\n".join(ERRORS))
     sys.exit(1)
 print(f"MOAMOA release validation passed: {len(pages)} HTML pages, {len(nav_signatures)} core navigation layouts, manifest and offline shell.")
+
+
+# Scheduled character releases must gate both the authoritative gacha pool and public catalogue.
+release_migration = ROOT / "supabase" / "migrations" / "20261228212000_character_release_gacha_gating.sql"
+if not release_migration.is_file():
+    fail("Scheduled character release gating migration is missing.")
+else:
+    release_sql = release_migration.read_text(encoding="utf-8").lower()
+    for required in ("get_available_character_catalog", "announcement_type = 'character_news'", "a.publish_at > now()", "private.moamoa_draw_free_character", "private.moamoa_draw_free_character_for_animal"):
+        if required not in release_sql:
+            fail(f"Scheduled character release gating migration is missing: {required}")
+if 'rpc("get_available_character_catalog")' not in (ROOT / "cloud-sync.js").read_text(encoding="utf-8"):
+    fail("Client must load the server-filtered character release catalogue.")
+if "moamoa:character-catalog-ready" not in app_js or "getAvailablePeople()" not in app_js or "MOAMOA_IS_CHARACTER_AVAILABLE" not in app_js:
+    fail("Character collection and gacha UI must respect scheduled release availability.")
