@@ -24,7 +24,7 @@ body.home-page .moamoa-top .main-nav a{display:flex!important;align-items:center
 body.home-page .moamoa-top .main-nav a.active{background:#fff0f6!important;color:#c66b90!important}
 body.home-page .moamoa-top .main-nav a img{width:1.2cqw!important;height:1.2cqw!important;object-fit:contain!important}
 body.home-page .moamoa-top .top-actions{display:contents!important}
-body.home-page .moamoa-top .search-link{position:absolute!important;left:82.0625cqw!important;top:1.09375cqw!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;width:3.3125cqw!important;height:3.3125cqw!important;padding:.8cqw!important;border:1px solid #f1dce7!important;border-radius:50%!important;background:#fff!important}
+body.home-page .moamoa-top .search-link{position:absolute!important;left:82.0625cqw!important;top:1.375cqw!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;width:3.3125cqw!important;height:3.3125cqw!important;padding:.8cqw!important;border:1px solid #f1dce7!important;border-radius:50%!important;background:#fff!important}
 body.home-page .moamoa-top .search-link img{width:1.5cqw!important;height:1.5cqw!important}
 body.home-page .moamoa-top .mypage-pill{position:absolute!important;left:86.5625cqw!important;top:1.1875cqw!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:10.6875cqw!important;height:3.6875cqw!important;gap:.5cqw!important;padding:.25cqw .65cqw!important;border:1px solid #efd9e5!important;border-radius:2cqw!important;background:#fff!important;color:#78536b!important;font:700 .9cqw 'Noto Sans KR',sans-serif!important;text-decoration:none!important;white-space:nowrap!important}
 body.home-page .moamoa-top .mypage-pill .mini-avatar{width:2.5cqw!important;height:2.5cqw!important;border-radius:50%!important;object-fit:cover!important}
@@ -66,6 +66,8 @@ body.home-page .home-card-new .new-card-lead{margin:0 0 .35cqw!important;color:#
 body.home-page .home-card-new .new-card-caption{margin:0 0 .7cqw!important;color:#8d7183!important;font:500 .78cqw/1.5 'Noto Sans KR',sans-serif!important}
 body.home-page .home-card-new .btn,body.home-page .home-card-gacha .btn,body.home-page .home-card-season .btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:.5cqw!important;min-height:2.25cqw!important;margin:0!important;padding:.5cqw 1.05cqw!important;border:0!important;border-radius:2cqw!important;background:#f1a4bd!important;color:#fff!important;font:800 .72cqw 'Jua',sans-serif!important;text-decoration:none!important;box-shadow:0 .2cqw .4cqw #a767831b!important}
 body.home-page .home-card-new .btn b,body.home-page .home-card-gacha .btn b,body.home-page .home-card-season .btn b{font-size:1.1em!important}
+body.home-page .new-character-slot:not([src]){visibility:hidden!important}
+body.home-page .home-card-gacha .gift-art-slot:not([src]){visibility:hidden!important}
 body.home-page .new-character-slot{position:absolute!important;right:.8cqw!important;top:.65cqw!important;bottom:.65cqw!important;width:27%!important;height:calc(100% - 1.3cqw)!important;object-fit:contain!important;object-position:center!important;border:0!important;background:none!important}
 body.home-page .home-art-slot{display:block!important;overflow:hidden!important;border:0!important;border-radius:.8cqw!important;background:transparent!important}
 body.home-page .home-art-slot img{display:none!important;width:100%!important;height:100%!important;object-fit:contain!important}
@@ -206,6 +208,7 @@ body.home-page footer{margin:12px 14px 0!important;padding:16px 0!important}
 @media(max-width:900px){
  body.home-page .moamoa-brand>img{width:132px!important;height:56px!important;max-width:42vw!important}
  body.home-page .moa-hero-reference.has-uploaded-hero-background{background-size:auto 560px!important;background-position:center top!important}
+ body.home-page .moa-hero-reference.has-uploaded-hero-background{background-image:var(--moa-hero-uploaded-bg)!important;background-repeat:no-repeat!important}
  body.home-page .home-art-slot img[src]:not([src=""]){display:block!important}
  body.home-page .home-card-season .spring-art-slot{top:10px!important;bottom:10px!important;right:10px!important;width:38%!important;height:auto!important;aspect-ratio:12/5!important;transform:none!important}
  body.home-page .home-product-cart{min-height:34px!important;font-size:11px!important}
