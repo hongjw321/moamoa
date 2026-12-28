@@ -737,17 +737,17 @@ if "toggle.addEventListener('click'" not in app_js or "closeNav({restoreFocus:tr
     fail("app.js: mobile navigation must provide a working toggle and keyboard dismissal.")
 for page in pages:
     html = page.read_text(encoding="utf-8")
-    hamburger = re.search(r"<button\\b(?=[^>]*\\bid=[\\\"']hamb[\\\"'])[^>]*>", html)
+    hamburger = re.search(r"<button\b(?=[^>]*\bid=[\\"']hamb[\\"'])[^>]*>", html)
     if hamburger:
         tag = hamburger.group(0)
-        if not re.search(r"\\btype=[\\\"']button[\\\"']", tag):
+        if not re.search(r"\btype=[\\"']button[\\"']", tag):
             fail(f"{page.name}: mobile navigation toggle must use type=button.")
-        if not re.search(r"\\baria-controls=[\\\"']nav[\\\"']", tag) or not re.search(r"\\baria-expanded=[\\\"']false[\\\"']", tag):
+        if not re.search(r"\baria-controls=[\\"']nav[\\"']", tag) or not re.search(r"\baria-expanded=[\\"']false[\\"']", tag):
             fail(f"{page.name}: mobile navigation toggle must expose its controlled menu state.")
-        if not re.search(r"<nav\\b(?=[^>]*\\bid=[\\\"']nav[\\\"'])", html):
+        if not re.search(r"<nav\b(?=[^>]*\bid=[\\"']nav[\\"'])", html):
             fail(f"{page.name}: mobile navigation toggle must reference the primary nav element.")
 
 if ERRORS:
-    print("\\n".join(ERRORS))
+    print("\n".join(ERRORS))
     sys.exit(1)
 print(f"MOAMOA release validation passed: {len(pages)} HTML pages, {len(nav_signatures)} core navigation layouts, manifest and offline shell.")
