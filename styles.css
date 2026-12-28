@@ -2832,3 +2832,29 @@ body.home-page .home-products .product-grid small {
 @media (max-width:760px) {
   body.home-page .home-products .product-grid img { height:clamp(105px,31vw,145px)!important; }
 }
+
+
+/* TABLET HEADER FIT — keep all five navigation items on one line. */
+@media (min-width:761px) and (max-width:1050px) {
+  .moamoa-top {
+    height:74px!important;
+    padding-left:14px!important;
+    padding-right:14px!important;
+    gap:7px!important;
+  }
+  .moamoa-top .moamoa-brand { gap:6px!important; }
+  .moamoa-top .moamoa-brand img { width:40px!important;height:40px!important; }
+  .moamoa-top .moamoa-brand b { font-size:23px!important; }
+  .moamoa-top .moamoa-brand small { font-size:8px!important; }
+  .moamoa-top .main-nav { gap:0!important;padding:4px 5px!important; }
+  .moamoa-top .main-nav a {
+    gap:5px!important;padding:8px 6px!important;font-size:11px!important;
+  }
+  .moamoa-top .main-nav a img { width:18px!important;height:18px!important; }
+  .moamoa-top .top-actions { gap:5px!important; }
+  .moamoa-top .search-link { width:40px!important;height:40px!important;padding:9px!important; }
+  .moamoa-top .mypage-pill {
+    height:42px!important;gap:6px!important;padding:4px 8px 4px 5px!important;font-size:11px!important;
+  }
+  .moamoa-top .mini-avatar { width:30px!important;height:30px!important; }
+}
