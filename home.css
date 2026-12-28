@@ -134,7 +134,7 @@ body.home-page .moa-site-popup-close{position:absolute!important;top:10px!import
 body.home-page .moa-site-popup-cta{display:inline-flex!important;margin-top:12px!important;padding:11px 18px!important;border-radius:30px!important;background:var(--moa-pink)!important;color:#fff!important;text-decoration:none!important;font-weight:800!important}
 @media(max-width:900px){
 body.home-page .home-canvas{width:100%!important;max-width:none!important;aspect-ratio:auto!important;overflow:visible!important;background:#fff2f6!important}
-body.home-page .home-canvas:before{position:absolute!important;inset:0 0 auto!important;height:100%!important;pointer-events:none!important}
+body.home-page .home-canvas:before{display:none!important}
 body.home-page .home-canvas{aspect-ratio:auto!important;overflow:visible!important;padding-bottom:1rem!important;background:#fff2f6!important}
 body.home-page .moamoa-top{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;min-height:76px!important;padding:12px 16px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important}
 body.home-page .moamoa-brand{position:static!important;width:auto!important;height:auto!important;gap:8px!important}
