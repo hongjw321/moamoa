@@ -695,7 +695,7 @@ else:
     for required in ('rpc("get_character_popularity")', "owner_count", "moamoa:site-design-applied", "moamoa:cloud-ready"):
         if required not in ranking_source:
             fail(f"Homepage popularity ranking is missing: {required}")
-if 'home-ranking.js?v=20261228d' not in index_html or '"./home-ranking.js"' not in sw:
+if 'home-ranking.js?v=20261228e' not in index_html or '"./home-ranking.js"' not in sw:
     fail("Homepage popularity script must be loaded and included in the offline app shell.")
 if 'grid.classList.add("rank-ready")' not in ranking_source or 'grid.classList.add("rank-ready")' not in ranking_source[ranking_source.find("catch(error)"):] :
     fail("Homepage ranking must reveal artwork only after live data or fallback resolution.")
