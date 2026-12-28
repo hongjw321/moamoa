@@ -112,7 +112,7 @@
       // Preserve the reference design row order regardless of editor sort values.
       const lowerRow=home$(".home-lower"),productsCard=home$(".home-products"),seasonCard=home$(".home-card-season");
       if(lowerRow&&productsCard&&seasonCard)lowerRow.insertBefore(productsCard,seasonCard);
-      const headingSelectors={intro:".moa-intro-strip h2",showcase:".feature-new h2",products:".home-products h3",daily:".season-promo h2",promotions:"#homePromotions .heading h2"};
+      const headingSelectors={intro:".moa-intro-strip h2",showcase:".feature-new h2",products:".home-products .section-title-row h2",daily:".season-promo h2",promotions:"#homePromotions .heading h2"};
       Object.entries(headingSelectors).forEach(([key,selector])=>setText(home$(selector),sections[key]?.title));
     }
     if(!main){
