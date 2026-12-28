@@ -386,6 +386,16 @@ if "background-size:100% 100%!important" not in home_css or "background-image:va
 if "app.js?v=20261228l" not in home_html:
     fail("Homepage must load the current shared application script version.")
 
+# Keep every application page on the same catalogue-aware script revision.
+for page_name in ("auth.html", "character.html", "collection.html", "event.html", "gacha.html", "mypage.html", "orders.html", "privacy.html", "shop.html", "terms.html"):
+    page_source = (ROOT / page_name).read_text(encoding="utf-8")
+    if "app.js?v=20261228l" not in page_source:
+        fail(f"{page_name}: application script cache version is out of sync.")
+
+app_source = (ROOT / "app.js").read_text(encoding="utf-8")
+if "people[index].custom===true&&!catalogueIds.has(people[index].id)" not in app_source:
+    fail("Removed custom characters must be reconciled from the live site catalogue.")
+
 shop_source = (ROOT / "app.js").read_text(encoding="utf-8")
 shop_page = (ROOT / "shop.html").read_text(encoding="utf-8")
 if "options:Object.fromEntries" not in shop_source or "/^[\\w가-힣 -]{1,60}$/" not in shop_source:
