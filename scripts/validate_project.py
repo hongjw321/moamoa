@@ -385,6 +385,11 @@ if "background-size:100% 100%!important" not in home_css or "background-image:va
     fail("Homepage uploaded hero artwork must fill the matching-aspect-ratio banner background.")
 if "app.js?v=20261228l" not in home_html:
     fail("Homepage must load the current shared application script version.")
+site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
+if 'products:".home-products .section-title-row h2"' not in site_design_source:
+    fail("Homepage editor must update the visible recommended-products heading.")
+if 'products:".home-products h3"' in site_design_source:
+    fail("Homepage editor must not target a missing products heading element.")
 
 # Keep every application page on the same catalogue-aware script revision.
 for page_name in ("auth.html", "character.html", "collection.html", "event.html", "gacha.html", "mypage.html", "orders.html", "privacy.html", "shop.html", "terms.html"):
