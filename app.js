@@ -5,7 +5,7 @@ function normalizeLocalData(value){
  const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
  return {
   used:!!source.used,
-  owned:[...new Set((Array.isArray(source.owned)?source.owned:[]).filter(x=>typeof x==='string'&&people.some(p=>p.id===x)))],
+  owned:[...new Set((Array.isArray(source.owned)?source.owned:[]).filter(x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,60}$/.test(x)))],
   history:(Array.isArray(source.history)?source.history:[]).filter(x=>x&&typeof x==='object').slice(-500).map(x=>({id:String(x.id||'').slice(0,40),name:String(x.name||'친구').slice(0,40),date:String(x.date||'').slice(0,40)})),
   attendance:[...new Set((Array.isArray(source.attendance)?source.attendance:[]).filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)))].slice(-366),
   cart:(Array.isArray(source.cart)?source.cart:[]).filter(x=>x&&typeof x.id==='string'&&( ['case','keyring','grip','sticker'].includes(x.id)||/^[0-9a-f-]{36}$/i.test(x.id))).map(x=>({id:x.id,qty:Math.max(1,Math.min(99,Math.floor(Number(x.qty)||1))),options:Object.fromEntries(Object.entries(x.options&&typeof x.options==='object'&&!Array.isArray(x.options)?x.options:{}).filter(([key,value])=>/^[\w가-힣 -]{1,60}$/.test(key)&&value!=null).slice(0,20).map(([key,value])=>[key,String(value).slice(0,120)]))}))
@@ -466,9 +466,35 @@ document.addEventListener('moamoa:signed-out',()=>{
 });
 
 document.addEventListener("moamoa:site-design-applied",event=>{
- const characterArt=event.detail?.settings?.character_art;
- if(!characterArt||typeof characterArt!=="object")return;
+ const settings=event.detail?.settings||{};
+ const characterArt=settings.character_art&&typeof settings.character_art==="object"?settings.character_art:{};
+ const catalogue=Array.isArray(settings.characters)?settings.characters:[];
  let changed=false;
+ catalogue.forEach(record=>{
+  if(!record||typeof record!=="object")return;
+  const id=String(record.id||"").trim(),name=String(record.name||"").trim(),animal=String(record.animal||"").trim();
+  if(!/^[a-zA-Z0-9_-]{1,60}$/.test(id)||!name||!animal)return;
+  let person=people.find(item=>item.id===id);
+  if(!person){
+   person={id,name,animal,rarity:["일반","희귀","에픽","전설"].includes(record.rarity)?record.rarity:"일반",
+    desc:name+" 친구예요. 모아모아 마을에서 새로운 이야기를 만들어가요.",
+    personality:"새로운 친구",story:name+"는 모아모아 마을의 소중한 친구예요.",
+    favorite:"좋아하는 간식",color:"모아모아 컬러",accessory:"작은 보물",
+    tagline:"우리 함께 즐거운 추억을 만들자!",variety:String(record.variety||animal),
+    img:"assets/moamoa-app-icon.svg",custom:true};
+   people.push(person);changed=true;
+  }else{
+   if(person.name!==name){person.name=name;changed=true;}
+   if(person.animal!==animal){person.animal=animal;changed=true;}
+   if(record.rarity&&person.rarity!==record.rarity){person.rarity=record.rarity;changed=true;}
+   if(record.variety&&person.variety!==record.variety){person.variety=String(record.variety);changed=true;}
+  }
+  const image=characterArt[id]||record.image_url;
+  if(typeof image==="string"&&image.trim()){
+   const value=image.trim();
+   if((value.startsWith("https://")||/^assets\/[a-zA-Z0-9_.-]+$/.test(value))&&person.img!==value){person.img=value;changed=true;}
+  }
+ });
  people.forEach(person=>{
   const image=characterArt[person.id];
   if(typeof image!=="string"||!image.trim())return;
