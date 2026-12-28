@@ -389,7 +389,9 @@ if "if(homeCollectionPanel)homeCollectionPanel.hidden=!user;" not in app_js or "
     fail("Homepage account summary and private navigation must only appear for signed-in members.")
 if "body.home-page .home-mypage-card [hidden]{display:none!important}" not in home_css:
     fail("Homepage account card must respect hidden attributes despite component display styles.")
-if "home.css?v=20261229b" not in home_html:
+if "home-auth-pending" not in home_html or "home-auth-pending" not in home_css or "home-auth-pending" not in home_html[home_html.find("const body=document.body"):]:
+    fail("Homepage must prevent guest/member action flicker until the saved auth session resolves.")
+if "home.css?v=20261229c" not in home_html:
     fail("Homepage must load the artwork placeholder flash prevention styles.")
 site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
 if 'products:".home-products .section-title-row h2"' not in site_design_source:
