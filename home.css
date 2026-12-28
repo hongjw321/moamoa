@@ -228,7 +228,7 @@ body.home-page footer{margin:12px 14px 0!important;padding:16px 0!important}
  body.home-page .moa-profile-head b{font-size:15px!important}
  body.home-page .home-card-rank .rankitems{height:auto!important}
 }
-@media(prefers-reduced-motion:reduce){body.home-page *{scroll-behavior:auto!important;transition:none!important}}
+
 
 
 /* Editor-ready placeholders for every homepage artwork slot. */
