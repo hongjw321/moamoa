@@ -9,7 +9,7 @@ grant usage on schema private to authenticated;
 -- The private catalog is the single source of truth for eligible gacha characters.
 create table if not exists private.moamoa_character_catalog (
   character_id text primary key,
-  animal_group text not null check (animal_group in ('토끼','곰','펭귄','고양이','판다','코알라','다람쥐','강아지','양','호랑이','햄스터')),
+  animal_group text not null check (char_length(btrim(animal_group)) between 1 and 40),
   is_active boolean not null default true,
   created_at timestamptz not null default now()
 );
@@ -172,12 +172,17 @@ declare
   v_user_id uuid := auth.uid();
   v_character text;
   v_drawn_at timestamptz;
-  v_characters text[] := array['tori','mongi','paenggu','nabi','ppiyak','mochi','dori','coco','mongsil','rangi','hamji','kkurung','kkungdi'];
+  v_characters text[];
 begin
   if v_user_id is null then
     raise exception '로그인이 필요합니다.' using errcode = '28000';
   end if;
-  v_character := v_characters[1 + floor(random() * array_length(v_characters,1))::integer];
+  select array_agg(character_id order by character_id) into v_characters
+  from private.moamoa_character_catalog where is_active;
+  if coalesce(cardinality(v_characters),0)=0 then
+    raise exception '현재 뽑을 수 있는 캐릭터가 없습니다.' using errcode='55000';
+  end if;
+  v_character := v_characters[1 + floor(random() * cardinality(v_characters))::integer];
   insert into public.moamoa_gacha_draws(user_id, character_id)
   values (v_user_id, v_character)
   on conflict (user_id) do nothing
@@ -288,7 +293,7 @@ as $function$
 declare v_user_id uuid := auth.uid(); v_character text; v_drawn_at timestamptz; v_characters text[];
 begin
  if v_user_id is null then raise exception '로그인이 필요합니다.' using errcode='28000'; end if;
- if p_animal is null or p_animal not in ('토끼','곰','펭귄','고양이','판다','코알라','다람쥐','강아지','양','호랑이','햄스터') then
+ if p_animal is null or char_length(btrim(p_animal)) < 1 or char_length(p_animal) > 40 then
    raise exception '선택할 수 없는 동물 도감입니다.' using errcode='22023';
  end if;
  select array_agg(character_id order by character_id) into v_characters
@@ -311,4 +316,48 @@ returns jsonb language sql security invoker set search_path=pg_catalog,public
 as $function$ select private.moamoa_draw_free_character_for_animal(p_animal); $function$;
 revoke all on function public.draw_free_character_for_animal(text) from public,anon;
 grant execute on function public.draw_free_character_for_animal(text) to authenticated;
+
+-- Sync the active gacha pool from the administrator-managed homepage character list.
+create or replace function public.sync_moamoa_character_catalog(p_characters jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private
+as $function$
+declare
+  v_record jsonb;
+  v_id text;
+  v_animal text;
+  v_count integer := 0;
+begin
+  if jsonb_typeof(p_characters) <> 'array'
+     or jsonb_array_length(p_characters) < 1
+     or jsonb_array_length(p_characters) > 300 then
+    raise exception '캐릭터 목록은 1~300종이어야 합니다.' using errcode = '22023';
+  end if;
+  update private.moamoa_character_catalog set is_active = false;
+  for v_record in select value from jsonb_array_elements(p_characters)
+  loop
+    v_id := btrim(coalesce(v_record->>'id',''));
+    v_animal := btrim(coalesce(v_record->>'animal',''));
+    if v_id !~ '^[a-zA-Z0-9_-]{1,60}
+ or v_animal = '' or char_length(v_animal) > 40 then
+      raise exception '캐릭터 식별자 또는 동물 종류가 올바르지 않습니다.' using errcode = '22023';
+    end if;
+    if v_animal like '%고양이%' then
+      v_animal := '고양이';
+    elsif v_animal = '웰시코기' or v_animal like '%강아지%' then
+      v_animal := '강아지';
+    end if;
+    insert into private.moamoa_character_catalog(character_id,animal_group,is_active)
+    values(v_id,v_animal,true)
+    on conflict(character_id) do update set animal_group=excluded.animal_group,is_active=true;
+    v_count := v_count + 1;
+  end loop;
+  return jsonb_build_object('synced',v_count);
+end;
+$function$;
+revoke all on function public.sync_moamoa_character_catalog(jsonb) from public,anon,authenticated;
+grant execute on function public.sync_moamoa_character_catalog(jsonb) to service_role;
+
 notify pgrst,'reload schema';
