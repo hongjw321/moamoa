@@ -1017,3 +1017,25 @@ body.home-page .home-lower{scroll-margin-top:84px!important}
   body.home-page .moamoa-top .mypage-pill{top:.8cqw!important;width:9.8cqw!important;height:3cqw!important;gap:.4cqw!important;padding:.2cqw .5cqw!important}
   body.home-page .moamoa-top .mypage-pill .mini-avatar{width:2.05cqw!important;height:2.05cqw!important}
 }
+
+
+/* Mobile header compactness pass: reduce vertical chrome while preserving controls. */
+@media(max-width:900px){
+  body.home-page .moamoa-top{
+    box-sizing:border-box!important;
+    min-height:64px!important;
+    padding:7px 14px!important;
+    gap:8px!important;
+  }
+  body.home-page .moamoa-brand>img{
+    width:116px!important;
+    height:48px!important;
+    max-width:38vw!important;
+  }
+  body.home-page .moamoa-top .main-nav{top:56px!important}
+  body.home-page .moamoa-top .hamb,
+  body.home-page .moamoa-top .search-link,
+  body.home-page .moamoa-top .mypage-pill{height:38px!important}
+  body.home-page .moamoa-top .search-link{width:38px!important}
+  body.home-page .moamoa-top .mypage-pill .mini-avatar{width:24px!important;height:24px!important}
+}
