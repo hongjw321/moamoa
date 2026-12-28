@@ -36,6 +36,7 @@
         installPrompt = null;
         button.disabled = false;
         button.removeAttribute("aria-busy");
+        button.remove();
       }
     });
     document.body.appendChild(button);
