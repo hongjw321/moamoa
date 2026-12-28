@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.84.0"
+APP_VERSION = "1.85.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3596,7 +3596,7 @@ class Manager(QMainWindow):
         self.design_page_controls={}
         page_defaults=[
             ("gacha","가챠 페이지","SPECIAL GACHA","귀여운 친구를 뽑아보세요","첫 만남의 설렘을 시작해요."),
-            ("collection","캐릭터 도감","CHARACTER COLLECTION","모아모아 친구 도감","열세 친구들의 매력을 하나씩 만나보세요."),
+            ("collection","캐릭터 도감","CHARACTER COLLECTION","모아모아 친구 도감","다양한 친구들의 매력을 하나씩 만나보세요."),
             ("character","캐릭터 상세","MEET YOUR FRIEND","나만의 친구를 만나보세요","친구의 이야기를 확인해보세요."),
             ("shop","모아모아 샵","MOAMOA SHOP","귀여움을 일상으로","좋아하는 친구를 굿즈로 만나보세요."),
             ("event","이벤트 페이지","SPECIAL EVENT","모아모아의 작은 축제","매일 새로운 즐거움을 확인해보세요."),
@@ -3969,6 +3969,7 @@ class Manager(QMainWindow):
             field.textChanged.connect(lambda value,k=character_id:self.update_site_character_image_value(k,value))
             upload=self.button("이미지 업로드",lambda checked=False,k=character_id,f=field,p=preview:self.upload_site_character_art(k,f,p))
             card_layout.addWidget(preview);card_layout.addWidget(field,1);card_layout.addWidget(upload)
+            card_layout.addWidget(self.button("정보 수정",lambda checked=False,k=character_id:self.edit_site_character(k)))
             if character.get("is_custom"):
                 card_layout.addWidget(self.button("삭제",lambda checked=False,k=character_id:self.remove_site_character(k)))
             self.design_character_art[character_id]=(field,preview,name,animal,rarity)
@@ -3982,6 +3983,38 @@ class Manager(QMainWindow):
     def update_site_character_image_value(self,character_id,value):
         character=next((item for item in self._site_characters if item.get("id")==character_id),None)
         if character:character["image_url"]=str(value or "").strip()
+
+    def edit_site_character(self,character_id):
+        character=next((item for item in self._site_characters if item.get("id")==character_id),None)
+        if not character:return
+        dialog=QDialog(self);dialog.setWindowTitle("캐릭터 정보 수정");dialog.resize(420,320)
+        layout=QVBoxLayout(dialog);form=QFormLayout()
+        name=QLineEdit(str(character.get("name") or ""))
+        animal=QLineEdit(str(character.get("animal") or ""))
+        rarity=QComboBox();rarity.addItems(["일반","희귀","에픽","전설"])
+        rarity.setCurrentText(str(character.get("rarity") or "일반"))
+        variety=QLineEdit(str(character.get("variety") or character.get("animal") or ""))
+        form.addRow("캐릭터 이름",name);form.addRow("동물 종류",animal)
+        form.addRow("등급",rarity);form.addRow("세부 종류",variety)
+        layout.addLayout(form)
+        note=QLabel("정보를 수정해도 기존 이미지 주소와 보유 데이터는 유지됩니다. 동물 종류를 바꾸면 카테고리도 함께 이동합니다.")
+        note.setWordWrap(True);note.setObjectName("muted");layout.addWidget(note)
+        actions=QHBoxLayout();actions.addStretch()
+        actions.addWidget(self.button("취소",dialog.reject))
+        actions.addWidget(self.button("변경 저장",dialog.accept,True));layout.addLayout(actions)
+        if dialog.exec()!=QDialog.Accepted:return
+        character_name=name.text().strip();animal_name=animal.text().strip();variety_name=variety.text().strip()
+        if not character_name or not animal_name:
+            QMessageBox.warning(self,"입력 확인","캐릭터 이름과 동물 종류를 모두 입력해 주세요.");return
+        if len(character_name)>40 or len(animal_name)>40 or len(variety_name)>60:
+            QMessageBox.warning(self,"입력 확인","이름과 동물 종류는 40자, 세부 종류는 60자 이내로 입력해 주세요.");return
+        character.update({"name":character_name,"animal":animal_name,"rarity":rarity.currentText(),
+            "variety":variety_name or animal_name})
+        self.render_site_character_cards()
+        category=self.site_character_animal_group(animal_name)
+        index=self.design_character_category.findData(category)
+        if index>=0:self.design_character_category.setCurrentIndex(index)
+        self.site_design_status.setText(f"{character_name} 정보를 수정했습니다. '저장 및 홈페이지 반영'을 눌러주세요.")
 
     def add_site_character(self):
         dialog=QDialog(self);dialog.setWindowTitle("새 캐릭터 등록");dialog.resize(420,300)
