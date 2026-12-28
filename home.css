@@ -2256,3 +2256,12 @@ body.home-page .home-card-rank .rank-art img{
     height:min(24vw,116px)!important;
   }
 }
+
+
+/* Mobile box model guard: horizontal page padding must be included in the main and hero widths. */
+@media(max-width:900px){
+  body.home-page .moa-home-v2,
+  body.home-page .moa-hero-reference{
+    box-sizing:border-box!important;
+  }
+}
