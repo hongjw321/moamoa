@@ -1980,3 +1980,7 @@ html.moa-design-pending body.home-page .home-art-slot{
   opacity:0!important;
   background-image:none!important;
 }
+
+
+/* Respect the native hidden state for guest-only and member-only profile content. */
+body.home-page .home-mypage-card [hidden]{display:none!important}
