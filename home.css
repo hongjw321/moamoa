@@ -250,3 +250,65 @@ body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after{
  body.home-page .spring-art-slot:not([style*="background-image"])::after{font-size:9px;line-height:1.45;border-radius:8px}
  body.home-page .rank-art:has(img:not([src]))::after,body.home-page .product-art-slot:not(.has-art)::after{font-size:9px;line-height:1.4}
 }
+
+
+/* Desktop wide-screen stage: keep all UI geometry on a centered 1920px canvas,
+   while the hero artwork and header surface continue to bleed to viewport edges. */
+@media (min-width:901px){
+  body.home-page .moamoa-top{
+    inset:0 auto auto 50%!important;
+    width:100%!important;
+    max-width:1920px!important;
+    transform:translateX(-50%)!important;
+    container-type:inline-size!important;
+    background:transparent!important;
+    box-shadow:none!important;
+    backdrop-filter:none!important;
+  }
+  body.home-page .moamoa-top::before{
+    content:""!important;
+    position:absolute!important;
+    z-index:-1!important;
+    top:0!important;
+    bottom:0!important;
+    left:50%!important;
+    width:100vw!important;
+    transform:translateX(-50%)!important;
+    background:#ffffffdf!important;
+    box-shadow:0 .12cqw .8cqw #7b52701a!important;
+    backdrop-filter:blur(14px)!important;
+    pointer-events:none!important;
+  }
+  body.home-page .moa-home-v2{
+    inset:0 auto auto 50%!important;
+    width:100%!important;
+    max-width:1920px!important;
+    height:auto!important;
+    aspect-ratio:1600/1067!important;
+    transform:translateX(-50%)!important;
+    container-type:inline-size!important;
+  }
+  body.home-page .moa-hero-reference{
+    overflow:visible!important;
+    background:transparent!important;
+    background-image:none!important;
+  }
+  body.home-page .moa-hero-reference::before{
+    content:""!important;
+    position:absolute!important;
+    z-index:0!important;
+    top:0!important;
+    left:50%!important;
+    width:100vw!important;
+    height:66.6875vw!important;
+    transform:translateX(-50%)!important;
+    background:#fff2f6!important;
+    background-position:center center!important;
+    background-size:100% 100%!important;
+    background-repeat:no-repeat!important;
+    pointer-events:none!important;
+  }
+  body.home-page .moa-hero-reference.has-uploaded-hero-background::before{
+    background-image:var(--moa-hero-uploaded-bg)!important;
+  }
+}
