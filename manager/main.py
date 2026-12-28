@@ -3972,7 +3972,10 @@ class Manager(QMainWindow):
             if character.get("is_custom"):
                 card_layout.addWidget(self.button("삭제",lambda checked=False,k=character_id:self.remove_site_character(k)))
             self.design_character_art[character_id]=(field,preview,name,animal,rarity)
-            self.set_site_design_image_preview(preview,field.text(),"512×512px")
+            if selected!="all" or len(filtered)<=40:
+                self.set_site_design_image_preview(preview,field.text(),"512×512px")
+            else:
+                preview.setText("카테고리 선택 시 미리보기")
             self.design_character_cards_layout.addWidget(card)
         self.design_character_cards_layout.addStretch()
 
