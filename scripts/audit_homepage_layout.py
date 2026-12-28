@@ -82,6 +82,13 @@ with sync_playwright() as p:
           feature: document.querySelector('.showcase-tiles').getBoundingClientRect().toJSON(),
           lower: document.querySelector('.home-lower').getBoundingClientRect().toJSON()
         })""")
+        if metrics["docWidth"] > width + 2 or metrics["bodyWidth"] > width + 2:
+            offenders = page.evaluate("""() => [...document.querySelectorAll('body *')].map(el => {
+              const r = el.getBoundingClientRect(), c = getComputedStyle(el);
+              return {tag:el.tagName,id:el.id,cls:typeof el.className==='string'?el.className:'',left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),display:c.display,visibility:c.visibility};
+            }).filter(x => x.display!=='none' && x.visibility!=='hidden' && (x.right>innerWidth+1 || x.left < -1))
+              .sort((a,b)=>b.right-a.right).slice(0,18)""")
+            print(f"OVERFLOW {label}: viewport={width}, document={metrics['docWidth']}, body={metrics['bodyWidth']}, offenders={offenders}")
         check(metrics["docWidth"] <= width + 2 and metrics["bodyWidth"] <= width + 2,
               f"{label}: horizontal page overflow")
         check(metrics["feature"]["bottom"] <= metrics["lower"]["top"] + 3,
