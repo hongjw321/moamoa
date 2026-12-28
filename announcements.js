@@ -16,7 +16,7 @@
     if(chosen){
       const card=document.querySelector(".home-card-new");
       if(card){
-        const heading=card.querySelector("h2"),lead=card.querySelector(".new-card-lead"),caption=card.querySelector(".new-card-caption");
+        const heading=card.querySelector(".new-card-title"),lead=card.querySelector(".new-card-lead"),caption=card.querySelector(".new-card-caption");
         const link=card.querySelector(".home-card-copy a"),art=card.querySelector(".new-character-slot"),badge=card.querySelector(".new-card-badge");
         const isUpcoming=!!upcoming.length&&chosen===upcoming[0];
         const publishDate=chosen.publish_at?new Date(chosen.publish_at):null;
@@ -27,7 +27,7 @@
         if(caption)caption.textContent=isUpcoming
           ?"출시 예정 · "+(publishDate?publishDate.toLocaleDateString("ko-KR"):"곧 만나요")
           :showNew?"새로운 친구가 찾아왔어요!":"모아모아 캐릭터 소식을 확인해 보세요";
-        if(badge){badge.hidden=!showNew&&!isUpcoming;badge.textContent=isUpcoming?"COMING SOON":"NEW";}
+        if(badge){badge.hidden=!showNew&&!isUpcoming;badge.textContent=isUpcoming?"출시 예정":"NEW";}
         if(link){
           link.href=chosen.character_id?"character.html?id="+encodeURIComponent(chosen.character_id):"collection.html";
           link.textContent=isUpcoming?"출시 예정 캐릭터 보기":"신규 캐릭터 보기";
