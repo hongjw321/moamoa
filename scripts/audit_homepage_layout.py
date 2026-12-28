@@ -189,6 +189,18 @@ with sync_playwright() as p:
               f"{label}: guest collection panel should be hidden")
         check(page.locator("#homeProfileCta").is_visible(), f"{label}: guest login CTA missing")
         check(not page.locator("#homeLogoutButton").is_visible(), f"{label}: guest logout action exposed")
+        try:
+            page.wait_for_function("""() => {
+              const grid=document.querySelector('.home-card-rank .rankitems');
+              if(!grid?.classList.contains('rank-ready'))return false;
+              const cards=[...grid.children].filter(card=>!card.hidden);
+              return cards.length===3&&cards.every(card=>{
+                const image=card.querySelector('img');
+                return image&&!image.hidden&&image.complete&&image.naturalWidth>0;
+              });
+            }""", timeout=12000)
+        except Exception:
+            failures.append(f"{label}: TOP 3 must show three loaded character portraits")
 
         metrics = page.evaluate("""() => ({
           viewport: innerWidth,
