@@ -400,7 +400,7 @@ if "moamoa:character-catalog-ready" not in home_ranking_source or "requestVersio
     fail("Homepage ranking must refresh after catalogue updates and discard stale asynchronous results.")
 if "function showStarterRanking(message)" not in home_ranking_source or "assets/tori.svg" not in home_ranking_source or "아직 인기 순위를 집계할 데이터가 없어 기본 캐릭터를 보여드려요." not in home_ranking_source:
     fail("Homepage TOP 3 must show safe starter artwork when ranking data is unavailable.")
-if "body.home-page .moa-home-v2,\\n  body.home-page .moa-hero-reference" not in home_css or "box-sizing:border-box!important" not in home_css:
+if "body.home-page .moa-home-v2,\n  body.home-page .moa-hero-reference" not in home_css or "box-sizing:border-box!important" not in home_css:
     fail("Mobile homepage main and hero must use border-box sizing to prevent horizontal overflow.")
 if "home.css?v=20261229p" not in home_html:
     fail("Homepage must load the current artwork and product placeholder prevention styles.")
