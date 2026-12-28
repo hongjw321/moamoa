@@ -2367,3 +2367,33 @@ body.home-page .home-card-products.has-single-product .home-product-cart{
   }
   body.home-page .home-promotion-card{overflow-wrap:anywhere!important}
 }
+
+
+/* Keep multi-item recommendations in the intended 4-up desktop / 2-up mobile grid. */
+@media(min-width:901px){
+  body.home-page .home-card-products:not(.has-single-product) .product-grid{
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    align-items:stretch!important;
+  }
+  body.home-page .home-card-products:not(.has-single-product) .home-product-item{
+    display:flex!important;
+    flex-direction:column!important;
+    min-width:0!important;
+    width:auto!important;
+    height:100%!important;
+  }
+}
+@media(max-width:900px){
+  body.home-page .home-card-products:not(.has-single-product) .product-grid{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    align-items:stretch!important;
+  }
+  body.home-page .home-card-products:not(.has-single-product) .home-product-item{
+    display:flex!important;
+    flex-direction:column!important;
+    min-width:0!important;
+    width:auto!important;
+  }
+}
