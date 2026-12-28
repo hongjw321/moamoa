@@ -45,6 +45,17 @@ for page in pages:
         if target and not (page.parent / target).exists():
             fail(f"{page.name}: missing local asset {ref}")
 
+# The homepage hero headline is configured as artwork-only; never ship a
+# visible text fallback that can flash before the uploaded title image is ready.
+home_html = (ROOT / "index.html").read_text(encoding="utf-8")
+site_design_js = (ROOT / "site-design.js").read_text(encoding="utf-8")
+if '<h1 class="moa-title-art-pending" aria-label="모아모아와 함께하는 행복한 캐릭터 수집"></h1>' not in home_html:
+    fail("index.html: hero headline must start empty and hidden until title artwork loads.")
+if "title.textContent=hero.title||\"\"" in site_design_js or "title.textContent=hero.title" in site_design_js:
+    fail("site-design.js: hero title image failure must not restore the removed text headline.")
+if "moa-title-art-pending" not in (ROOT / "home.css").read_text(encoding="utf-8"):
+    fail("home.css: pending hero title artwork must remain hidden.")
+
 # Core pages must share one consistent main navigation.
 core_pages = ["index.html", "gacha.html", "collection.html", "character.html", "shop.html", "event.html"]
 nav_signatures = {}
