@@ -1498,3 +1498,83 @@ body.home-page .home-lower a:focus-visible{
   body.home-page .home-card-rank .rankitems{grid-template-columns:repeat(3,minmax(0,1fr))!important}
   body.home-page .home-card-rank .rankitems>div{min-width:0!important}
 }
+
+
+/* TOP 3 podium medals: gold, silver and bronze finishes with matching portrait accents. */
+body.home-page .home-card-rank .rankitems>div{
+  position:relative!important;
+}
+body.home-page .home-card-rank .rank-medal{
+  display:grid!important;
+  place-items:center!important;
+  box-sizing:border-box!important;
+  border:2px solid rgba(255,255,255,.94)!important;
+  border-radius:50%!important;
+  font-family:'Jua','Noto Sans KR',sans-serif!important;
+  font-weight:900!important;
+  line-height:1!important;
+  box-shadow:0 2px 6px rgba(72,48,61,.22),inset 0 1px 1px rgba(255,255,255,.8)!important;
+  text-shadow:0 1px 1px rgba(70,45,30,.18)!important;
+}
+body.home-page .home-card-rank .rankitems>div:nth-child(1) .rank-medal{
+  color:#754600!important;
+  background:radial-gradient(circle at 32% 25%,#fff8c9 0 12%,#ffe28a 30%,#e8ad36 68%,#b97816 100%)!important;
+  border-color:#fff0b8!important;
+  box-shadow:0 2px 7px rgba(171,119,28,.35),inset 0 1px 2px #fff9d9!important;
+}
+body.home-page .home-card-rank .rankitems>div:nth-child(2) .rank-medal{
+  color:#53606c!important;
+  background:radial-gradient(circle at 32% 25%,#fff 0 12%,#e8edf2 32%,#aebbc7 70%,#7e8c99 100%)!important;
+  border-color:#f7fbff!important;
+  box-shadow:0 2px 7px rgba(83,100,115,.3),inset 0 1px 2px #fff!important;
+}
+body.home-page .home-card-rank .rankitems>div:nth-child(3) .rank-medal{
+  color:#704321!important;
+  background:radial-gradient(circle at 32% 25%,#ffe4c7 0 12%,#eeb27e 32%,#bd7745 70%,#8f4d2c 100%)!important;
+  border-color:#ffead7!important;
+  box-shadow:0 2px 7px rgba(133,79,44,.3),inset 0 1px 2px #fff0df!important;
+}
+body.home-page .home-card-rank .rankitems>div:nth-child(1) .rank-art{
+  border-color:#e9bd55!important;
+  box-shadow:0 0 0 2px rgba(255,226,151,.45),0 3px 10px rgba(177,128,37,.16)!important;
+}
+body.home-page .home-card-rank .rankitems>div:nth-child(2) .rank-art{
+  border-color:#bdc8d2!important;
+  box-shadow:0 0 0 2px rgba(225,233,240,.65),0 3px 10px rgba(103,119,133,.13)!important;
+}
+body.home-page .home-card-rank .rankitems>div:nth-child(3) .rank-art{
+  border-color:#c88a61!important;
+  box-shadow:0 0 0 2px rgba(238,195,163,.42),0 3px 10px rgba(133,79,44,.13)!important;
+}
+@media(min-width:901px){
+  body.home-page .home-card-rank .rank-medal{
+    left:.02cqw!important;
+    top:.02cqw!important;
+    width:1.72cqw!important;
+    height:1.72cqw!important;
+    font-size:.82cqw!important;
+  }
+  body.home-page .home-card-rank .rankitems>div:nth-child(1) .rank-medal::after,
+  body.home-page .home-card-rank .rankitems>div:nth-child(2) .rank-medal::after,
+  body.home-page .home-card-rank .rankitems>div:nth-child(3) .rank-medal::after{
+    content:""!important;
+    position:absolute!important;
+    z-index:-1!important;
+    left:50%!important;
+    top:82%!important;
+    width:48%!important;
+    height:48%!important;
+    transform:translateX(-50%)!important;
+    clip-path:polygon(0 0,100% 0,86% 100%,50% 72%,14% 100%)!important;
+  }
+  body.home-page .home-card-rank .rankitems>div:nth-child(1) .rank-medal::after{background:linear-gradient(90deg,#bd811d,#f5d77e,#bd811d)!important}
+  body.home-page .home-card-rank .rankitems>div:nth-child(2) .rank-medal::after{background:linear-gradient(90deg,#8795a2,#edf1f4,#8795a2)!important}
+  body.home-page .home-card-rank .rankitems>div:nth-child(3) .rank-medal::after{background:linear-gradient(90deg,#985a36,#edbd94,#985a36)!important}
+}
+@media(max-width:900px){
+  body.home-page .home-card-rank .rank-medal{
+    width:24px!important;
+    height:24px!important;
+    font-size:12px!important;
+  }
+}
