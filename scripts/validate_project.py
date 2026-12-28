@@ -389,6 +389,8 @@ if "if(homeCollectionPanel)homeCollectionPanel.hidden=!user;" not in app_js or "
     fail("Homepage account summary and private navigation must only appear for signed-in members.")
 if "body.home-page .home-mypage-card [hidden]{display:none!important}" not in home_css:
     fail("Homepage account card must respect hidden attributes despite component display styles.")
+if home_html.count('class="home-product-item" hidden') != 4 or "body.home-page .home-product-item[hidden]{display:none!important}" not in home_css:
+    fail("Homepage demo recommendation cards must remain hidden until live products resolve.")
 if "home-auth-pending" not in home_html or "home-auth-pending" not in home_css or "home-auth-pending" not in home_html[home_html.find("const body=document.body"):]:
     fail("Homepage must prevent guest/member action flicker until the saved auth session resolves.")
 if "let sessionResolved=false" not in home_html or "if(!sessionResolved)resolveSession(null)" not in home_html:
@@ -398,8 +400,8 @@ if "moamoa:character-catalog-ready" not in home_ranking_source or "requestVersio
     fail("Homepage ranking must refresh after catalogue updates and discard stale asynchronous results.")
 if "function showStarterRanking(message)" not in home_ranking_source or "assets/tori.svg" not in home_ranking_source or "아직 인기 순위를 집계할 데이터가 없어 기본 캐릭터를 보여드려요." not in home_ranking_source:
     fail("Homepage TOP 3 must show safe starter artwork when ranking data is unavailable.")
-if "home.css?v=20261229e" not in home_html:
-    fail("Homepage must load the artwork placeholder flash prevention styles.")
+if "home.css?v=20261229f" not in home_html:
+    fail("Homepage must load the current artwork and product placeholder prevention styles.")
 if "@media (min-width:901px) and (max-width:1200px)" not in home_css or "aspect-ratio:1600/1120" not in home_css or "font-size:clamp(16px,1.5cqw,19px)" not in home_css:
     fail("Homepage compact desktop layout must preserve readable typography and sufficient vertical space.")
 if "inset:0!important" not in home_css[home_css.find("Full-card artwork treatment"): ] or "object-fit:cover!important" not in home_css[home_css.find("Full-card artwork treatment"): ] or "background-size:cover!important" not in home_css[home_css.find("Full-card artwork treatment"): ]:
