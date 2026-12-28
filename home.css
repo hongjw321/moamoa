@@ -1080,3 +1080,29 @@ body.home-page .moa-hero-copy h1 .moa-hero-title-art{display:block!important;wid
     object-position:left center!important;
   }
 }
+
+
+/* Large desktop: keep typography and header controls at the 1600px reference scale. */
+@media(min-width:1601px){
+ body.home-page .moamoa-top{height:min(5.5cqw,88px)!important}
+ body.home-page .moamoa-brand{top:min(.4375cqw,7px)!important;width:min(11.25cqw,180px)!important;height:min(4.75cqw,76px)!important}
+ body.home-page .moamoa-top .main-nav{top:min(1.0625cqw,17px)!important;height:min(3.75cqw,60px)!important;border-radius:min(2cqw,32px)!important}
+ body.home-page .moamoa-top .main-nav a{font-size:min(1.0625cqw,17px)!important}
+ body.home-page .moamoa-top .main-nav a img{width:min(1.2cqw,19px)!important;height:min(1.2cqw,19px)!important}
+ body.home-page .moamoa-top .search-link{top:min(1.375cqw,22px)!important;width:min(3.3125cqw,53px)!important;height:min(3.3125cqw,53px)!important}
+ body.home-page .moamoa-top .search-link img{width:min(1.5cqw,24px)!important;height:min(1.5cqw,24px)!important}
+ body.home-page .moamoa-top .mypage-pill{top:min(1.1875cqw,19px)!important;width:min(10.6875cqw,171px)!important;height:min(3.6875cqw,59px)!important;font-size:min(.9cqw,14px)!important}
+ body.home-page .moamoa-top .mypage-pill .mini-avatar{width:min(2.5cqw,40px)!important;height:min(2.5cqw,40px)!important}
+ body.home-page .moamoa-top .mypage-pill b{font-size:min(.85cqw,14px)!important}
+ body.home-page .moa-hero-copy h1{font-size:min(3.25cqw,52px)!important}
+ body.home-page .moa-hero-copy h1 em{font-size:min(4.125cqw,66px)!important}
+ body.home-page .moa-hero-sub{font-size:min(1.375cqw,22px)!important}
+ body.home-page .moa-main-cta{font-size:min(1.25cqw,20px)!important}
+ body.home-page .home-mypage-card .profile-count-line{font-size:min(.68cqw,11px)!important}
+ body.home-page .home-mypage-card .profile-count-line b{font-size:min(.75cqw,12px)!important}
+ body.home-page .home-mypage-card #collectionProgressText{font-size:min(.58cqw,9px)!important}
+ body.home-page .home-mypage-card .profile-links a{font-size:min(.67cqw,11px)!important}
+ body.home-page .moa-profile-head small{font-size:min(.5cqw,8px)!important}
+ body.home-page .moa-profile-head>div>span{font-size:min(.58cqw,9px)!important}
+ body.home-page .moa-profile-head b{font-size:min(1.02cqw,16px)!important}
+}
