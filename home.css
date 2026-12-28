@@ -278,3 +278,13 @@ body.home-page .moamoa-brand>span{display:none!important}
 
 /* The desktop hero canvas and approved artwork share a 3:2 ratio. Fit the full uploaded image without cropping its edges. */
 @media(min-width:901px){body.home-page .moa-hero-reference.has-uploaded-hero-background{background-size:100% 100%!important;background-position:center!important}}
+
+
+/* Uploaded homepage hero uses the same 3:2 ratio as the desktop canvas.
+   Stretch only within that matching canvas so no edge is cropped. */
+@media(min-width:901px){
+  body.home-page .moa-hero-reference.has-uploaded-hero-background{
+    background-size:100% 100%!important;
+    background-position:center center!important;
+  }
+}
