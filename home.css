@@ -541,3 +541,56 @@ body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after{
     background:linear-gradient(90deg,rgba(255,250,252,.96),rgba(255,250,252,.75))!important;
   }
 }
+
+
+/* Homepage refinement: give product photography more vertical room on desktop. */
+@media(min-width:901px){
+  body.home-page .home-lower{
+    top:51.45cqw!important;
+    height:15.05cqw!important;
+  }
+  body.home-page .home-card-products .product-grid{
+    height:11.55cqw!important;
+    gap:.62cqw!important;
+  }
+  body.home-page .home-card-products .product-art-slot{
+    flex:0 0 7.35cqw!important;
+    height:7.35cqw!important;
+    min-height:7.35cqw!important;
+  }
+  body.home-page .home-product-item{
+    padding:.34cqw!important;
+    border-radius:.82cqw!important;
+  }
+  body.home-page .home-product-item b{
+    margin-top:.2cqw!important;
+    font-size:.7cqw!important;
+  }
+  body.home-page .home-product-item small{
+    font-size:.68cqw!important;
+  }
+  body.home-page .home-product-cart{
+    min-height:1.5cqw!important;
+    font-size:.62cqw!important;
+  }
+  body.home-page .home-card-season .spring-art-slot{
+    width:55%!important;
+    background-size:cover!important;
+  }
+}
+@media(max-width:900px){
+  body.home-page .home-product-item{
+    min-height:0!important;
+    border-radius:12px!important;
+  }
+  body.home-page .home-product-item .product-art-slot{
+    background-position:center!important;
+    background-repeat:no-repeat!important;
+    background-size:contain!important;
+  }
+  body.home-page .feature-new>.new-character-slot,
+  body.home-page .feature-event>.gift-art-slot{
+    object-fit:cover!important;
+    object-position:center!important;
+  }
+}
