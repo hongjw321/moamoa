@@ -351,6 +351,8 @@ if 'def upload_product_image(self,file_path)' not in (ROOT / "manager" / "servic
     fail("Manager must provide validated product image upload.")
 
 home_html = (ROOT / "index.html").read_text(encoding="utf-8")
+if 'loading="lazy" decoding="async"' not in home_html:
+    fail("Homepage below-the-fold artwork must use lazy loading and async decoding.")
 home_css = (ROOT / "styles.css").read_text(encoding="utf-8")
 for required in ("moa-hero-reference", "moa-main-cta", "showcase-tiles", "home-lower", "home-mypage-card", "무료 체험 뽑기"):
     if required not in home_html:
@@ -367,7 +369,7 @@ if "options:Object.fromEntries" not in shop_source or "/^[\\w가-힣 -]{1,60}$/"
 for required in ("visibleShopProducts", "shopSearch", "shopSort", "shopStock", "goods-stock", "재고 부족"):
     if required not in shop_source and required not in shop_page:
         fail(f"Shop catalogue missing search/sort/stock feature: {required}")
-if 'moamoa-shell-v41' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
+if 'moamoa-shell-v42' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
     fail("Service worker cache must be bumped for the latest shared asset versions.")
 order_sql = (ROOT / "supabase-moamoa-order-reservations.sql").read_text(encoding="utf-8")
 storefront_fn = (ROOT / "supabase" / "functions" / "storefront-orders" / "index.ts").read_text(encoding="utf-8")
