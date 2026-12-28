@@ -417,7 +417,7 @@ if "function showStarterRanking(message)" not in home_ranking_source or "assets/
     fail("Homepage TOP 3 must show safe starter artwork when ranking data is unavailable.")
 if "body.home-page .moa-home-v2,\n  body.home-page .moa-hero-reference" not in home_css or "box-sizing:border-box!important" not in home_css:
     fail("Mobile homepage main and hero must use border-box sizing to prevent horizontal overflow.")
-if "home.css?v=20261229s" not in home_html:
+if "home.css?v=20261229t" not in home_html:
     fail("Homepage must load the current artwork and product placeholder prevention styles.")
 if "Compact desktop header" not in home_css or "font-size:clamp(13px,.92cqw,16px)" not in home_css or "width:9.8cqw!important" not in home_css:
     fail("Homepage desktop header must keep navigation and account controls compact at wide viewport sizes.")
