@@ -681,7 +681,7 @@ if 'home-ranking.js?v=20261228a' not in index_html or '"./home-ranking.js"' not 
     fail("Homepage popularity script must be loaded and included in the offline app shell.")
 
 announcement_source = (ROOT / "announcements.js").read_text(encoding="utf-8")
-for required in ("character_news", "home-card-new", "image_url", "announcement_type", "publish_at", "show_teaser", "new_until", "COMING SOON"):
+for required in ("character_news", "home-card-new", "image_url", "announcement_type", "publish_at", "show_teaser", "new_until", "출시 예정"):
     if required not in announcement_source: fail(f"Character launch news rendering is missing: {required}")
 manager_source = (ROOT / "manager" / "main.py").read_text(encoding="utf-8")
 if 'self.announcement_type=QComboBox()' not in manager_source or 'self.announcement_character=QComboBox()' not in manager_source or 'def upload_announcement_art(self):' not in manager_source or 'self.announcement_schedule_enabled=QCheckBox' not in manager_source or 'self.announcement_teaser=QCheckBox' not in manager_source:
