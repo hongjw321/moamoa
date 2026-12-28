@@ -1682,3 +1682,112 @@ body.home-page .home-card-rank .rankitems>div:nth-child(3) .rank-art{
     display:none!important;
   }
 }
+
+
+/* Homepage finishing pass: consistent card typography, calmer product tiles, and restrained interaction. */
+@media(min-width:901px){
+  body.home-page .home-card-new h2,
+  body.home-page .home-card-gacha h2,
+  body.home-page .home-card-season h2,
+  body.home-page .home-card-rank h2,
+  body.home-page .home-card-products .section-title-row h2{
+    line-height:1.24!important;
+    letter-spacing:-.035em!important;
+    text-wrap:balance!important;
+  }
+  body.home-page .home-card-new .new-card-lead{
+    line-height:1.38!important;
+    letter-spacing:-.04em!important;
+    text-wrap:pretty!important;
+  }
+  body.home-page .home-card-new .new-card-caption,
+  body.home-page .home-card-gacha>p,
+  body.home-page .home-card-season>p{
+    line-height:1.55!important;
+    letter-spacing:-.025em!important;
+  }
+  body.home-page .home-card-new .btn,
+  body.home-page .home-card-gacha .btn,
+  body.home-page .home-card-season .btn{
+    min-height:2.15cqw!important;
+    padding:.48cqw 1.02cqw!important;
+    transition:transform .18s ease,box-shadow .18s ease,filter .18s ease!important;
+  }
+  body.home-page .home-card-new .btn:hover,
+  body.home-page .home-card-gacha .btn:hover,
+  body.home-page .home-card-season .btn:hover{
+    transform:translateY(-.1cqw)!important;
+    filter:saturate(1.04)!important;
+    box-shadow:0 .28cqw .55cqw rgba(167,103,131,.2)!important;
+  }
+  body.home-page .home-card-products .section-title-row{
+    align-items:center!important;
+    padding:0 .12cqw .18cqw!important;
+    border-bottom:1px solid #f4e5ec!important;
+  }
+  body.home-page .home-card-products .section-title-row>a{
+    display:inline-flex!important;
+    align-items:center!important;
+    gap:.18cqw!important;
+    padding:.18cqw .35cqw!important;
+    border-radius:99px!important;
+    color:#a66d8a!important;
+    transition:background .18s ease,color .18s ease!important;
+  }
+  body.home-page .home-card-products .section-title-row>a:hover{
+    background:#fff0f6!important;
+    color:#d66d9a!important;
+  }
+  body.home-page .home-product-item{
+    box-sizing:border-box!important;
+    border:1px solid #f4e1ea!important;
+    background:linear-gradient(180deg,#fff 0%,#fffafd 100%)!important;
+    box-shadow:0 .12cqw .38cqw rgba(126,83,108,.045)!important;
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease!important;
+  }
+  body.home-page .home-product-item:hover{
+    transform:translateY(-.12cqw)!important;
+    border-color:#edc5d8!important;
+    box-shadow:0 .28cqw .65cqw rgba(126,83,108,.12)!important;
+  }
+  body.home-page .home-product-item .product-art-slot{
+    overflow:hidden!important;
+    border:1px solid #f7e8ef!important;
+    border-radius:.68cqw!important;
+    background:linear-gradient(145deg,#fff8fb,#fceef4)!important;
+  }
+  body.home-page .home-product-item b{
+    color:#674d63!important;
+    font-weight:800!important;
+    letter-spacing:-.025em!important;
+  }
+  body.home-page .home-product-item small{
+    color:#ad7893!important;
+    font-weight:700!important;
+    letter-spacing:-.015em!important;
+  }
+  body.home-page .home-product-cart{
+    transition:transform .18s ease,background .18s ease,box-shadow .18s ease!important;
+  }
+  body.home-page .home-product-cart:hover{
+    transform:scale(1.045)!important;
+    box-shadow:0 2px 8px rgba(205,111,151,.18)!important;
+  }
+}
+@media(max-width:900px){
+  body.home-page .home-card-products .section-title-row{
+    padding-bottom:7px!important;
+    border-bottom:1px solid #f4e5ec!important;
+  }
+  body.home-page .home-product-item{
+    border:1px solid #f4e1ea!important;
+    border-radius:12px!important;
+    background:linear-gradient(180deg,#fff,#fffafd)!important;
+  }
+  body.home-page .home-product-item .product-art-slot{
+    overflow:hidden!important;
+    border:1px solid #f7e8ef!important;
+    border-radius:9px!important;
+    background:linear-gradient(145deg,#fff8fb,#fceef4)!important;
+  }
+}
