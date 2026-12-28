@@ -1749,3 +1749,76 @@ body.home-page .moa-quick-links,body.home-page .moa-intro-strip{display:none!imp
  body.home-page .home-products .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  body.home-page .home-products .product-grid img{height:125px!important}
 }
+
+
+/* My Page card — reference composition: copy on left, large mascot on right. */
+body.home-page .home-mypage-card{
+  position:relative!important;display:block!important;isolation:isolate!important;
+  min-height:228px!important;height:228px!important;padding:17px 16px!important;
+  overflow:hidden!important;border:1px solid #f6dce7!important;border-radius:25px!important;
+  background:linear-gradient(125deg,#fff8fc 0%,#fff0f5 58%,#fce5ef 100%)!important;
+}
+body.home-page .home-mypage-card:after{
+  content:"";position:absolute;z-index:0;right:-15px;bottom:-32px;
+  width:68%;height:82%;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(255,213,230,.7),rgba(255,231,240,0) 70%);
+  pointer-events:none;
+}
+body.home-page .home-mypage-card h3{
+  position:relative;z-index:2;display:flex!important;align-items:center;gap:8px;
+  margin:0 0 13px!important;font:20px Jua!important;color:#8b4e68!important;
+}
+body.home-page .home-mypage-card .mypage-heading-icon{
+  display:inline-grid;place-items:center;width:25px;height:25px;
+  border-radius:50%;background:#f9dce9;color:#a45a79;font-size:15px;
+}
+body.home-page .home-mypage-card .moa-profile-head{
+  position:relative!important;z-index:2!important;display:block!important;
+  width:68%!important;max-width:68%!important;margin:0!important;
+}
+body.home-page .home-mypage-card .moa-profile-head img{
+  position:absolute!important;z-index:1!important;right:-49%!important;top:-30px!important;
+  display:block!important;width:145px!important;height:175px!important;max-width:none!important;
+  object-fit:contain!important;object-position:center bottom!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  filter:drop-shadow(0 7px 6px rgba(153,99,123,.16))!important;
+}
+body.home-page .home-mypage-card .moa-profile-head>div{
+  position:relative!important;z-index:2!important;display:flex!important;flex-direction:column!important;
+  gap:5px!important;padding-top:3px!important;
+}
+body.home-page .home-mypage-card .moa-profile-head small{
+  display:block!important;font-size:9px!important;letter-spacing:.5px!important;
+  color:#bd829b!important;font-weight:900!important;
+}
+body.home-page .home-mypage-card .moa-profile-head b{
+  display:block!important;max-width:100%!important;font:14px/1.45 Jua!important;color:#85506a!important;
+}
+body.home-page .home-mypage-card .moa-profile-count{
+  position:relative!important;z-index:2!important;display:block!important;
+  width:67%!important;max-width:67%!important;margin:5px 0 0!important;padding:0!important;
+  background:transparent!important;
+}
+body.home-page .home-mypage-card .moa-profile-count>span{display:none!important}
+body.home-page .home-mypage-card .moa-profile-count small{
+  display:block!important;font-size:10px!important;color:#9d7185!important;
+}
+body.home-page .home-mypage-card .moa-profile-count b{
+  display:block!important;font:13px/1.45 Jua!important;color:#8a506a!important;
+}
+body.home-page .home-mypage-card>a:not(.moa-profile-cta){display:none!important}
+body.home-page .home-mypage-card .moa-profile-cta{
+  position:absolute!important;z-index:3!important;left:16px!important;bottom:15px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+  width:auto!important;min-width:112px!important;margin:0!important;padding:10px 17px!important;
+  border:1px solid #ff9ab9!important;border-radius:26px!important;
+  background:linear-gradient(110deg,#fff7fa,#ffe6ef)!important;color:#bd547b!important;
+  font-size:11px!important;font-weight:900!important;text-decoration:none!important;
+}
+body.home-page .home-mypage-card .moa-profile-cta i{font-style:normal!important;font-size:16px!important}
+@media(max-width:760px){
+ body.home-page .home-mypage-card{height:228px!important;min-height:228px!important}
+ body.home-page .home-mypage-card .moa-profile-head img{
+   right:-47%!important;top:-28px!important;width:145px!important;height:175px!important;
+ }
+}
