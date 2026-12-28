@@ -2322,22 +2322,7 @@ body.home-page #announcements[hidden] { display:none!important; }
   body.home-page .moa-hero-reference .moa-ribbon { display:none!important; }
 }
 
-/* Homepage responsive refinement: protect the lower My Page panel at compact desktop widths. */
-@media (min-width:1101px) and (max-width:1280px) {
-  body.home-page .moamoa-top .main-nav { gap:0!important;padding:4px 6px!important; }
-  body.home-page .moamoa-top .main-nav a { padding:0 11px!important;font-size:12px!important;gap:5px!important; }
-  body.home-page .moamoa-top .main-nav a img { width:19px!important;height:19px!important; }
-  body.home-page .showcase-tiles { grid-template-columns:1.12fr 1fr .91fr!important; }
-  body.home-page .feature-new h2,
-  body.home-page .feature-event h2 { font-size:22px!important; }
-  body.home-page .feature-rank .rankitems img { width:82px!important;height:82px!important; }
-  body.home-page .feature-rank .rankitems { height:154px!important; }
-  body.home-page .home-lower { grid-template-columns:1.5fr 1fr!important; }
-  body.home-page .home-lower>.home-mypage-card { grid-column:1/-1!important; }
-  body.home-page .home-mypage-card .moa-profile-head { width:75%!important;max-width:75%!important; }
-  body.home-page .home-mypage-card .moa-profile-head img { width:166px!important;height:178px!important;right:0!important;top:-17px!important; }
-  body.home-page .home-mypage-card .moa-profile-count { width:72%!important;max-width:72%!important; }
-}
+/* Compact desktop layout is handled by the consolidated reference rules below. */
 
 /* Keyboard focus and reduced-motion support for homepage navigation and cards. */
 body.home-page .moamoa-top a:focus-visible,
@@ -2352,4 +2337,37 @@ body.home-page .tile a:focus-visible {
     scroll-behavior:auto!important;animation-duration:.01ms!important;
     animation-iteration-count:1!important;transition-duration:.01ms!important;
   }
+}
+
+
+/* Consolidated homepage desktop header spacing: match the airy reference navigation. */
+@media (min-width:1281px) {
+  body.home-page .moamoa-top .main-nav {
+    gap:13px!important;padding:6px 15px!important;
+    min-width:0!important;width:max-content!important;
+  }
+  body.home-page .moamoa-top .main-nav a {
+    gap:9px!important;padding:0 20px!important;
+    min-width:0!important;font-size:14px!important;letter-spacing:-.15px!important;
+  }
+}
+@media (min-width:1101px) and (max-width:1280px) {
+  body.home-page .moamoa-top .main-nav {
+    gap:7px!important;padding:5px 8px!important;
+    min-width:0!important;width:max-content!important;
+  }
+  body.home-page .moamoa-top .main-nav a {
+    gap:6px!important;padding:0 12px!important;font-size:12px!important;
+  }
+  body.home-page .moamoa-top .main-nav a img { width:19px!important;height:19px!important; }
+  body.home-page .showcase-tiles { grid-template-columns:1.12fr 1fr .91fr!important; }
+  body.home-page .feature-new h2,
+  body.home-page .feature-event h2 { font-size:22px!important; }
+  body.home-page .feature-rank .rankitems img { width:82px!important;height:82px!important; }
+  body.home-page .feature-rank .rankitems { height:154px!important; }
+  body.home-page .home-lower { grid-template-columns:1.5fr 1fr!important; }
+  body.home-page .home-lower>.home-mypage-card { grid-column:1/-1!important; }
+  body.home-page .home-mypage-card .moa-profile-head { width:75%!important;max-width:75%!important; }
+  body.home-page .home-mypage-card .moa-profile-head img { width:166px!important;height:178px!important;right:0!important;top:-17px!important; }
+  body.home-page .home-mypage-card .moa-profile-count { width:72%!important;max-width:72%!important; }
 }
