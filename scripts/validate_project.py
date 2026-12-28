@@ -648,6 +648,20 @@ for page in pages:
 if any(versions != ["20261228av"] for versions in shared_style_versions.values()):
     fail(f"Pages must use the current shared styles.css version: {shared_style_versions}")
 
+# PWA install behavior and the shared accessibility layer must not be served from stale URLs.
+pwa_versions = {}
+for page in pages:
+    html = page.read_text(encoding="utf-8")
+    found = re.findall(r"pwa[.]js[?]v=([A-Za-z0-9._-]+)", html)
+    if found:
+        pwa_versions[page.name] = found
+if any(versions != ["20261228e"] for versions in pwa_versions.values()):
+    fail(f"Pages must use the current PWA install script version: {pwa_versions}")
+shared_css = (ROOT / "styles.css").read_text(encoding="utf-8")
+for required in (":focus-visible", "prefers-reduced-motion: reduce", "touch-action:manipulation"):
+    if required not in shared_css:
+        fail(f"styles.css: shared accessibility rule is missing: {required}")
+
 # The homepage must respect operating-system reduced-motion preferences.
 home_css = (ROOT / "home.css").read_text(encoding="utf-8")
 index_html = (ROOT / "index.html").read_text(encoding="utf-8")
