@@ -3944,7 +3944,7 @@ class Manager(QMainWindow):
             self.design_character_category.blockSignals(False)
             selected=self.design_character_category.currentData()
         filtered=[item for item in self._site_characters
-            if (selected=="all" or (selected!="__choose__" and str(item.get("animal") or "기타")==selected))
+            if (selected=="all" or (selected=="__choose__" and bool(query)) or (selected!="__choose__" and str(item.get("animal") or "기타")==selected))
             and (not query or query in " ".join(str(item.get(key,"")) for key in ("name","animal","rarity","id")).casefold())]
         self.design_character_count.setText(f"전체 {len(self._site_characters)}종 등록 · 현재 표시 {len(filtered)}종 · 동물 종류 {len(animals)}개")
         if not filtered:
