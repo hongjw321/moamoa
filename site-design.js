@@ -22,7 +22,17 @@
     node.dataset.moaArtworkUrl=url||"";
     node.style.removeProperty("background-image");
     node.classList.remove("has-art");
-    if(!url)return;
+    const showCatalogueFallback=()=>{
+      const fallbackUrl=node.dataset.moaCatalogueImage||"";
+      if(!fallbackUrl)return;
+      const fallbackProbe=new Image();
+      fallbackProbe.onload=()=>{
+        if(node.dataset.moaArtworkUrl!==(url||"")||node.dataset.moaCatalogueImage!==fallbackUrl)return;
+        node.style.setProperty("background-image","url("+JSON.stringify(fallbackUrl)+")","important");
+      };
+      fallbackProbe.src=fallbackUrl;
+    };
+    if(!url){showCatalogueFallback();return;}
     const probe=new Image();
     probe.onload=()=>{
       if(node.dataset.moaArtworkUrl!==url)return;
@@ -31,8 +41,8 @@
     };
     probe.onerror=()=>{
       if(node.dataset.moaArtworkUrl!==url)return;
-      node.style.removeProperty("background-image");
       node.classList.remove("has-art");
+      showCatalogueFallback();
     };
     probe.src=url;
   };
