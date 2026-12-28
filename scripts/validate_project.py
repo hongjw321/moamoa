@@ -383,7 +383,7 @@ if "width:100vw!important" not in home_css or "height:66.6875vw!important" not i
     fail("Homepage desktop hero background must remain full-bleed at the matching 3:2 canvas ratio.")
 if "background-size:100% 100%!important" not in home_css or "background-image:var(--moa-hero-uploaded-bg)!important" not in home_css:
     fail("Homepage uploaded hero artwork must fill the matching-aspect-ratio banner background.")
-if "app.js?v=20261228p" not in home_html:
+if "app.js?v=20261228q" not in home_html:
     fail("Homepage must load the current shared application script version.")
 site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
 if 'products:".home-products .section-title-row h2"' not in site_design_source:
@@ -394,7 +394,7 @@ if 'products:".home-products h3"' in site_design_source:
 # Keep every application page on the same catalogue-aware script revision.
 for page_name in ("auth.html", "character.html", "collection.html", "event.html", "gacha.html", "mypage.html", "orders.html", "privacy.html", "shop.html", "terms.html"):
     page_source = (ROOT / page_name).read_text(encoding="utf-8")
-    if "app.js?v=20261228p" not in page_source:
+    if "app.js?v=20261228q" not in page_source:
         fail(f"{page_name}: application script cache version is out of sync.")
 
 app_source = (ROOT / "app.js").read_text(encoding="utf-8")
