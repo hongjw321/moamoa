@@ -393,7 +393,8 @@ if "home-auth-pending" not in home_html or "home-auth-pending" not in home_css o
     fail("Homepage must prevent guest/member action flicker until the saved auth session resolves.")
 if "else window.setTimeout(()=>sync(null),2200);" not in home_html:
     fail("Homepage must safely fall back to guest controls when the auth lookup times out.")
-if "moamoa:character-catalog-ready" not in ranking_source or "requestVersion" not in ranking_source or "reloadRequested" not in ranking_source:
+home_ranking_source = (ROOT / "home-ranking.js").read_text(encoding="utf-8")
+if "moamoa:character-catalog-ready" not in home_ranking_source or "requestVersion" not in home_ranking_source or "reloadRequested" not in home_ranking_source:
     fail("Homepage ranking must refresh after catalogue updates and discard stale asynchronous results.")
 if "home.css?v=20261229c" not in home_html:
     fail("Homepage must load the artwork placeholder flash prevention styles.")
