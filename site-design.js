@@ -32,7 +32,7 @@
   }
   function apply(settings){
     if(!settings||typeof settings!=="object")return;
-    const hero=settings.hero||{},theme=settings.theme||{},sections=settings.sections||{},homeArt=settings.home_art||{};
+    const hero=settings.hero||{},theme=settings.theme||{},sections=settings.sections||{},homeArt=settings.home_art||{},characterArt=settings.character_art||{};
     const header=settings.header||{},footer=settings.footer||{},popup=settings.popup||{};
     const root=document.documentElement;
     if(/^#[0-9a-fA-F]{6}$/.test(theme.background||"")){root.style.setProperty("--moa-editor-bg",theme.background);document.body.style.backgroundImage="linear-gradient("+theme.background+", #fff)";}
