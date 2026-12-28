@@ -2198,3 +2198,52 @@ body.home-page .home-card-products .notice:not([hidden]){
     font-size:13px!important;
   }
 }
+
+
+/* Compact desktop header: keep navigation and account controls proportional to the 1600px reference instead of growing oversized on wide displays. */
+@media (min-width:901px){
+  body.home-page .moamoa-top{height:5cqw!important}
+  body.home-page .moamoa-brand{
+    top:.4cqw!important;
+    width:10.5cqw!important;
+    height:4.2cqw!important;
+  }
+  body.home-page .moamoa-top .main-nav{
+    top:.9cqw!important;
+    height:3.35cqw!important;
+    padding:.2cqw .4cqw!important;
+  }
+  body.home-page .moamoa-top .main-nav a{
+    padding:.4cqw .5cqw!important;
+    font-size:clamp(13px,.92cqw,16px)!important;
+  }
+  body.home-page .moamoa-top .main-nav a img{
+    width:1.05cqw!important;
+    height:1.05cqw!important;
+  }
+  body.home-page .moamoa-top .search-link{
+    top:1.05cqw!important;
+    width:3.1cqw!important;
+    height:3.1cqw!important;
+    padding:.7cqw!important;
+  }
+  body.home-page .moamoa-top .search-link img{
+    width:1.35cqw!important;
+    height:1.35cqw!important;
+  }
+  body.home-page .moamoa-top .mypage-pill{
+    top:.95cqw!important;
+    width:10.2cqw!important;
+    height:3.3cqw!important;
+    gap:.4cqw!important;
+    padding:.2cqw .55cqw!important;
+    font-size:clamp(12px,.78cqw,14px)!important;
+  }
+  body.home-page .moamoa-top .mypage-pill .mini-avatar{
+    width:2.2cqw!important;
+    height:2.2cqw!important;
+  }
+  body.home-page .moamoa-top .mypage-pill b{
+    font-size:clamp(11px,.72cqw,13px)!important;
+  }
+}
