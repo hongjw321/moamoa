@@ -2543,3 +2543,24 @@ body.home-page .home-card-products .home-product-item[hidden]{
     flex:0 0 auto!important;
   }
 }
+
+
+/* Footer and below-the-fold cards share the MOAMOA palette; avoid browser-default blue links. */
+body.home-page footer{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:.35rem .7rem!important;color:#80647a!important}
+body.home-page footer>b{color:#684b69!important;font-weight:800!important}
+body.home-page footer>span{color:#80647a!important}
+body.home-page footer>small{color:#a68b9b!important}
+body.home-page footer .footer-links{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:.45rem 1rem!important;margin-left:auto!important}
+body.home-page footer .footer-links a{color:#a65f80!important;font-size:12px!important;font-weight:700!important;text-decoration:none!important;text-underline-offset:3px!important;transition:color .16s ease,text-decoration-color .16s ease!important}
+body.home-page footer .footer-links a:hover{color:#d45f91!important;text-decoration:underline!important}
+body.home-page .home-promotion-card{align-items:center!important;min-height:112px!important;background:linear-gradient(115deg,#fff9fc,#fff)!important}
+body.home-page .home-promotion-art{flex:0 0 104px!important;width:104px!important;height:104px!important;object-fit:contain!important;background:#fff!important}
+body.home-page .home-promotion-copy{min-width:0!important;flex:1 1 auto!important}
+body.home-page .home-promotion-copy h3{margin:0 0 5px!important;color:#684b69!important;font-size:15px!important;line-height:1.35!important}
+body.home-page .home-promotion-copy p{margin:0!important;color:#8d7183!important;font-size:12px!important;line-height:1.55!important}
+body.home-page .home-promotion-copy a{display:inline-flex!important;align-items:center!important;margin-top:7px!important;color:#b66f8c!important;font-size:11px!important;font-weight:800!important;text-decoration:none!important}
+@media(max-width:900px){
+ body.home-page footer{justify-content:flex-start!important;gap:5px 9px!important;padding:16px 0 22px!important}
+ body.home-page footer .footer-links{width:100%!important;margin:4px 0 0!important;gap:8px 14px!important}
+ body.home-page .home-promotion-art{flex-basis:88px!important;width:88px!important;height:88px!important}
+}
