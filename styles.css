@@ -1221,11 +1221,11 @@ body.home-page .showcase-tiles .feature-rank .rankitems>div{
   background:linear-gradient(180deg,#fff0f7,#fff);border:1px solid #f8dce8;
 }
 body.home-page .showcase-tiles .feature-rank .rankitems>div:before{
-  content:counter(rank);position:absolute;top:-8px;left:8px;width:27px;height:27px;
+  content:"1";position:absolute;top:-8px;left:8px;width:27px;height:27px;
   display:grid;place-items:center;border-radius:9px;background:#ffc35e;color:#fff;font-weight:900;
 }
-body.home-page .showcase-tiles .feature-rank .rankitems>div:nth-child(2):before{background:#9fb6e9}
-body.home-page .showcase-tiles .feature-rank .rankitems>div:nth-child(3):before{background:#e8a36d}
+body.home-page .showcase-tiles .feature-rank .rankitems>div:nth-child(2):before{content:"2";background:#9fb6e9}
+body.home-page .showcase-tiles .feature-rank .rankitems>div:nth-child(3):before{content:"3";background:#e8a36d}
 body.home-page .showcase-tiles .feature-rank .rankitems img{
   width:min(100%,100px);height:98px;object-fit:contain;border:0;border-radius:12px;background:transparent;
 }
