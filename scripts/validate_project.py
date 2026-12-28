@@ -420,7 +420,7 @@ if "body.home-page .moa-home-v2,\n  body.home-page .moa-hero-reference" not in h
 if "home.css?v=20261229y" not in home_html:
     fail("Homepage must load the current artwork and product placeholder prevention styles.")
 site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
-if "distinct product categories" not in site_design_source or "data-category-count" not in site_design_source or "전체 카테고리" not in site_design_source:
+if "distinct product categories" not in site_design_source or "dataset.categoryCount" not in site_design_source or "전체 카테고리" not in site_design_source:
     fail("Homepage must render category tiles from active products and provide an all-categories route.")
 if "requestedShopCategory" not in app_js or "cats.includes(requestedShopCategory)" not in app_js:
     fail("Shop must apply a homepage category link as its initial category filter.")
