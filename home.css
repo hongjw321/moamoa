@@ -1003,3 +1003,17 @@ body.home-page .home-lower{scroll-margin-top:84px!important}
   }
   body.home-page .moamoa-top .mypage-pill b{font-size:1em!important}
 }
+
+
+/* Compact desktop header: reduce the oversized navigation band without changing page composition. */
+@media (min-width:901px){
+  body.home-page .moamoa-top{height:4.75cqw!important}
+  body.home-page .moamoa-brand{left:3.125cqw!important;top:.25cqw!important;width:10.75cqw!important;height:4.25cqw!important}
+  body.home-page .moamoa-top .main-nav{top:.75cqw!important;height:2.9cqw!important;padding:.12cqw .35cqw!important;border-radius:1.6cqw!important}
+  body.home-page .moamoa-top .main-nav a{padding:.35cqw .55cqw!important}
+  body.home-page .moamoa-top .main-nav a img{width:.95cqw!important;height:.95cqw!important}
+  body.home-page .moamoa-top .search-link{top:.9cqw!important;width:2.8cqw!important;height:2.8cqw!important;padding:.65cqw!important}
+  body.home-page .moamoa-top .search-link img{width:1.3cqw!important;height:1.3cqw!important}
+  body.home-page .moamoa-top .mypage-pill{top:.8cqw!important;width:9.8cqw!important;height:3cqw!important;gap:.4cqw!important;padding:.2cqw .5cqw!important}
+  body.home-page .moamoa-top .mypage-pill .mini-avatar{width:2.05cqw!important;height:2.05cqw!important}
+}
