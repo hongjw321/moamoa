@@ -2404,3 +2404,73 @@ body.home-page .home-card-products .home-product-item[hidden]{
   display:none!important;
   visibility:hidden!important;
 }
+
+
+/* Regression guard: keep TOP 3 names and rarity/count labels inside the portrait cards. */
+@media(min-width:901px){
+  body.home-page .home-card-rank .rankitems{
+    height:calc(100% - 2.25cqw)!important;
+    min-height:0!important;
+    align-items:stretch!important;
+  }
+  body.home-page .home-card-rank .rankitems>div{
+    min-height:0!important;
+    overflow:visible!important;
+    justify-content:flex-start!important;
+    gap:.16cqw!important;
+    padding:.48cqw .16cqw .38cqw!important;
+  }
+  body.home-page .home-card-rank .rank-art{
+    flex:0 0 clamp(68px,6.1cqw,98px)!important;
+    width:clamp(68px,6.1cqw,98px)!important;
+    height:clamp(68px,6.1cqw,98px)!important;
+    margin:.2cqw auto .12cqw!important;
+  }
+  body.home-page .home-card-rank .rankitems b,
+  body.home-page .home-card-rank .rankitems small{
+    display:block!important;
+    visibility:visible!important;
+    opacity:1!important;
+    position:relative!important;
+    z-index:2!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    min-height:1.15em!important;
+    overflow:visible!important;
+    text-align:center!important;
+    white-space:nowrap!important;
+  }
+  body.home-page .home-card-rank .rankitems b{font-size:clamp(12px,.82cqw,14px)!important;line-height:1.3!important}
+  body.home-page .home-card-rank .rankitems small{font-size:clamp(10px,.66cqw,12px)!important;line-height:1.25!important}
+}
+@media(max-width:900px){
+  body.home-page .home-card-rank .rankitems b,
+  body.home-page .home-card-rank .rankitems small{
+    display:block!important;
+    visibility:visible!important;
+    opacity:1!important;
+    position:relative!important;
+    z-index:2!important;
+    width:100%!important;
+    min-height:1.2em!important;
+    color:#72566e!important;
+    text-align:center!important;
+  }
+  body.home-page .home-card-rank .rankitems small{color:#987d91!important}
+}
+/* Keep the intended horizontal product row on desktop and two-up cards on mobile. */
+@media(min-width:901px){
+  body.home-page .home-lower{
+    display:grid!important;
+    grid-template-columns:minmax(0,1.99fr) minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    align-items:stretch!important;
+  }
+  body.home-page .home-card-products:not(.has-single-product) .product-grid{
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    grid-auto-flow:column!important;
+    grid-auto-columns:minmax(0,1fr)!important;
+    align-items:stretch!important;
+  }
+}
