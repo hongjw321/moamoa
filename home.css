@@ -235,3 +235,16 @@ body.home-page .spring-art-slot:not([style*="background-image"])::after{content:
  body.home-page .new-character-slot:not([src]),body.home-page .gift-art-slot:not([src]){font-size:10px!important}
  body.home-page .rank-art:has(img:not([src]))::after,body.home-page .product-art-slot:not(.has-art)::after{font-size:9px}
 }
+
+
+/* The image elements themselves cannot paint ::after text; render empty-slot labels on their card parents. */
+body.home-page .feature-new:has(> .new-character-slot:not([src]))::after{
+ content:"신규 캐릭터 이미지\A 700 × 500";position:absolute;z-index:2;right:.8cqw;top:.65cqw;bottom:.65cqw;width:27%;display:grid;place-content:center;box-sizing:border-box;padding:.5cqw;border:1.5px dashed #e4a9c2;border-radius:1cqw;background:linear-gradient(135deg,#fff8fb,#fceaf2);color:#b77c98;text-align:center;white-space:pre;font:700 .68cqw/1.65 'Noto Sans KR',sans-serif;pointer-events:none
+}
+body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after{
+ content:"가챠 홍보 이미지\A 700 × 500";position:absolute;z-index:2;right:.9cqw;bottom:.9cqw;width:6.4cqw;height:6.4cqw;display:grid;place-content:center;box-sizing:border-box;padding:.35cqw;border:1.5px dashed #e4a9c2;border-radius:.8cqw;background:linear-gradient(135deg,#fff8fb,#fceaf2);color:#b77c98;text-align:center;white-space:pre;font:700 .52cqw/1.55 'Noto Sans KR',sans-serif;pointer-events:none
+}
+@media(max-width:900px){
+ body.home-page .feature-new:has(> .new-character-slot:not([src]))::after{right:10px;top:18px;bottom:18px;width:28%;font-size:9px}
+ body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after{right:12px;bottom:12px;width:100px;height:100px;font-size:9px}
+}
