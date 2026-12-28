@@ -103,6 +103,10 @@ function renderAnimalFilterOptions(){
 }
 function renderCollection(){
  renderAnimalFilterOptions();
+ const collectionWelcomeTitle=document.querySelector('.collection-welcome h2');
+ const collectionWelcomeText=document.querySelector('.collection-welcome p');
+ if(collectionWelcomeTitle)collectionWelcomeTitle.textContent=people.length+'명의 친구와 함께하는 작은 모험';
+ if(collectionWelcomeText)collectionWelcomeText.textContent='새로운 친구들이 계속 추가돼요. 동물별 도감에서 이름과 이야기를 하나씩 만나보세요.';
  const q=($('searchCharacter')?.value||'').trim().toLowerCase(),rarity=$('rarityFilter')?.value||'all',animal=$('animalFilter')?.value||'all';
  const list=people.filter(p=>(rarity==='all'||p.rarity===rarity)&&(animal==='all'||getAnimalGroup(p)===animal)&&(!q||[p.name,p.animal,p.variety,p.personality,p.desc].join(' ').toLowerCase().includes(q)));
  const groups=new Map();list.forEach(person=>{const group=getAnimalGroup(person);if(!groups.has(group))groups.set(group,[]);groups.get(group).push(person);});
