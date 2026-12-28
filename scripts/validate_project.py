@@ -747,8 +747,12 @@ if "hero.title_image_url" not in site_design_source or "moa-hero-title-art" not 
     fail("Homepage must render the manager-uploaded hero typography artwork with accessible alt text.")
 
 # Mobile navigation must be operable by touch, keyboard and assistive technology.
-if "toggle.addEventListener('click'" not in app_js or "closeNav({restoreFocus:true})" not in app_js:
-    fail("app.js: mobile navigation must provide a working toggle and keyboard dismissal.")
+if app_js.count("toggle.addEventListener('click'") != 1 or "closeNav({restoreFocus:true})" not in app_js:
+    fail("app.js: mobile navigation must have exactly one working toggle and keyboard dismissal.")
+if "const hamburger=$('hamb'),mobileNav=$('nav')" in app_js:
+    fail("app.js: legacy duplicate mobile navigation controller must be removed.")
+if "window.matchMedia('(min-width: 901px)').matches" not in app_js:
+    fail("app.js: mobile navigation breakpoint must match the 900px responsive layout.")
 for page in pages:
     html = page.read_text(encoding="utf-8")
     hamburger = re.search(r"""<button\b(?=[^>]*\bid=["']hamb["'])[^>]*>""", html)
