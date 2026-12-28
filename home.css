@@ -221,12 +221,10 @@ body.home-page footer{margin:12px 14px 0!important;padding:16px 0!important}
  body.home-page .moamoa-brand>img{width:132px!important;height:56px!important;max-width:42vw!important}
  body.home-page .moa-hero-reference.has-uploaded-hero-background{background-size:auto 560px!important;background-position:center top!important}
  body.home-page .moa-hero-reference.has-uploaded-hero-background{background-image:var(--moa-hero-uploaded-bg)!important;background-repeat:no-repeat!important}
- body.home-page .home-art-slot img[src]:not([src=""]){display:block!important}
  body.home-page .home-card-season .spring-art-slot{top:10px!important;bottom:10px!important;right:10px!important;width:38%!important;height:auto!important;aspect-ratio:12/5!important;transform:none!important}
  body.home-page .home-product-cart{min-height:34px!important;font-size:11px!important}
  body.home-page .home-mypage-card{width:100%!important;height:auto!important;box-sizing:border-box!important}
  body.home-page .moa-profile-head b{font-size:15px!important}
- body.home-page .home-card-rank .rankitems{height:auto!important}
 }
 
 
