@@ -191,8 +191,10 @@ function visibleShopProducts(){
  return rows;
 }
 function renderShop(){
+ const productList=$('productList');
+ if(!productList)return;
  const shown=visibleShopProducts();
- $('productList').innerHTML=shown.length?shown.map(p=>{
+ productList.innerHTML=shown.length?shown.map(p=>{
   const hasStock=p.fulfillmentMode==='stocked'&&Number.isFinite(p.stock),soldOut=hasStock&&p.stock<=0;
   const inCart=data.cart.filter(item=>item.id===p.id).reduce((sum,item)=>sum+item.qty,0),limitReached=hasStock&&inCart>=p.stock;
   const stockLabel=p.fulfillmentMode==='made_to_order'?'주문 후 제작 · 업체 연동 대기':soldOut?'품절':hasStock?(p.stock<=5?'잔여 '+p.stock+'개':'재고 있음'):'구매 가능';
