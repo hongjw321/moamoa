@@ -594,3 +594,116 @@ body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after{
     object-position:center!important;
   }
 }
+
+
+/* Full-bleed artwork treatment for the three homepage feature cards. */
+@media(min-width:901px){
+  body.home-page .feature-new,
+  body.home-page .feature-event,
+  body.home-page .home-card-season{
+    isolation:isolate!important;
+    background:#fff4f8!important;
+  }
+  body.home-page .feature-new>.new-character-slot,
+  body.home-page .feature-event>.gift-art-slot{
+    position:absolute!important;
+    inset:0!important;
+    z-index:0!important;
+    display:block!important;
+    width:100%!important;
+    height:100%!important;
+    max-width:none!important;
+    max-height:none!important;
+    aspect-ratio:auto!important;
+    transform:none!important;
+    object-fit:cover!important;
+    object-position:center!important;
+    border:0!important;
+    border-radius:inherit!important;
+    opacity:1!important;
+  }
+  body.home-page .feature-new::before,
+  body.home-page .feature-event::before,
+  body.home-page .home-card-season::before{
+    content:""!important;
+    position:absolute!important;
+    inset:0!important;
+    z-index:1!important;
+    pointer-events:none!important;
+    background:linear-gradient(90deg,#fffaf0f2 0%,#fffaf0dc 42%,#fffaf055 72%,#fffaf000 100%)!important;
+  }
+  body.home-page .feature-new>.home-card-copy,
+  body.home-page .feature-event>h2,
+  body.home-page .feature-event>p,
+  body.home-page .feature-event>.btn,
+  body.home-page .home-card-season>.eyebrow,
+  body.home-page .home-card-season>h2,
+  body.home-page .home-card-season>h3,
+  body.home-page .home-card-season>p,
+  body.home-page .home-card-season>.btn{
+    position:relative!important;
+    z-index:2!important;
+  }
+  body.home-page .feature-new>.home-card-copy{width:68%!important}
+  body.home-page .feature-event>h2,
+  body.home-page .feature-event>p{max-width:65%!important}
+  body.home-page .feature-event>.gift-art-slot{padding:0!important}
+  body.home-page .home-card-season>.spring-art-slot{
+    position:absolute!important;
+    inset:0!important;
+    z-index:0!important;
+    width:100%!important;
+    height:100%!important;
+    max-width:none!important;
+    max-height:none!important;
+    aspect-ratio:auto!important;
+    transform:none!important;
+    border:0!important;
+    border-radius:inherit!important;
+    background-position:center!important;
+    background-size:cover!important;
+    background-repeat:no-repeat!important;
+  }
+}
+@media(max-width:900px){
+  body.home-page .feature-new,
+  body.home-page .feature-event,
+  body.home-page .home-card-season{position:relative!important;isolation:isolate!important;overflow:hidden!important}
+  body.home-page .feature-new>.new-character-slot,
+  body.home-page .feature-event>.gift-art-slot{
+    position:absolute!important;
+    inset:0!important;
+    z-index:0!important;
+    width:100%!important;
+    height:100%!important;
+    max-width:none!important;
+    max-height:none!important;
+    aspect-ratio:auto!important;
+    transform:none!important;
+    object-fit:cover!important;
+    object-position:center!important;
+    border:0!important;
+    border-radius:inherit!important;
+  }
+  body.home-page .feature-new::before,
+  body.home-page .feature-event::before,
+  body.home-page .home-card-season::before{
+    content:""!important;position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important;
+    background:linear-gradient(90deg,#fffaf0ed 0%,#fffaf0d9 55%,#fffaf04d 100%)!important;
+  }
+  body.home-page .feature-new>.home-card-copy,
+  body.home-page .feature-event>h2,
+  body.home-page .feature-event>p,
+  body.home-page .feature-event>.btn,
+  body.home-page .home-card-season>.eyebrow,
+  body.home-page .home-card-season>h2,
+  body.home-page .home-card-season>h3,
+  body.home-page .home-card-season>p,
+  body.home-page .home-card-season>.btn{position:relative!important;z-index:2!important}
+  body.home-page .feature-event>.gift-art-slot{padding:0!important}
+  body.home-page .home-card-season>.spring-art-slot{
+    position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;
+    max-width:none!important;max-height:none!important;aspect-ratio:auto!important;transform:none!important;
+    border:0!important;border-radius:inherit!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
+  }
+}
