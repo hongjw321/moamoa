@@ -3714,7 +3714,7 @@ class Manager(QMainWindow):
             self.set_site_design_image_preview(self.design_logo_preview,self.design_logo_image.text(),"512×512px")
             self.set_site_design_image_preview(self.design_popup_preview,self.design_popup_image.text(),"1000×1200px")
             self.design_bg.setText(str(theme.get("background","#fff8fb"))); self.design_accent.setText(str(theme.get("accent","#e66d98"))); self.design_text.setText(str(theme.get("text","#79465d")))
-            section_defaults={"quick_links":"바로가기","intro":"열세 친구의 세계","showcase":"열세 친구가 모두 모였어요!","products":"추천 아이템","daily":"오늘의 작은 행운","promotions":"지금 진행 중인 혜택"}
+            section_defaults={"quick_links":"바로가기","intro":"다양한 친구들의 세계","showcase":"새로운 친구들이 모였어요!","products":"추천 아이템","daily":"오늘의 작은 행운","promotions":"지금 진행 중인 혜택"}
             for key,(visible,order,title) in self.design_section_controls.items():
                 item=sections.get(key) or {}; visible.setChecked(item.get("visible",True) is True); order.setText(str(item.get("sort",0))); title.setText(str(item.get("title") or section_defaults.get(key,"")) )
             self._site_design_original=settings
