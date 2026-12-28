@@ -1578,3 +1578,98 @@ body.home-page .home-card-rank .rankitems>div:nth-child(3) .rank-art{
     font-size:12px!important;
   }
 }
+
+
+/* TOP 3 podium layout: soft individual podium panels, with a slightly elevated champion. */
+@media(min-width:901px){
+  body.home-page .home-card-rank .rankitems{
+    align-items:stretch!important;
+    gap:.42cqw!important;
+    padding:.16cqw .05cqw .22cqw!important;
+  }
+  body.home-page .home-card-rank .rankitems>div{
+    box-sizing:border-box!important;
+    min-height:0!important;
+    padding:.58cqw .18cqw .62cqw!important;
+    border:1px solid #f0e4e9!important;
+    border-radius:.9cqw!important;
+    background:linear-gradient(180deg,#fff 0%,#fffafd 68%,#fbf3f7 100%)!important;
+    box-shadow:0 .16cqw .45cqw rgba(112,76,98,.07),inset 0 1px 0 #fff!important;
+    transition:transform .2s ease,box-shadow .2s ease!important;
+  }
+  body.home-page .home-card-rank .rankitems>div:nth-child(1){
+    transform:translateY(-.18cqw)!important;
+    border-color:#eed69d!important;
+    background:linear-gradient(180deg,#fffdf5 0%,#fff9e9 70%,#f9edce 100%)!important;
+    box-shadow:0 .28cqw .65cqw rgba(173,128,44,.13),inset 0 1px 0 #fff!important;
+  }
+  body.home-page .home-card-rank .rankitems>div:nth-child(2){
+    border-color:#dce3e9!important;
+    background:linear-gradient(180deg,#fff 0%,#f8fafc 72%,#edf1f5 100%)!important;
+  }
+  body.home-page .home-card-rank .rankitems>div:nth-child(3){
+    border-color:#ead4c5!important;
+    background:linear-gradient(180deg,#fff 0%,#fff8f3 72%,#f6e9df 100%)!important;
+  }
+  body.home-page .home-card-rank .rank-art{
+    margin:.34cqw auto .12cqw!important;
+    flex:0 0 7.25cqw!important;
+    width:7.25cqw!important;
+    height:7.25cqw!important;
+    background:radial-gradient(circle at 50% 40%,#fff 0%,#fffafc 72%,#f7edf2 100%)!important;
+  }
+  body.home-page .home-card-rank .rankitems b{
+    width:100%!important;
+    padding:0 .12cqw!important;
+    color:#655064!important;
+    font-size:.82cqw!important;
+    line-height:1.3!important;
+  }
+  body.home-page .home-card-rank .rankitems small{
+    color:#9b8294!important;
+    font-size:.63cqw!important;
+  }
+  body.home-page .home-card-rank .rankitems>div:nth-child(1) b{color:#89611e!important}
+  body.home-page .home-card-rank .rankitems>div:nth-child(2) b{color:#65717d!important}
+  body.home-page .home-card-rank .rankitems>div:nth-child(3) b{color:#936345!important}
+  body.home-page .home-card-rank .rankitems>div:hover{
+    box-shadow:0 .38cqw .9cqw rgba(112,76,98,.13)!important;
+  }
+  body.home-page .home-card-rank .rankitems>div:nth-child(1):hover{transform:translateY(-.28cqw)!important}
+  body.home-page .home-card-rank .rankitems>div:nth-child(2):hover,
+  body.home-page .home-card-rank .rankitems>div:nth-child(3):hover{transform:translateY(-.1cqw)!important}
+  body.home-page .home-card-rank .rank-medal{
+    left:50%!important;
+    top:-.32cqw!important;
+    transform:translateX(-50%)!important;
+    width:1.7cqw!important;
+    height:1.7cqw!important;
+  }
+}
+@media(max-width:900px){
+  body.home-page .home-card-rank .rankitems>div{
+    box-sizing:border-box!important;
+    border:1px solid #f0e4e9!important;
+    border-radius:12px!important;
+    padding:10px 4px 9px!important;
+    background:linear-gradient(180deg,#fff,#fff8fb)!important;
+    box-shadow:0 2px 8px rgba(112,76,98,.07)!important;
+  }
+  body.home-page .home-card-rank .rankitems>div:nth-child(1){
+    border-color:#eed69d!important;
+    background:linear-gradient(180deg,#fffdf5,#fff5df)!important;
+  }
+  body.home-page .home-card-rank .rankitems>div:nth-child(2){
+    border-color:#dce3e9!important;
+    background:linear-gradient(180deg,#fff,#f1f4f7)!important;
+  }
+  body.home-page .home-card-rank .rankitems>div:nth-child(3){
+    border-color:#ead4c5!important;
+    background:linear-gradient(180deg,#fff,#fbf0e8)!important;
+  }
+  body.home-page .home-card-rank .rank-medal{
+    left:50%!important;
+    top:-7px!important;
+    transform:translateX(-50%)!important;
+  }
+}
