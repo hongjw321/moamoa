@@ -54,9 +54,11 @@
         card.title=name+" · 보유 회원 "+count.toLocaleString("ko-KR")+"명";
       });
       grid.setAttribute("aria-label","보유 회원 수 기준 인기 캐릭터 순위");
+      grid.classList.add("rank-ready");
       setStatus(rows.length?"보유 회원 수 기준 · 동률은 캐릭터 ID 순":"아직 인기 순위를 집계할 데이터가 없어요.");
     }catch(error){
       console.error("MOAMOA popularity ranking load failed:",error);
+      grid.classList.add("rank-ready");
       setStatus("실제 순위를 불러오지 못해 기본 추천 캐릭터를 표시하고 있어요.");
     }finally{loading=false;}
   }
