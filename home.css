@@ -169,3 +169,31 @@ body.home-page footer{margin:12px 14px 0!important;padding:16px 0!important}
 body.home-page .home-card-gacha{margin-left:.25cqw!important}body.home-page .home-promotions-below{width:min(96%,1500px)!important;margin:1rem auto!important;padding:1rem!important;background:#fff!important;border-radius:16px!important}body.home-page .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 
 body.home-page .profile-login-hint{display:none!important;margin:0!important;padding:.5cqw .6cqw!important;border-radius:.6cqw!important;background:#fff5f9!important;color:#916c83!important;font:600 .64cqw/1.5 "Noto Sans KR",sans-serif!important}body.home-page.home-signed-out .profile-login-hint{display:block!important}@media(max-width:900px){body.home-page .profile-login-hint{padding:9px!important;font-size:11px!important}}
+
+/* Standalone homepage-only baseline and retained editor components. */
+body.home-page [hidden]{display:none!important}
+body.home-page .skip-link{position:absolute!important;left:-9999px!important;top:8px!important;z-index:10000!important;padding:10px 14px!important;background:#fff!important;color:#573d75!important;border-radius:8px!important}
+body.home-page .skip-link:focus{left:10px!important}
+body.home-page .moa-hero-reference.has-uploaded-hero-background{background-image:var(--moa-hero-uploaded-bg)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+body.home-page .home-announcements .heading,body.home-page .home-promotions-below .heading{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 0 12px!important}
+body.home-page .home-announcements .heading h2,body.home-page .home-promotions-below .heading h2{margin:0!important;color:#684b69!important;font:800 22px 'Jua',sans-serif!important}
+body.home-page .home-announcements .eyebrow,body.home-page .home-promotions-below .eyebrow{color:#c97998!important;font-weight:800!important;letter-spacing:.08em!important}
+body.home-page .announcement-feed{display:grid!important;gap:10px!important}
+body.home-page .announcement-card{padding:14px 16px!important;border:1px solid #f1e1e9!important;border-radius:12px!important;background:#fff9fc!important}
+body.home-page .announcement-card h3{margin:0 0 5px!important;color:#6d506a!important;font-size:15px!important}
+body.home-page .announcement-card time{color:#a98b9c!important;font-size:11px!important}
+body.home-page .announcement-card p{margin:8px 0 0!important;color:#856c7c!important;font-size:13px!important;line-height:1.65!important}
+body.home-page .home-promotion-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))!important;gap:12px!important}
+body.home-page .home-promotion-card{position:relative!important;overflow:hidden!important;display:flex!important;align-items:center!important;gap:12px!important;padding:14px!important;border:1px solid #f1e1e9!important;border-radius:14px!important;background:#fff8fb!important}
+body.home-page .home-promotion-art{width:100px!important;height:100px!important;object-fit:cover!important;border-radius:10px!important}
+body.home-page .home-promotion-copy h3{margin:4px 0!important;color:#684b69!important;font:800 17px 'Jua',sans-serif!important}
+body.home-page .home-promotion-copy p{margin:4px 0!important;color:#856c7c!important;font-size:12px!important}
+body.home-page .home-promotion-copy .promotion-subtitle{color:#c97998!important;font-size:11px!important;font-weight:800!important}
+body.home-page .moa-site-popup-backdrop{position:fixed!important;inset:0!important;z-index:99999!important;display:grid!important;place-items:center!important;padding:20px!important;background:#33223988!important}
+body.home-page .moa-site-popup{position:relative!important;width:min(92vw,440px)!important;padding:24px!important;border-radius:20px!important;background:#fff!important;box-shadow:0 20px 70px #2c1d3440!important}
+body.home-page .moa-site-popup h2{margin:0 28px 14px 0!important;color:#654766!important;font:800 24px 'Jua',sans-serif!important}
+body.home-page .moa-site-popup img{display:block!important;width:100%!important;max-height:300px!important;object-fit:contain!important;border-radius:12px!important}
+body.home-page .moa-site-popup p{color:#80677a!important;line-height:1.7!important}
+body.home-page .moa-site-popup-close{position:absolute!important;top:10px!important;right:12px!important;width:34px!important;height:34px!important;border:0!important;border-radius:50%!important;background:#fff1f6!important;color:#77566b!important;font-size:22px!important}
+body.home-page .moa-site-popup-cta{display:inline-flex!important;margin-top:12px!important;padding:11px 18px!important;border-radius:30px!important;background:#e98cad!important;color:#fff!important;text-decoration:none!important;font-weight:800!important}
+@media(max-width:900px){body.home-page .home-announcements .heading h2,body.home-page .home-promotions-below .heading h2{font-size:19px!important}}
