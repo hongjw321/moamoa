@@ -2082,3 +2082,100 @@ body.home-page .home-mypage-card .mypage-heading-icon {
   body.home-page .home-products .product-grid>div { padding-bottom:38px!important; }
   body.home-page .home-products .product-grid .home-product-cart { right:10px!important;bottom:8px!important; }
 }
+
+
+/* Pixel-layout lock to the supplied 1536x1024 MOAMOA reference. */
+@media (min-width:1101px) {
+  body.home-page { background:#fff4f8!important; }
+  body.home-page .moa-home-v2 { padding:0 40px 34px!important; }
+  body.home-page .moa-hero-reference {
+    height:32.68vw!important;max-height:none!important;
+    background-position:center center!important;background-size:cover!important;
+  }
+  body.home-page .moamoa-top { height:92px!important;padding:0 40px!important; }
+  body.home-page .moamoa-top .brand img { width:74px!important;height:62px!important; }
+  body.home-page .moamoa-top .brand b { font-size:31px!important; }
+  body.home-page .moamoa-top .main-nav { width:max-content!important;min-width:610px!important;justify-content:center!important; }
+  body.home-page .moamoa-top .main-nav a { padding:0 16px!important; }
+  body.home-page .showcase-tiles { grid-template-columns:530fr 472fr 428fr!important;gap:13px!important;margin-bottom:18px!important; }
+  body.home-page .showcase-tiles>.tile {
+    height:241px!important;min-height:241px!important;max-height:241px!important;
+    border:1px solid rgba(255,255,255,.95)!important;border-radius:25px!important;
+    box-shadow:0 5px 14px rgba(172,111,145,.13)!important;
+  }
+  body.home-page .feature-new { background-position:center!important;background-size:cover!important; }
+  body.home-page .feature-new>img:not(.inline-art-icon) {
+    width:48%!important;height:100%!important;right:0!important;bottom:0!important;
+    object-fit:contain!important;object-position:center bottom!important;
+  }
+  body.home-page .feature-new h2 { max-width:65%!important;font-size:25px!important; }
+  body.home-page .feature-new p { max-width:67%!important; }
+  body.home-page .feature-rank .rankitems { display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;height:165px!important; }
+  body.home-page .feature-rank .rankitems>div {
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    justify-content:flex-end!important;position:relative!important;
+    border-radius:18px!important;background:rgba(255,232,243,.42)!important;
+    border-right:1px solid rgba(236,158,190,.35)!important;padding:8px 3px 2px!important;
+  }
+  body.home-page .feature-rank .rankitems>div:last-child { border-right:0!important; }
+  body.home-page .feature-rank .rankitems img { width:100px!important;height:100px!important;object-fit:contain!important; }
+  body.home-page .feature-rank .rankitems b { font-size:14px!important; }
+  body.home-page .feature-rank .rankitems small { font-size:12px!important; }
+  body.home-page .feature-event { overflow:hidden!important; }
+  body.home-page .feature-event .gift-visual { width:43%!important;height:88%!important;right:0!important;bottom:0!important;object-fit:contain!important; }
+  body.home-page .home-lower { grid-template-columns:726fr 442fr 270fr!important;gap:13px!important; }
+  body.home-page .home-lower>.tile,
+  body.home-page .home-lower>.moa-hero-profile {
+    height:228px!important;min-height:228px!important;max-height:228px!important;
+    border:1px solid rgba(255,255,255,.95)!important;border-radius:25px!important;
+    box-shadow:0 5px 14px rgba(172,111,145,.13)!important;overflow:hidden!important;
+  }
+  body.home-page .home-products { padding:13px 15px!important; }
+  body.home-page .home-products .product-grid { grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important; }
+  body.home-page .home-products .product-grid>div { height:177px!important;padding:5px 5px 30px!important;border-radius:16px!important; }
+  body.home-page .home-products .product-grid img { width:100%!important;height:100px!important;object-fit:contain!important;border-radius:13px!important; }
+  body.home-page .home-products .product-grid b,
+  body.home-page .home-products .product-grid small { display:block!important;text-align:left!important; }
+  body.home-page .home-products .product-grid b { font-size:11px!important;margin-top:7px!important; }
+  body.home-page .home-products .product-grid small { font-size:11px!important; }
+  body.home-page .home-products .product-grid .home-product-cart { width:34px!important;height:34px!important;right:7px!important;bottom:5px!important; }
+  body.home-page .home-gacha-promo { padding:17px 17px!important; }
+  body.home-page .home-gacha-promo h2 { font-size:24px!important;line-height:1.25!important; }
+  body.home-page .home-gacha-promo p { font-size:12px!important;line-height:1.35!important; }
+  body.home-page .home-gacha-promo .home-capsule-art { right:0!important;bottom:0!important;width:54%!important;height:100%!important; }
+  body.home-page .home-mypage-card { position:relative!important;padding:15px 15px!important; }
+  body.home-page .home-mypage-card h3 { position:relative!important;z-index:3!important;margin:0 0 14px!important;font-size:16px!important; }
+  body.home-page .home-mypage-card .moa-profile-head {
+    position:relative!important;display:block!important;width:100%!important;max-width:100%!important;
+    min-height:76px!important;margin:0!important;z-index:2!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-head small { display:none!important; }
+  body.home-page .home-mypage-card .moa-profile-head b {
+    display:block!important;width:68%!important;font-size:13px!important;line-height:1.45!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-head img {
+    position:absolute!important;right:-4px!important;top:-5px!important;
+    width:145px!important;height:160px!important;object-fit:contain!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-count {
+    position:absolute!important;left:15px!important;top:91px!important;
+    display:block!important;width:67%!important;max-width:67%!important;margin:0!important;
+    z-index:3!important;background:transparent!important;padding:0!important;
+  }
+  body.home-page .home-mypage-card .moa-profile-count>span,
+  body.home-page .home-mypage-card #homeAccountSub { display:none!important; }
+  body.home-page .home-mypage-card #homeAccountDescription {
+    display:block!important;font-size:13px!important;line-height:1.4!important;
+  }
+  body.home-page .home-mypage-card>a:not(.moa-profile-cta) { display:none!important; }
+  body.home-page .home-mypage-card .moa-profile-cta {
+    position:absolute!important;left:15px!important;bottom:10px!important;z-index:5!important;
+    display:inline-flex!important;padding:9px 17px!important;border-radius:24px!important;
+    font-size:12px!important;
+  }
+  body.home-page .moa-quick-links,
+  body.home-page .moa-intro-strip,
+  body.home-page .home-promotions-section,
+  body.home-page .announcement-section,
+  body.home-page>footer { display:none!important; }
+}
