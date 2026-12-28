@@ -7,12 +7,12 @@ from urllib.parse import quote
 import hmac
 import os
 from datetime import datetime, timezone, timedelta
-from PySide6.QtCore import Qt, QThread, Signal, QUrl, QTimer
+from PySide6.QtCore import Qt, QThread, Signal, QUrl, QTimer, QDateTime
 from PySide6.QtGui import QDesktopServices, QFont, QPixmap, QPainter, QColor, QPen, QBrush
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QStackedWidget, QLineEdit, QMessageBox, QTextEdit,
-    QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog)
+    QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog, QDateTimeEdit
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
 APP_VERSION = "1.85.1"
@@ -3355,6 +3355,11 @@ class Manager(QMainWindow):
         self.announcement_title=QLineEdit(); self.announcement_title.setPlaceholderText("공지사항 제목 (최대 120자)")
         self.announcement_body=QTextEdit(); self.announcement_body.setPlaceholderText("공지사항 내용을 입력하세요."); self.announcement_body.setMinimumHeight(100)
         self.announcement_published=QCheckBox("홈페이지에 게시")
+        self.announcement_schedule_enabled=QCheckBox("예약 공개 사용")
+        self.announcement_publish_at=QDateTimeEdit(QDateTime.currentDateTime().addSecs(3600)); self.announcement_publish_at.setCalendarPopup(True); self.announcement_publish_at.setDisplayFormat("yyyy-MM-dd HH:mm")
+        self.announcement_teaser=QCheckBox("예약 공개 전 홈페이지에 ‘출시 예정’으로 미리 표시")
+        self.announcement_new_until_enabled=QCheckBox("출시 후 NEW 표시")
+        self.announcement_new_until=QDateTimeEdit(QDateTime.currentDateTime().addDays(7)); self.announcement_new_until.setCalendarPopup(True); self.announcement_new_until.setDisplayFormat("yyyy-MM-dd HH:mm")
         self.announcement_type=QComboBox(); self.announcement_type.addItem("일반 공지","notice"); self.announcement_type.addItem("신규 캐릭터 소식","character_news")
         self.announcement_character=QComboBox(); self.announcement_character.addItem("연결할 캐릭터 없음","")
         for character in getattr(self,"_site_characters",[]):
@@ -3364,6 +3369,10 @@ class Manager(QMainWindow):
         announcement_image_row.addWidget(self.button("이미지 업로드",self.upload_announcement_art))
         form.addRow("게시 유형",self.announcement_type); form.addRow("연결 캐릭터",self.announcement_character)
         form.addRow("소식 이미지",announcement_image_row)
+        schedule_row=QVBoxLayout(); schedule_row.addWidget(self.announcement_schedule_enabled); schedule_row.addWidget(self.announcement_publish_at); schedule_row.addWidget(self.announcement_teaser)
+        form.addRow("공개 일정",schedule_row)
+        new_row=QVBoxLayout(); new_row.addWidget(self.announcement_new_until_enabled); new_row.addWidget(self.announcement_new_until)
+        form.addRow("NEW 표시 기간",new_row)
         form.addRow("제목",self.announcement_title); form.addRow("내용",self.announcement_body); form.addRow("",self.announcement_published)
         al.addLayout(form)
         ann_buttons=QHBoxLayout()
@@ -4637,7 +4646,20 @@ class Manager(QMainWindow):
                 self.announcement_status.setText("조회 실패: "+error); return
             self._announcements=rows; self.announcement_table.setRowCount(len(rows))
             for i,row in enumerate(rows):
-                vals=[row.get("title",""),"게시 중" if row.get("is_published") else "비공개",str(row.get("created_at") or "-")[:19].replace("T"," ")]
+                scheduled=row.get("publish_at")
+                teaser=bool(row.get("show_teaser")) and bool(scheduled)
+                is_future=False
+                if scheduled:
+                    try:
+                        scheduled_dt=datetime.fromisoformat(str(scheduled).replace("Z","+00:00"))
+                        if scheduled_dt.tzinfo is None: scheduled_dt=scheduled_dt.replace(tzinfo=timezone.utc)
+                        is_future=scheduled_dt>datetime.now(timezone.utc)
+                    except ValueError: is_future=False
+                state="비공개"
+                if row.get("is_published"):
+                    if is_future: state="출시 예정 미리보기" if teaser else "예약 공개"
+                    else: state="게시 중"
+                vals=[row.get("title",""),state,str(scheduled or row.get("created_at") or "-")[:19].replace("T"," ")]
                 for j,value in enumerate(vals):
                     item=QTableWidgetItem(str(value))
                     if j==0: item.setData(Qt.UserRole,row.get("id"))
@@ -4657,16 +4679,36 @@ class Manager(QMainWindow):
         self.announcement_type.setCurrentIndex(max(0,self.announcement_type.findData(announcement.get("announcement_type") or "notice")))
         self.announcement_character.setCurrentIndex(max(0,self.announcement_character.findData(announcement.get("character_id") or "")))
         self.announcement_image.setText(announcement.get("image_url") or "")
+        publish_at=announcement.get("publish_at")
+        self.announcement_schedule_enabled.setChecked(bool(publish_at))
+        if publish_at:
+            parsed=QDateTime.fromString(str(publish_at),Qt.ISODate)
+            if parsed.isValid(): self.announcement_publish_at.setDateTime(parsed.toLocalTime())
+        self.announcement_teaser.setChecked(bool(announcement.get("show_teaser")))
+        new_until=announcement.get("new_until")
+        self.announcement_new_until_enabled.setChecked(bool(new_until))
+        if new_until:
+            parsed=QDateTime.fromString(str(new_until),Qt.ISODate)
+            if parsed.isValid(): self.announcement_new_until.setDateTime(parsed.toLocalTime())
     def new_announcement(self):
         self.announcement_table.clearSelection()
         self.announcement_title.clear(); self.announcement_body.clear(); self.announcement_published.setChecked(False)
         self.announcement_type.setCurrentIndex(0); self.announcement_character.setCurrentIndex(0); self.announcement_image.clear()
+        self.announcement_schedule_enabled.setChecked(False); self.announcement_publish_at.setDateTime(QDateTime.currentDateTime().addSecs(3600))
+        self.announcement_teaser.setChecked(False); self.announcement_new_until_enabled.setChecked(True)
+        self.announcement_new_until.setDateTime(QDateTime.currentDateTime().addDays(7))
         self.announcement_title.setFocus()
     def save_announcement(self):
         if not self.require_ops_login(self.announcement_status): return
         title=self.announcement_title.text().strip(); body=self.announcement_body.toPlainText().strip()
         if not title or not body:
             QMessageBox.warning(self,"입력 확인","공지사항 제목과 내용을 입력해 주세요."); return
+        if self.announcement_teaser.isChecked() and (
+            not self.announcement_published.isChecked()
+            or self.announcement_type.currentData()!="character_news"
+            or not self.announcement_schedule_enabled.isChecked()
+        ):
+            QMessageBox.warning(self,"출시 예정 미리보기","미리보기는 게시 상태인 신규 캐릭터 소식에 예약 공개 시간을 지정했을 때 사용할 수 있습니다."); return
         row=self.announcement_table.currentRow()
         announcement_id=self.announcement_table.item(row,0).data(Qt.UserRole) if row>=0 and self.announcement_table.item(row,0) else None
         self.announcement_status.setText("공지사항을 저장하는 중...")
@@ -4676,7 +4718,10 @@ class Manager(QMainWindow):
             self.announcement_status.setText("공지사항 저장 완료")
             self.load_announcements()
         self.run_async(lambda:self.admin_users.save_announcement(announcement_id,title,body,self.announcement_published.isChecked(),
-                self.announcement_type.currentData(),self.announcement_character.currentData(),self.announcement_image.text().strip()),done)
+                self.announcement_type.currentData(),self.announcement_character.currentData(),self.announcement_image.text().strip(),
+                self.announcement_publish_at.dateTime().toString(Qt.ISODate) if self.announcement_schedule_enabled.isChecked() else "",
+                self.announcement_teaser.isChecked(),
+                self.announcement_new_until.dateTime().toString(Qt.ISODate) if self.announcement_new_until_enabled.isChecked() else ""),done)
     def delete_announcement(self):
         row=self.announcement_table.currentRow()
         if row<0:
