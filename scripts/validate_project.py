@@ -379,7 +379,9 @@ if "options:Object.fromEntries" not in shop_source or "/^[\\w가-힣 -]{1,60}$/"
 for required in ("visibleShopProducts", "shopSearch", "shopSort", "shopStock", "goods-stock", "재고 부족"):
     if required not in shop_source and required not in shop_page:
         fail(f"Shop catalogue missing search/sort/stock feature: {required}")
-if 'moamoa-shell-v45' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
+import re
+cache_match = re.search(r'moamoa-shell-v(\d+)', (ROOT / "sw.js").read_text(encoding="utf-8"))
+if not cache_match or int(cache_match.group(1)) < 48:
     fail("Service worker cache must be bumped for the latest shared asset versions.")
 order_sql = (ROOT / "supabase-moamoa-order-reservations.sql").read_text(encoding="utf-8")
 storefront_fn = (ROOT / "supabase" / "functions" / "storefront-orders" / "index.ts").read_text(encoding="utf-8")
