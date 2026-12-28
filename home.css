@@ -288,3 +288,20 @@ body.home-page .moamoa-brand>span{display:none!important}
     background-position:center center!important;
   }
 }
+
+/* Connect seasonal image editor to the 12:5 art slot. */
+
+@media(min-width:901px){
+  body.home-page .home-card-season .spring-art-slot{
+    top:50%!important;
+    bottom:auto!important;
+    right:.7cqw!important;
+    width:52%!important;
+    height:auto!important;
+    aspect-ratio:12/5!important;
+    transform:translateY(-50%)!important;
+    background-position:center!important;
+    background-size:contain!important;
+    background-repeat:no-repeat!important;
+  }
+}
