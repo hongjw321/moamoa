@@ -355,8 +355,8 @@ shop_page = (ROOT / "shop.html").read_text(encoding="utf-8")
 for required in ("visibleShopProducts", "shopSearch", "shopSort", "shopStock", "goods-stock", "재고 부족"):
     if required not in shop_source and required not in shop_page:
         fail(f"Shop catalogue missing search/sort/stock feature: {required}")
-if 'moamoa-shell-v38' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
-    fail("Service worker cache must be bumped for the order reservation experience.")
+if 'moamoa-shell-v39' not in (ROOT / "sw.js").read_text(encoding="utf-8"):
+    fail("Service worker cache must be bumped for the latest shared asset versions.")
 order_sql = (ROOT / "supabase-moamoa-order-reservations.sql").read_text(encoding="utf-8")
 storefront_fn = (ROOT / "supabase" / "functions" / "storefront-orders" / "index.ts").read_text(encoding="utf-8")
 for required in ("pg_advisory_xact_lock", "for update", "stock_quantity = stock_quantity - v_qty", "idempotency_key", "interval '15 minutes'", "expire_moamoa_order_reservations", "cancel_moamoa_order", "moamoa-user:", "v_existing.user_id is distinct from p_user_id"):
