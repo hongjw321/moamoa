@@ -245,5 +245,5 @@ body.home-page .home-lower>.tile{height:12.625cqw!important;min-height:12.625cqw
 
 /* Header brand uses the uploaded image mark only; never render a text wordmark beside it. */
 body.home-page .moamoa-brand{width:auto!important;height:auto!important;gap:0!important}
-body.home-page .moamoa-brand>img{display:block!important;width:150px!important;height:64px!important;max-width:none!important;object-fit:contain!important}
+body.home-page .moamoa-brand>img{display:block!important;width:180px!important;height:76px!important;max-width:none!important;object-fit:contain!important}
 body.home-page .moamoa-brand>span{display:none!important}
