@@ -638,6 +638,16 @@ for page in pages:
 if any(versions != ["20261228r"] for versions in site_design_versions.values()):
     fail(f"Pages must use the current shared site-design.js version: {site_design_versions}")
 
+# Keep the offline fallback on the same shared stylesheet revision as application pages.
+shared_style_versions = {}
+for page in pages:
+    html = page.read_text(encoding="utf-8")
+    found = re.findall(r"styles[.]css[?]v=([A-Za-z0-9._-]+)", html)
+    if found:
+        shared_style_versions[page.name] = found
+if any(versions != ["20261228at"] for versions in shared_style_versions.values()):
+    fail(f"Pages must use the current shared styles.css version: {shared_style_versions}")
+
 # The homepage must respect operating-system reduced-motion preferences.
 home_css = (ROOT / "home.css").read_text(encoding="utf-8")
 index_html = (ROOT / "index.html").read_text(encoding="utf-8")
