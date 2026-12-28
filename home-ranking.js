@@ -5,6 +5,11 @@
   const cards=Array.from(grid.querySelectorAll(":scope > div"));
   const status=document.getElementById("homeRankStatus");
   let loading=false;
+  let rankArtwork=cards.map((card,index)=>{
+    const current=card.querySelector("img")?.getAttribute("src")||"";
+    const defaults=["assets/tori.svg","assets/mongi.svg","assets/paenggu.svg"];
+    return current&&!defaults.includes(current)?current:"";
+  });
   const setStatus=value=>{if(status)status.textContent=value||"";};
   const safeImage=value=>typeof value==="string"&&(/^https:\/\//i.test(value)||/^assets\/[a-zA-Z0-9_.-]+$/.test(value))?value:"";
   async function load(){
@@ -35,7 +40,7 @@
         if(medal)medal.textContent=String(index+1);
         if(image){
           image.alt=name;
-          const src=safeImage(character.img)||"assets/moamoa-app-icon.svg";
+          const src=safeImage(rankArtwork[index])||safeImage(character.img)||"assets/moamoa-app-icon.svg";
           if(image.getAttribute("src")!==src)image.setAttribute("src",src);
         }
         if(nameNode)nameNode.textContent=name;
@@ -49,7 +54,11 @@
       setStatus("실제 순위를 불러오지 못해 기본 추천 캐릭터를 표시하고 있어요.");
     }finally{loading=false;}
   }
-  document.addEventListener("moamoa:site-design-applied",load);
+  document.addEventListener("moamoa:site-design-applied",event=>{
+    const homeArt=event.detail?.settings?.home_art||{};
+    rankArtwork=cards.map((_,index)=>safeImage(homeArt["rank_"+(index+1)]));
+    load();
+  });
   document.addEventListener("moamoa:cloud-ready",load);
   document.addEventListener("moamoa:auth-session",load);
   load();
