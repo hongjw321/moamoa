@@ -81,6 +81,7 @@ jobs:
           for script in ("promotions.js", "site-design.js", "cloud-sync.js"):
               assert script in index, f"Missing homepage integration script: {script}"
           print("Homepage editor visibility and integration hooks are valid.")
+          PY
 
       - name: Validate homepage reference canvas and artwork bindings
         run: |
@@ -105,7 +106,6 @@ jobs:
               assert slot in css, f"Missing editable homepage artwork slot: {slot}"
           assert "site-design.js?v=" in index and "home.css?v=" in index
           print("Homepage desktop canvas, full-bleed background, mobile breakpoint and editor artwork bindings are valid.")
-          PY
           PY
       - name: Validate local HTML assets
         run: |
