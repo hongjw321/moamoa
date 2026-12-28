@@ -664,7 +664,7 @@ if not popularity_migration.is_file():
     fail("Public character popularity migration is missing.")
 else:
     popularity_sql = popularity_migration.read_text(encoding="utf-8").lower()
-    for required in ("get_character_popularity", "security definer", "count(distinct", "revoke all on function", "grant execute on function public.get_character_popularity() to anon, authenticated"):
+    for required in ("get_character_popularity", "security definer", "select distinct ud.user_id", "revoke all on function", "grant execute on function public.get_character_popularity() to anon, authenticated"):
         if required not in popularity_sql:
             fail(f"Popularity migration is missing security or aggregation requirement: {required}")
 if "window.MOAMOA_CHARACTER_CATALOG" not in app_js:
