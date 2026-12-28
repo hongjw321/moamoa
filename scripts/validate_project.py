@@ -391,6 +391,10 @@ if "body.home-page .home-mypage-card [hidden]{display:none!important}" not in ho
     fail("Homepage account card must respect hidden attributes despite component display styles.")
 if "home-auth-pending" not in home_html or "home-auth-pending" not in home_css or "home-auth-pending" not in home_html[home_html.find("const body=document.body"):]:
     fail("Homepage must prevent guest/member action flicker until the saved auth session resolves.")
+if "else window.setTimeout(()=>sync(null),2200);" not in home_html:
+    fail("Homepage must safely fall back to guest controls when the auth lookup times out.")
+if "moamoa:character-catalog-ready" not in home_ranking_js or "requestVersion" not in home_ranking_js or "reloadRequested" not in home_ranking_js:
+    fail("Homepage ranking must refresh after catalogue updates and discard stale asynchronous results.")
 if "home.css?v=20261229c" not in home_html:
     fail("Homepage must load the artwork placeholder flash prevention styles.")
 site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
