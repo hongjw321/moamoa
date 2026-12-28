@@ -2265,3 +2265,7 @@ body.home-page .home-card-rank .rank-art img{
     box-sizing:border-box!important;
   }
 }
+
+
+/* The hero headline is artwork-only: never flash the legacy text while editor settings or the image load. */
+body.home-page .moa-hero-copy h1.moa-title-art-pending{visibility:hidden!important;}
