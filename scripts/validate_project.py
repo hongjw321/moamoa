@@ -352,7 +352,7 @@ if 'def upload_product_image(self,file_path)' not in (ROOT / "manager" / "servic
 
 shop_source = (ROOT / "app.js").read_text(encoding="utf-8")
 shop_page = (ROOT / "shop.html").read_text(encoding="utf-8")
-if "options:Object.fromEntries" not in shop_source:
+if "options:Object.fromEntries" not in shop_source or "/^[\\w가-힣 -]{1,60}$/" not in shop_source:
     fail("Cart persistence must retain validated product option selections.")
 for required in ("visibleShopProducts", "shopSearch", "shopSort", "shopStock", "goods-stock", "재고 부족"):
     if required not in shop_source and required not in shop_page:
