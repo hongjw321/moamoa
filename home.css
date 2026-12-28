@@ -247,4 +247,6 @@ body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after{
 @media(max-width:900px){
  body.home-page .feature-new:has(> .new-character-slot:not([src]))::after{right:10px;top:50%;bottom:auto;width:38%;aspect-ratio:7/5;transform:translateY(-50%);font-size:9px}
  body.home-page .feature-event:has(> .gift-art-slot:not([src]))::after{right:12px;bottom:12px;width:112px;aspect-ratio:7/5;font-size:9px}
+ body.home-page .spring-art-slot:not([style*="background-image"])::after{font-size:9px;line-height:1.45;border-radius:8px}
+ body.home-page .rank-art:has(img:not([src]))::after,body.home-page .product-art-slot:not(.has-art)::after{font-size:9px;line-height:1.4}
 }
