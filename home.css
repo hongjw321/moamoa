@@ -1818,3 +1818,50 @@ body.home-page .product-art-slot:not(.has-art){
   background-color:transparent!important;
 }
 body.home-page .product-art-slot:not(.has-art)::after{content:none!important;display:none!important}
+
+
+/* Final homepage reliability pass: expose product-state feedback only when needed. */
+body.home-page .home-card-products .notice:not([hidden]){
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  min-height:2.2cqw!important;
+  margin:.35cqw .1cqw 0!important;
+  padding:.45cqw .7cqw!important;
+  border:1px solid #f2e1e9!important;
+  border-radius:.65cqw!important;
+  background:#fff8fb!important;
+  color:#9a7188!important;
+  font:600 .68cqw/1.45 'Noto Sans KR',sans-serif!important;
+  text-align:center!important;
+}
+body.home-page .home-card-products .notice[hidden]{display:none!important}
+@media(max-width:900px){
+  body.home-page .home-card-products .notice:not([hidden]){
+    min-height:36px!important;
+    margin:10px 0 0!important;
+    padding:8px 10px!important;
+    border-radius:10px!important;
+    font-size:11px!important;
+  }
+  body.home-page .home-card-products .product-grid{
+    align-items:stretch!important;
+  }
+  body.home-page .home-product-item .product-art-slot{
+    min-height:100px!important;
+    background-position:center!important;
+    background-repeat:no-repeat!important;
+    background-size:contain!important;
+  }
+}
+@media(min-width:901px) and (max-width:1200px){
+  body.home-page .home-card-products .section-title-row h2{font-size:clamp(15px,1.12cqw,18px)!important}
+  body.home-page .home-product-item b{font-size:clamp(10px,.68cqw,12px)!important}
+  body.home-page .home-product-item small{font-size:clamp(10px,.64cqw,12px)!important}
+}
+@media(min-width:901px){
+  body.home-page .home-card-products .notice:not([hidden]){font-size:clamp(10px,.66cqw,12px)!important}
+  body.home-page .showcase-tiles a,
+  body.home-page .home-lower a{ -webkit-tap-highlight-color:transparent!important }
+}
