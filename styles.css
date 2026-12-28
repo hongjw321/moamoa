@@ -1065,13 +1065,14 @@ body.home-page .moa-hero-reference .moa-hero-art img{
 }
 
 
-/* MOAMOA hero: keep original 1920px artwork ratio; extend only the surrounding backdrop */
+/* MOAMOA hero: 2560×900 wide artwork, centered without forced enlargement */
 body.home-page .moa-home-v2{width:100%;max-width:none;margin:0;padding:0 0 55px}
 body.home-page .moa-hero-reference{
   position:relative;isolation:isolate;
   width:100%;max-width:none;
-  min-height:clamp(520px,56.25vw,1080px);
-  aspect-ratio:16/9;
+  min-height:clamp(420px,35.15625vw,900px);
+  max-height:900px;
+  aspect-ratio:2560/900;
   margin:0 0 24px;padding:clamp(32px,5vw,76px) clamp(24px,6vw,96px);
   box-sizing:border-box;border:0;border-radius:0;box-shadow:none;overflow:hidden;
   display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px;align-items:center;
@@ -1083,7 +1084,7 @@ body.home-page .moa-hero-reference .moa-hero-art{
   background:transparent;
 }
 body.home-page .moa-hero-reference .moa-hero-art img{
-  display:block;width:min(100%,1920px);height:100%;min-height:0;max-height:none;
+  display:block;width:min(100%,2560px);height:100%;min-height:0;max-height:none;
   object-fit:contain;object-position:center center;border-radius:0;filter:none;
 }
 body.home-page .moa-hero-reference:before{
