@@ -1182,7 +1182,7 @@ Deno.serve(async (req) => {
 
     if (action === "list_announcements") {
       const { data, error } = await admin.from("announcements")
-        .select("id,title,body,is_published,created_at,updated_at,published_at,announcement_type,character_id,image_url")
+        .select("id,title,body,is_published,created_at,updated_at,published_at,announcement_type,character_id,image_url,publish_at,show_teaser,new_until")
         .order("created_at", { ascending: false }).limit(200);
       if (error) throw error;
       return reply({ announcements: data || [] });
@@ -1196,15 +1196,28 @@ Deno.serve(async (req) => {
       const announcementType = String(body.announcement_type || "notice");
       const characterId = String(body.character_id || "").trim();
       const imageUrl = String(body.image_url || "").trim();
+      const publishAtRaw = String(body.publish_at || "").trim();
+      const newUntilRaw = String(body.new_until || "").trim();
+      const publishAt = publishAtRaw ? new Date(publishAtRaw) : null;
+      const newUntil = newUntilRaw ? new Date(newUntilRaw) : null;
+      const showTeaser = body.show_teaser === true;
+      const now = Date.now();
       if (!title || title.length > 120 || !content || content.length > 10000 ||
           !["notice","character_news"].includes(announcementType) ||
           (characterId && !/^[a-zA-Z0-9_-]{1,60}$/.test(characterId)) ||
-          (imageUrl && (!/^https:\/\//i.test(imageUrl) || imageUrl.length > 2000))) {
-        return reply({ error: "제목·내용·게시 유형·캐릭터 또는 이미지 주소를 확인해 주세요." }, 400);
+          (imageUrl && (!/^https:\/\//i.test(imageUrl) || imageUrl.length > 2000)) ||
+          (publishAtRaw && Number.isNaN(publishAt.getTime())) ||
+          (newUntilRaw && Number.isNaN(newUntil.getTime())) ||
+          (showTeaser && (!isPublished || announcementType !== "character_news" || !publishAt || publishAt.getTime() <= now)) ||
+          (newUntil && newUntil.getTime() <= (publishAt ? publishAt.getTime() : now))) {
+        return reply({ error: "제목·내용·공개 일정·NEW 기간 또는 미리보기 설정을 확인해 주세요." }, 400);
       }
       const values = {
         title, body: content, is_published: isPublished,
         announcement_type: announcementType, character_id: characterId || null, image_url: imageUrl || null,
+        publish_at: publishAt ? publishAt.toISOString() : null,
+        show_teaser: showTeaser && isPublished && announcementType === "character_news",
+        new_until: newUntil ? newUntil.toISOString() : null,
         updated_at: new Date().toISOString(),
         published_at: isPublished ? new Date().toISOString() : null,
       };
