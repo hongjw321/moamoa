@@ -189,7 +189,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.85.2"' not in manager_source:
+if 'APP_VERSION = "1.85.3"' not in manager_source:
     fail("Manager version marker is out of date.")
 for required in ("def add_site_character(self):", "def site_character_animal_group(self,value):",
                  "동물 카테고리 선택", "전체 보기", "def remove_site_character(self,character_id):",
@@ -730,3 +730,10 @@ character_page = (ROOT / "character.html").read_text(encoding="utf-8")
 for required in ("MOAMOA_AVAILABLE_CHARACTER_IDS", "아직 공개 전인 친구예요.", "moamoa:character-catalog-ready"):
     if required not in character_page:
         fail(f"Character profile release gate is missing: {required}")
+
+# Homepage title artwork must be editable from the manager and rendered as accessible responsive image text.
+if "title_image_url" not in manager_source or "def upload_site_hero_title_image(self):" not in manager_source:
+    fail("Manager must upload and persist the homepage hero typography artwork.")
+site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
+if "hero.title_image_url" not in site_design_source or "moa-hero-title-art" not in site_design_source:
+    fail("Homepage must render the manager-uploaded hero typography artwork with accessible alt text.")

@@ -1059,3 +1059,9 @@ body.home-page .home-card-new .new-card-badge[hidden]{display:none!important}
  body.home-page .home-card-rank h2{font-size:1.12cqw!important}
  body.home-page .home-card-products .section-title-row h2{font-size:1.18cqw!important}
 }
+
+
+/* Uploaded hero headline artwork: keep the reference copy position and scale responsively. */
+body.home-page .moa-hero-copy h1.has-title-art{display:block!important;width:100%!important;max-width:100%!important;transform:rotate(-3deg)!important;line-height:0!important;-webkit-text-stroke:0!important;text-shadow:none!important}
+body.home-page .moa-hero-copy h1 .moa-hero-title-art{display:block!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:9.4cqw!important;object-fit:contain!important;object-position:left center!important;margin:0!important;border:0!important;box-shadow:none!important}
+@media(max-width:700px){body.home-page .moa-hero-copy h1.has-title-art{width:100%!important}body.home-page .moa-hero-copy h1 .moa-hero-title-art{max-height:13vw!important;max-width:100%!important}}

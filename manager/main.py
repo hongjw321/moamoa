@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog, QDateTimeEdit)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.85.2"
+APP_VERSION = "1.85.3"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3497,10 +3497,17 @@ class Manager(QMainWindow):
         hero=QGroupBox("메인 배너"); grid=QFormLayout(hero)
         self.design_eyebrow=QLineEdit(); self.design_title=QTextEdit(); self.design_title.setMaximumHeight(82)
         self.design_subtitle=QLineEdit(); self.design_button_label=QLineEdit(); self.design_button_url=QLineEdit()
-        self.design_hero_image=QLineEdit(); self.design_bg=QLineEdit(); self.design_accent=QLineEdit(); self.design_text=QLineEdit()
+        self.design_hero_image=QLineEdit(); self.design_hero_title_image=QLineEdit(); self.design_bg=QLineEdit(); self.design_accent=QLineEdit(); self.design_text=QLineEdit()
         image_row=QHBoxLayout(); image_row.addWidget(self.design_hero_image,1); image_row.addWidget(self.button("이미지 업로드",self.upload_site_hero_image))
         grid.addRow("상단 문구",self.design_eyebrow); grid.addRow("메인 제목",self.design_title); grid.addRow("보조 문구",self.design_subtitle)
         grid.addRow("버튼 문구",self.design_button_label); grid.addRow("버튼 링크",self.design_button_url); grid.addRow("대표 이미지",image_row)
+        title_art_row=QHBoxLayout(); title_art_row.addWidget(self.design_hero_title_image,1); title_art_row.addWidget(self.button("타이포그래피 업로드",self.upload_site_hero_title_image)); title_art_row.addWidget(self.button("초기화",lambda:self.design_hero_title_image.clear()))
+        grid.addRow("메인 제목 디자인 이미지",title_art_row)
+        self.design_hero_title_preview=QLabel("제목 이미지 미리보기 · 투명 배경 PNG 권장")
+        self.design_hero_title_preview.setAlignment(Qt.AlignCenter); self.design_hero_title_preview.setMinimumHeight(90); self.design_hero_title_preview.setMaximumHeight(150)
+        self.design_hero_title_preview.setStyleSheet("background:#fff7fb;border:1px dashed #e9bfd0;border-radius:12px;color:#9b7587;padding:8px;")
+        grid.addRow("타이포그래피 미리보기",self.design_hero_title_preview)
+        grid.addRow("권장 규격",QLabel("투명 배경 PNG · 가로형 · 2배 이상 고해상도 · 문구 외 배경은 투명 · 원본 15MB 이하"))
         self.design_hero_preview=QLabel("메인 배너 미리보기 · 권장 2560 × 1707px (PC 메인 3:2 비율)")
         self.design_hero_preview.setAlignment(Qt.AlignCenter); self.design_hero_preview.setMinimumHeight(150); self.design_hero_preview.setMaximumHeight(210)
         self.design_hero_preview.setStyleSheet("background:#fff7fb;border:1px dashed #e9bfd0;border-radius:12px;color:#9b7587;padding:8px;")
@@ -3736,6 +3743,8 @@ class Manager(QMainWindow):
                 fields[0].setText(str(item.get("eyebrow",""))); fields[1].setText(str(item.get("title",""))); fields[2].setText(str(item.get("subtitle",""))); fields[3].setText(str(item.get("image_url","")))
                 if len(fields)>4:self.set_site_design_image_preview(fields[4],fields[3].text(),"1600×900px")
             self.design_eyebrow.setText(str(hero.get("eyebrow",""))); self.design_title.setPlainText(str(hero.get("title","")))
+            self.design_hero_title_image.setText(str(hero.get("title_image_url","")))
+            self.set_site_design_image_preview(self.design_hero_title_preview,self.design_hero_title_image.text(),"투명 PNG · 가로형")
             self.design_subtitle.setText(str(hero.get("subtitle",""))); self.design_button_label.setText(str(hero.get("button_label","")))
             self.design_button_url.setText(str(hero.get("button_url",""))); self.design_hero_image.setText(str(hero.get("image_url","")))
             self.set_site_design_image_preview(self.design_hero_preview,self.design_hero_image.text(),"2560×1707px · 3:2")
@@ -3763,9 +3772,10 @@ class Manager(QMainWindow):
             colors=list(defaults)
         hero={"eyebrow":self.design_eyebrow.text().strip(),"title":self.design_title.toPlainText().strip(),
               "subtitle":self.design_subtitle.text().strip(),"button_label":self.design_button_label.text().strip(),
-              "button_url":self.design_button_url.text().strip(),"image_url":self.design_hero_image.text().strip()}
+              "button_url":self.design_button_url.text().strip(),"image_url":self.design_hero_image.text().strip(),"title_image_url":self.design_hero_title_image.text().strip()}
         if len(hero["title"])>180 or len(hero["subtitle"])>200 or len(hero["eyebrow"])>100:raise ValueError("배너 문구가 너무 깁니다.")
         if hero["image_url"] and not hero["image_url"].startswith("https://"):raise ValueError("이미지 주소는 HTTPS여야 합니다.")
+        if hero["title_image_url"] and not hero["title_image_url"].startswith("https://"):raise ValueError("타이포그래피 이미지 주소는 HTTPS여야 합니다.")
         if hero["button_url"] and not (hero["button_url"].startswith("https://") or re.fullmatch(r"[a-zA-Z0-9_./#?=&%-]{1,300}",hero["button_url"])):raise ValueError("버튼 링크를 확인해 주세요.")
         sections={}
         for key,(visible,order,title) in self.design_section_controls.items():
@@ -4099,6 +4109,17 @@ class Manager(QMainWindow):
         def done(url,error):
             if error:self.site_design_status.setText("이미지 업로드 실패: "+str(error));return
             self.design_hero_image.setText(url); self.set_site_design_image_preview(self.design_hero_preview,url,"2560×1707px · 3:2"); self.site_design_status.setText("대표 이미지 업로드 완료. 미리보기를 확인한 뒤 저장하세요.")
+        self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
+
+    def upload_site_hero_title_image(self):
+        path,_=QFileDialog.getOpenFileName(self,"메인 제목 타이포그래피 이미지 선택","","투명 PNG 이미지 (*.png);;이미지 파일 (*.png *.webp *.jpg *.jpeg)")
+        if not path:return
+        self.site_design_status.setText("메인 제목 이미지를 업로드하는 중...")
+        def done(url,error):
+            if error:self.site_design_status.setText("타이포그래피 업로드 실패: "+str(error));return
+            self.design_hero_title_image.setText(url)
+            self.set_site_design_image_preview(self.design_hero_title_preview,url,"투명 PNG · 가로형")
+            self.site_design_status.setText("메인 제목 이미지 업로드 완료. 미리보기를 확인한 뒤 저장하세요.")
         self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
 
     def upload_site_logo_image(self):
