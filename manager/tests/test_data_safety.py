@@ -448,7 +448,7 @@ class SiteDesignRevisionHistoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"객체"):
             self.store.save_site_design_revision([])
         with self.assertRaisesRegex(ValueError,"크기"):
-            self.store.save_site_design_revision({"data":"x"*30001})
+            self.store.save_site_design_revision({"data":"x"*150001})
 
     def test_corrupt_revision_file_returns_empty_history(self):
         (self.root/"site-design-history.json").write_text("{broken",encoding="utf-8")
