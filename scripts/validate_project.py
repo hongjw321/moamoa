@@ -697,12 +697,6 @@ admin_api = (ROOT / "supabase" / "functions" / "admin-users" / "index.ts").read_
 if 'announcement_type: announcementType' not in admin_api or 'character_id: characterId || null' not in admin_api or 'publish_at: publishAt ? publishAt.toISOString() : null' not in admin_api:
     fail("Admin API must persist typed character launch news metadata.")
 
-if ERRORS:
-    print("\\n".join(ERRORS))
-    sys.exit(1)
-print(f"MOAMOA release validation passed: {len(pages)} HTML pages, {len(nav_signatures)} core navigation layouts, manifest and offline shell.")
-
-
 # Scheduled character releases must gate both the authoritative gacha pool and public catalogue.
 release_migration = ROOT / "supabase" / "migrations" / "20261228212000_character_release_gacha_gating.sql"
 if not release_migration.is_file():
@@ -737,3 +731,23 @@ if "title_image_url" not in manager_source or "def upload_site_hero_title_image(
 site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
 if "hero.title_image_url" not in site_design_source or "moa-hero-title-art" not in site_design_source:
     fail("Homepage must render the manager-uploaded hero typography artwork with accessible alt text.")
+
+# Mobile navigation must be operable by touch, keyboard and assistive technology.
+if "toggle.addEventListener('click'" not in app_js or "closeNav({restoreFocus:true})" not in app_js:
+    fail("app.js: mobile navigation must provide a working toggle and keyboard dismissal.")
+for page in pages:
+    html = page.read_text(encoding="utf-8")
+    hamburger = re.search(r"<button\\b(?=[^>]*\\bid=[\\\"']hamb[\\\"'])[^>]*>", html)
+    if hamburger:
+        tag = hamburger.group(0)
+        if not re.search(r"\\btype=[\\\"']button[\\\"']", tag):
+            fail(f"{page.name}: mobile navigation toggle must use type=button.")
+        if not re.search(r"\\baria-controls=[\\\"']nav[\\\"']", tag) or not re.search(r"\\baria-expanded=[\\\"']false[\\\"']", tag):
+            fail(f"{page.name}: mobile navigation toggle must expose its controlled menu state.")
+        if not re.search(r"<nav\\b(?=[^>]*\\bid=[\\\"']nav[\\\"'])", html):
+            fail(f"{page.name}: mobile navigation toggle must reference the primary nav element.")
+
+if ERRORS:
+    print("\\n".join(ERRORS))
+    sys.exit(1)
+print(f"MOAMOA release validation passed: {len(pages)} HTML pages, {len(nav_signatures)} core navigation layouts, manifest and offline shell.")
