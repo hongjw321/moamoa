@@ -385,6 +385,8 @@ if "background-size:100% 100%!important" not in home_css or "background-image:va
     fail("Homepage uploaded hero artwork must fill the matching-aspect-ratio banner background.")
 if "app.js?v=20261228s" not in home_html:
     fail("Homepage must load the current shared application script version.")
+if "home.css?v=20261229a" not in home_html:
+    fail("Homepage must load the artwork placeholder flash prevention styles.")
 site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
 if 'products:".home-products .section-title-row h2"' not in site_design_source:
     fail("Homepage editor must update the visible recommended-products heading.")
