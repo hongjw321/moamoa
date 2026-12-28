@@ -202,9 +202,11 @@
         const buttonUrl=safeUrl(popup.button_url);if(buttonUrl&&popup.button_label){const link=document.createElement("a");link.href=buttonUrl;link.className="moa-site-popup-cta";link.textContent=popup.button_label;panel.appendChild(link);}
         overlay.appendChild(panel);
         const previousFocus=document.activeElement;
+        const previousBodyOverflow=document.body.style.overflow;
+        document.body.style.overflow="hidden";
         document.body.appendChild(overlay);
         const focusable=()=>Array.from(panel.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(node=>!node.hidden&&node.getClientRects().length>0);
-        const dismiss=()=>{overlay.remove();document.removeEventListener("keydown",handlePopupKeydown,true);if(previousFocus&&typeof previousFocus.focus==="function")previousFocus.focus();try{sessionStorage.setItem("moamoa-home-popup-dismissed","1");}catch(_){}};
+        const dismiss=()=>{overlay.remove();document.body.style.overflow=previousBodyOverflow;document.removeEventListener("keydown",handlePopupKeydown,true);if(previousFocus&&typeof previousFocus.focus==="function")previousFocus.focus();try{sessionStorage.setItem("moamoa-home-popup-dismissed","1");}catch(_){}};
         const handlePopupKeydown=event=>{
           if(event.key==="Escape"){event.preventDefault();dismiss();return;}
           if(event.key!=="Tab")return;
