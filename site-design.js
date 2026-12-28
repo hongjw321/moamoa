@@ -105,17 +105,14 @@
         }
       }
       const nodes={quick_links:home$(".moa-quick-links"),intro:home$(".moa-intro-strip"),showcase:home$(".showcase-tiles"),products:home$(".home-products"),daily:home$(".season-promo"),promotions:home$("#homePromotions")};
-      const grouped=new Map();
       Object.entries(nodes).forEach(([key,node])=>{
         if(!node)return;
-        const config=sections[key]||{};const defaultHidden=(key==="quick_links"||key==="intro");node.hidden=config.visible===false||(config.visible===undefined&&defaultHidden);
-        const parent=node.parentElement;if(!grouped.has(parent))grouped.set(parent,[]);
-        grouped.get(parent).push({node,sort:Number.isFinite(Number(config.sort))?Number(config.sort):0,key});
+        const config=sections[key]||{};const defaultHidden=(key==="quick_links"||key==="intro");
+        node.hidden=config.visible===false||(config.visible===undefined&&defaultHidden);
       });
-      grouped.forEach((items,parent)=>{
-        items.sort((a,b)=>a.sort-b.sort);
-        items.forEach(item=>parent.appendChild(item.node));
-      });
+      // Preserve the reference design row order regardless of editor sort values.
+      const lowerRow=home$(".home-lower"),productsCard=home$(".home-products"),seasonCard=home$(".home-card-season");
+      if(lowerRow&&productsCard&&seasonCard)lowerRow.insertBefore(productsCard,seasonCard);
       const headingSelectors={intro:".moa-intro-strip h2",showcase:".feature-new h2",products:".home-products h3",daily:".season-promo h2",promotions:"#homePromotions .heading h2"};
       Object.entries(headingSelectors).forEach(([key,selector])=>setText(home$(selector),sections[key]?.title));
     }
