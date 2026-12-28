@@ -252,13 +252,17 @@ with sync_playwright() as p:
           const visible=[...section.querySelectorAll('.home-product-item')].filter(card=>!card.hidden);
           const grid=section.querySelector('.product-grid');
           const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length;
+          const all=[...section.querySelectorAll('.home-product-item')];
           return {count:visible.length, declared:Number(section.dataset.productCount||0),
             single:section.classList.contains('has-single-product'), className:section.className,
             columns, cardWidths:visible.map(card=>Math.round(card.getBoundingClientRect().width)),
+            hiddenStates:all.filter(card=>card.hidden).map(card=>getComputedStyle(card).display),
             gridWidth:Math.round(grid.getBoundingClientRect().width)};
         }""")
         check(product_state["count"] == product_state["declared"],
               f"{label}: recommendation count does not match visible product cards")
+        check(all(state == "none" for state in product_state["hiddenStates"]),
+              f"{label}: hidden recommendation cards are still occupying or showing in the layout")
         check(product_state["single"] == (product_state["count"] == 1),
               f"{label}: single-product layout state is inconsistent")
         expected_columns = 1 if product_state["count"] == 1 else (4 if width > 900 else 2)
