@@ -3543,6 +3543,48 @@ class Manager(QMainWindow):
             home_art_form.addRow("권장 크기",QLabel(ratio+" · JPG/PNG/WebP · 원본 15MB 이하(3MB 초과 시 자동 최적화) · 배너 안쪽 안전 여백 5%"))
             self.design_home_art[art_key]=(field,preview,ratio)
         form.addWidget(home_art)
+
+        character_art_group=QGroupBox("캐릭터 13종 이미지 관리 · 이름별 업로드")
+        character_art_layout=QVBoxLayout(character_art_group)
+        character_art_note=QLabel("각 캐릭터의 이름과 동물 종류를 확인하고 이미지를 개별 등록하세요. 기존 이미지 6종은 미리 연결되어 있으며, 나머지 7종은 이미지 업로드가 필요합니다. 권장 512×512px · JPG/PNG/WebP · 원본 15MB 이하")
+        character_art_note.setWordWrap(True); character_art_note.setObjectName("muted")
+        character_art_layout.addWidget(character_art_note)
+        character_art_form=QFormLayout()
+        self.design_character_art={}
+        character_defaults=[
+            ("tori","토리","토끼","전설","assets/tori.svg"),
+            ("mongi","몽이","곰","희귀","assets/mongi.svg"),
+            ("paenggu","팽구","펭귄","일반","assets/paenggu.svg"),
+            ("nabi","나비","고양이","희귀","assets/nabi.svg"),
+            ("ppiyak","판이","판다","에픽","assets/ppiyak.svg"),
+            ("mochi","코아","코알라","에픽","assets/mochi.svg"),
+            ("dori","도리","다람쥐","희귀",""),
+            ("coco","코코","웰시코기","일반",""),
+            ("mongsil","몽실","양","희귀",""),
+            ("rangi","랑이","호랑이","전설",""),
+            ("hamji","햄찌","햄스터","일반",""),
+            ("kkurung","꾸룽","회색 고양이","전설",""),
+            ("kkungdi","꿍디","흰 고양이","전설",""),
+        ]
+        for character_id,character_name,animal,rarity,asset_path in character_defaults:
+            default_url=("https://hongjw321.github.io/moamoa/"+asset_path) if asset_path else ""
+            field=QLineEdit(default_url)
+            field.setPlaceholderText("이 캐릭터 이미지 업로드")
+            preview=QLabel(character_name+" 미리보기 · "+("기존 이미지 연결됨" if default_url else "이미지 준비 필요"))
+            preview.setAlignment(Qt.AlignCenter); preview.setMinimumHeight(76); preview.setMaximumHeight(105)
+            preview.setStyleSheet("background:#fff7fb;border:1px dashed #e9bfd0;border-radius:12px;color:#9b7587;padding:6px;")
+            row=QHBoxLayout(); row.addWidget(field,1)
+            row.addWidget(self.button("이미지 업로드",lambda checked=False,k=character_id,f=field,p=preview:self.upload_site_character_art(k,f,p)))
+            label=QLabel(f"{character_name} · {animal} · {rarity} 등급")
+            label.setMinimumWidth(190)
+            row_wrap=QWidget(); row_wrap.setLayout(row)
+            character_art_form.addRow(label,row_wrap)
+            character_art_form.addRow("이미지 미리보기",preview)
+            self.design_character_art[character_id]=(field,preview,character_name,animal,rarity)
+            self.set_site_design_image_preview(preview,default_url,"512×512px")
+        character_art_layout.addLayout(character_art_form)
+        form.addWidget(character_art_group)
+
         page_group=QGroupBox("서브페이지 간편 편집 · 페이지별 제목, 설명, 대표 이미지")
         page_group_layout=QVBoxLayout(page_group)
         page_tabs=QTabWidget(); page_tabs.setDocumentMode(True); page_tabs.setMovable(False)
@@ -3637,6 +3679,12 @@ class Manager(QMainWindow):
             for art_key,(field,preview,ratio) in self.design_home_art.items():
                 field.setText(str(home_art.get(art_key,"")))
                 self.set_site_design_image_preview(preview,field.text(),ratio.split(" · ")[0])
+            character_art=settings.get("character_art") or {}
+            for character_id,(field,preview,character_name,animal,rarity) in self.design_character_art.items():
+                # Keep the built-in artwork as the fallback until the administrator replaces it.
+                default_value=field.text()
+                field.setText(str(character_art.get(character_id,default_value)))
+                self.set_site_design_image_preview(preview,field.text(),"512×512px")
             for key,fields in self.design_page_controls.items():
                 item=(settings.get("pages") or {}).get(key) or {}
                 fields[0].setText(str(item.get("eyebrow",""))); fields[1].setText(str(item.get("title",""))); fields[2].setText(str(item.get("subtitle",""))); fields[3].setText(str(item.get("image_url","")))
@@ -3693,13 +3741,15 @@ class Manager(QMainWindow):
         if popup["button_url"] and not (popup["button_url"].startswith("https://") or re.fullmatch(r"[a-zA-Z0-9_./#?=&%-]{1,300}",popup["button_url"])):raise ValueError("팝업 버튼 링크를 확인해 주세요.")
         home_art={key:field.text().strip() for key,(field,preview,ratio) in self.design_home_art.items()}
         if any(value and not value.startswith("https://") for value in home_art.values()):raise ValueError("홈페이지 배너 이미지는 HTTPS 주소여야 합니다.")
+        character_art={key:field.text().strip() for key,(field,preview,name,animal,rarity) in self.design_character_art.items()}
+        if any(value and not value.startswith("https://") for value in character_art.values()):raise ValueError("캐릭터 이미지는 HTTPS 주소여야 합니다.")
         pages={}
         for key,fields in self.design_page_controls.items():
             item={"eyebrow":fields[0].text().strip(),"title":fields[1].text().strip(),"subtitle":fields[2].text().strip(),"image_url":fields[3].text().strip()}
             if any(len(item[name])>limit for name,limit in (("eyebrow",80),("title",100),("subtitle",180))):raise ValueError("서브페이지 문구가 너무 깁니다.")
             if item["image_url"] and not item["image_url"].startswith("https://"):raise ValueError("서브페이지 이미지는 HTTPS 주소여야 합니다.")
             pages[key]=item
-        return {"version":4,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"pages":pages}
+        return {"version":4,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"character_art":character_art,"pages":pages}
 
     def set_site_design_image_preview(self,label,url,recommendation=""):
         url=str(url or "").strip()
@@ -3839,6 +3889,19 @@ class Manager(QMainWindow):
             field.setText(url)
             self.set_site_design_image_preview(preview,url,{"new_character":"700×500px","welcome_event":"600×600px","season_event":"1200×500px","rank_1":"512×512px","rank_2":"512×512px","rank_3":"512×512px","gacha_promo":"700×500px","product_1":"800×800px","product_2":"800×800px","product_3":"800×800px","product_4":"800×800px"}.get(art_key,""))
             self.site_design_status.setText("배너 이미지 업로드 완료. 미리보기를 확인한 뒤 저장하세요.")
+        self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
+
+    def upload_site_character_art(self,character_id,field,preview):
+        character=self.design_character_art.get(character_id)
+        character_name=character[2] if character else character_id
+        path,_=QFileDialog.getOpenFileName(self,character_name+" 캐릭터 이미지 선택","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
+        if not path:return
+        self.site_design_status.setText(character_name+" 캐릭터 이미지를 업로드하는 중...")
+        def done(url,error):
+            if error:self.site_design_status.setText(character_name+" 이미지 업로드 실패: "+str(error));return
+            field.setText(url)
+            self.set_site_design_image_preview(preview,url,"512×512px · 정사각형")
+            self.site_design_status.setText(character_name+" 이미지 업로드 완료. 전체 캐릭터 이미지를 확인한 뒤 저장하세요.")
         self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
 
     def upload_site_hero_image(self):
