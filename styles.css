@@ -2304,3 +2304,13 @@ body.home-page .moa-quick-links[hidden],
 body.home-page .moa-intro-strip[hidden],
 body.home-page #homePromotions[hidden],
 body.home-page #announcements[hidden] { display:none!important; }
+
+
+/* Final reference typography and hero-copy placement correction. */
+@media (min-width:1101px) {
+  body.home-page .moa-hero-reference .moa-hero-copy { top:56%!important; }
+  body.home-page .moa-hero-reference .moa-ribbon { display:none!important; }
+}
+@media (max-width:1100px) {
+  body.home-page .moa-hero-reference .moa-ribbon { display:none!important; }
+}
