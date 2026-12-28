@@ -3483,11 +3483,11 @@ class Manager(QMainWindow):
         image_row=QHBoxLayout(); image_row.addWidget(self.design_hero_image,1); image_row.addWidget(self.button("이미지 업로드",self.upload_site_hero_image))
         grid.addRow("상단 문구",self.design_eyebrow); grid.addRow("메인 제목",self.design_title); grid.addRow("보조 문구",self.design_subtitle)
         grid.addRow("버튼 문구",self.design_button_label); grid.addRow("버튼 링크",self.design_button_url); grid.addRow("대표 이미지",image_row)
-        self.design_hero_preview=QLabel("메인 배너 미리보기 · 권장 2560 × 900px (가로형)")
+        self.design_hero_preview=QLabel("메인 배너 미리보기 · 권장 2560 × 1707px (PC 메인 3:2 비율)")
         self.design_hero_preview.setAlignment(Qt.AlignCenter); self.design_hero_preview.setMinimumHeight(150); self.design_hero_preview.setMaximumHeight(210)
         self.design_hero_preview.setStyleSheet("background:#fff7fb;border:1px dashed #e9bfd0;border-radius:12px;color:#9b7587;padding:8px;")
         grid.addRow("이미지 미리보기",self.design_hero_preview)
-        grid.addRow("이미지 규격",QLabel("메인 배너 2560×900px 권장 (약 2.84:1) · JPG/PNG/WebP · 원본 15MB 이하(3MB 초과 시 자동 WebP 최적화) · 주요 그림/문구는 가장자리에서 5% 안쪽에 배치"))
+        grid.addRow("이미지 규격",QLabel("PC 메인 배너 2560×1707px 권장 (3:2 비율) · JPG/PNG/WebP · 원본 15MB 이하(3MB 초과 시 자동 WebP 최적화) · 주요 그림/문구는 가장자리에서 5% 안쪽에 배치"))
         # 기본 테마 색상은 내부 설정으로 유지하며 일반 꾸미기 화면에서는 수정하지 않습니다.
         form.addWidget(hero)
         header=QGroupBox("공통 헤더와 메뉴"); header_form=QFormLayout(header)
@@ -3843,7 +3843,7 @@ class Manager(QMainWindow):
         self.site_design_status.setText("대표 배너 이미지를 업로드하는 중...")
         def done(url,error):
             if error:self.site_design_status.setText("이미지 업로드 실패: "+str(error));return
-            self.design_hero_image.setText(url); self.set_site_design_image_preview(self.design_hero_preview,url,"2560×900px"); self.site_design_status.setText("대표 이미지 업로드 완료. 미리보기를 확인한 뒤 저장하세요.")
+            self.design_hero_image.setText(url); self.set_site_design_image_preview(self.design_hero_preview,url,"2560×1707px · 3:2"); self.site_design_status.setText("대표 이미지 업로드 완료. 미리보기를 확인한 뒤 저장하세요.")
         self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
 
     def upload_site_logo_image(self):
