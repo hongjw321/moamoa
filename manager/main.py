@@ -3579,6 +3579,18 @@ class Manager(QMainWindow):
 
         character_art_group=QGroupBox("캐릭터·프로필 이미지 관리 · 무제한 추가 및 동물별 분류")
         character_art_layout=QVBoxLayout(character_art_group)
+        default_avatar_row=QHBoxLayout()
+        self.design_profile_default_avatar=QLineEdit()
+        self.design_profile_default_avatar.setPlaceholderText("기본 프로필 이미지 업로드 후 주소가 표시됩니다.")
+        self.design_profile_default_preview=QLabel("기본 프로필 이미지 미리보기 · 권장 512×512px")
+        self.design_profile_default_preview.setAlignment(Qt.AlignCenter);self.design_profile_default_preview.setMinimumHeight(88);self.design_profile_default_preview.setMaximumHeight(120)
+        self.design_profile_default_preview.setStyleSheet("background:#fff7fb;border:1px dashed #e9bfd0;border-radius:12px;color:#9b7587;padding:8px;")
+        default_avatar_row.addWidget(self.design_profile_default_avatar,1)
+        default_avatar_row.addWidget(self.button("기본 이미지 업로드",self.upload_site_profile_default_avatar))
+        character_art_layout.addWidget(QLabel("기본 프로필 이미지 · 프로필을 선택하지 않은 회원에게 표시"))
+        character_art_layout.addLayout(default_avatar_row)
+        character_art_layout.addWidget(self.design_profile_default_preview)
+        character_art_layout.addWidget(QLabel("회원은 아래에 등록된 동물별 프로필 이미지만 선택할 수 있습니다. 도감용 원화와 프로필용 이미지는 별도로 관리하며, 프로필 이미지가 없는 동물은 선택 목록에 표시하지 않습니다."))
         character_art_note=QLabel("캐릭터를 추가하고 이미지를 업로드하면 도감과 프로필 선택 목록에 함께 반영됩니다. 회원은 도감에 보유한 친구만 프로필 이미지로 선택할 수 있습니다. 100종 이상이어도 동물 카테고리와 검색으로 관리할 수 있습니다. 이미지 권장 512×512px · JPG/PNG/WebP · 원본 15MB 이하")
         character_art_note.setWordWrap(True); character_art_note.setObjectName("muted")
         character_art_layout.addWidget(character_art_note)
@@ -3720,6 +3732,8 @@ class Manager(QMainWindow):
             for art_key,(field,preview,ratio) in self.design_home_art.items():
                 field.setText(str(home_art.get(art_key,"")))
                 self.set_site_design_image_preview(preview,field.text(),ratio.split(" · ")[0])
+            self.design_profile_default_avatar.setText(str(settings.get("profile_default_avatar_url","")))
+            self.set_site_design_image_preview(self.design_profile_default_preview,self.design_profile_default_avatar.text(),"512×512px · 정사각형")
             character_art=settings.get("character_art") or {}
             saved_characters=settings.get("characters") if isinstance(settings.get("characters"),list) else []
             merged_characters=[dict(item) for item in self._site_character_defaults]
@@ -3810,6 +3824,8 @@ class Manager(QMainWindow):
         home_categories=list(dict.fromkeys(item.strip()[:40] for item in self.design_home_categories.text().split(",") if item.strip() and item.strip()!="기타"))
         if len(home_categories)>30:raise ValueError("메인에 노출할 카테고리는 최대 30개까지 선택할 수 있습니다.")
         if any(value and not value.startswith("https://") for value in home_art.values()):raise ValueError("홈페이지 배너 이미지는 HTTPS 주소여야 합니다.")
+        profile_default_avatar_url=self.design_profile_default_avatar.text().strip()
+        if profile_default_avatar_url and not profile_default_avatar_url.startswith("https://"):raise ValueError("기본 프로필 이미지는 HTTPS 주소여야 합니다.")
         character_art={str(character.get("id")):str(character.get("image_url") or "").strip() for character in self._site_characters}
         if any(value and not value.startswith("https://") for value in character_art.values()):raise ValueError("캐릭터 이미지는 HTTPS 주소여야 합니다.")
         characters=[]
@@ -3831,7 +3847,7 @@ class Manager(QMainWindow):
             if any(len(item[name])>limit for name,limit in (("eyebrow",80),("title",100),("subtitle",180))):raise ValueError("서브페이지 문구가 너무 깁니다.")
             if item["image_url"] and not item["image_url"].startswith("https://"):raise ValueError("서브페이지 이미지는 HTTPS 주소여야 합니다.")
             pages[key]=item
-        return {"version":6,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"home_categories":{"visible":home_categories},"character_art":character_art,"characters":characters,"pages":pages}
+        return {"version":6,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"home_categories":{"visible":home_categories},"profile_default_avatar_url":profile_default_avatar_url,"character_art":character_art,"characters":characters,"pages":pages}
 
     def set_site_design_image_preview(self,label,url,recommendation=""):
         url=str(url or "").strip()
@@ -4101,6 +4117,17 @@ class Manager(QMainWindow):
         self._site_characters=[item for item in self._site_characters if item.get("id")!=character_id]
         self.render_site_character_cards()
         self.site_design_status.setText("캐릭터를 삭제했습니다. 저장해야 홈페이지에도 반영됩니다.")
+
+    def upload_site_profile_default_avatar(self):
+        path,_=QFileDialog.getOpenFileName(self,"기본 프로필 이미지 선택","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
+        if not path:return
+        self.site_design_status.setText("기본 프로필 이미지를 업로드하는 중...")
+        def done(url,error):
+            if error:self.site_design_status.setText("기본 프로필 이미지 업로드 실패: "+str(error));return
+            self.design_profile_default_avatar.setText(url)
+            self.set_site_design_image_preview(self.design_profile_default_preview,url,"512×512px · 정사각형")
+            self.site_design_status.setText("기본 프로필 이미지 업로드 완료. 저장하면 기본 프로필로 반영됩니다.")
+        self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
 
     def upload_site_character_art(self,character_id,field,preview):
         character=self.design_character_art.get(character_id)
