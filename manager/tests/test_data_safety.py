@@ -1068,7 +1068,7 @@ class AdminTicketGrantTests(unittest.TestCase):
         self.assertIn('grant_gacha_tickets: "members_edit"',edge)
         self.assertIn('await audit("뽑기권 무상 지급"',edge)
         self.assertIn("'admin_adjustment'",migration)
-        self.assertIn("from public,anon,authenticated",migration.replace(" ",""))
+        self.assertIn("frompublic,anon,authenticated",migration.replace(" ",""))
         self.assertIn("to service_role",migration)
 
     def test_manual_ticket_grant_has_bounded_amount_and_reason(self):
