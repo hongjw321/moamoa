@@ -417,11 +417,11 @@ if "function showStarterRanking(message)" not in home_ranking_source or "assets/
     fail("Homepage TOP 3 must show safe starter artwork when ranking data is unavailable.")
 if "body.home-page .moa-home-v2,\n  body.home-page .moa-hero-reference" not in home_css or "box-sizing:border-box!important" not in home_css:
     fail("Mobile homepage main and hero must use border-box sizing to prevent horizontal overflow.")
-if "home.css?v=20261229z" not in home_html:
+if "home.css?v=20261229aa" not in home_html:
     fail("Homepage must load the current artwork and product placeholder prevention styles.")
 site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
-if "distinct product categories" not in site_design_source or "dataset.categoryCount" not in site_design_source or "전체 카테고리" not in site_design_source or 'if(!category||category==="기타"||(selectedCategories&&!selectedCategories.has(category)))return;' not in site_design_source:
-    fail("Homepage must render category tiles from active products and provide an all-categories route.")
+if "Homepage category tiles are navigation only" not in site_design_source or "dataset.categoryCount" not in site_design_source or "전체 카테고리" not in site_design_source or "activeSiteSettings?.home_art?.[artKeys[index]]" not in site_design_source:
+    fail("Homepage must keep configured category navigation visible and use manager-uploaded artwork only.")
 if "requestedShopCategory" not in app_js or "cats.includes(requestedShopCategory)" not in app_js:
     fail("Shop must apply a homepage category link as its initial category filter.")
 if "굿즈 카테고리" not in home_html:
@@ -691,7 +691,7 @@ for page in pages:
     found = re.findall(r"site-design[.]js[?]v=([A-Za-z0-9._-]+)", html)
     if found:
         site_design_versions[page.name] = found
-if any(versions != (["20261229f"] if page == "index.html" else ["20261229b"]) for page, versions in site_design_versions.items()):
+if any(versions != ["20261229i"] for versions in site_design_versions.values()):
     fail(f"Pages must use the current shared site-design.js version: {site_design_versions}")
 
 # Keep the offline fallback on the same shared stylesheet revision as application pages.
