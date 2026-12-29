@@ -940,6 +940,22 @@ Deno.serve(async (req) => {
         return reply({error:"메인 문구, 링크 또는 색상 값을 확인해 주세요."},400);
       const allowed=["quick_links","intro","showcase","products","daily","promotions"];
       for(const key of allowed){const item=sections[key]||{};if(typeof item.visible!=="boolean"||!Number.isSafeInteger(Number(item.sort))||Number(item.sort)<0||Number(item.sort)>10000||(item.title!==undefined&&(typeof item.title!=="string"||item.title.length>100)))return reply({error:"홈페이지 영역 설정을 확인해 주세요."},400);}
+      if(settings.gacha_ticket_packages!==undefined){
+        const packages=settings.gacha_ticket_packages;
+        const expected=[{id:"ticket_1",tickets:1},{id:"ticket_5",tickets:5},{id:"ticket_10",tickets:10}];
+        if(!Array.isArray(packages)||packages.length!==3)
+          return reply({error:"뽑기권 상품은 1장·5장·10장 세 종류로 설정해 주세요."},400);
+        const normalized=packages.map((item:any)=>({
+          id:String(item?.id||""),name:String(item?.name||"").trim(),
+          tickets:Number(item?.tickets),price_krw:Number(item?.price_krw),active:item?.active===true
+        }));
+        if(expected.some(spec=>!normalized.some(item=>item.id===spec.id&&item.tickets===spec.tickets))||
+          normalized.some(item=>!expected.some(spec=>spec.id===item.id&&spec.tickets===item.tickets)||
+            !item.name||item.name.length>40||!Number.isSafeInteger(item.price_krw)||item.price_krw<100||item.price_krw>1000000)||
+          !normalized.some(item=>item.active))
+          return reply({error:"뽑기권 상품의 종류·가격·판매 상태를 확인해 주세요."},400);
+        settings.gacha_ticket_packages=normalized;
+      }
       if(settings.characters!==undefined){
         if(!Array.isArray(settings.characters)||settings.characters.length<1||settings.characters.length>300)
           return reply({error:"캐릭터는 1~300종 범위로 등록해 주세요."},400);
