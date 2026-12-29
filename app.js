@@ -615,7 +615,9 @@ renderAttendance();
  const homeSub=document.getElementById('homeAccountSub');
  const homeDescription=document.getElementById('homeAccountDescription');
  const homeCollection=document.getElementById('homeCollectionLink');
- const homeCollectionPanel=document.querySelector('.home-mypage-card .profile-collection');
+ const homeTicketBalance=document.getElementById("homeGachaTicketBalance");
+ const homeTicketHint=document.getElementById("homeGachaTicketHint");
+ let ticketBalanceRequest=0;
  const homeProfileLinks=document.querySelector('.home-mypage-card .profile-links');
  const homeCta=document.getElementById('homeProfileCta');
  const avatarButton=document.getElementById('homeProfileAvatarButton');
@@ -633,6 +635,23 @@ renderAttendance();
   if(!image)return;
   if(src){image.src=src;image.alt=alt||'';image.hidden=false;}
   else{image.removeAttribute('src');image.alt='';image.hidden=true;}
+ };
+ const refreshHomeTicketBalance=async()=>{
+  const request=++ticketBalanceRequest;
+  if(homeTicketBalance)homeTicketBalance.textContent="0";
+  if(!currentUser){if(homeTicketHint)homeTicketHint.textContent="로그인하면 뽑기권 잔액을 확인할 수 있어요.";return;}
+  if(homeTicketHint)homeTicketHint.textContent="잔액을 확인하고 있어요...";
+  try{
+   const cloud=window.MOAMOA_CLOUD;
+   if(!cloud?.ready||typeof cloud.getMyGachaTicketBalance!=="function")throw new Error("계정 동기화를 기다리는 중이에요.");
+   const balance=await cloud.getMyGachaTicketBalance();
+   if(request!==ticketBalanceRequest)return;
+   if(homeTicketBalance)homeTicketBalance.textContent=Number(balance||0).toLocaleString("ko-KR");
+   if(homeTicketHint)homeTicketHint.textContent="뽑기권 1장으로 캐릭터 1회를 뽑을 수 있어요.";
+  }catch(error){
+   if(request!==ticketBalanceRequest)return;
+   if(homeTicketHint)homeTicketHint.textContent="로그인 및 계정 동기화 후 잔액을 확인할 수 있어요.";
+  }
  };
  const applyAvatar=user=>{
   const id=String(user?.user_metadata?.moamoa_avatar_character_id||'');
@@ -739,7 +758,7 @@ renderAttendance();
   if(homeSub)homeSub.textContent=user?'내 계정':'로그인하고';
   if(homeDescription)homeDescription.textContent=user?'나만의 컬렉션과 주문 내역을 확인해 보세요.':'나만의 친구를 모아보세요.';
   if(homeCollection){homeCollection.href=user?'collection.html':'auth.html';homeCollection.innerHTML=user?'내 컬렉션 보기 <i>›</i>':'로그인 / 회원가입 <i>›</i>';}
-  if(homeCollectionPanel)homeCollectionPanel.hidden=!user;
+  refreshHomeTicketBalance();
   if(homeProfileLinks){
    homeProfileLinks.hidden=!user;
    const links=homeProfileLinks.querySelectorAll('a');
@@ -757,8 +776,8 @@ renderAttendance();
   });
  }
  document.addEventListener('moamoa:auth-session',event=>updateAccount(event.detail?.user||null));
- document.addEventListener('moamoa:cloud-ready',event=>updateAccount(event.detail?.user));
- document.addEventListener('moamoa:signed-out',()=>updateAccount(null));
+ document.addEventListener('moamoa:cloud-ready',event=>{updateAccount(event.detail?.user);refreshHomeTicketBalance();});
+ document.addEventListener('moamoa:signed-out',()=>{updateAccount(null);refreshHomeTicketBalance();});
  document.addEventListener('moamoa:site-design-applied',event=>{
   const settings=event.detail?.settings||{};
   window.MOAMOA_CHARACTER_ART=settings.character_art&&typeof settings.character_art==='object'?settings.character_art:{};
