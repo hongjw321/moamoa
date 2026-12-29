@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog, QDateTimeEdit)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.85.5"
+APP_VERSION = "1.85.6"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -4274,6 +4274,8 @@ class Manager(QMainWindow):
             QMessageBox.warning(self,"입력 확인","이름과 동물 종류는 40자, 세부 종류는 60자 이내로 입력해 주세요.");return
         character.update({"name":character_name,"animal":animal_name,"rarity":rarity.currentText(),
             "variety":variety_name or animal_name})
+        self.refresh_home_rank_character_choices([combo.currentData() for combo in self.design_home_rank_slots])
+        self.refresh_home_rank_character_choices([combo.currentData() for combo in self.design_home_rank_slots])
         self.render_site_character_cards()
         category=self.site_character_animal_group(animal_name)
         index=self.design_character_category.findData(category)
@@ -4312,6 +4314,7 @@ class Manager(QMainWindow):
         if not character or not character.get("is_custom"):return
         if QMessageBox.question(self,"캐릭터 삭제",f"{character.get('name')} 캐릭터를 목록에서 삭제할까요?")!=QMessageBox.Yes:return
         self._site_characters=[item for item in self._site_characters if item.get("id")!=character_id]
+        self.refresh_home_rank_character_choices([combo.currentData() for combo in self.design_home_rank_slots])
         self.render_site_character_cards()
         self.site_design_status.setText("캐릭터를 삭제했습니다. 저장해야 홈페이지에도 반영됩니다.")
 
