@@ -128,7 +128,7 @@ Deno.serve(async (req) => {
       return reply({ error: "이 작업은 최고 관리자 권한이 필요합니다." }, 403);
     }
     const actionCapability: Record<string, string> = {
-      list: "members_read", search: "members_read", update_profile: "members_edit",
+      list: "members_read", search: "members_read", update_profile: "members_edit", grant_gacha_tickets: "members_edit",
       ban_user: "members_ban", unban_user: "members_ban", batch_member_action: "members_ban",
       delete_user: "members_delete", list_data: "data_read", restore_data: "data_restore",
       list_announcements: "announcements_manage", save_announcement: "announcements_manage",
@@ -1337,6 +1337,44 @@ Deno.serve(async (req) => {
         .order("created_at", { ascending: false }).limit(200);
       if (error) throw error;
       return reply({ logs: data || [] });
+    }
+
+    if (action === "grant_gacha_tickets") {
+      const userIds = Array.isArray(body.user_ids) ? [...new Set(body.user_ids)] : [];
+      const amount = Number(body.amount);
+      const reason = String(body.reason || "").trim().slice(0, 300);
+      const requestId = String(body.request_id || "");
+      if (!userIds.length || userIds.length > 100 ||
+          userIds.some((id: unknown) => typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) ||
+          !Number.isInteger(amount) || amount < 1 || amount > 10000 ||
+          reason.length < 2 || !/^[0-9a-f-]{36}$/i.test(requestId)) {
+        return reply({ error: "회원 선택, 지급 수량(1~10,000장), 사유를 확인해 주세요." }, 400);
+      }
+      const results = [];
+      for (const userId of userIds as string[]) {
+        const { data: target, error: targetError } = await admin.auth.admin.getUserById(userId);
+        if (targetError || !target?.user?.id) {
+          results.push({ user_id: userId, ok: false, error: "회원을 찾을 수 없습니다." });
+          continue;
+        }
+        const { data, error } = await admin.rpc("admin_grant_gacha_tickets", {
+          p_user_id: userId, p_amount: amount, p_reason: reason,
+          p_actor_email: actorEmail, p_request_id: requestId,
+        });
+        if (error) {
+          console.error("Admin gacha ticket grant failed:", error.message);
+          results.push({ user_id: userId, ok: false, error: "지급 처리에 실패했습니다." });
+          continue;
+        }
+        await audit("뽑기권 무상 지급", userId, {
+          amount, reason, balance: Number(data?.balance || 0),
+          already_granted: data?.already_granted === true,
+        });
+        results.push({ user_id: userId, ok: true, granted: Number(data?.granted || amount),
+          balance: Number(data?.balance || 0), already_granted: data?.already_granted === true });
+      }
+      const succeeded = results.filter((item) => item.ok).length;
+      return reply({ ok: succeeded === results.length, succeeded, failed: results.length-succeeded, results });
     }
 
     if (action === "list") {
