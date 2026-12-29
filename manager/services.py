@@ -850,6 +850,15 @@ class AdminUsersService:
         return self.request({"action":"ban_user","user_id":user_id,"duration":duration})
     def unban_user(self,user_id):
         return self.request({"action":"unban_user","user_id":user_id})
+    def grant_gacha_tickets(self,user_ids,amount,reason,request_id):
+        ids=list(dict.fromkeys(str(value) for value in (user_ids or []) if value))
+        if not ids or len(ids)>100: raise RuntimeError("지급할 회원을 1~100명 선택해 주세요.")
+        count=int(amount)
+        if count<1 or count>10000: raise RuntimeError("지급 수량은 1~10,000장이어야 합니다.")
+        note=str(reason or "").strip()
+        if len(note)<2 or len(note)>300: raise RuntimeError("지급 사유는 2~300자로 입력해 주세요.")
+        return self.request({"action":"grant_gacha_tickets","user_ids":ids,"amount":count,
+                             "reason":note,"request_id":str(request_id)})
     def batch_member_action(self,user_ids,operation,duration="24h"):
         return self.request({"action":"batch_member_action","user_ids":user_ids,
                              "operation":operation,"duration":duration})
