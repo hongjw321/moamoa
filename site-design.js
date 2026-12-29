@@ -228,9 +228,7 @@
       const homeArtImages=[
         [".feature-new > img",homeArt.new_character,""],
         [".feature-event > img",homeArt.gacha_promo||homeArt.welcome_event,""],
-        [".rankitems > div:nth-child(1) img",homeArt.rank_1,""],
-        [".rankitems > div:nth-child(2) img",homeArt.rank_2,""],
-        [".rankitems > div:nth-child(3) img",homeArt.rank_3,""]
+
       ];
       homeArtImages.forEach(([selector,url,fallback])=>{const node=home$(selector);setImageSource(node,safeUrl(url),fallback);});
       ["product_1","product_2","product_3","product_4"].forEach((key,index)=>{
