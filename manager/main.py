@@ -3577,9 +3577,9 @@ class Manager(QMainWindow):
         category_form.addRow("안내",QLabel("쉼표로 구분해 입력한 카테고리 메뉴만 메인에 표시됩니다. 상품 등록 여부와 관계없이 항상 표시되며, 카테고리 이미지는 위의 굿즈 카테고리 이미지 업로드에서 지정한 이미지만 사용합니다. 상품 대표 이미지는 자동으로 가져오지 않습니다."))
         form.addWidget(category_group)
 
-        character_art_group=QGroupBox("캐릭터 관리 · 무제한 추가 및 동물별 분류")
+        character_art_group=QGroupBox("캐릭터·프로필 이미지 관리 · 무제한 추가 및 동물별 분류")
         character_art_layout=QVBoxLayout(character_art_group)
-        character_art_note=QLabel("캐릭터를 추가할 때마다 목록에 등록됩니다. 100종 이상이어도 동물 카테고리와 검색으로 필요한 캐릭터만 확인할 수 있습니다. 이미지 권장 512×512px · JPG/PNG/WebP · 원본 15MB 이하")
+        character_art_note=QLabel("캐릭터를 추가하고 이미지를 업로드하면 도감과 프로필 선택 목록에 함께 반영됩니다. 회원은 도감에 보유한 친구만 프로필 이미지로 선택할 수 있습니다. 100종 이상이어도 동물 카테고리와 검색으로 관리할 수 있습니다. 이미지 권장 512×512px · JPG/PNG/WebP · 원본 15MB 이하")
         character_art_note.setWordWrap(True); character_art_note.setObjectName("muted")
         character_art_layout.addWidget(character_art_note)
         character_toolbar=QHBoxLayout()
