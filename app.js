@@ -666,7 +666,7 @@ renderAttendance();
    guest.append(title,link);content.append(guest);save.hidden=true;reset.hidden=true;return;
   }
   save.hidden=false;reset.hidden=false;
-  const owned=Array.isArray(data?.owned)?data.owned:[];
+  const owned=loadLocalData().owned;
   const available=window.MOAMOA_AVAILABLE_CHARACTER_IDS;
   const ownedPeople=people.filter(person=>owned.includes(person.id)&&(!(available instanceof Set)||available.has(person.id)));
   if(!ownedPeople.length){
@@ -750,4 +750,4 @@ renderAttendance();
  });
  if(window.MOAMOA_CLOUD?.hasSession&&window.MOAMOA_CLOUD?.user)updateAccount(window.MOAMOA_CLOUD.user);
  else updateAccount(null);
-})();;
+})();
