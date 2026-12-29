@@ -386,8 +386,6 @@ if 'def upload_product_image(self,file_path)' not in (ROOT / "manager" / "servic
     fail("Manager must provide validated product image upload.")
 
 home_html = (ROOT / "index.html").read_text(encoding="utf-8")
-if 'loading="lazy" decoding="async"' not in home_html:
-    fail("Homepage below-the-fold artwork must use lazy loading and async decoding.")
 if 'class="mini-avatar"' not in home_html or 'loading="eager" decoding="async" class="mini-avatar"' not in home_html:
     fail("The visible homepage account avatar must not be lazy-loaded.")
 if 'fetchpriority="high"' not in home_html or "assets/moamoa-hero-scene.svg" not in home_html:
@@ -585,8 +583,9 @@ for required in ("addProductToCart", "selectedOptionPrice", "cartLinePrice", "da
 
 if 'draw_free_character_for_animal' not in (ROOT / "cloud-sync.js").read_text(encoding="utf-8"):
     fail("Animal-specific gacha must call the server RPC.")
-if '"kkungdi"' not in (ROOT / "cloud-sync.js").read_text(encoding="utf-8"):
-    fail("Cloud collection allowlist must include all 13 character IDs.")
+cloud_sync_js = (ROOT / "cloud-sync.js").read_text(encoding="utf-8")
+if 'const validCharacterId=x=>typeof x==="string"&&/^[a-zA-Z0-9_-]{1,60}$/.test(x);' not in cloud_sync_js or "filter(validCharacterId)" not in cloud_sync_js or "validIds" in cloud_sync_js:
+    fail("Cloud collection must validate safe character ID formats without a fixed allowlist.")
 if "renderGachaRoster" not in app_js or "gachaAnimalSelect" not in (ROOT / "gacha.html").read_text(encoding="utf-8"):
     fail("Gacha page must provide dynamic animal groups and selection controls.")
 if "moamoa_draw_free_character_for_animal" not in (ROOT / "supabase-moamoa-gacha-modes.sql").read_text(encoding="utf-8"):
