@@ -71,6 +71,15 @@ Deno.serve(async (req: Request) => {
     const { data: { user }, error: authError } = await userClient.auth.getUser(token);
     if (authError || !user?.id || !user.email) return reply({ error: "로그인이 만료되었습니다." }, 401);
 
+    if (action === "get_history") {
+      const limit = Math.max(1, Math.min(50, Number(body.limit) || 20));
+      const { data, error } = await admin.from("moamoa_gacha_ticket_ledger")
+        .select("id,delta,transaction_type,reference_id,metadata,created_at")
+        .eq("user_id", user.id).order("created_at", { ascending: false }).limit(limit);
+      if (error) throw error;
+      return reply({ entries: data || [] });
+    }
+
     if (action === "get_balance") {
       const { data, error } = await admin.rpc("get_my_gacha_ticket_balance", { p_user_id: user.id });
       if (error) throw error;
