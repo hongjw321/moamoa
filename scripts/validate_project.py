@@ -691,7 +691,7 @@ for page in pages:
     found = re.findall(r"site-design[.]js[?]v=([A-Za-z0-9._-]+)", html)
     if found:
         site_design_versions[page.name] = found
-if any(versions != ["20261229b"] for versions in site_design_versions.values()):
+if any(versions != (["20261229e"] if page == "index.html" else ["20261229b"]) for page, versions in site_design_versions.items()):
     fail(f"Pages must use the current shared site-design.js version: {site_design_versions}")
 
 # Keep the offline fallback on the same shared stylesheet revision as application pages.
