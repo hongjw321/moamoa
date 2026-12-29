@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog, QDateTimeEdit)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.85.7"
+APP_VERSION = "1.85.8"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3566,6 +3566,25 @@ class Manager(QMainWindow):
             self.design_home_art[art_key]=(field,preview,ratio)
         form.addWidget(home_art)
 
+        ticket_group=QGroupBox("뽑기권 판매 상품 · 가격과 판매 상태 관리")
+        ticket_form=QFormLayout(ticket_group)
+        ticket_note=QLabel("1장·5장·10장 상품의 판매가를 수정할 수 있습니다. 저장하면 가챠 페이지의 상품 가격과 결제 금액에 바로 반영됩니다. 10장 묶음은 연속 뽑기 10회에 사용할 수 있습니다.")
+        ticket_note.setWordWrap(True);ticket_note.setObjectName("muted")
+        ticket_form.addRow(ticket_note)
+        self.design_gacha_ticket_packages={}
+        for package_id,label,ticket_count,default_price in [
+            ("ticket_1","뽑기권 1장",1,1000),
+            ("ticket_5","뽑기권 5장",5,4500),
+            ("ticket_10","뽑기권 10장",10,8000),
+        ]:
+            price=QLineEdit(str(default_price));price.setPlaceholderText("판매 가격(원)")
+            active=QCheckBox("판매 중");active.setChecked(True)
+            row=QHBoxLayout();row.addWidget(QLabel(f"{ticket_count}장 상품"));row.addWidget(price,1);row.addWidget(active)
+            ticket_form.addRow(label,row)
+            self.design_gacha_ticket_packages[package_id]=(ticket_count,price,active)
+        ticket_form.addRow("안내",QLabel("권장 시작 가격: 1장 1,000원 · 5장 4,500원 · 10장 8,000원. 가격은 운영 상황에 따라 언제든 변경할 수 있습니다."))
+        form.addWidget(ticket_group)
+
         ranking_group=QGroupBox("인기 캐릭터 TOP 3 · 직접 순위 지정")
         ranking_form=QFormLayout(ranking_group)
         ranking_note=QLabel("회원 보유 수나 실제 이용 데이터와 관계없이, 아래에서 지정한 캐릭터가 1·2·3위로 고정 표시됩니다. 홍보·추천용 순위입니다.")
@@ -3792,6 +3811,12 @@ class Manager(QMainWindow):
             for art_key,(field,preview,ratio) in self.design_home_art.items():
                 field.setText(str(home_art.get(art_key,"")))
                 self.set_site_design_image_preview(preview,field.text(),ratio.split(" · ")[0])
+            saved_ticket_packages=settings.get("gacha_ticket_packages") if isinstance(settings.get("gacha_ticket_packages"),list) else []
+            ticket_package_map={str(item.get("id") or ""):item for item in saved_ticket_packages if isinstance(item,dict)}
+            for package_id,(ticket_count,price_field,active_check) in self.design_gacha_ticket_packages.items():
+                package=ticket_package_map.get(package_id,{})
+                price_field.setText(str(package.get("price_krw",{"ticket_1":1000,"ticket_5":4500,"ticket_10":8000}[package_id])))
+                active_check.setChecked(package.get("active",True) is True)
             self.design_profile_default_avatar.setText(str(settings.get("profile_default_avatar_url","")))
             self.set_site_design_image_preview(self.design_profile_default_preview,self.design_profile_default_avatar.text(),"512×512px · 정사각형")
             character_art=settings.get("character_art") or {}
@@ -3885,6 +3910,14 @@ class Manager(QMainWindow):
         if popup["image_url"] and not popup["image_url"].startswith("https://"):raise ValueError("팝업 이미지 주소는 HTTPS여야 합니다.")
         if popup["button_url"] and not (popup["button_url"].startswith("https://") or re.fullmatch(r"[a-zA-Z0-9_./#?=&%-]{1,300}",popup["button_url"])):raise ValueError("팝업 버튼 링크를 확인해 주세요.")
         home_art={key:field.text().strip() for key,(field,preview,ratio) in self.design_home_art.items()}
+        gacha_ticket_packages=[]
+        for package_id,(ticket_count,price_field,active_check) in self.design_gacha_ticket_packages.items():
+            raw_price=price_field.text().strip().replace(",","")
+            if not raw_price.isdigit():raise ValueError("뽑기권 상품 가격은 숫자로 입력해 주세요.")
+            price_krw=int(raw_price)
+            if price_krw<100 or price_krw>1000000:raise ValueError("뽑기권 상품 가격은 100~1,000,000원 사이여야 합니다.")
+            gacha_ticket_packages.append({"id":package_id,"name":f"뽑기권 {ticket_count}장","tickets":ticket_count,"price_krw":price_krw,"active":active_check.isChecked()})
+        if not any(item["active"] for item in gacha_ticket_packages):raise ValueError("최소 한 개의 뽑기권 상품은 판매 중이어야 합니다.")
         home_ranking=[str(combo.currentData() or "") for combo in self.design_home_rank_slots]
         selected_ranks=[value for value in home_ranking if value]
         if len(selected_ranks)!=len(set(selected_ranks)):raise ValueError("인기 캐릭터 TOP 3에는 서로 다른 캐릭터를 지정해 주세요.")
@@ -3932,7 +3965,7 @@ class Manager(QMainWindow):
             if any(len(item[name])>limit for name,limit in (("eyebrow",80),("title",100),("subtitle",180))):raise ValueError("서브페이지 문구가 너무 깁니다.")
             if item["image_url"] and not item["image_url"].startswith("https://"):raise ValueError("서브페이지 이미지는 HTTPS 주소여야 합니다.")
             pages[key]=item
-        return {"version":7,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"home_ranking":home_ranking,"home_categories":{"visible":home_categories},"icons":icons,"home_icon_map":home_icon_map,"profile_default_avatar_url":profile_default_avatar_url,"character_art":character_art,"profile_character_art":profile_character_art,"characters":characters,"pages":pages}
+        return {"version":7,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"gacha_ticket_packages":gacha_ticket_packages,"home_ranking":home_ranking,"home_categories":{"visible":home_categories},"icons":icons,"home_icon_map":home_icon_map,"profile_default_avatar_url":profile_default_avatar_url,"character_art":character_art,"profile_character_art":profile_character_art,"characters":characters,"pages":pages}
 
     def refresh_home_rank_character_choices(self,selected_ids=None):
         if not hasattr(self,"design_home_rank_slots"):return
