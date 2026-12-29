@@ -882,6 +882,23 @@ if 'id="paidDraw10"' not in (ROOT / "gacha.html").read_text(encoding="utf-8") or
     fail("Paid gacha must expose only the supported atomic 1-draw and 10-draw options.")
 
 
+# Ticket package identity must be validated on the server, not inferred from
+# a mutable browser label or a malformed manager setting.
+ticket_admin = (ROOT / "supabase" / "functions" / "admin-users" / "index.ts").read_text(encoding="utf-8")
+for expected in ('{id:"ticket_1",tickets:1}', '{id:"ticket_5",tickets:5}', '{id:"ticket_10",tickets:10}'):
+    if expected not in ticket_admin.replace(" ", ""):
+        fail(f"Manager must preserve the fixed ticket package identity: {expected}")
+for required in ('{ id: "ticket_1", tickets: 1 }', '{ id: "ticket_5", tickets: 5 }', '{ id: "ticket_10", tickets: 10 }',
+                 'matches.length !== 1', 'Number(item.tickets) !== spec.tickets',
+                 '!Number.isSafeInteger(price)', 'item.active !== true'):
+    if required not in ticket_edge:
+        fail(f"Ticket checkout server is missing strict package validation: {required}")
+if 'const count=Number(item.tickets),price=Number(item.price_krw);' not in ticket_shop or 'money(price)' not in ticket_shop:
+    fail("Member ticket package cards must display the exact server-returned ticket quantity and price.")
+if "let checkoutInProgress=false;" not in ticket_shop or "item.disabled=checkoutInProgress" not in ticket_shop:
+    fail("Ticket package checkout must prevent simultaneous package orders.")
+
+
 if ERRORS:
     print("\n".join(ERRORS))
     sys.exit(1)
