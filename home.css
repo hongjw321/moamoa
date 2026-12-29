@@ -2883,3 +2883,5 @@ body.home-page .profile-avatar-slot:focus-visible{outline:3px solid #e66d98!impo
  .moa-avatar-save{margin-left:auto}
 }
 @media(max-width:370px){.moa-avatar-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+body.home-page .mini-avatar{object-fit:cover!important;overflow:hidden!important}
