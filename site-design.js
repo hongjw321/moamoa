@@ -131,7 +131,22 @@
     }
     const navLabels=Array.isArray(header.menu_labels)?header.menu_labels:null;
     const navLinks=Array.from(document.querySelectorAll("#nav a"));
+    const icons=Array.isArray(settings.icons)?settings.icons:[];
+    const iconsById=Object.fromEntries(icons.filter(item=>item&&item.id&&safeUrl(item.url)).map(item=>[String(item.id),item]));
+    const setManagedIcon=(node,id)=>{
+      if(!node)return;
+      node.querySelectorAll(":scope > .moa-managed-icon").forEach(image=>image.remove());
+      const icon=iconsById[String(id||"")];if(!icon)return;
+      const image=document.createElement("img");image.className="moa-managed-icon";image.src=safeUrl(icon.url);image.alt="";
+      image.setAttribute("aria-hidden","true");image.loading="lazy";image.decoding="async";
+      image.style.cssText="width:1.15em;height:1.15em;object-fit:contain;vertical-align:-0.2em;margin-right:.38em;display:inline-block";
+      node.insertBefore(image,node.firstChild);
+    };
     if(navLabels)navLinks.slice(0,5).forEach((node,index)=>setText(node,navLabels[index]));
+    const menuIconKeys=Array.isArray(header.menu_icon_keys)?header.menu_icon_keys:[];
+    navLinks.slice(0,5).forEach((node,index)=>setManagedIcon(node,menuIconKeys[index]||""));
+    document.querySelectorAll("[data-moa-icon]").forEach(node=>setManagedIcon(node,node.getAttribute("data-moa-icon")));
+    window.MOAMOA_ICONS={get:id=>iconsById[String(id||"")]||null,apply:(node,id)=>setManagedIcon(node,id),all:icons};
     setText($("footer>b"),footer.title);
     const footerSpans=document.querySelectorAll("footer>span");
     setText(footerSpans[0],footer.copy);
@@ -345,7 +360,7 @@
       const art=card.querySelector(".product-art-slot");
       const title=card.querySelector("b");
       const caption=card.querySelector("small");
-      if(title)title.textContent=entry.name;
+      if(title){title.textContent=entry.name;setManagedIcon(title,entry.all?"":(activeSiteSettings?.category_icon_map?.[entry.name]||""));}
       if(caption)caption.textContent=entry.all?"전체 굿즈 둘러보기 ›":"카테고리 둘러보기 ›";
       if(art){
         const uploadedArtwork=safeUrl(activeSiteSettings?.home_art?.[artKeys[index]]);
