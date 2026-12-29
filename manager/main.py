@@ -2174,7 +2174,7 @@ class Manager(QMainWindow):
         self.member_status=QLabel("관리자 로그인 후 회원 목록을 불러올 수 있습니다."); self.member_status.setObjectName("muted"); self.member_status.setWordWrap(True); l.addWidget(self.member_status)
         self.admin_role_status=QLabel("권한: 로그인 필요"); self.admin_role_status.setObjectName("muted"); l.addWidget(self.admin_role_status)
 
-        self._permission_controls = {}
+        if not hasattr(self, "_permission_controls"): self._permission_controls = {}
         search_group=QGroupBox("회원 검색 및 목록")
         search_grid=QGridLayout(search_group)
         self.member_search=QLineEdit(); self.member_search.setPlaceholderText("이메일 / 이름 / 닉네임 검색 후 Enter")
