@@ -28,9 +28,9 @@
   // Public homepage design settings contain presentation-only content.
   client.from("moamoa_site_settings").select("settings").eq("setting_key","homepage").maybeSingle()
     .then(({data,error})=>{
-      if(error){console.warn("MOAMOA homepage design unavailable:",error.message);return;}
-      if(data?.settings)document.dispatchEvent(new CustomEvent("moamoa:site-design-ready",{detail:{settings:data.settings}}));
-    }).catch(error=>console.warn("MOAMOA homepage design load failed:",error));
+      if(error){console.warn("MOAMOA homepage design unavailable:",error.message);document.dispatchEvent(new CustomEvent("moamoa:site-design-ready",{detail:{settings:{}}}));return;}
+      document.dispatchEvent(new CustomEvent("moamoa:site-design-ready",{detail:{settings:data?.settings&&typeof data.settings==="object"?data.settings:{}}}));
+    }).catch(error=>{console.warn("MOAMOA homepage design load failed:",error);document.dispatchEvent(new CustomEvent("moamoa:site-design-ready",{detail:{settings:{}}}));});
   // Public promotions are protected by a narrow RLS policy and contain no private data.
   client.from("moamoa_promotions")
     .select("id,title,subtitle,description,image_url,cta_label,cta_url,starts_at,ends_at,sort_order")
