@@ -46,6 +46,33 @@ class CloudSyncCharacterIdTests(unittest.TestCase):
         self.assertIn("/^[a-zA-Z0-9_-]{1,60}$/.test(x)",app)
 
 
+class ProgramCharacterRegistrationTests(unittest.TestCase):
+    def test_new_program_characters_flow_into_database_and_frontend_catalogues(self):
+        root=Path(__file__).resolve().parents[2]
+        manager=(root/"manager"/"main.py").read_text(encoding="utf-8")
+        edge=(root/"supabase"/"functions"/"admin-users"/"index.ts").read_text(encoding="utf-8")
+        migration=(root/"supabase"/"migrations"/"20261228065000_fix_character_catalog_sync_update_guard.sql").read_text(encoding="utf-8")
+        app=(root/"app.js").read_text(encoding="utf-8")
+        cloud=(root/"cloud-sync.js").read_text(encoding="utf-8")
+        self.assertIn('character_id="custom_"+digest',manager)
+        self.assertIn('"characters":characters',manager)
+        self.assertIn('admin.rpc("sync_moamoa_character_catalog",{p_characters:settings.characters})',edge)
+        self.assertIn('insert into private.moamoa_character_catalog(character_id, animal_group, is_active)',migration)
+        self.assertIn('on conflict (character_id) do update',migration)
+        self.assertIn('settings.characters',app)
+        self.assertIn('people.push(person)',app)
+        self.assertIn('client.rpc("get_available_character_catalog")',cloud)
+        self.assertIn('row.character_id',cloud)
+
+    def test_future_program_ids_are_not_limited_to_a_built_in_character_list(self):
+        root=Path(__file__).resolve().parents[2]
+        cloud=(root/"cloud-sync.js").read_text(encoding="utf-8")
+        tests=(root/"manager"/"tests"/"test_data_safety.py").read_text(encoding="utf-8")
+        self.assertIn('const validCharacterId=x=>typeof x==="string"&&/^[a-zA-Z0-9_-]{1,60}$/.test(x);',cloud)
+        self.assertNotIn("validIds",cloud)
+        self.assertIn("test_new_program_characters_flow_into_database_and_frontend_catalogues",tests)
+
+
 class HomepageAuthAndProfileTests(unittest.TestCase):
     def test_guest_and_member_states_follow_resolved_auth_events(self):
         root=Path(__file__).resolve().parents[2]
