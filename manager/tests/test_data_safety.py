@@ -1062,7 +1062,7 @@ class AdminTicketGrantTests(unittest.TestCase):
         services_source=(root/"manager"/"services.py").read_text(encoding="utf-8")
         edge=(root/"supabase"/"functions"/"admin-users"/"index.ts").read_text(encoding="utf-8")
         migration=(root/"supabase"/"migrations"/"20261229190000_admin_gacha_ticket_grants.sql").read_text(encoding="utf-8")
-        self.assertIn('self.button("뽑기권 무상 지급",self.grant_member_gacha_tickets,True)',manager)
+        self.assertIn('self.button("선택 회원에게 뽑기권 지급",self.grant_member_gacha_tickets,True)',manager)
         self.assertIn('self.admin_users.grant_gacha_tickets',manager)
         self.assertIn('def grant_gacha_tickets(self,user_ids,amount,reason,request_id):',services_source)
         self.assertIn('grant_gacha_tickets: "members_edit"',edge)
@@ -1078,3 +1078,22 @@ class AdminTicketGrantTests(unittest.TestCase):
         self.assertIn('getInt(self,"뽑기권 무상 지급","회원 1명당 지급할 뽑기권 수량",1,1,10000,1)',manager)
         self.assertIn('amount < 1 || amount > 10000',edge)
         self.assertIn('reason.length < 2',edge)
+
+
+class ManagerMemberWorkflowLayoutTests(unittest.TestCase):
+    def test_member_tools_are_grouped_by_workflow(self):
+        root=Path(__file__).resolve().parents[1]
+        manager=(root/"main.py").read_text(encoding="utf-8")
+        self.assertIn('QGroupBox("회원 검색 및 목록")',manager)
+        self.assertIn('QGroupBox("선택 회원 작업',manager)
+        self.assertIn('QGroupBox("뽑기권 관리")',manager)
+        self.assertIn('self.member_search.returnPressed.connect(self.load_members)',manager)
+        self.assertIn('self._permission_controls["뽑기권 무상 지급"]=("members_edit",grant_tickets_button)',manager)
+        self.assertIn('self.members_table.setSelectionMode(QAbstractItemView.ExtendedSelection)',manager)
+
+    def test_member_actions_keep_server_capability_gating(self):
+        root=Path(__file__).resolve().parents[1]
+        manager=(root/"main.py").read_text(encoding="utf-8")
+        self.assertIn('("회원 삭제","members_delete",delete_button)',manager)
+        self.assertIn('("회원 구매 내역","orders_read",orders_button)',manager)
+        self.assertIn('("선택 회원 일괄 차단","members_ban",batch_ban)',manager)
