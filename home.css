@@ -3240,3 +3240,13 @@ body.home-page .moa-main-cta>.moa-managed-icon{
     pointer-events:none!important;
   }
 }
+
+
+/* Desktop member panel: compact shortcuts keep all account actions visible. */
+@media(min-width:901px){
+ body.home-page .home-mypage-card .profile-links{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.32cqw!important}
+ body.home-page .home-mypage-card .profile-links a{justify-content:center!important;min-width:0!important;min-height:2.05cqw!important;padding:.28cqw .3cqw!important;font-size:clamp(9px,.62cqw,11px)!important;line-height:1.25!important;text-align:center!important}
+ body.home-page .home-mypage-card .profile-links a span,body.home-page .home-mypage-card .profile-links a i{display:none!important}
+ body.home-page .home-mypage-card #homeLogoutButton{flex:0 0 auto!important;margin:.15cqw 0 0!important}
+}
+@media(min-width:901px) and (max-width:1200px){body.home-page .home-mypage-card .profile-links a{min-height:2.35cqw!important;font-size:clamp(9px,.78cqw,10px)!important}}
