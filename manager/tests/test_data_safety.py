@@ -1117,3 +1117,13 @@ class ManagerSalesWorkflowLayoutTests(unittest.TestCase):
         for handler in ("self.view_selected_order","self.track_selected_order",
                         "self.update_selected_order","self.export_orders_page_csv"):
             self.assertIn(handler,manager)
+
+
+class ManagerDashboardShortcutTests(unittest.TestCase):
+    def test_dashboard_has_permission_aware_workflow_shortcuts(self):
+        root=Path(__file__).resolve().parents[2]
+        manager=(root/"manager"/"main.py").read_text(encoding="utf-8")
+        for label in ("회원 관리 열기","상품 관리 열기","홈페이지 꾸미기 열기","주문 관리 열기"):
+            self.assertIn(label,manager)
+        self.assertIn('self.dashboard_orders_shortcut.setVisible(bool(caps.intersection({"orders_read","orders_manage"})))',manager)
+        self.assertIn('self._permission_controls["대시보드 "+label]=(capability,button)',manager)
