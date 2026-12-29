@@ -889,6 +889,7 @@ for expected in ('{id:"ticket_1",tickets:1}', '{id:"ticket_5",tickets:5}', '{id:
     if expected not in ticket_admin.replace(" ", ""):
         fail(f"Manager must preserve the fixed ticket package identity: {expected}")
 for required in ('{ id: "ticket_1", tickets: 1 }', '{ id: "ticket_5", tickets: 5 }', '{ id: "ticket_10", tickets: 10 }',
+                 'settings?.gacha_ticket_packages === undefined', 'if (!Array.isArray(settings.gacha_ticket_packages)) return [];',
                  'matches.length !== 1', 'Number(item.tickets) !== spec.tickets',
                  '!Number.isSafeInteger(price)', 'item.active !== true'):
     if required not in ticket_edge:
