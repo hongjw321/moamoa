@@ -323,7 +323,7 @@ with sync_playwright() as p:
           detail:{products:[{id:'audit-single',name:'테스트 상품',category:'단일 카테고리',price_krw:1000,is_active:true}]}
         }))""")
         category_state_single=page.evaluate("""() => [...document.querySelectorAll('.home-card-products .home-product-item')].filter(card=>!card.hidden).length""")
-        check(category_state_single==category_state_before.length,
+        check(category_state_single==len(category_state_before),
               f"{label}: category navigation must remain visible when inventory contains one product")
 
 
