@@ -3,9 +3,15 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version (example: 1.1.0; do not include v)"
+        description: "Release version (example: 1.4.0; do not include v)"
         required: true
+        default: "1.4.0"
         type: string
+  push:
+    branches: [main]
+    paths:
+      - "manager/**"
+      - ".github/workflows/release-manager.yml"
 permissions:
   contents: write
 jobs:
@@ -35,8 +41,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = "v${{ inputs.version }}"
-          $title = "MOAMOA Manager v${{ inputs.version }}"
+          $version = "${{ inputs.version || '1.4.0' }}"
+          $tag = "v$version"
+          $title = "MOAMOA Manager v$version"
           $notes = "MOAMOA Manager Windows build. Download the ZIP, extract it, and run MOAMOA-Manager.exe."
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
