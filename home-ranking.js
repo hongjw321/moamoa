@@ -19,7 +19,9 @@
     const settingsById=new Map(configuredCharacters.map(item=>[String(item.id),item]));
     cards.forEach((card,index)=>{
       const id=String(configuredRanking[index]||"");
-      const character=byId.get(id)||settingsById.get(id)||null;
+      const baseCharacter=byId.get(id)||{};
+      const savedCharacter=settingsById.get(id)||{};
+      const character=Object.keys(savedCharacter).length?{...baseCharacter,...savedCharacter}:baseCharacter;
       if(!id||!character){card.hidden=true;return;}
       const name=String(character.name||id);
       const rarity=String(character.rarity||"");
@@ -31,7 +33,7 @@
       if(medal)medal.textContent=String(index+1);
       if(image){
         image.alt=name;
-        const src=safeImage(rankArtwork[index])||safeImage(character.img)||safeImage(character.image_url);
+        const src=safeImage(character.image_url)||safeImage(character.img)||safeImage(rankArtwork[index]);
         if(src){if(image.getAttribute("src")!==src)image.setAttribute("src",src);image.hidden=false;}
         else{image.removeAttribute("src");image.hidden=true;}
       }
