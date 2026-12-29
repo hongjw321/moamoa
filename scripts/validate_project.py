@@ -420,7 +420,7 @@ if "body.home-page .moa-home-v2,\n  body.home-page .moa-hero-reference" not in h
 if "home.css?v=20261229z" not in home_html:
     fail("Homepage must load the current artwork and product placeholder prevention styles.")
 site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
-if "distinct product categories" not in site_design_source or "dataset.categoryCount" not in site_design_source or "전체 카테고리" not in site_design_source or 'if(!category||category==="기타")return;' not in site_design_source:
+if "distinct product categories" not in site_design_source or "dataset.categoryCount" not in site_design_source or "전체 카테고리" not in site_design_source or 'if(!category||category==="기타"||(selectedCategories&&!selectedCategories.has(category)))return;' not in site_design_source:
     fail("Homepage must render category tiles from active products and provide an all-categories route.")
 if "requestedShopCategory" not in app_js or "cats.includes(requestedShopCategory)" not in app_js:
     fail("Shop must apply a homepage category link as its initial category filter.")
@@ -691,7 +691,7 @@ for page in pages:
     found = re.findall(r"site-design[.]js[?]v=([A-Za-z0-9._-]+)", html)
     if found:
         site_design_versions[page.name] = found
-if any(versions != (["20261229e"] if page == "index.html" else ["20261229b"]) for page, versions in site_design_versions.items()):
+if any(versions != (["20261229f"] if page == "index.html" else ["20261229b"]) for page, versions in site_design_versions.items()):
     fail(f"Pages must use the current shared site-design.js version: {site_design_versions}")
 
 # Keep the offline fallback on the same shared stylesheet revision as application pages.
