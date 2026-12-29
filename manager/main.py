@@ -289,20 +289,24 @@ class Manager(QMainWindow):
         self.product_table.setEditTriggers(QTableWidget.NoEditTriggers)
         pl.addWidget(self.product_table)
         pl.addWidget(QLabel("* 예상 마진 = 판매가 - 업체 제작 원가이며 결제 수수료·쿠폰·배송비는 제외한 단순 추정치입니다."))
-        tools=QHBoxLayout()
-        tools.addWidget(self.button("새 상품 등록",self.new_product,True))
-        tools.addWidget(self.button("선택 상품 복제",self.duplicate_product))
-        tools.addWidget(self.button("선택 상품 수정",self.edit_product))
-        tools.addWidget(self.button("판매 중지",self.archive_product))
-        tools.addWidget(self.button("판매 재개",self.activate_product))
-        tools.addWidget(self.button("상품 변경 이력",self.show_product_history))
-        tools.addWidget(self.button("상품 CSV 양식 저장",self.export_product_import_template))
-        tools.addWidget(self.button("상품 CSV 가져오기",self.import_product_catalog_csv))
-        tools.addWidget(self.button("상품 수익성 보고서 CSV",self.export_product_profitability_csv))
-        tools.addWidget(self.button("상품 목록 CSV",self.export_product_catalog_csv))
-        tools.addWidget(self.button("재고 알림 CSV",self.export_inventory_alerts))
-        tools.addWidget(self.button("새로고침",self.load_products))
-        pl.addLayout(tools); self.sales_tabs.addTab(products,"상품·제작")
+        pl.addWidget(QLabel("상품 관리"))
+        tools=QGridLayout(); tools.setHorizontalSpacing(8); tools.setVerticalSpacing(6)
+        product_actions=[
+            ("새 상품 등록",self.new_product,True),("선택 상품 수정",self.edit_product,False),("선택 상품 복제",self.duplicate_product,False),
+            ("판매 중지",self.archive_product,False),("판매 재개",self.activate_product,False),("상품 변경 이력",self.show_product_history,False),
+        ]
+        for i,(label,handler,primary) in enumerate(product_actions):
+            tools.addWidget(self.button(label,handler,primary),i//3,i%3)
+        pl.addLayout(tools)
+        pl.addWidget(QLabel("상품 데이터 가져오기·내보내기"))
+        catalog_tools=QGridLayout(); catalog_tools.setHorizontalSpacing(8); catalog_tools.setVerticalSpacing(6)
+        catalog_actions=[
+            ("CSV 양식 저장",self.export_product_import_template),("CSV 상품 가져오기",self.import_product_catalog_csv),("상품 목록 CSV",self.export_product_catalog_csv),
+            ("수익성 보고서 CSV",self.export_product_profitability_csv),("재고 알림 CSV",self.export_inventory_alerts),("상품 새로고침",self.load_products),
+        ]
+        for i,(label,handler) in enumerate(catalog_actions):
+            catalog_tools.addWidget(self.button(label,handler),i//3,i%3)
+        pl.addLayout(catalog_tools); self.sales_tabs.addTab(products,"상품·제작")
         orders=QWidget(); ol=QVBoxLayout(orders)
         self.orders_status=QLabel("주문 목록을 불러오세요."); ol.addWidget(self.orders_status)
         self.order_status_filter=QComboBox(); self.order_status_filter.addItem("전체 주문","")
@@ -328,15 +332,14 @@ class Manager(QMainWindow):
         self.order_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.order_table.setSelectionBehavior(QTableWidget.SelectRows)
         self.order_table.setEditTriggers(QTableWidget.NoEditTriggers); ol.addWidget(self.order_table)
-        order_actions=QHBoxLayout()
-        self.order_detail_button=self.button("선택 주문 상세 정보",self.view_selected_order)
-        order_actions.addWidget(self.order_detail_button)
-        self.order_track_button=self.button("선택 주문 배송 조회",self.track_selected_order)
-        order_actions.addWidget(self.order_track_button)
-        self.order_update_button=self.button("선택 주문 배송 상태 변경",self.update_selected_order,True)
-        order_actions.addWidget(self.order_update_button)
+        ol.addWidget(QLabel("선택 주문 작업"))
+        order_actions=QGridLayout(); order_actions.setHorizontalSpacing(8); order_actions.setVerticalSpacing(6)
+        self.order_detail_button=self.button("주문 상세 정보",self.view_selected_order)
+        self.order_track_button=self.button("배송 조회",self.track_selected_order)
+        self.order_update_button=self.button("배송 상태 변경",self.update_selected_order,True)
         self.order_export_button=self.button("현재 페이지 CSV 내보내기",self.export_orders_page_csv)
-        order_actions.addWidget(self.order_export_button)
+        for i,button in enumerate((self.order_detail_button,self.order_track_button,self.order_update_button,self.order_export_button)):
+            order_actions.addWidget(button,i//2,i%2)
         ol.addLayout(order_actions)
         order_paging=QHBoxLayout()
         self.order_page=1; self.order_total_pages=1
