@@ -21,6 +21,22 @@ def record(user_id):
 
 
 
+class HomepageRankingArtworkTests(unittest.TestCase):
+    def test_selected_character_artwork_is_not_overwritten_by_legacy_rank_uploads(self):
+        root=Path(__file__).resolve().parents[2]
+        ranking=(root/"home-ranking.js").read_text(encoding="utf-8")
+        design=(root/"site-design.js").read_text(encoding="utf-8")
+        manager=(root/"manager"/"main.py").read_text(encoding="utf-8")
+        self.assertIn("safeImage(character.image_url)||safeImage(character.img)",ranking)
+        self.assertNotIn("rankArtwork",ranking)
+        self.assertNotIn('".rankitems > div:nth-child(1) img"',design)
+        self.assertNotIn('".rankitems > div:nth-child(2) img"',design)
+        self.assertNotIn('".rankitems > div:nth-child(3) img"',design)
+        self.assertNotIn('("rank_1","인기 캐릭터 TOP 3',manager)
+        self.assertNotIn('("rank_2","인기 캐릭터 TOP 3',manager)
+        self.assertNotIn('("rank_3","인기 캐릭터 TOP 3',manager)
+
+
 class HomepageIconEditorTests(unittest.TestCase):
     def test_icon_library_refreshes_menu_and_homepage_slot_selectors(self):
         root=Path(__file__).resolve().parents[2]
