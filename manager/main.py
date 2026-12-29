@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog, QDateTimeEdit)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.85.4"
+APP_VERSION = "1.85.5"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -4059,11 +4059,21 @@ class Manager(QMainWindow):
             self.design_icon_table.setCellWidget(row,1,preview)
             self.set_site_design_image_preview(preview,str(icon.get("url") or ""),"아이콘 · 정사각형 권장")
             self.design_icon_table.setItem(row,2,QTableWidgetItem(str(icon.get("url") or "")))
-        for combo in getattr(self,"design_menu_icon_keys",[]):
-            selected=combo.currentData()
-            combo.blockSignals(True);combo.clear();combo.addItem("기본 아이콘 사용","")
-            for icon in self._site_icons:combo.addItem(str(icon.get("name") or icon.get("id")),str(icon.get("id")))
-            combo.setCurrentIndex(max(0,combo.findData(selected or "")));combo.blockSignals(False)
+        # Keep every icon assignment selector synchronized immediately after add/remove.
+        # Clearing a saved icon also resets any selector that referenced the deleted ID.
+        selectors=[
+            *getattr(self,"design_menu_icon_keys",[]),
+            *getattr(self,"design_home_icon_keys",{}).values(),
+        ]
+        for combo in selectors:
+            selected=str(combo.currentData() or "")
+            combo.blockSignals(True)
+            combo.clear()
+            combo.addItem("기본 아이콘 사용" if combo in getattr(self,"design_menu_icon_keys",[]) else "아이콘 없음","")
+            for icon in self._site_icons:
+                combo.addItem(str(icon.get("name") or icon.get("id")),str(icon.get("id")))
+            combo.setCurrentIndex(max(0,combo.findData(selected)))
+            combo.blockSignals(False)
 
     def add_site_icon(self):
         name,ok=QInputDialog.getText(self,"공용 아이콘 등록","아이콘 이름")
