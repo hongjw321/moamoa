@@ -398,7 +398,7 @@ if "width:100vw!important" not in home_css or "height:66.6875vw!important" not i
     fail("Homepage desktop hero background must remain full-bleed at the matching 3:2 canvas ratio.")
 if "background-size:100% 100%!important" not in home_css or "background-image:var(--moa-hero-uploaded-bg)!important" not in home_css:
     fail("Homepage uploaded hero artwork must fill the matching-aspect-ratio banner background.")
-if "app.js?v=20261229h" not in home_html:
+if "app.js?v=20261229i" not in home_html:
     fail("Homepage must load the current shared application script version.")
 if "if(homeCollectionPanel)homeCollectionPanel.hidden=!user;" not in app_js or "homeProfileLinks.hidden=!user;" not in app_js or "const productList=$('productList');" not in app_js or "if(!productList)return;" not in app_js or "MOAMOA WELCOME" not in app_js or "로그인하고" not in app_js or "나만의 친구를 모아보세요." not in app_js or '<nav class="profile-links" aria-label="마이페이지 메뉴">' not in home_html:
     fail("Homepage account navigation and collection details must be reserved for signed-in members.")
@@ -421,8 +421,10 @@ if "home.css?v=20261229af" not in home_html:
     fail("Homepage must load the current artwork and product placeholder prevention styles.")
 if 'id="homeProfileAvatarButton"' not in home_html or 'id="homeProfileAvatarImage"' not in home_html:
     fail("Homepage must expose the collectible profile avatar picker.")
-if "moamoa_avatar_character_id" not in app_js or "loadLocalData().owned" not in app_js or "MOAMOA_CHARACTER_ART" not in app_js:
-    fail("Profile avatars must be saved to the signed-in account and limited to owned catalogue characters.")
+if "moamoa_avatar_character_id" not in app_js or "loadLocalData().owned" not in app_js or "MOAMOA_CHARACTER_ART" not in app_js or "MOAMOA_PROFILE_DEFAULT_AVATAR" not in app_js or "profile_default_avatar_url" not in app_js:
+    fail("Profile avatars must use manager-uploaded animal artwork and the separately managed default profile image.")
+if "self.design_profile_default_avatar" not in manager_source or "upload_site_profile_default_avatar" not in manager_source or "profile_default_avatar_url" not in manager_source:
+    fail("Manager must support a separately uploaded default profile image.")
 site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
 if "Homepage category tiles are navigation only" not in site_design_source or "dataset.categoryCount" not in site_design_source or "전체 카테고리" not in site_design_source or "activeSiteSettings?.home_art?.[artKeys[index]]" not in site_design_source:
     fail("Homepage must keep configured category navigation visible and use manager-uploaded artwork only.")
@@ -454,7 +456,7 @@ if 'products:".home-products h3"' in site_design_source:
 # Keep every application page on the same catalogue-aware script revision.
 for page_name in ("auth.html", "character.html", "collection.html", "event.html", "gacha.html", "mypage.html", "orders.html", "privacy.html", "shop.html", "terms.html"):
     page_source = (ROOT / page_name).read_text(encoding="utf-8")
-    if "app.js?v=20261229h" not in page_source:
+    if "app.js?v=20261229i" not in page_source:
         fail(f"{page_name}: application script cache version is out of sync.")
 
 app_source = (ROOT / "app.js").read_text(encoding="utf-8")
