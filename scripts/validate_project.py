@@ -411,10 +411,10 @@ if "home-auth-pending" not in home_html or "home-auth-pending" not in home_css o
 if "let sessionResolved=false" not in home_html or "if(!sessionResolved)resolveSession(null)" not in home_html:
     fail("Homepage auth timeout must not overwrite a session already resolved as signed in.")
 home_ranking_source = (ROOT / "home-ranking.js").read_text(encoding="utf-8")
-if "moamoa:character-catalog-ready" not in home_ranking_source or "requestVersion" not in home_ranking_source or "reloadRequested" not in home_ranking_source:
-    fail("Homepage ranking must refresh after catalogue updates and discard stale asynchronous results.")
-if "function showStarterRanking(message)" not in home_ranking_source or "assets/tori.svg" not in home_ranking_source or "아직 인기 순위를 집계할 데이터가 없어 기본 캐릭터를 보여드려요." not in home_ranking_source:
-    fail("Homepage TOP 3 must show safe starter artwork when ranking data is unavailable.")
+if "moamoa:character-catalog-ready" not in home_ranking_source or "configuredRanking" not in home_ranking_source:
+    fail("Homepage manual ranking must refresh when the character catalogue changes.")
+if '["tori","mongi","paenggu"]' not in home_ranking_source or "모아모아가 직접 선정한 추천 캐릭터" not in home_ranking_source:
+    fail("Homepage TOP 3 must use safe default recommendations until manager selections are saved.")
 if "body.home-page .moa-home-v2,\n  body.home-page .moa-hero-reference" not in home_css or "box-sizing:border-box!important" not in home_css:
     fail("Mobile homepage main and hero must use border-box sizing to prevent horizontal overflow.")
 home_css_link = re.search(r'<link[^>]+href=["\']home\.css\?v=([^"\']+)["\']', home_html)
@@ -708,7 +708,7 @@ for page in pages:
     found = re.findall(r"site-design[.]js[?]v=([A-Za-z0-9._-]+)", html)
     if found:
         site_design_versions[page.name] = found
-if any(versions != ["20261229k"] for versions in site_design_versions.values()):
+if any(versions != ["20261229l"] for versions in site_design_versions.values()):
     fail(f"Pages must use the current shared site-design.js version: {site_design_versions}")
 
 # Keep the offline fallback on the same shared stylesheet revision as application pages.
@@ -728,7 +728,7 @@ for page in pages:
     found = re.findall(r"pwa[.]js[?]v=([A-Za-z0-9._-]+)", html)
     if found:
         pwa_versions[page.name] = found
-if any(versions != ["20261228e"] for versions in pwa_versions.values()):
+if any(versions != ["20261229a"] for versions in pwa_versions.values()):
     fail(f"Pages must use the current PWA install script version: {pwa_versions}")
 shared_css = (ROOT / "styles.css").read_text(encoding="utf-8")
 for required in (":focus-visible", "prefers-reduced-motion: reduce", "touch-action:manipulation"):
@@ -762,7 +762,7 @@ else:
             fail(f"Homepage manual ranking is missing: {required}")
     if 'rpc("get_character_popularity")' in ranking_source or "owner_count" in ranking_source:
         fail("Homepage ranking must not use member ownership counts.")
-if 'home-ranking.js?v=20261229f' not in index_html or '"./home-ranking.js"' not in sw:
+if 'home-ranking.js?v=20261229g' not in index_html or '"./home-ranking.js"' not in sw:
     fail("Homepage manual ranking script must be loaded and included in the offline app shell.")
 if '.home-card-rank:not(.rank-ready) .rank-art img[src^="assets/"]' not in home_css:
     fail("Homepage must hide starter SVG ranking artwork before live ranking resolves.")
