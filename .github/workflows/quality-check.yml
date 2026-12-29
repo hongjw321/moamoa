@@ -115,6 +115,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Run responsive homepage and auth-state browser audit
         run: python scripts/audit_homepage_layout.py
+      - name: Run responsive gacha page browser audit
+        run: python scripts/audit_gacha_page.py
       - name: Upload homepage visual audit screenshots
         if: always()
         uses: actions/upload-artifact@v4
