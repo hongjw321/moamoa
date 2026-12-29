@@ -3003,3 +3003,18 @@ body.home-page :is(.home-card-new h2,.home-card-rank h2,.home-card-gacha h2,.hom
 /* Give the main free-trial CTA icon a little more visual weight than other action icons. */
 body.home-page .moa-main-cta > .moa-managed-icon{width:1.7em!important;height:1.7em!important;vertical-align:-.3em!important}
 @media(max-width:900px){body.home-page .moa-main-cta > .moa-managed-icon{width:1.5em!important;height:1.5em!important}}
+
+
+/* Guest login CTA: keep identical left/right insets inside the profile panel. */
+body.home-page.home-signed-out .home-mypage-card #homeProfileCta{
+  box-sizing:border-box!important;
+  align-self:stretch!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  max-width:none!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  padding-left:0!important;
+  padding-right:0!important;
+  text-align:center!important;
+}
