@@ -315,66 +315,46 @@
     document.dispatchEvent(new CustomEvent("moamoa:site-design-applied",{detail:{settings}}));
     document.documentElement.classList.remove("moa-design-pending");
   }
-  // Homepage category navigation is configured independently of product inventory.
-  // Empty categories remain visible; product art is optional decoration only.
-  let latestHomepageProducts=[];
+  // Homepage category tiles are navigation only. Their artwork comes exclusively from manager uploads.
   function renderHomepageCategories(){
     const grid=$(".home-products .product-grid");
     if(!grid)return;
     const cards=Array.from(grid.querySelectorAll(".home-product-item"));
-    const notice=$(".home-products .notice");
     const configured=activeSiteSettings?.home_categories?.visible;
     const selected=Array.isArray(configured)
       ?configured.map(value=>String(value||"").trim()).filter(value=>value&&value!=="기타")
       :["케이스","키링","그립톡","스티커"];
-    const uniqueCategories=[...new Set(selected)];
-    const grouped=new Map(uniqueCategories.map(name=>[name,[]]));
-    (Array.isArray(latestHomepageProducts)?latestHomepageProducts:[])
-      .filter(row=>row&&row.is_active!==false&&String(row.name||"").trim())
-      .forEach(product=>{
-        const category=String(product.category||"").trim();
-        if(grouped.has(category))grouped.get(category).push(product);
-      });
-    const stableProductKey=product=>String(product.id??product.slug??product.name??"").trim();
-    grouped.forEach(items=>items.sort((a,b)=>stableProductKey(a).localeCompare(stableProductKey(b),"ko")));
-    const categories=Array.from(grouped.entries());
+    const categories=[...new Set(selected)];
     const entries=categories.length>4
-      ?[...categories.slice(0,3).map(([name,items])=>({name,items,href:"shop.html?category="+encodeURIComponent(name)})),
-        {name:"전체 카테고리",items:[],href:"shop.html",all:true}]
-      :categories.map(([name,items])=>({name,items,href:"shop.html?category="+encodeURIComponent(name)}));
+      ?[...categories.slice(0,3).map(name=>({name,href:"shop.html?category="+encodeURIComponent(name)})),
+        {name:"전체 카테고리",href:"shop.html",all:true}]
+      :categories.map(name=>({name,href:"shop.html?category="+encodeURIComponent(name)}));
     const productsCard=grid.closest(".home-card-products");
     if(productsCard){
       productsCard.dataset.productCount=String(entries.length);
       productsCard.dataset.categoryCount=String(categories.length);
       productsCard.classList.remove("has-single-product");
     }
+    const artKeys=["product_1","product_2","product_3","product_4"];
     cards.forEach((card,index)=>{
       const entry=entries[index];
       card.hidden=!entry;
       if(!entry)return;
       card.href=entry.href;
-      card.setAttribute("aria-label",entry.name+" 카테고리 상품 보기");
+      card.setAttribute("aria-label",entry.name+" 카테고리 보기");
       const art=card.querySelector(".product-art-slot");
       const title=card.querySelector("b");
       const caption=card.querySelector("small");
       if(title)title.textContent=entry.name;
-      if(caption)caption.textContent=entry.all?"전체 굿즈 둘러보기 ›":entry.items.length?"카테고리 상품 보기 ›":"카테고리 둘러보기 ›";
+      if(caption)caption.textContent=entry.all?"전체 굿즈 둘러보기 ›":"카테고리 둘러보기 ›";
       if(art){
-        const representative=entry.items.find(item=>safeUrl(item.image_url))||entry.items.find(item=>Array.isArray(item.gallery_urls)&&item.gallery_urls.some(url=>safeUrl(url)));
-        const imageUrl=representative?safeUrl(representative.image_url)||safeUrl((representative.gallery_urls||[]).find(url=>safeUrl(url))):"assets/moamoa-app-icon.svg";
-        setBackgroundArtwork(art,imageUrl);
+        const uploadedArtwork=safeUrl(activeSiteSettings?.home_art?.[artKeys[index]]);
+        setBackgroundArtwork(art,uploadedArtwork);
       }
     });
+    const notice=$(".home-products .notice");
     if(notice)notice.hidden=entries.length>0;
   }
-  document.addEventListener("moamoa:products-ready",event=>{
-    latestHomepageProducts=Array.isArray(event.detail?.products)?event.detail.products:[];
-    renderHomepageCategories();
-  });
-  document.addEventListener("moamoa:products-error",()=>{
-    const notice=$(".home-products .notice");
-    if(notice){notice.hidden=false;notice.textContent="추천 상품 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.";}
-  });
   document.addEventListener("moamoa:site-design-ready",event=>{apply(event.detail?.settings);renderHomepageCategories();});
   window.MOAMOA_SITE_DESIGN={apply};
 })();
