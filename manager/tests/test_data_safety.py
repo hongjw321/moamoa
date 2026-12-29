@@ -21,6 +21,24 @@ def record(user_id):
 
 
 
+class HomepageIconEditorTests(unittest.TestCase):
+    def test_icon_library_refreshes_menu_and_homepage_slot_selectors(self):
+        root=Path(__file__).resolve().parents[2]
+        manager=(root/"manager"/"main.py").read_text(encoding="utf-8")
+        design=(root/"site-design.js").read_text(encoding="utf-8")
+        homepage=(root/"index.html").read_text(encoding="utf-8")
+        expected={
+            "hero_cta","new_heading","new_button","rank_heading","gacha_heading",
+            "gacha_button","goods_heading","goods_more","season_heading","season_button",
+        }
+        for slot in expected:
+            self.assertIn(f'("{slot}",',manager)
+            self.assertIn(f'data-moa-icon-slot="{slot}"',homepage)
+        self.assertIn('getattr(self,"design_home_icon_keys",{}).values()',manager)
+        self.assertIn('document.querySelectorAll("[data-moa-icon-slot]")',design)
+        self.assertIn('home_icon_map[node.getAttribute("data-moa-icon-slot")]',design)
+
+
 class UnifiedAuditTimelineTests(unittest.TestCase):
     def test_admin_events_are_not_duplicated_in_member_stream(self):
         merged=merge_operational_logs({
