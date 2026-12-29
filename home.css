@@ -2730,3 +2730,79 @@ body.home-page .home-promotion-copy a:hover{color:#d45f91!important}
   body.home-page .home-promotion-copy{grid-column:2!important;grid-row:1!important;padding:13px!important}
   body.home-page .home-promotion-card.no-image{display:block!important}
 }
+
+
+/* MOAMOA visual refinement: replace repeated outlines with soft surfaces and spacing. */
+body.home-page .home-card-new,
+body.home-page .home-card-gacha,
+body.home-page .home-card-season,
+body.home-page .home-card-rank,
+body.home-page .home-card-products{
+  border:0!important;
+  box-shadow:0 8px 26px rgba(105,69,94,.075)!important;
+}
+body.home-page .home-card-new{background:linear-gradient(120deg,#fff 0%,#fff8fb 100%)!important}
+body.home-page .home-card-gacha{background:linear-gradient(135deg,#fff7fa 0%,#fff 100%)!important}
+body.home-page .home-card-season{background:linear-gradient(120deg,#fff8f5 0%,#fff 100%)!important}
+body.home-page .home-card-rank,
+body.home-page .home-card-products{background:#fff!important}
+body.home-page .home-product-item{
+  border:0!important;
+  border-radius:14px!important;
+  background:#fff9fc!important;
+  box-shadow:0 3px 12px rgba(105,69,94,.045)!important;
+}
+body.home-page .home-product-item:hover{
+  border:0!important;
+  background:#fff3f8!important;
+  box-shadow:0 9px 20px rgba(105,69,94,.10)!important;
+}
+body.home-page .home-product-item .product-art-slot{
+  border:0!important;
+  background-color:transparent!important;
+}
+body.home-page .home-announcements,
+body.home-page .home-promotions-below{
+  border:0!important;
+  border-radius:26px!important;
+  background:linear-gradient(145deg,#fffafd 0%,#fff6fa 100%)!important;
+  box-shadow:none!important;
+}
+body.home-page .home-announcements .heading,
+body.home-page .home-promotions-below .heading{
+  border:0!important;
+  padding-bottom:0!important;
+  margin-bottom:18px!important;
+}
+body.home-page .home-announcements .chip{
+  border:0!important;
+  background:#fcecf3!important;
+}
+body.home-page .announcement-card{
+  border:0!important;
+  border-radius:16px!important;
+  background:#fff!important;
+  box-shadow:0 4px 16px rgba(105,69,94,.055)!important;
+}
+body.home-page .announcement-card:hover{
+  border:0!important;
+  box-shadow:0 10px 22px rgba(105,69,94,.09)!important;
+}
+body.home-page .home-promotion-card{
+  border:0!important;
+  border-radius:19px!important;
+  background:#fff!important;
+  box-shadow:0 5px 18px rgba(105,69,94,.065)!important;
+}
+body.home-page .home-promotion-card:hover{
+  border:0!important;
+  box-shadow:0 12px 26px rgba(105,69,94,.11)!important;
+}
+body.home-page .home-promotion-art{border:0!important}
+body.home-page .home-announcements .eyebrow,
+body.home-page .home-promotions-below .eyebrow{letter-spacing:.13em!important}
+@media(prefers-reduced-motion:reduce){
+  body.home-page .home-product-item,
+  body.home-page .announcement-card,
+  body.home-page .home-promotion-card{transition:none!important}
+}
