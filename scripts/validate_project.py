@@ -417,8 +417,11 @@ if "function showStarterRanking(message)" not in home_ranking_source or "assets/
     fail("Homepage TOP 3 must show safe starter artwork when ranking data is unavailable.")
 if "body.home-page .moa-home-v2,\n  body.home-page .moa-hero-reference" not in home_css or "box-sizing:border-box!important" not in home_css:
     fail("Mobile homepage main and hero must use border-box sizing to prevent horizontal overflow.")
-if "home.css?v=20261229af" not in home_html:
-    fail("Homepage must load the current artwork and product placeholder prevention styles.")
+home_css_link = re.search(r'<link[^>]+href=["\']home\.css\?v=([^"\']+)["\']', home_html)
+if not home_css_link or not home_css_link.group(1).strip():
+    fail("Homepage must load a versioned home stylesheet.")
+if 'body.home-page .product-art-slot:not([style*="background-image"])' not in home_css:
+    fail("Homepage must prevent empty product artwork placeholders from flashing before artwork loads.")
 if 'id="homeProfileAvatarButton"' not in home_html or 'id="homeProfileAvatarImage"' not in home_html:
     fail("Homepage must expose the collectible profile avatar picker.")
 if "moamoa_avatar_character_id" not in app_js or "loadLocalData().owned" not in app_js or "MOAMOA_CHARACTER_ART" not in app_js or "MOAMOA_PROFILE_DEFAULT_AVATAR" not in app_js or "profile_default_avatar_url" not in app_js:
