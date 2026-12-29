@@ -2990,3 +2990,13 @@ body.home-page .home-product-item small{
     align-self:stretch!important;
   }
 }
+
+
+/* Make configurable homepage heading and action icons easier to see. */
+body.home-page :is(.home-card-new h2,.home-card-rank h2,.home-card-gacha h2,.home-card-products .section-title-row h2,.home-card-season h2) > .moa-managed-icon{width:1.5em!important;height:1.5em!important;vertical-align:-.28em!important}
+body.home-page :is(.moa-main-cta,.home-card-new .btn,.home-card-gacha .btn,.home-card-season .btn) > .moa-managed-icon{width:1.45em!important;height:1.45em!important;vertical-align:-.24em!important}
+body.home-page .moa-main-cta .gift-icon-slot{flex-basis:2.15cqw!important;width:2.15cqw!important;height:2.15cqw!important}
+@media(max-width:900px){
+  body.home-page :is(.home-card-new h2,.home-card-rank h2,.home-card-gacha h2,.home-card-products .section-title-row h2,.home-card-season h2) > .moa-managed-icon{width:1.35em!important;height:1.35em!important}
+  body.home-page :is(.moa-main-cta,.home-card-new .btn,.home-card-gacha .btn,.home-card-season .btn) > .moa-managed-icon{width:1.3em!important;height:1.3em!important}
+}
