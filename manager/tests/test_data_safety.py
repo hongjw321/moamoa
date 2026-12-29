@@ -1053,3 +1053,28 @@ class HomepageTicketWalletIconSettingsTests(unittest.TestCase):
         self.assertIn("flex-basis:3em!important", home_css)
         self.assertIn("height:clamp(228px,25.5cqw,408px)!important", home_css)
         self.assertIn("overflow:visible!important;gap:12px!important", home_css)
+
+
+class AdminTicketGrantTests(unittest.TestCase):
+    def test_manager_exposes_audited_manual_ticket_grant(self):
+        root=Path(__file__).resolve().parents[2]
+        manager=(root/"manager"/"main.py").read_text(encoding="utf-8")
+        services_source=(root/"manager"/"services.py").read_text(encoding="utf-8")
+        edge=(root/"supabase"/"functions"/"admin-users"/"index.ts").read_text(encoding="utf-8")
+        migration=(root/"supabase"/"migrations"/"20261229190000_admin_gacha_ticket_grants.sql").read_text(encoding="utf-8")
+        self.assertIn('self.button("뽑기권 무상 지급",self.grant_member_gacha_tickets,True)',manager)
+        self.assertIn('self.admin_users.grant_gacha_tickets',manager)
+        self.assertIn('def grant_gacha_tickets(self,user_ids,amount,reason,request_id):',services_source)
+        self.assertIn('grant_gacha_tickets: "members_edit"',edge)
+        self.assertIn('await audit("뽑기권 무상 지급"',edge)
+        self.assertIn("'admin_adjustment'",migration)
+        self.assertIn("from public,anon,authenticated",migration.replace(" ",""))
+        self.assertIn("to service_role",migration)
+
+    def test_manual_ticket_grant_has_bounded_amount_and_reason(self):
+        root=Path(__file__).resolve().parents[2]
+        manager=(root/"manager"/"main.py").read_text(encoding="utf-8")
+        edge=(root/"supabase"/"functions"/"admin-users"/"index.ts").read_text(encoding="utf-8")
+        self.assertIn('getInt(self,"뽑기권 무상 지급","회원 1명당 지급할 뽑기권 수량",1,1,10000,1)',manager)
+        self.assertIn('amount < 1 || amount > 10000',edge)
+        self.assertIn('reason.length < 2',edge)
