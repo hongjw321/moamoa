@@ -2,6 +2,7 @@ import sys
 import json
 import csv
 import hashlib
+import uuid
 import re
 from urllib.parse import quote
 import hmac
@@ -15,7 +16,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog, QDateTimeEdit)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.86.0"
+APP_VERSION = "1.86.1"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -2188,6 +2189,9 @@ class Manager(QMainWindow):
         member_actions.addWidget(detail_button)
         member_actions.addWidget(orders_button)
         member_actions.addWidget(tier_button)
+        grant_tickets_button = self.button("뽑기권 무상 지급",self.grant_member_gacha_tickets,True)
+        self._permission_controls["뽑기권 무상 지급"] = ("members_edit", grant_tickets_button)
+        member_actions.addWidget(grant_tickets_button)
         member_actions.addWidget(QLabel("상태 필터"))
         self.member_status_filter=QComboBox()
         self.member_status_filter.addItem("전체 상태","all")
@@ -2514,6 +2518,44 @@ class Manager(QMainWindow):
             QMessageBox.information(self,"회원 등급·구매 실적","\\n".join(detail))
             self.member_status.setText(email+" 회원 구매 실적 조회 완료")
         self.run_async(lambda:self.admin_users.get_member_purchase_summary(user_id),done)
+
+    def grant_member_gacha_tickets(self):
+        selected=self.selected_member_ids()
+        if not selected:
+            QMessageBox.information(self,"회원 선택","뽑기권을 지급할 회원을 한 명 이상 선택해 주세요.")
+            return
+        amount,ok=QInputDialog.getInt(self,"뽑기권 무상 지급","회원 1명당 지급할 뽑기권 수량",1,1,10000,1)
+        if not ok:return
+        reason,ok=QInputDialog.getText(self,"지급 사유 입력","지급 사유 (예: 이벤트 당첨, 고객 보상)")
+        if not ok:return
+        reason=reason.strip()
+        if len(reason)<2 or len(reason)>300:
+            QMessageBox.warning(self,"지급 사유","지급 사유는 2~300자로 입력해 주세요.")
+            return
+        preview="\\n".join(email for _user_id,email in selected[:8])
+        if len(selected)>8:preview+=f"\\n외 {len(selected)-8}명"
+        answer=QMessageBox.question(
+            self,"뽑기권 지급 확인",
+            f"선택 회원 {len(selected)}명에게 각각 {amount:,}장을 무상 지급합니다.\\n"
+            f"총 지급 예정: {len(selected)*amount:,}장\\n사유: {reason}\\n\\n{preview}",
+            QMessageBox.Yes|QMessageBox.No,QMessageBox.No)
+        if answer!=QMessageBox.Yes:return
+        user_ids=[user_id for user_id,_email in selected]
+        request_id=str(uuid.uuid4())
+        self.member_status.setText(f"{len(selected)}명에게 뽑기권을 지급하는 중...")
+        def done(result,error):
+            if error:
+                self.member_status.setText("뽑기권 지급 실패: "+str(error))
+                QMessageBox.warning(self,"지급 실패",str(error));return
+            results=result.get("results",[]) if isinstance(result,dict) else []
+            success=[item for item in results if item.get("ok")]
+            failed=[item for item in results if not item.get("ok")]
+            self.member_status.setText(f"뽑기권 지급 완료 · 성공 {len(success)}명 · 실패 {len(failed)}명")
+            details=[f"성공: {len(success)}명",f"실패: {len(failed)}명",f"1인당 지급: {amount:,}장",f"총 지급: {len(success)*amount:,}장"]
+            if failed:details.append("실패 회원: "+", ".join(str(item.get("user_id",""))[:8] for item in failed[:10]))
+            QMessageBox.information(self,"뽑기권 지급 결과","\\n".join(details))
+            self.log_line(f"관리자 뽑기권 무상 지급 · {len(success)}명 · {amount}장씩 · {reason}")
+        self.run_async(lambda:self.admin_users.grant_gacha_tickets(user_ids,amount,reason,request_id),done)
 
     def show_member_activity(self):
         row=self.members_table.currentRow()
