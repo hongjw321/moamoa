@@ -2917,3 +2917,29 @@ body.home-page .home-product-item small{
   body.home-page .home-product-item b{margin:4px 0 0!important}
   body.home-page .home-product-item small{margin:4px 0 0!important;padding:4px 5px!important}
 }
+
+
+/* Compact desktop lower cards: remove excess vertical canvas while keeping product art readable. */
+@media(min-width:901px){
+  body.home-page .home-lower{
+    height:13.05cqw!important;
+  }
+  body.home-page .home-card-products .product-grid{
+    height:9.65cqw!important;
+    gap:.58cqw!important;
+  }
+  body.home-page .home-card-products .product-art-slot{
+    flex:0 0 6.25cqw!important;
+    height:6.25cqw!important;
+    min-height:6.25cqw!important;
+  }
+  body.home-page .home-product-item{
+    padding:.34cqw .38cqw .42cqw!important;
+  }
+  body.home-page .home-card-products .section-title-row{
+    margin-bottom:.38cqw!important;
+  }
+  body.home-page .home-card-season{
+    padding:.9cqw 1cqw!important;
+  }
+}
