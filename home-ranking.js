@@ -3,7 +3,6 @@
   const grid=document.querySelector(".home-card-rank .rankitems");
   if(!grid)return;
   const cards=Array.from(grid.querySelectorAll(":scope > div"));
-  const status=document.getElementById("homeRankStatus");
   let rankArtwork=cards.map((card,index)=>{
     const current=card.querySelector("img")?.getAttribute("src")||"";
     const defaults=["assets/tori.svg","assets/mongi.svg","assets/paenggu.svg"];
@@ -12,7 +11,6 @@
   let configuredRanking=[];
   let configuredCharacters=[];
   const safeImage=value=>typeof value==="string"&&(/^https:\/\//i.test(value)||/^assets\/[a-zA-Z0-9_.-]+$/.test(value))?value:"";
-  const setStatus=value=>{if(status)status.textContent=value||"";};
   function render(){
     const catalogue=typeof window.MOAMOA_CHARACTER_CATALOG==="function"?window.MOAMOA_CHARACTER_CATALOG():[];
     const byId=new Map((Array.isArray(catalogue)?catalogue:[]).map(item=>[String(item.id),item]));
@@ -43,7 +41,6 @@
     });
     grid.setAttribute("aria-label","관리자가 직접 지정한 추천 캐릭터 순위");
     grid.classList.add("rank-ready");
-    setStatus("모아모아가 직접 선정한 추천 캐릭터");
   }
   document.addEventListener("moamoa:site-design-applied",event=>{
     const settings=event.detail?.settings||{};
