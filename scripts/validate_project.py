@@ -214,7 +214,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.85.7"' not in manager_source:
+if 'APP_VERSION = "1.85.8"' not in manager_source:
     fail("Manager version marker is out of date.")
 for required in ("def add_site_character(self):", "def site_character_animal_group(self,value):",
                  "동물 카테고리 선택", "전체 보기", "def remove_site_character(self,character_id):",
@@ -406,9 +406,9 @@ if "width:100vw!important" not in home_css or "height:66.6875vw!important" not i
     fail("Homepage desktop hero background must remain full-bleed at the matching 3:2 canvas ratio.")
 if "background-size:100% 100%!important" not in home_css or "background-image:var(--moa-hero-uploaded-bg)!important" not in home_css:
     fail("Homepage uploaded hero artwork must fill the matching-aspect-ratio banner background.")
-if "app.js?v=20261229j" not in home_html:
+if "app.js?v=20261229n" not in home_html:
     fail("Homepage must load the current shared application script version.")
-if "if(homeCollectionPanel)homeCollectionPanel.hidden=!user;" not in app_js or "homeProfileLinks.hidden=!user;" not in app_js or "const productList=$('productList');" not in app_js or "if(!productList)return;" not in app_js or "MOAMOA WELCOME" not in app_js or "로그인하고" not in app_js or "나만의 친구를 모아보세요." not in app_js or '<nav class="profile-links" aria-label="마이페이지 메뉴">' not in home_html:
+if "refreshHomeTicketBalance();" not in app_js or "homeProfileLinks.hidden=!user;" not in app_js or "const productList=$('productList');" not in app_js or "if(!productList)return;" not in app_js or "MOAMOA WELCOME" not in app_js or "로그인하고" not in app_js or "나만의 친구를 모아보세요." not in app_js or '<nav class="profile-links" aria-label="마이페이지 메뉴">' not in home_html or 'id="homeGachaTicketBalance"' not in home_html:
     fail("Homepage account navigation and collection details must be reserved for signed-in members.")
 if "body.home-page .home-mypage-card [hidden]{display:none!important}" not in home_css:
     fail("Homepage account card must respect hidden attributes despite component display styles.")
@@ -475,7 +475,7 @@ if 'products:".home-products h3"' in site_design_source:
 # Keep every application page on the same catalogue-aware script revision.
 for page_name in ("auth.html", "character.html", "collection.html", "event.html", "gacha.html", "mypage.html", "orders.html", "privacy.html", "shop.html", "terms.html"):
     page_source = (ROOT / page_name).read_text(encoding="utf-8")
-    if "app.js?v=20261229j" not in page_source:
+    if "app.js?v=20261229n" not in page_source:
         fail(f"{page_name}: application script cache version is out of sync.")
 
 app_source = (ROOT / "app.js").read_text(encoding="utf-8")
@@ -647,7 +647,7 @@ else:
 
 
 manager_ui_source = (ROOT / "manager" / "main.py").read_text(encoding="utf-8")
-if 'APP_VERSION = "1.85.7"' not in manager_ui_source:
+if 'APP_VERSION = "1.85.8"' not in manager_ui_source:
     fail("Manager application version must be 1.85.7.")
 for required in ("self.sidebar=side", "self.compact_nav=QComboBox()", "def resizeEvent(self, event):", "self.width() < 900"):
     if required not in manager_ui_source:
@@ -727,7 +727,7 @@ for page in pages:
     found = re.findall(r"styles[.]css[?]v=([A-Za-z0-9._-]+)", html)
     if found:
         shared_style_versions[page.name] = found
-if any(versions != ["20261228aw"] for versions in shared_style_versions.values()):
+if any(versions != ["20261229b"] for versions in shared_style_versions.values()):
     fail(f"Pages must use the current shared styles.css version: {shared_style_versions}")
 
 # PWA install behavior and the shared accessibility layer must not be served from stale URLs.
