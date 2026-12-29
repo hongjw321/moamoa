@@ -3139,3 +3139,17 @@ body.home-page .home-card-season .btn b{
     bottom:5%!important;
   }
 }
+
+/* New-character card copy is left aligned; retain the bottom anchored CTA. */
+body.home-page .feature-new>.home-card-copy{
+  align-items:flex-start!important;
+  text-align:left!important;
+}
+body.home-page .feature-new .home-card-copy h2,
+body.home-page .feature-new .home-card-copy .new-card-lead,
+body.home-page .feature-new .home-card-copy .new-card-caption{
+  text-align:left!important;
+}
+body.home-page .feature-new .home-card-copy .btn{
+  align-self:flex-start!important;
+}
