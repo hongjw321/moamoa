@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog, QDateTimeEdit)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.85.6"
+APP_VERSION = "1.85.7"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3549,9 +3549,6 @@ class Manager(QMainWindow):
             ("new_character","캐릭터 소식 카드 전체 배경","1200×600px · 가로 2:1 · 카드 전체 채움"),
             ("welcome_event","무료 체험 이벤트 배너","600×600px · 정사각형"),
             ("season_event","시즌 한정 이벤트 카드 전체 배경","1200×600px · 가로 2:1 · 카드 전체 채움"),
-            ("rank_1","인기 캐릭터 TOP 3 · 1위","512×512px · 정사각형"),
-            ("rank_2","인기 캐릭터 TOP 3 · 2위","512×512px · 정사각형"),
-            ("rank_3","인기 캐릭터 TOP 3 · 3위","512×512px · 정사각형"),
             ("gacha_promo","지금 바로 뽑아보세요 카드 전체 배경","1200×600px · 가로 2:1 · 카드 전체 채움"),
             ("product_1","굿즈 카테고리 이미지 · 케이스","800×800px · 정사각형"),
             ("product_2","굿즈 카테고리 이미지 · 키링","800×800px · 정사각형"),
