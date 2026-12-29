@@ -3077,31 +3077,6 @@ body.home-page :is(
   line-height:1.22!important;
 }
 
-/* New-character card: center the supporting copy and anchor its CTA near the bottom. */
-body.home-page .feature-new>.home-card-copy{
-  box-sizing:border-box!important;
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:center!important;
-  justify-content:flex-start!important;
-  height:100%!important;
-  padding:.35cqw 0!important;
-  text-align:center!important;
-}
-body.home-page .feature-new .home-card-copy h2,
-body.home-page .feature-new .home-card-copy .new-card-lead,
-body.home-page .feature-new .home-card-copy .new-card-caption{
-  width:100%!important;
-  text-align:center!important;
-}
-body.home-page .feature-new .home-card-copy .btn{
-  align-self:center!important;
-  margin-top:auto!important;
-}
-@media(max-width:900px){
-  body.home-page .feature-new>.home-card-copy{padding:.6cqw 0!important}
-}
-
 /* Anchor the gacha and seasonal CTAs to the bottom edge of their cards. */
 body.home-page .home-card-gacha,
 body.home-page .home-card-season{
@@ -3114,23 +3089,6 @@ body.home-page .home-card-season>.btn{
   bottom:1.05cqw!important;
   z-index:3!important;
   margin:0!important;
-}
-/* Keep the chevron optically centered with the button label. */
-body.home-page .home-card-new .btn b,
-body.home-page .home-card-gacha .btn b,
-body.home-page .home-card-season .btn b{
-  display:inline-flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  flex:0 0 auto!important;
-  height:1em!important;
-  margin:0!important;
-  padding:0!important;
-  line-height:1!important;
-  vertical-align:middle!important;
-  position:static!important;
-  top:auto!important;
-  transform:none!important;
 }
 @media(max-width:900px){
   body.home-page .home-card-gacha>.btn,
