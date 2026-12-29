@@ -204,7 +204,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.85.5"' not in manager_source:
+if 'APP_VERSION = "1.85.6"' not in manager_source:
     fail("Manager version marker is out of date.")
 for required in ("def add_site_character(self):", "def site_character_animal_group(self,value):",
                  "동물 카테고리 선택", "전체 보기", "def remove_site_character(self,character_id):",
@@ -638,8 +638,8 @@ else:
 
 
 manager_ui_source = (ROOT / "manager" / "main.py").read_text(encoding="utf-8")
-if 'APP_VERSION = "1.85.5"' not in manager_ui_source:
-    fail("Manager application version must be 1.85.5.")
+if 'APP_VERSION = "1.85.6"' not in manager_ui_source:
+    fail("Manager application version must be 1.85.6.")
 for required in ("self.sidebar=side", "self.compact_nav=QComboBox()", "def resizeEvent(self, event):", "self.width() < 900"):
     if required not in manager_ui_source:
         fail(f"Manager compact navigation is missing: {required}")
@@ -747,31 +747,23 @@ if "body.home-page .moamoa-top::before" in home_css and "background:#ffffffdf" i
 if not re.search(r'href="home[.]css[?]v=[^"]+"', index_html):
     fail("index.html: homepage stylesheet must use a cache-busted version.")
 
-# Homepage popularity must use the privacy-preserving server aggregate and current character catalogue.
-popularity_migration = ROOT / "supabase" / "migrations" / "20261228190000_moamoa_public_character_popularity.sql"
-if not popularity_migration.is_file():
-    fail("Public character popularity migration is missing.")
-else:
-    popularity_sql = popularity_migration.read_text(encoding="utf-8").lower()
-    for required in ("get_character_popularity", "security definer", "select distinct ud.user_id", "revoke all on function", "grant execute on function public.get_character_popularity() to anon, authenticated"):
-        if required not in popularity_sql:
-            fail(f"Popularity migration is missing security or aggregation requirement: {required}")
+# Homepage featured characters are selected manually in the manager, never by member ownership counts.
 if "window.MOAMOA_CHARACTER_CATALOG" not in app_js:
     fail("app.js must expose the current in-memory character catalogue for homepage ranking labels and artwork.")
 if "모든 동물 도감 ('+getAvailablePeople().length+'종)" not in app_js:
     fail("Collection filter counts must include only characters whose release is currently available.")
 ranking_script = ROOT / "home-ranking.js"
 if not ranking_script.is_file():
-    fail("Homepage live popularity ranking script is missing.")
+    fail("Homepage manual recommendation ranking script is missing.")
 else:
     ranking_source = ranking_script.read_text(encoding="utf-8")
-    for required in ('rpc("get_character_popularity")', "owner_count", "moamoa:site-design-applied", "moamoa:cloud-ready"):
+    for required in ("home_ranking", "moamoa:site-design-applied", "모아모아가 직접 선정한 추천 캐릭터"):
         if required not in ranking_source:
-            fail(f"Homepage popularity ranking is missing: {required}")
-if 'home-ranking.js?v=20261229e' not in index_html or '"./home-ranking.js"' not in sw:
-    fail("Homepage popularity script must be loaded and included in the offline app shell.")
-if 'grid.classList.add("rank-ready")' not in ranking_source or "showStarterRanking(" not in ranking_source[ranking_source.find("catch(error)"):]:
-    fail("Homepage ranking must reveal artwork only after live data or fallback resolution.")
+            fail(f"Homepage manual ranking is missing: {required}")
+    if 'rpc("get_character_popularity")' in ranking_source or "owner_count" in ranking_source:
+        fail("Homepage ranking must not use member ownership counts.")
+if 'home-ranking.js?v=20261229f' not in index_html or '"./home-ranking.js"' not in sw:
+    fail("Homepage manual ranking script must be loaded and included in the offline app shell.")
 if '.home-card-rank:not(.rank-ready) .rank-art img[src^="assets/"]' not in home_css:
     fail("Homepage must hide starter SVG ranking artwork before live ranking resolves.")
 if "window.matchMedia('(min-width: 901px)').matches" not in app_js or app_js.count("toggle.addEventListener('click'") != 1:
