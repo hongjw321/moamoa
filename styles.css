@@ -2912,3 +2912,12 @@ main,section,article,aside{min-width:0}
   .moamoa-top .hamb{display:grid!important;place-items:center!important;padding:0 14px!important}
   .moamoa-top .main-nav a{min-height:44px!important}
 }
+
+.paid-ticket{margin:18px 0 8px!important;border:1px solid #f4d7e3!important;background:#fff8fb!important}
+#paidTicketStatus{display:block;margin:7px 0 12px;color:#987c8b;font-size:11px;line-height:1.6}
+.ticket-charge-section{max-width:900px;margin:30px auto;padding:24px;border:1px solid var(--line);border-radius:24px;background:#fff}
+.ticket-charge-empty{display:flex;flex-direction:column;align-items:center;gap:9px;margin-top:18px;padding:34px 18px;border:1px dashed #edcada;border-radius:18px;background:#fff8fb;text-align:center}
+.ticket-charge-empty>span{font-size:32px}
+.ticket-charge-empty>b{color:#9b607c;font-size:16px}
+.ticket-charge-empty>p{max-width:460px;margin:0;color:#987c8b;font-size:12px;line-height:1.7}
+@media(max-width:700px){.ticket-charge-section{margin:20px 12px;padding:18px}.ticket-charge-empty{padding:26px 14px}}
