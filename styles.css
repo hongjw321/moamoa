@@ -2921,3 +2921,30 @@ main,section,article,aside{min-width:0}
 .ticket-charge-empty>b{color:#9b607c;font-size:16px}
 .ticket-charge-empty>p{max-width:460px;margin:0;color:#987c8b;font-size:12px;line-height:1.7}
 @media(max-width:700px){.ticket-charge-section{margin:20px 12px;padding:18px}.ticket-charge-empty{padding:26px 14px}}
+
+.paid-draw-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.paid-draw-actions .btn{min-height:46px;font-weight:800}
+.batch-result{margin:24px auto;padding:24px;border:1px solid #f1dce6;border-radius:22px;background:#fff;box-shadow:0 12px 32px #9b607c12}
+.batch-result h2{margin:8px 0 18px;color:#754b60}
+.batch-result-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.batch-result-card{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 8px;border:1px solid #f4e3eb;border-radius:14px;background:#fff9fc;min-width:0}
+.batch-result-card>span{align-self:flex-start;color:#c47796;font-size:10px;font-weight:800}
+.batch-result-card img{width:min(100%,100px);aspect-ratio:1;object-fit:contain}
+.batch-result-card b{font-size:13px;color:#604658}
+.batch-result-card small{font-size:10px;color:#a18494}
+.ticket-package-status{color:#987c8b;font-size:13px;margin:8px 0 16px}
+.ticket-package-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ticket-package-card{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 16px;border:1px solid #efd8e3;border-radius:18px;background:#fff9fc;text-align:center}
+.ticket-package-card.is-featured{border:2px solid #e9a3bb;background:linear-gradient(145deg,#fff5f9,#fff)}
+.ticket-package-card .ticket-package-quantity{font-size:27px;font-weight:900;color:#a95c7d}
+.ticket-package-card .ticket-package-price{font-size:22px;font-weight:900;color:#654357}
+.ticket-package-card .ticket-package-unit{font-size:11px;color:#987c8b}
+.ticket-package-card button{width:100%;min-height:42px}
+.ticket-payment-notice{margin:16px 0 0;color:#987c8b;font-size:11px;line-height:1.7}
+@media(max-width:700px){
+ .paid-draw-actions{grid-template-columns:1fr}
+ .batch-result{padding:16px}
+ .batch-result-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .ticket-package-grid{grid-template-columns:1fr}
+ .ticket-package-card{padding:18px 14px}
+}
