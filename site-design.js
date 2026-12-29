@@ -22,7 +22,7 @@
     if(!icon)return;
     const image=document.createElement("img");image.className="moa-managed-icon";image.src=safeUrl(icon.url);image.alt="";
     image.setAttribute("aria-hidden","true");image.loading="lazy";image.decoding="async";
-    image.style.cssText="width:1.15em;height:1.15em;object-fit:contain;vertical-align:-0.2em;margin-right:.38em;display:inline-block";
+    image.style.cssText="width:1.12em;height:1.12em;object-fit:contain;vertical-align:-0.16em;display:inline-block";
     node.insertBefore(image,node.firstChild);
   }
   // Preserve the editor's empty-art placeholders when uploaded artwork cannot load.
