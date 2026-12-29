@@ -3553,10 +3553,10 @@ class Manager(QMainWindow):
             ("rank_2","인기 캐릭터 TOP 3 · 2위","512×512px · 정사각형"),
             ("rank_3","인기 캐릭터 TOP 3 · 3위","512×512px · 정사각형"),
             ("gacha_promo","지금 바로 뽑아보세요 카드 전체 배경","1200×600px · 가로 2:1 · 카드 전체 채움"),
-            ("product_1","추천 상품 이미지 · 모아모아 케이스","800×800px · 정사각형"),
-            ("product_2","추천 상품 이미지 · 모아모아 키링","800×800px · 정사각형"),
-            ("product_3","추천 상품 이미지 · 모아모아 그립톡","800×800px · 정사각형"),
-            ("product_4","추천 상품 이미지 · 모아모아 스티커 세트","800×800px · 정사각형"),
+            ("product_1","굿즈 카테고리 이미지 · 케이스","800×800px · 정사각형"),
+            ("product_2","굿즈 카테고리 이미지 · 키링","800×800px · 정사각형"),
+            ("product_3","굿즈 카테고리 이미지 · 그립톡","800×800px · 정사각형"),
+            ("product_4","굿즈 카테고리 이미지 · 스티커","800×800px · 정사각형"),
         ]:
             field=QLineEdit(); field.setPlaceholderText("이미지 업로드 후 주소가 자동 입력됩니다.")
             preview=QLabel(f"{art_label} 미리보기 · 권장 {ratio}")
@@ -3574,7 +3574,7 @@ class Manager(QMainWindow):
         self.design_home_categories=QLineEdit()
         self.design_home_categories.setPlaceholderText("예: 케이스, 키링, 그립톡, 스티커")
         category_form.addRow("메인에 보여줄 카테고리",self.design_home_categories)
-        category_form.addRow("안내",QLabel("쉼표로 구분해 입력한 카테고리만 메인에 표시됩니다. 기본 카테고리는 처음부터 입력되어 있으며, 기타는 기본 제외됩니다. 실제 상품이 없는 카테고리는 자동으로 숨겨집니다."))
+        category_form.addRow("안내",QLabel("쉼표로 구분해 입력한 카테고리 메뉴만 메인에 표시됩니다. 상품 등록 여부와 관계없이 항상 표시되며, 카테고리 이미지는 위의 굿즈 카테고리 이미지 업로드에서 지정한 이미지만 사용합니다. 상품 대표 이미지는 자동으로 가져오지 않습니다."))
         form.addWidget(category_group)
 
         character_art_group=QGroupBox("캐릭터 관리 · 무제한 추가 및 동물별 분류")
