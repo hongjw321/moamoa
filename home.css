@@ -37,8 +37,6 @@ body.home-page .moa-hero-copy h1{margin:0!important;padding:0!important;transfor
 body.home-page .moa-hero-copy h1 em{display:inline-block!important;color:#fff4d7!important;font-size:4.125cqw!important;font-style:normal!important;line-height:1.22!important}
 body.home-page .moa-hero-sub{position:absolute!important;left:.8cqw!important;top:9.375cqw!important;margin:0!important;color:#694b6b!important;font:600 1.375cqw/1.5 'Noto Sans KR',sans-serif!important;white-space:nowrap!important}
 body.home-page .moa-main-cta{position:absolute!important;left:.25cqw!important;top:12.625cqw!important;display:flex!important;align-items:center!important;justify-content:center!important;width:16.875cqw!important;height:4.375cqw!important;gap:.7cqw!important;margin:0!important;padding:0!important;transform:none!important;border:0!important;border-radius:999px!important;background:var(--moa-pink)!important;color:#fff!important;box-shadow:0 .35cqw 0 var(--moa-pink-dark),0 .7cqw 1.2cqw #995d7d30!important;font:800 1.25cqw 'Jua',sans-serif!important;text-decoration:none!important}
-body.home-page .moa-main-cta .gift-icon-slot{position:relative!important;display:block!important;flex:0 0 1.8cqw!important;width:1.8cqw!important;height:1.8cqw!important;border:0!important;border-radius:0!important;background:url("assets/gift-box.svg") center/contain no-repeat!important}
-body.home-page .moa-main-cta .gift-icon-slot:before{content:none!important}
 body.home-page .moa-main-cta>span:not(.gift-icon-slot){display:grid!important;place-items:center!important;width:1.75cqw!important;height:1.75cqw!important;border-radius:50%!important;background:#fff!important;color:var(--moa-pink)!important;font-size:1.05cqw!important}
 body.home-page .home-mypage-card{position:absolute!important;left:82.5625cqw!important;top:9.5cqw!important;right:auto!important;bottom:auto!important;z-index:5!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;box-sizing:border-box!important;width:14.6875cqw!important;height:24.25cqw!important;min-height:0!important;max-height:none!important;gap:1cqw!important;margin:0!important;padding:1.1cqw!important;overflow:hidden!important;border:1px solid #fff!important;border-radius:1.3cqw!important;background:#fffffff0!important;box-shadow:0 .45cqw 1.8cqw #78546d24!important;backdrop-filter:blur(12px)!important}
 body.home-page .profile-heading{display:none!important}
@@ -174,7 +172,6 @@ body.home-page .moa-hero-copy h1{font-size:clamp(28px,5.8vw,48px)!important;line
 body.home-page .moa-hero-copy h1 em{font-size:1.08em!important}
 body.home-page .moa-hero-sub{position:static!important;margin:12px 0 0!important;font-size:clamp(12px,2.4vw,18px)!important;white-space:normal!important}
 body.home-page .moa-main-cta{position:static!important;width:min(270px,100%)!important;height:54px!important;margin:18px auto 0!important;font-size:16px!important;gap:10px!important}
-body.home-page .moa-main-cta .gift-icon-slot{width:22px!important;height:22px!important}
 body.home-page .moa-main-cta span{font-size:18px!important}
 body.home-page .home-mypage-card{position:relative!important;left:auto!important;top:auto!important;width:100%!important;height:auto!important;gap:12px!important;padding:16px!important;border-radius:16px!important}
 body.home-page .profile-heading h2{font-size:17px!important}
@@ -2995,8 +2992,11 @@ body.home-page .home-product-item small{
 /* Make configurable homepage heading and action icons easier to see. */
 body.home-page :is(.home-card-new h2,.home-card-rank h2,.home-card-gacha h2,.home-card-products .section-title-row h2,.home-card-season h2) > .moa-managed-icon{width:1.5em!important;height:1.5em!important;vertical-align:-.28em!important}
 body.home-page :is(.moa-main-cta,.home-card-new .btn,.home-card-gacha .btn,.home-card-season .btn) > .moa-managed-icon{width:1.45em!important;height:1.45em!important;vertical-align:-.24em!important}
-body.home-page .moa-main-cta .gift-icon-slot{flex-basis:2.15cqw!important;width:2.15cqw!important;height:2.15cqw!important}
 @media(max-width:900px){
   body.home-page :is(.home-card-new h2,.home-card-rank h2,.home-card-gacha h2,.home-card-products .section-title-row h2,.home-card-season h2) > .moa-managed-icon{width:1.35em!important;height:1.35em!important}
   body.home-page :is(.moa-main-cta,.home-card-new .btn,.home-card-gacha .btn,.home-card-season .btn) > .moa-managed-icon{width:1.3em!important;height:1.3em!important}
 }
+
+
+/* Keep a clear breathing gap between managed icons and their labels. */
+body.home-page :is(.home-card-new h2,.home-card-rank h2,.home-card-gacha h2,.home-card-products .section-title-row h2,.home-card-season h2,.moa-main-cta,.home-card-new .btn,.home-card-gacha .btn,.home-card-season .btn) > .moa-managed-icon{margin-right:.22em!important}
