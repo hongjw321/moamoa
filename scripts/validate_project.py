@@ -776,6 +776,13 @@ if 'home-ranking.js?v=20261229j' not in index_html or '"./home-ranking.js"' not 
     fail("Homepage manual ranking script must be loaded and included in the offline app shell.")
 if '.home-card-rank:not(.rank-ready) .rank-art img[src^="assets/"]' not in home_css:
     fail("Homepage must hide starter SVG ranking artwork before live ranking resolves.")
+for artwork_class in ("new-character-slot","gift-art-slot"):
+    artwork_match = re.search(r'<img[^>]*class="[^"]*' + re.escape(artwork_class) + r'[^"]*"[^>]*>', index_html)
+    if not artwork_match or 'loading="eager"' not in artwork_match.group(0):
+        fail(f"index.html: above-the-fold {artwork_class} artwork must load eagerly.")
+rank_matches = re.findall(r'<div class="home-art-slot rank-art"><img[^>]*>', index_html)
+if len(rank_matches) != 3 or any('loading="eager"' not in item for item in rank_matches):
+    fail("index.html: all TOP 3 artwork must load eagerly.")
 if "window.matchMedia('(min-width: 901px)').matches" not in app_js or app_js.count("toggle.addEventListener('click'") != 1:
     fail("app.js: mobile navigation must have one controller and match the 900px responsive breakpoint.")
 if "const hamburger=$('hamb'),mobileNav=$('nav')" in app_js:
