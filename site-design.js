@@ -315,31 +315,24 @@
     document.dispatchEvent(new CustomEvent("moamoa:site-design-applied",{detail:{settings}}));
     document.documentElement.classList.remove("moa-design-pending");
   }
-  // Keep the latest catalogue so category tiles can render regardless of whether
-  // public products or homepage settings finish loading first.
+  // Keep the latest catalogue so category tiles render regardless of load order.
   let latestHomepageProducts=null;
   function renderHomepageCategories(){
     const grid=$(".home-products .product-grid");
     if(!grid||!Array.isArray(latestHomepageProducts))return;
-    const grid=$(".home-products .product-grid");
-    if(!grid)return;
     const cards=Array.from(grid.querySelectorAll(".home-product-item"));
     const notice=$(".home-products .notice");
-    const rows=Array.isArray(event.detail?.products)?event.detail.products:[];
     const grouped=new Map();
     const configuredCategories=activeSiteSettings?.home_categories?.visible;
-    const selectedCategories=Array.isArray(configuredCategories)?new Set(configuredCategories.map(value=>String(value||"").trim()).filter(value=>value&&value!=="기타")):null;
-    rows.filter(row=>row&&row.is_active!==false&&String(row.name||"").trim()).forEach(product=>{
-      // Homepage tiles represent categories explicitly assigned in the manager.
-      // Uncategorised products are still available in the shop, but "기타"
-      // is an internal fallback and should never appear as a homepage category.
+    const selectedCategories=Array.isArray(configuredCategories)
+      ?new Set(configuredCategories.map(value=>String(value||"").trim()).filter(value=>value&&value!=="기타"))
+      :null;
+    latestHomepageProducts.filter(row=>row&&row.is_active!==false&&String(row.name||"").trim()).forEach(product=>{
       const category=String(product.category||"").trim();
       if(!category||category==="기타"||(selectedCategories&&!selectedCategories.has(category)))return;
       if(!grouped.has(category))grouped.set(category,[]);
       grouped.get(category).push(product);
     });
-    // API response order can vary between page loads. Pick each category's
-    // representative product by a stable key so its artwork never rotates.
     const stableProductKey=product=>String(product.id??product.slug??product.name??"").trim();
     grouped.forEach(items=>items.sort((a,b)=>stableProductKey(a).localeCompare(stableProductKey(b),"ko")));
     const categories=Array.from(grouped.entries()).sort((a,b)=>a[0].localeCompare(b[0],"ko"));
@@ -374,7 +367,6 @@
       notice.hidden=entries.length>0;
       if(!entries.length)notice.textContent="등록된 굿즈 카테고리가 아직 없어요.";
     }
-
   }
   document.addEventListener("moamoa:products-ready",event=>{
     latestHomepageProducts=Array.isArray(event.detail?.products)?event.detail.products:[];
