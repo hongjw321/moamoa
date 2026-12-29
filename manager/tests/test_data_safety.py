@@ -997,3 +997,21 @@ class ProductCatalogImportTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HomepageTicketWalletIconSettingsTests(unittest.TestCase):
+    def test_homepage_ticket_wallet_has_two_managed_icon_slots(self):
+        root = Path(__file__).resolve().parents[1]
+        manager_source = (root / "main.py").read_text(encoding="utf-8")
+        home_source = (root.parent / "index.html").read_text(encoding="utf-8")
+        self.assertIn('("ticket_heading","마이페이지 · 남은 뽑기권 제목")', manager_source)
+        self.assertIn('("ticket_charge","마이페이지 · 뽑기권 충전 버튼")', manager_source)
+        self.assertIn('data-moa-icon-slot="ticket_heading"', home_source)
+        self.assertIn('data-moa-icon-slot="ticket_charge"', home_source)
+
+    def test_ticket_wallet_layout_and_hero_icon_cannot_shrink(self):
+        root = Path(__file__).resolve().parents[1]
+        home_css = (root.parent / "home.css").read_text(encoding="utf-8")
+        self.assertIn("flex:0 0 2.35em!important", home_css)
+        self.assertIn("height:clamp(228px,25.5cqw,408px)!important", home_css)
+        self.assertIn("overflow:visible!important;gap:12px!important", home_css)
