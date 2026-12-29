@@ -41,6 +41,8 @@
     render();
   }
   document.addEventListener("moamoa:site-design-applied",event=>applySettings(event.detail?.settings||{}));
+  document.addEventListener("moamoa:character-catalog-ready",render);
+  document.addEventListener("moamoa:character-catalog-error",render);
   const initialSettings=window.MOAMOA_SITE_DESIGN?.getSettings?.();
   if(initialSettings&&Object.keys(initialSettings).length)applySettings(initialSettings);
   else render();
