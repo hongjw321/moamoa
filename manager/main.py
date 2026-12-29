@@ -4275,7 +4275,6 @@ class Manager(QMainWindow):
         character.update({"name":character_name,"animal":animal_name,"rarity":rarity.currentText(),
             "variety":variety_name or animal_name})
         self.refresh_home_rank_character_choices([combo.currentData() for combo in self.design_home_rank_slots])
-        self.refresh_home_rank_character_choices([combo.currentData() for combo in self.design_home_rank_slots])
         self.render_site_character_cards()
         category=self.site_character_animal_group(animal_name)
         index=self.design_character_category.findData(category)
