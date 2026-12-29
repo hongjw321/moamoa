@@ -17,9 +17,11 @@ jobs:
           python-version: "3.11"
       - name: Check JavaScript syntax
         run: |
-          for file in app.js cloud-sync.js auth-page.js mypage.js announcements.js promotions.js site-design.js supabase-config.js pwa.js sw.js payment-result.js; do
+          for file in app.js cloud-sync.js auth-page.js mypage.js announcements.js promotions.js site-design.js supabase-config.js pwa.js sw.js payment-result.js gacha-ticket-history.js; do
             node --check "$file"
           done
+      - name: Test private gacha ticket history rendering and sign-out isolation
+        run: node scripts/test_gacha_ticket_history.js
       - name: Check Python syntax
         run: python -m compileall -q manager
       - name: Audit storefront payment security boundaries
