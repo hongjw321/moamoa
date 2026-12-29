@@ -1596,7 +1596,7 @@ class Manager(QMainWindow):
             if not hasattr(self,"_permission_controls"): self._permission_controls={}
             self._permission_controls["대시보드 "+label]=(capability,button)
         self.dashboard_orders_shortcut=self.button("주문 관리 열기",lambda:self.go(7))
-        quick_grid.addWidget(self.dashboard_orders_shortcut,1,0)
+        quick_grid.addWidget(self.dashboard_orders_shortcut,1,1)
         l.addLayout(quick_grid)
         service_grid=QGridLayout(); service_grid.setSpacing(8)
         self.sup_card=Card("SUPABASE 연결"); self.gh_card=Card("GITHUB 저장소"); self.pages_card=Card("최근 배포")
