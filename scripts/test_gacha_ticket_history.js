@@ -43,6 +43,18 @@ async function main() {
   assert.equal(root.innerHTML, "", "signed-out users must not see the previous member's ledger");
   assert.match(status.textContent, /로그인 후/);
 
+  let resolveAccountSwitch;
+  window.MOAMOA_CLOUD = {
+    user: { id: "member-c" },
+    ready: true,
+    getMyGachaTicketHistory: () => new Promise(resolve => { resolveAccountSwitch = resolve; })
+  };
+  await dispatch("moamoa:auth-session");
+  window.MOAMOA_CLOUD = { user: { id: "member-d" }, ready: true };
+  resolveAccountSwitch([{ transaction_type: "admin_adjustment", delta: 99, metadata: { reason: "다른 회원 내역" } }]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(root.innerHTML, "", "a response for a previous account must not render after an account switch");
+
   window.MOAMOA_CLOUD = {
     user: { id: "member-b" },
     ready: true,
