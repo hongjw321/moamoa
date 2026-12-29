@@ -264,6 +264,8 @@
       if(lowerRow&&productsCard&&seasonCard)lowerRow.insertBefore(productsCard,seasonCard);
       const headingSelectors={intro:".moa-intro-strip h2",showcase:".feature-new h2",products:".home-products .section-title-row h2",daily:".season-promo h2",promotions:"#homePromotions .heading h2"};
       Object.entries(headingSelectors).forEach(([key,selector])=>setText(home$(selector),sections[key]?.title));
+      const homeIconMap=settings.home_icon_map&&typeof settings.home_icon_map==="object"?settings.home_icon_map:{};
+      document.querySelectorAll("[data-moa-icon-slot]").forEach(node=>setManagedIcon(node,homeIconMap[node.getAttribute("data-moa-icon-slot")]||""));
     }
     if(!main){
       const pageKey=String(location.pathname.split("/").pop()||"index.html").replace(/\.html$/i,"");
