@@ -210,7 +210,7 @@ else:
             fail(f"Service worker precache asset missing: {target}")
 
 manager_source = (ROOT / "manager/main.py").read_text(encoding="utf-8")
-if 'self._permission_controls[label] = (capability, button)' not in manager_source:
+if not re.search(r'self\._permission_controls\[label\]\s*=\s*\(capability,\s*button\)', manager_source):
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
