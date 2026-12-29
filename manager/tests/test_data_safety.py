@@ -35,6 +35,17 @@ class HomepageArtworkLoadingTests(unittest.TestCase):
         self.assertTrue(all('loading="eager"' in item for item in rank))
 
 
+class CloudSyncCharacterIdTests(unittest.TestCase):
+    def test_cloud_owned_characters_accept_future_safe_ids(self):
+        root=Path(__file__).resolve().parents[2]
+        cloud=(root/"cloud-sync.js").read_text(encoding="utf-8")
+        app=(root/"app.js").read_text(encoding="utf-8")
+        self.assertIn('const validCharacterId=x=>typeof x==="string"&&/^[a-zA-Z0-9_-]{1,60}$/.test(x);',cloud)
+        self.assertIn('filter(validCharacterId)',cloud)
+        self.assertNotIn("validIds",cloud)
+        self.assertIn("/^[a-zA-Z0-9_-]{1,60}$/.test(x)",app)
+
+
 class HomepageRankingArtworkTests(unittest.TestCase):
     def test_selected_character_artwork_is_not_overwritten_by_legacy_rank_uploads(self):
         root=Path(__file__).resolve().parents[2]
