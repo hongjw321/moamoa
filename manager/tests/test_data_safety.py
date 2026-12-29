@@ -21,6 +21,19 @@ def record(user_id):
 
 
 
+class HomepageArtworkLoadingTests(unittest.TestCase):
+    def test_above_the_fold_artwork_uses_eager_loading(self):
+        root=Path(__file__).resolve().parents[2]
+        html=(root/"index.html").read_text(encoding="utf-8")
+        for artwork_class in ("new-character-slot","gift-art-slot"):
+            match=re.search(r'<img[^>]*class="[^"]*' + re.escape(artwork_class) + r'[^"]*"[^>]*>',html)
+            self.assertIsNotNone(match,artwork_class)
+            self.assertIn('loading="eager"',match.group(0),artwork_class)
+        rank=re.findall(r'<div class="home-art-slot rank-art"><img[^>]*>',html)
+        self.assertEqual(len(rank),3)
+        self.assertTrue(all('loading="eager"' in item for item in rank))
+
+
 class HomepageRankingArtworkTests(unittest.TestCase):
     def test_selected_character_artwork_is_not_overwritten_by_legacy_rank_uploads(self):
         root=Path(__file__).resolve().parents[2]
