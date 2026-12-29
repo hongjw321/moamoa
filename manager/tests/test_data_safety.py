@@ -1127,3 +1127,4 @@ class ManagerDashboardShortcutTests(unittest.TestCase):
             self.assertIn(label,manager)
         self.assertIn('self.dashboard_orders_shortcut.setVisible(bool(caps.intersection({"orders_read","orders_manage"})))',manager)
         self.assertIn('self._permission_controls["대시보드 "+label]=(capability,button)',manager)
+        self.assertIn('if not hasattr(self, "_permission_controls"): self._permission_controls = {}',manager)
