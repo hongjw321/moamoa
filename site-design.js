@@ -322,7 +322,11 @@
     const rows=Array.isArray(event.detail?.products)?event.detail.products:[];
     const grouped=new Map();
     rows.filter(row=>row&&row.is_active!==false&&String(row.name||"").trim()).forEach(product=>{
-      const category=String(product.category||"기타").trim()||"기타";
+      // Homepage tiles represent categories explicitly assigned in the manager.
+      // Uncategorised products are still available in the shop, but "기타"
+      // is an internal fallback and should never appear as a homepage category.
+      const category=String(product.category||"").trim();
+      if(!category||category==="기타")return;
       if(!grouped.has(category))grouped.set(category,[]);
       grouped.get(category).push(product);
     });
