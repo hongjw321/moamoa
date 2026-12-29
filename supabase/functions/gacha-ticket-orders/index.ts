@@ -24,7 +24,7 @@ function readPackages(settings: any) {
     { id: "ticket_5", tickets: 5 },
     { id: "ticket_10", tickets: 10 },
   ];
-  // Fail closed per package: a malformed or duplicated setting must never
+  // Fail closed per package: malformed or duplicated settings must never
   // change the number of tickets sold under another package identifier.
   return expected.flatMap((spec) => {
     const matches = source.filter((item: any) => item && item.id === spec.id);
@@ -146,16 +146,15 @@ Deno.serve(async (req: Request) => {
       const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
       const { data: order, error: insertError } = await admin.from("moamoa_gacha_ticket_orders")
         .insert({
-          user_id: user.id,
-          user_email: user.email,
           order_number: orderNumber,
+          user_id: user.id,
           package_id: selected.id,
           package_name: selected.name,
           ticket_count: selected.tickets,
           total_amount_krw: selected.price_krw,
           idempotency_key: idempotencyKey,
-          status: "pending",
-          payment_status: "ready",
+          status: "pending_payment",
+          payment_status: "unverified",
           reservation_expires_at: expiresAt,
         })
         .select("id,order_number,package_name,ticket_count,total_amount_krw,status,payment_status,reservation_expires_at")
@@ -165,44 +164,107 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "confirm_payment") {
-      const orderId = String(body.orderId || "");
-      const paymentKey = String(body.paymentKey || "");
-      const orderNumber = String(body.orderNumber || "");
-      if (!orderId || !paymentKey || !orderNumber) return reply({ error: "결제 확인 정보가 부족합니다." }, 400);
-      const { data: order, error: orderError } = await admin.from("moamoa_gacha_ticket_orders")
-        .select("id,user_id,order_number,total_amount_krw,ticket_count,status,payment_status")
-        .eq("order_number", orderNumber).eq("user_id", user.id).maybeSingle();
-      if (orderError) throw orderError;
-      if (!order) return reply({ error: "주문 정보를 찾을 수 없습니다." }, 404);
-      if (order.status === "paid" && order.payment_status === "done") return reply({ confirmed: true, already_confirmed: true });
-      const secret = Deno.env.get("TOSS_SECRET_KEY") || "";
-      if (!secret.startsWith("test_")) return reply({ error: "토스페이먼츠 테스트 결제 설정을 확인해 주세요." }, 503);
-      const credentials = btoa(secret + ":");
-      const tossResponse = await fetch("https://api.tosspayments.com/v1/payments/confirm", {
-        method: "POST",
-        headers: { Authorization: `Basic ${credentials}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ paymentKey, orderId: order.order_number, amount: Number(order.total_amount_krw) }),
-      });
-      const tossResult = await tossResponse.json().catch(() => ({}));
-      if (!tossResponse.ok || tossResult.status !== "DONE" ||
-          tossResult.orderId !== order.order_number ||
-          Number(tossResult.totalAmount) !== Number(order.total_amount_krw) ||
-          tossResult.paymentKey !== paymentKey) {
-        return reply({ error: tossResult.message || "결제 승인 결과를 확인하지 못했습니다." }, 409);
+      const paymentKey = String(body.paymentKey || "").trim();
+      const orderId = String(body.orderId || "").trim();
+      const amount = Number(body.amount);
+      if (!paymentKey || paymentKey.length > 200 || !/^MOAT-[0-9a-f-]{36}$/i.test(orderId) ||
+          !Number.isSafeInteger(amount) || amount < 100) {
+        return reply({ error: "결제 승인 정보가 올바르지 않습니다." }, 400);
       }
-      const { data: granted, error: grantError } = await admin.rpc("confirm_gacha_ticket_order", {
-        p_order_id: order.id,
-        p_payment_key: paymentKey,
-        p_payment_method: String(tossResult.method || "CARD"),
-        p_receipt_url: String(tossResult.receipt?.url || ""),
+      const { data: order, error: orderError } = await admin.from("moamoa_gacha_ticket_orders")
+        .select("id,order_number,user_id,status,payment_status,total_amount_krw,reservation_expires_at,payment_transaction_id,ticket_count")
+        .eq("order_number", orderId).eq("user_id", user.id).maybeSingle();
+      if (orderError) throw orderError;
+      if (!order) return reply({ error: "회원님의 뽑기권 주문을 찾을 수 없습니다." }, 404);
+      if (order.status === "paid" && order.payment_status === "paid" &&
+          order.payment_transaction_id === paymentKey) {
+        const { data: credited, error: creditError } = await admin.rpc("credit_gacha_tickets", { p_order_id: order.id });
+        if (creditError) throw creditError;
+        return reply({ confirmed: true, already_confirmed: true, order_number: order.order_number,
+          ticket_count: order.ticket_count, remaining_tickets: Number(credited?.remaining_tickets || 0) });
+      }
+      if (order.status !== "pending_payment" || !["unverified", "processing"].includes(order.payment_status)) {
+        return reply({ error: "결제 가능한 주문 상태가 아닙니다." }, 409);
+      }
+      if (Number(order.total_amount_krw) !== amount) {
+        return reply({ error: "결제 금액이 서버 주문 금액과 일치하지 않습니다." }, 409);
+      }
+      if (order.payment_status !== "processing" &&
+          (!order.reservation_expires_at || Date.parse(order.reservation_expires_at) <= Date.now())) {
+        return reply({ error: "결제 대기 시간이 만료되었습니다. 상품을 다시 선택해 주세요." }, 409);
+      }
+      if (order.payment_status === "processing" && order.payment_transaction_id !== paymentKey) {
+        return reply({ error: "다른 결제 요청의 승인 여부를 확인 중입니다." }, 409);
+      }
+      const secretKey = Deno.env.get("TOSS_SECRET_KEY") || "";
+      if (!secretKey.startsWith("test_")) {
+        return reply({ error: "토스페이먼츠 테스트용 시크릿 키가 서버에 설정되지 않았습니다." }, 503);
+      }
+      if (order.payment_status !== "processing") {
+        const { data: claimed, error: claimError } = await admin.from("moamoa_gacha_ticket_orders")
+          .update({ payment_status: "processing", payment_transaction_id: paymentKey, updated_at: new Date().toISOString() })
+          .eq("id", order.id).eq("status", "pending_payment").eq("payment_status", "unverified")
+          .gt("reservation_expires_at", new Date().toISOString())
+          .select("id").maybeSingle();
+        if (claimError) throw claimError;
+        if (!claimed) return reply({ error: "주문 상태가 변경되었습니다. 주문을 다시 확인해 주세요." }, 409);
+      }
+
+      const authorization = "Basic " + btoa(secretKey + ":");
+      const confirmResponse = await fetch("https://api.tosspayments.com/v1/payments/confirm", {
+        method: "POST",
+        headers: { Authorization: authorization, "Content-Type": "application/json" },
+        body: JSON.stringify({ paymentKey, orderId, amount }),
+        signal: AbortSignal.timeout(15000),
       });
-      if (grantError) throw grantError;
-      return reply({ confirmed: true, balance: Number(granted || 0) });
+      let payment = await confirmResponse.json().catch(() => ({}));
+      if (!confirmResponse.ok) {
+        const lookup = await fetch("https://api.tosspayments.com/v1/payments/" + encodeURIComponent(paymentKey), {
+          method: "GET", headers: { Authorization: authorization }, signal: AbortSignal.timeout(10000),
+        });
+        const lookupPayment = await lookup.json().catch(() => ({}));
+        if (!lookup.ok) return reply({ error: "결제 승인 여부를 확인 중입니다. 같은 결제 요청으로 잠시 후 다시 확인해 주세요." }, 503);
+        if (lookupPayment.status !== "DONE") {
+          await admin.from("moamoa_gacha_ticket_orders")
+            .update({ payment_status: "failed", payment_transaction_id: "", updated_at: new Date().toISOString() })
+            .eq("id", order.id).eq("payment_status", "processing").eq("payment_transaction_id", paymentKey);
+          return reply({ error: "결제가 완료되지 않았습니다. 뽑기권 상품을 다시 선택해 주세요." }, 409);
+        }
+        payment = lookupPayment;
+      }
+      if (payment.status !== "DONE" || payment.orderId !== orderId ||
+          Number(payment.totalAmount) !== amount || payment.paymentKey !== paymentKey) {
+        return reply({ error: "토스페이먼츠 승인 정보와 주문 정보가 일치하지 않습니다." }, 409);
+      }
+
+      const { data: changed, error: updateError } = await admin.from("moamoa_gacha_ticket_orders")
+        .update({
+          status: "paid", payment_status: "paid", payment_provider: "tosspayments",
+          payment_transaction_id: paymentKey, updated_at: new Date().toISOString(),
+        })
+        .eq("id", order.id).eq("status", "pending_payment").eq("payment_status", "processing")
+        .eq("payment_transaction_id", paymentKey).select("id").maybeSingle();
+      if (updateError) throw updateError;
+      if (!changed) {
+        const { data: latest, error: latestError } = await admin.from("moamoa_gacha_ticket_orders")
+          .select("status,payment_status,payment_transaction_id").eq("id", order.id).maybeSingle();
+        if (latestError) throw latestError;
+        if (latest?.status !== "paid" || latest?.payment_status !== "paid" || latest?.payment_transaction_id !== paymentKey) {
+          return reply({ error: "결제는 승인됐지만 충전 반영을 확인 중입니다. 새 주문을 만들지 말고 다시 확인해 주세요." }, 503);
+        }
+      }
+      const { data: credited, error: creditError } = await admin.rpc("credit_gacha_tickets", { p_order_id: order.id });
+      if (creditError) {
+        console.error("MOAMOA paid gacha ticket credit failed:", creditError.message);
+        return reply({ error: "결제는 승인됐지만 뽑기권 지급이 지연되고 있습니다. 주문번호를 보관하고 고객센터에 문의해 주세요." }, 503);
+      }
+      return reply({ confirmed: true, order_number: order.order_number,
+        ticket_count: order.ticket_count, remaining_tickets: Number(credited?.remaining_tickets || 0) });
     }
 
-    return reply({ error: "지원하지 않는 뽑기권 요청입니다." }, 400);
+    return reply({ error: "지원하지 않는 요청입니다." }, 400);
   } catch (error) {
-    console.error("gacha-ticket-orders error", error);
-    return reply({ error: "뽑기권 요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요." }, 500);
+    console.error("MOAMOA gacha ticket checkout failed:", error);
+    return reply({ error: "뽑기권 결제 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요." }, 500);
   }
 });
