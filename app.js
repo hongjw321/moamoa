@@ -746,7 +746,7 @@ renderAttendance();
    if(links[1])links[1].href=user?'orders.html':'auth.html';
    if(links[2])links[2].href=user?'mypage.html':'auth.html';
   }
-  if(homeCta){homeCta.href=user?'gacha.html':'auth.html';homeCta.innerHTML=(user?'행운의 친구 뽑기':'로그인하기')+' <i>›</i>';}
+  if(homeCta){homeCta.href=user?'gacha.html':'auth.html';homeCta.textContent=user?'행운의 친구 뽑기':'로그인하기';}
   applyAvatar(user);
   if(document.getElementById('moaAvatarPicker')?.open)renderAvatarChoices();
  };
