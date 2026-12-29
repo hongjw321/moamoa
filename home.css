@@ -2987,9 +2987,19 @@ body.home-page :is(.moa-main-cta,.home-card-new .btn,.home-card-gacha .btn,.home
 
 /* Keep a clear breathing gap between managed icons and their labels. */
 body.home-page :is(.home-card-new h2,.home-card-rank h2,.home-card-gacha h2,.home-card-products .section-title-row h2,.home-card-season h2,.moa-main-cta,.home-card-new .btn,.home-card-gacha .btn,.home-card-season .btn) > .moa-managed-icon{margin-right:.22em!important}
-/* Give the main free-trial CTA icon a little more visual weight than other action icons. */
-body.home-page .moa-main-cta > .moa-managed-icon{width:1.7em!important;height:1.7em!important;vertical-align:-.3em!important}
-@media(max-width:900px){body.home-page .moa-main-cta > .moa-managed-icon{width:1.5em!important;height:1.5em!important}}
+/* Make the free-trial CTA icon prominent and tighten the space before its label. */
+body.home-page .moa-main-cta{gap:.35cqw!important}
+body.home-page .moa-main-cta > .moa-managed-icon{
+  width:2.25em!important;height:2.25em!important;
+  margin-right:.06em!important;vertical-align:-.42em!important;
+}
+@media(max-width:900px){
+  body.home-page .moa-main-cta{gap:6px!important}
+  body.home-page .moa-main-cta > .moa-managed-icon{
+    width:1.95em!important;height:1.95em!important;
+    margin-right:0!important;vertical-align:-.36em!important;
+  }
+}
 
 
 /* Guest login CTA: keep identical left/right insets inside the profile panel. */
