@@ -10,6 +10,16 @@
   };
   const hasText=value=>typeof value==="string"&&value.trim().length>0;
   let activeSiteSettings={};
+  let managedIconsById={};
+  function setManagedIcon(node,id){
+    if(!node)return;
+    node.querySelectorAll(":scope > .moa-managed-icon").forEach(image=>image.remove());
+    const icon=managedIconsById[String(id||"")];if(!icon)return;
+    const image=document.createElement("img");image.className="moa-managed-icon";image.src=safeUrl(icon.url);image.alt="";
+    image.setAttribute("aria-hidden","true");image.loading="lazy";image.decoding="async";
+    image.style.cssText="width:1.15em;height:1.15em;object-fit:contain;vertical-align:-0.2em;margin-right:.38em;display:inline-block";
+    node.insertBefore(image,node.firstChild);
+  }
   // Preserve the editor's empty-art placeholders when uploaded artwork cannot load.
   const setImageSource=(node,url,fallbackUrl="")=>{
     if(!node)return;
@@ -132,21 +142,12 @@
     const navLabels=Array.isArray(header.menu_labels)?header.menu_labels:null;
     const navLinks=Array.from(document.querySelectorAll("#nav a"));
     const icons=Array.isArray(settings.icons)?settings.icons:[];
-    const iconsById=Object.fromEntries(icons.filter(item=>item&&item.id&&safeUrl(item.url)).map(item=>[String(item.id),item]));
-    const setManagedIcon=(node,id)=>{
-      if(!node)return;
-      node.querySelectorAll(":scope > .moa-managed-icon").forEach(image=>image.remove());
-      const icon=iconsById[String(id||"")];if(!icon)return;
-      const image=document.createElement("img");image.className="moa-managed-icon";image.src=safeUrl(icon.url);image.alt="";
-      image.setAttribute("aria-hidden","true");image.loading="lazy";image.decoding="async";
-      image.style.cssText="width:1.15em;height:1.15em;object-fit:contain;vertical-align:-0.2em;margin-right:.38em;display:inline-block";
-      node.insertBefore(image,node.firstChild);
-    };
+    managedIconsById=Object.fromEntries(icons.filter(item=>item&&item.id&&safeUrl(item.url)).map(item=>[String(item.id),item]));
     if(navLabels)navLinks.slice(0,5).forEach((node,index)=>setText(node,navLabels[index]));
     const menuIconKeys=Array.isArray(header.menu_icon_keys)?header.menu_icon_keys:[];
     navLinks.slice(0,5).forEach((node,index)=>setManagedIcon(node,menuIconKeys[index]||""));
     document.querySelectorAll("[data-moa-icon]").forEach(node=>setManagedIcon(node,node.getAttribute("data-moa-icon")));
-    window.MOAMOA_ICONS={get:id=>iconsById[String(id||"")]||null,apply:(node,id)=>setManagedIcon(node,id),all:icons};
+    window.MOAMOA_ICONS={get:id=>managedIconsById[String(id||"")]||null,apply:(node,id)=>setManagedIcon(node,id),all:icons};
     setText($("footer>b"),footer.title);
     const footerSpans=document.querySelectorAll("footer>span");
     setText(footerSpans[0],footer.copy);
