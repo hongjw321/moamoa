@@ -46,6 +46,30 @@ class CloudSyncCharacterIdTests(unittest.TestCase):
         self.assertIn("/^[a-zA-Z0-9_-]{1,60}$/.test(x)",app)
 
 
+class HomepageAuthAndProfileTests(unittest.TestCase):
+    def test_guest_and_member_states_follow_resolved_auth_events(self):
+        root=Path(__file__).resolve().parents[2]
+        html=(root/"index.html").read_text(encoding="utf-8")
+        app=(root/"app.js").read_text(encoding="utf-8")
+        cloud=(root/"cloud-sync.js").read_text(encoding="utf-8")
+        self.assertIn('home-auth-pending',html)
+        self.assertIn('document.addEventListener("moamoa:auth-session"',html)
+        self.assertIn('body.classList.toggle("home-signed-out",!user)',html)
+        self.assertIn('document.dispatchEvent(new CustomEvent("moamoa:auth-session"',cloud)
+        self.assertIn('homeProfileLinks.hidden=!user',app)
+        self.assertIn('homeCta.href=user?\'gacha.html\':\'auth.html\'',app)
+
+    def test_profile_picker_only_offers_owned_characters_with_profile_art(self):
+        root=Path(__file__).resolve().parents[2]
+        app=(root/"app.js").read_text(encoding="utf-8")
+        self.assertIn('const owned=loadLocalData().owned',app)
+        self.assertIn('people.filter(person=>owned.includes(person.id)',app)
+        self.assertIn('!!avatarFor(person.id)',app)
+        self.assertIn('api.auth.updateUser({data:{moamoa_avatar_character_id:reset?null:selectedAvatarId}})',app)
+        self.assertIn('MOAMOA_PROFILE_CHARACTER_ART',app)
+        self.assertIn('MOAMOA_PROFILE_DEFAULT_AVATAR',app)
+
+
 class HomepageRankingArtworkTests(unittest.TestCase):
     def test_selected_character_artwork_is_not_overwritten_by_legacy_rank_uploads(self):
         root=Path(__file__).resolve().parents[2]
