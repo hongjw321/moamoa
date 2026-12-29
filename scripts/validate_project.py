@@ -60,6 +60,14 @@ if 'has-single-product' not in site_design_js or 'dataset.productCount' not in s
 if "home-announcements" not in (ROOT / "home.css").read_text(encoding="utf-8") or "box-sizing:border-box!important" not in (ROOT / "home.css").read_text(encoding="utf-8"):
     fail("home.css: secondary homepage sections must use mobile border-box sizing.")
 
+# The selected TOP 3 character owns its own catalogue artwork. Legacy per-rank
+# uploads must not race and overwrite the character image after settings apply.
+home_ranking_js = (ROOT / "home-ranking.js").read_text(encoding="utf-8")
+if "rankArtwork" in home_ranking_js or "safeImage(character.image_url)||safeImage(character.img)" not in home_ranking_js:
+    fail("home-ranking.js: TOP 3 artwork must come from the selected character record only.")
+if '".rankitems > div:nth-child(1) img"' in site_design_js or '".rankitems > div:nth-child(2) img"' in site_design_js or '".rankitems > div:nth-child(3) img"' in site_design_js:
+    fail("site-design.js: legacy per-rank image loader must not override selected character artwork.")
+
 # Core pages must share one consistent main navigation.
 core_pages = ["index.html", "gacha.html", "collection.html", "character.html", "shop.html", "event.html"]
 nav_signatures = {}
@@ -204,7 +212,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.85.6"' not in manager_source:
+if 'APP_VERSION = "1.85.7"' not in manager_source:
     fail("Manager version marker is out of date.")
 for required in ("def add_site_character(self):", "def site_character_animal_group(self,value):",
                  "동물 카테고리 선택", "전체 보기", "def remove_site_character(self,character_id):",
