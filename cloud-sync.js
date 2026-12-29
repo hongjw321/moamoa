@@ -174,7 +174,14 @@
   }
   async function invokeGachaTicketOrders(body){
     const {data,error}=await client.functions.invoke("gacha-ticket-orders",{body});
-    if(error)throw error;
+    if(error){
+      let message=error.message||"뽑기권 요청을 처리하지 못했어요.";
+      try{
+        const payload=await error.context?.json?.();
+        if(payload?.error)message=payload.error;
+      }catch{}
+      throw new Error(message);
+    }
     if(data?.error)throw new Error(data.error);
     return data||{};
   }
