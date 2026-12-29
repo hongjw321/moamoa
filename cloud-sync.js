@@ -143,9 +143,8 @@
   async function getMyGachaTicketBalance(){
     if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
       throw new Error("로그인과 계정 동기화가 완료되어야 뽑기권을 확인할 수 있어요.");
-    const {data,error}=await client.rpc("get_my_gacha_ticket_balance");
-    if(error)throw error;
-    return Number(data||0);
+    const data=await invokeGachaTicketOrders({action:"get_balance"});
+    return Number(data.balance||0);
   }
   async function drawPaidCharacters(animal="전체",drawCount=1){
     if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
@@ -159,12 +158,12 @@
       requestId=crypto.randomUUID();
       try{sessionStorage.setItem(requestKey,requestId);}catch{}
     }
-    const {data,error}=await client.rpc("draw_paid_characters",{
-      p_animal:animal&&animal!=="전체"?animal:null,
-      p_draw_count:count,
-      p_request_id:requestId
+    const data=await invokeGachaTicketOrders({
+      action:"draw_characters",
+      animal:animal&&animal!=="전체"?animal:null,
+      draw_count:count,
+      request_id:requestId
     });
-    if(error)throw error;
     try{sessionStorage.removeItem(requestKey);}catch{}
     document.dispatchEvent(new CustomEvent("moamoa:ticket-balance-updated",{detail:{balance:Number(data?.remaining_tickets||0)}}));
     return data||{};
