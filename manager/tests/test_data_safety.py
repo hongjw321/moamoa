@@ -139,6 +139,44 @@ class GachaTicketPackageManagerTests(unittest.TestCase):
         self.assertIn("drawPaidCharacters",cloud)
 
 
+    def test_ticket_checkout_uses_server_price_and_verifies_payment_before_credit(self):
+        root=Path(__file__).resolve().parents[2]
+        shop=(root/"gacha-ticket.js").read_text(encoding="utf-8")
+        edge=(root/"supabase"/"functions"/"gacha-ticket-orders"/"index.ts").read_text(encoding="utf-8")
+        self.assertIn("cloud.createGachaTicketOrder(packageId,crypto.randomUUID())",shop)
+        self.assertIn("amount:{currency:\"KRW\",value:Number(order.total_amount_krw)}",shop)
+        self.assertIn('fetch("https://api.tosspayments.com/v1/payments/confirm"',edge)
+        self.assertIn('Number(payment.totalAmount) !== amount',edge)
+        self.assertIn('.eq("order_number", orderId).eq("user_id", user.id)',edge)
+        self.assertIn('admin.rpc("credit_gacha_tickets"',edge)
+        self.assertNotIn("credit_gacha_tickets",shop)
+
+    def test_ticket_shop_and_payment_return_are_connected(self):
+        root=Path(__file__).resolve().parents[2]
+        page=(root/"gacha.html").read_text(encoding="utf-8")
+        shop=(root/"gacha-ticket.js").read_text(encoding="utf-8")
+        result=(root/"gacha-ticket-payment-result.js").read_text(encoding="utf-8")
+        self.assertIn('id="ticketPackages"',page)
+        self.assertIn('id="ticket-charge"',page)
+        self.assertIn('src="gacha-ticket.js?v=',page)
+        self.assertIn('successUrl:new URL("gacha-ticket-payment-result.html",location.href).href',shop)
+        self.assertIn("confirmGachaTicketPayment",result)
+        self.assertIn("result.remaining_tickets",result)
+
+    def test_single_and_ten_draw_controls_are_wired_to_atomic_server_draw(self):
+        root=Path(__file__).resolve().parents[2]
+        page=(root/"gacha.html").read_text(encoding="utf-8")
+        app=(root/"app.js").read_text(encoding="utf-8")
+        cloud=(root/"cloud-sync.js").read_text(encoding="utf-8")
+        edge=(root/"supabase"/"functions"/"gacha-ticket-orders"/"index.ts").read_text(encoding="utf-8")
+        self.assertIn('id="paidDraw10"',page)
+        self.assertIn("drawPaidCharacters(selectedGachaMode==='animal'?selectedGachaAnimal:'전체',10)",app)
+        self.assertIn("revealDrawResults((result.characters||[]).map",app)
+        self.assertIn("draw_count:count",cloud)
+        self.assertIn('drawCount = Number(body.draw_count)',edge)
+        self.assertIn('admin.rpc("draw_paid_characters"',edge)
+
+
 class HomepageIconEditorTests(unittest.TestCase):
     def test_icon_library_refreshes_menu_and_homepage_slot_selectors(self):
         root=Path(__file__).resolve().parents[2]
