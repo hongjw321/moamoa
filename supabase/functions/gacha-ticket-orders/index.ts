@@ -101,8 +101,9 @@ Deno.serve(async (req: Request) => {
 
     if (action === "get_payment_config") {
       const clientKey = Deno.env.get("TOSS_CLIENT_KEY") || "";
-      if (!clientKey.startsWith("test_")) {
-        return reply({ configured: false, error: "현재는 토스페이먼츠 테스트용 클라이언트 키만 사용할 수 있습니다." }, 503);
+      const secretKey = Deno.env.get("TOSS_SECRET_KEY") || "";
+      if (!clientKey.startsWith("test_") || !secretKey.startsWith("test_")) {
+        return reply({ configured: false, error: "토스페이먼츠 테스트용 클라이언트·시크릿 키 설정을 확인해 주세요." }, 503);
       }
       return reply({ configured: true, client_key: clientKey, mode: "test" });
     }
@@ -176,6 +177,10 @@ Deno.serve(async (req: Request) => {
       if (order.payment_status === "processing" && order.payment_transaction_id !== paymentKey) {
         return reply({ error: "다른 결제 요청의 승인 여부를 확인 중입니다." }, 409);
       }
+      const secretKey = Deno.env.get("TOSS_SECRET_KEY") || "";
+      if (!secretKey.startsWith("test_")) {
+        return reply({ error: "토스페이먼츠 테스트용 시크릿 키가 서버에 설정되지 않았습니다." }, 503);
+      }
       if (order.payment_status !== "processing") {
         const { data: claimed, error: claimError } = await admin.from("moamoa_gacha_ticket_orders")
           .update({ payment_status: "processing", payment_transaction_id: paymentKey, updated_at: new Date().toISOString() })
@@ -186,10 +191,6 @@ Deno.serve(async (req: Request) => {
         if (!claimed) return reply({ error: "주문 상태가 변경되었습니다. 주문을 다시 확인해 주세요." }, 409);
       }
 
-      const secretKey = Deno.env.get("TOSS_SECRET_KEY") || "";
-      if (!secretKey.startsWith("test_")) {
-        return reply({ error: "토스페이먼츠 테스트용 시크릿 키가 서버에 설정되지 않았습니다." }, 503);
-      }
       const authorization = "Basic " + btoa(secretKey + ":");
       const confirmResponse = await fetch("https://api.tosspayments.com/v1/payments/confirm", {
         method: "POST",
@@ -204,6 +205,12 @@ Deno.serve(async (req: Request) => {
         });
         const lookupPayment = await lookup.json().catch(() => ({}));
         if (!lookup.ok) return reply({ error: "결제 승인 여부를 확인 중입니다. 같은 결제 요청으로 잠시 후 다시 확인해 주세요." }, 503);
+        if (lookupPayment.status !== "DONE") {
+          await admin.from("moamoa_gacha_ticket_orders")
+            .update({ payment_status: "failed", payment_transaction_id: "", updated_at: new Date().toISOString() })
+            .eq("id", order.id).eq("payment_status", "processing").eq("payment_transaction_id", paymentKey);
+          return reply({ error: "결제가 완료되지 않았습니다. 뽑기권 상품을 다시 선택해 주세요." }, 409);
+        }
         payment = lookupPayment;
       }
       if (payment.status !== "DONE" || payment.orderId !== orderId ||
