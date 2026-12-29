@@ -1,4 +1,4 @@
-const CACHE_NAME = "moamoa-shell-v185";
+const CACHE_NAME = "moamoa-shell-v186";
 const OFFLINE_URL = "./offline.html";
 const APP_SHELL = [
   "./","./index.html","./gacha.html","./collection.html","./character.html",
