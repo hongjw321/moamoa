@@ -3579,7 +3579,7 @@ class Manager(QMainWindow):
 
         icon_group=QGroupBox("공용 아이콘 보관함 · 메뉴·카테고리·홈페이지 곳곳에서 재사용")
         icon_layout=QVBoxLayout(icon_group)
-        icon_note=QLabel("아이콘을 한 번 등록해 여러 위치에서 재사용할 수 있습니다. 메뉴 아이콘은 아래에서 선택하고, 카테고리 아이콘은 '카테고리=아이콘 이름' 형식으로 한 줄씩 연결합니다. 기존 아이콘은 새로 지정하지 않은 한 유지됩니다.")
+        icon_note=QLabel("아이콘을 한 번 등록해 헤더 메뉴와 메인 화면의 제목·버튼 앞에 연결할 수 있습니다. 기존 아이콘은 새로 지정하지 않은 한 유지됩니다.")
         icon_note.setWordWrap(True);icon_note.setObjectName("muted");icon_layout.addWidget(icon_note)
         icon_toolbar=QHBoxLayout()
         icon_toolbar.addWidget(self.button("＋ 아이콘 등록",self.add_site_icon,True))
@@ -3597,10 +3597,23 @@ class Manager(QMainWindow):
         for menu_label in ["홈 메뉴 아이콘","가챠 메뉴 아이콘","도감 메뉴 아이콘","샵 메뉴 아이콘","이벤트 메뉴 아이콘"]:
             combo=QComboBox();combo.addItem("기본 아이콘 사용","")
             self.design_menu_icon_keys.append(combo);icon_layout.addWidget(QLabel(menu_label));icon_layout.addWidget(combo)
-        self.design_category_icon_map=QTextEdit();self.design_category_icon_map.setMaximumHeight(90)
-        self.design_category_icon_map.setPlaceholderText("케이스=케이스아이콘\\n키링=키링아이콘\\n그립톡=그립톡아이콘")
-        icon_layout.addWidget(QLabel("카테고리별 아이콘 연결 · 한 줄에 카테고리=등록한 아이콘 이름"))
-        icon_layout.addWidget(self.design_category_icon_map)
+        self.design_home_icon_keys={}
+        home_icon_slots=[
+            ("hero_cta","메인 배너 · 무료 체험 뽑기 버튼"),
+            ("new_heading","캐릭터 소식 · 제목"),
+            ("new_button","캐릭터 소식 · 신규 캐릭터 보기 버튼"),
+            ("rank_heading","인기 캐릭터 TOP 3 · 제목"),
+            ("gacha_heading","지금 바로 뽑아보세요 · 제목"),
+            ("gacha_button","가챠 이벤트 · 참여하기 버튼"),
+            ("goods_heading","굿즈 카테고리 · 제목"),
+            ("goods_more","굿즈 카테고리 · 더보기 버튼"),
+            ("season_heading","시즌 한정 이벤트 · 제목"),
+            ("season_button","시즌 한정 이벤트 · 확인하기 버튼")
+        ]
+        for slot_key,slot_label in home_icon_slots:
+            combo=QComboBox();combo.addItem("아이콘 없음","")
+            self.design_home_icon_keys[slot_key]=combo
+            icon_layout.addWidget(QLabel(slot_label));icon_layout.addWidget(combo)
         form.addWidget(icon_group)
         self._site_icons=[]
 
@@ -3761,8 +3774,11 @@ class Manager(QMainWindow):
             menu_icon_keys=header.get("menu_icon_keys") if isinstance(header.get("menu_icon_keys"),list) else []
             for index,combo in enumerate(self.design_menu_icon_keys):
                 combo.blockSignals(True);combo.setCurrentIndex(max(0,combo.findData(menu_icon_keys[index] if index<len(menu_icon_keys) else "")));combo.blockSignals(False)
-            category_icon_map=settings.get("category_icon_map") if isinstance(settings.get("category_icon_map"),dict) else {}
-            self.design_category_icon_map.setPlainText("\\n".join(f"{category}={next((str(icon.get('name') or icon.get('id')) for icon in self._site_icons if str(icon.get('id'))==str(icon_id)),str(icon_id))}" for category,icon_id in category_icon_map.items()))
+            home_icon_map=settings.get("home_icon_map") if isinstance(settings.get("home_icon_map"),dict) else {}
+            for slot_key,combo in self.design_home_icon_keys.items():
+                combo.blockSignals(True);combo.clear();combo.addItem("아이콘 없음","")
+                for icon in self._site_icons:combo.addItem(str(icon.get("name") or icon.get("id")),str(icon.get("id")))
+                combo.setCurrentIndex(max(0,combo.findData(str(home_icon_map.get(slot_key) or ""))));combo.blockSignals(False)
             for art_key,(field,preview,ratio) in self.design_home_art.items():
                 field.setText(str(home_art.get(art_key,"")))
                 self.set_site_design_image_preview(preview,field.text(),ratio.split(" · ")[0])
@@ -3872,14 +3888,8 @@ class Manager(QMainWindow):
         icon_ids={item["id"] for item in icons}
         header["menu_icon_keys"]=[str(combo.currentData() or "") for combo in self.design_menu_icon_keys]
         if any(key and key not in icon_ids for key in header["menu_icon_keys"]):raise ValueError("메뉴에 연결된 아이콘이 보관함에 없습니다.")
-        category_icon_map={}
-        for line in self.design_category_icon_map.toPlainText().splitlines():
-            if not line.strip():continue
-            if "=" not in line:raise ValueError("카테고리 아이콘은 '카테고리=아이콘 이름' 형식으로 입력해 주세요.")
-            category,icon_name=[part.strip() for part in line.split("=",1)]
-            match=next((item for item in icons if item["id"]==icon_name or item["name"]==icon_name),None)
-            if not category or not match:raise ValueError(f"'{category}'에 연결할 아이콘 '{icon_name}'을 찾을 수 없습니다.")
-            category_icon_map[category[:40]]=match["id"]
+        home_icon_map={slot_key:str(combo.currentData() or "") for slot_key,combo in self.design_home_icon_keys.items()}
+        if any(icon_id and icon_id not in icon_ids for icon_id in home_icon_map.values()):raise ValueError("메인 화면에 연결된 아이콘을 보관함에서 찾을 수 없습니다.")
         if len(home_categories)>30:raise ValueError("메인에 노출할 카테고리는 최대 30개까지 선택할 수 있습니다.")
         if any(value and not value.startswith("https://") for value in home_art.values()):raise ValueError("홈페이지 배너 이미지는 HTTPS 주소여야 합니다.")
         profile_default_avatar_url=self.design_profile_default_avatar.text().strip()
@@ -3907,7 +3917,7 @@ class Manager(QMainWindow):
             if any(len(item[name])>limit for name,limit in (("eyebrow",80),("title",100),("subtitle",180))):raise ValueError("서브페이지 문구가 너무 깁니다.")
             if item["image_url"] and not item["image_url"].startswith("https://"):raise ValueError("서브페이지 이미지는 HTTPS 주소여야 합니다.")
             pages[key]=item
-        return {"version":7,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"home_categories":{"visible":home_categories},"icons":icons,"category_icon_map":category_icon_map,"profile_default_avatar_url":profile_default_avatar_url,"character_art":character_art,"profile_character_art":profile_character_art,"characters":characters,"pages":pages}
+        return {"version":7,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"home_categories":{"visible":home_categories},"icons":icons,"home_icon_map":home_icon_map,"profile_default_avatar_url":profile_default_avatar_url,"character_art":character_art,"profile_character_art":profile_character_art,"characters":characters,"pages":pages}
 
     def set_site_design_image_preview(self,label,url,recommendation=""):
         url=str(url or "").strip()
