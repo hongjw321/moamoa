@@ -1117,6 +1117,15 @@ class ManagerSalesWorkflowLayoutTests(unittest.TestCase):
         for handler in ("self.view_selected_order","self.track_selected_order",
                         "self.update_selected_order","self.export_orders_page_csv"):
             self.assertIn(handler,manager)
+        self.assertIn('self.order_track_button=self.button("선택 주문 배송 조회",self.track_selected_order)',manager)
+
+    def test_tracking_uses_the_actual_orders_table(self):
+        root=Path(__file__).resolve().parents[2]
+        manager=(root/"manager"/"main.py").read_text(encoding="utf-8")
+        method=manager.split("    def track_selected_order(self):",1)[1].split("\n    def ",1)[0]
+        self.assertIn("row=self.order_table.currentRow()",method)
+        self.assertNotIn("self.orders_table",method)
+        self.assertIn('self.order_table=QTableWidget(0,7)',manager)
 
 
 class ManagerDashboardShortcutTests(unittest.TestCase):
