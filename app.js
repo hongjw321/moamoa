@@ -792,7 +792,7 @@ renderAttendance();
   if(homeTitle)homeTitle.textContent=user?(nickname?'반가워요! '+nickname+'님':'반가워요!'):'반가워요!';
   if(homeEyebrow)homeEyebrow.textContent=user?'MOAMOA MEMBER':'MOAMOA WELCOME';
   if(homeSub)homeSub.textContent=user?'내 계정':'로그인하고';
-  if(homeDescription)homeDescription.textContent=user?'나만의 컬렉션과 주문 내역을 확인해 보세요.':'나만의 친구를 모아보세요.';
+  if(homeDescription)homeDescription.textContent=user?'보유한 뽑기권과 주문 내역을 확인해 보세요.':'나만의 친구를 모아보세요.';
   if(homeCollection){homeCollection.href=user?'collection.html':'auth.html';homeCollection.innerHTML=user?'내 컬렉션 보기 <i>›</i>':'로그인 / 회원가입 <i>›</i>';}
   refreshHomeTicketBalance();
   if(homeProfileLinks){
