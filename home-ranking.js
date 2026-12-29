@@ -47,8 +47,9 @@
     const settings=event.detail?.settings||{};
     const homeArt=settings.home_art||{};
     rankArtwork=cards.map((_,index)=>safeImage(homeArt["rank_"+(index+1)]));
-    configuredRanking=Array.isArray(settings.home_ranking)?settings.home_ranking.slice(0,3).map(value=>String(value||"")):[];
-    configuredCharacters=Array.isArray(settings.characters)?settings.characters:[];
+    configuredRanking=Array.isArray(settings.home_ranking)?settings.home_ranking.slice(0,3).map(value=>String(value||"")):["tori","mongi","paenggu"];
+    const artwork=settings.character_art&&typeof settings.character_art==="object"?settings.character_art:{};
+    configuredCharacters=Array.isArray(settings.characters)?settings.characters.map(item=>({...item,image_url:item.image_url||artwork[String(item.id)]||""})):[];
     render();
   });
   document.addEventListener("moamoa:character-catalog-ready",render);
