@@ -315,8 +315,12 @@
     document.dispatchEvent(new CustomEvent("moamoa:site-design-applied",{detail:{settings}}));
     document.documentElement.classList.remove("moa-design-pending");
   }
-  // Homepage presents distinct product categories; each tile opens the matching shop filter.
-  document.addEventListener("moamoa:products-ready",event=>{
+  // Keep the latest catalogue so category tiles can render regardless of whether
+  // public products or homepage settings finish loading first.
+  let latestHomepageProducts=null;
+  function renderHomepageCategories(){
+    const grid=$(".home-products .product-grid");
+    if(!grid||!Array.isArray(latestHomepageProducts))return;
     const grid=$(".home-products .product-grid");
     if(!grid)return;
     const cards=Array.from(grid.querySelectorAll(".home-product-item"));
@@ -370,11 +374,16 @@
       notice.hidden=entries.length>0;
       if(!entries.length)notice.textContent="등록된 굿즈 카테고리가 아직 없어요.";
     }
+
+  }
+  document.addEventListener("moamoa:products-ready",event=>{
+    latestHomepageProducts=Array.isArray(event.detail?.products)?event.detail.products:[];
+    renderHomepageCategories();
   });
   document.addEventListener("moamoa:products-error",()=>{
     const notice=$(".home-products .notice");
     if(notice){notice.hidden=false;notice.textContent="추천 상품 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.";}
   });
-  document.addEventListener("moamoa:site-design-ready",event=>apply(event.detail?.settings));
+  document.addEventListener("moamoa:site-design-ready",event=>{apply(event.detail?.settings);renderHomepageCategories();});
   window.MOAMOA_SITE_DESIGN={apply};
 })();
