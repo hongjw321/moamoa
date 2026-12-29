@@ -377,5 +377,5 @@
     if(notice)notice.hidden=entries.length>0;
   }
   document.addEventListener("moamoa:site-design-ready",event=>{apply(event.detail?.settings);renderHomepageCategories();});
-  window.MOAMOA_SITE_DESIGN={apply};
+  window.MOAMOA_SITE_DESIGN={apply,getSettings:()=>activeSiteSettings};
 })();
