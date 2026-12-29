@@ -147,24 +147,55 @@
     if(error)throw error;
     return Number(data||0);
   }
-  async function drawPaidCharacter(animal="전체"){
+  async function drawPaidCharacters(animal="전체",drawCount=1){
     if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
       throw new Error("로그인과 계정 동기화가 완료되어야 유료 뽑기를 이용할 수 있어요.");
-    const requestKey="moamoa_paid_draw_pending_request";
+    const count=Number(drawCount);
+    if(![1,10].includes(count))throw new Error("1회 또는 10회 뽑기만 이용할 수 있어요.");
+    const requestKey="moamoa_paid_draw_pending_request_"+count;
     let requestId="";
     try{requestId=sessionStorage.getItem(requestKey)||"";}catch{}
     if(!requestId){
       requestId=crypto.randomUUID();
       try{sessionStorage.setItem(requestKey,requestId);}catch{}
     }
-    const {data,error}=await client.rpc("draw_paid_character",{
+    const {data,error}=await client.rpc("draw_paid_characters",{
       p_animal:animal&&animal!=="전체"?animal:null,
+      p_draw_count:count,
       p_request_id:requestId
     });
     if(error)throw error;
     try{sessionStorage.removeItem(requestKey);}catch{}
     document.dispatchEvent(new CustomEvent("moamoa:ticket-balance-updated",{detail:{balance:Number(data?.remaining_tickets||0)}}));
     return data||{};
+  }
+  async function drawPaidCharacter(animal="전체"){
+    const data=await drawPaidCharacters(animal,1);
+    return {...data,character_id:data.characters?.[0]?.character_id||null};
+  }
+  async function invokeGachaTicketOrders(body){
+    const {data,error}=await client.functions.invoke("gacha-ticket-orders",{body});
+    if(error)throw error;
+    if(data?.error)throw new Error(data.error);
+    return data||{};
+  }
+  async function getGachaTicketPackages(){
+    return invokeGachaTicketOrders({action:"get_packages"});
+  }
+  async function createGachaTicketOrder(packageId,idempotencyKey){
+    if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
+      throw new Error("로그인 후 뽑기권을 구매할 수 있어요.");
+    return invokeGachaTicketOrders({action:"create_order",package_id:packageId,idempotency_key:idempotencyKey});
+  }
+  async function getGachaTicketPaymentConfig(){
+    if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
+      throw new Error("로그인 후 결제를 진행할 수 있어요.");
+    return invokeGachaTicketOrders({action:"get_payment_config"});
+  }
+  async function confirmGachaTicketPayment(payload){
+    if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
+      throw new Error("로그인 세션을 확인할 수 없어요.");
+    return invokeGachaTicketOrders({action:"confirm_payment",...payload});
   }
   async function claimDailyAttendance(){
     if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
@@ -176,6 +207,11 @@
   window.MOAMOA_CLOUD.drawFreeCharacter=drawFreeCharacter;
   window.MOAMOA_CLOUD.getMyGachaTicketBalance=getMyGachaTicketBalance;
   window.MOAMOA_CLOUD.drawPaidCharacter=drawPaidCharacter;
+  window.MOAMOA_CLOUD.drawPaidCharacters=drawPaidCharacters;
+  window.MOAMOA_CLOUD.getGachaTicketPackages=getGachaTicketPackages;
+  window.MOAMOA_CLOUD.createGachaTicketOrder=createGachaTicketOrder;
+  window.MOAMOA_CLOUD.getGachaTicketPaymentConfig=getGachaTicketPaymentConfig;
+  window.MOAMOA_CLOUD.confirmGachaTicketPayment=confirmGachaTicketPayment;
   window.MOAMOA_CLOUD.claimDailyAttendance=claimDailyAttendance;
   client.auth.onAuthStateChange((event,session)=>{
     if(event==="PASSWORD_RECOVERY"){window.MOAMOA_CLOUD.passwordRecovery=true;document.dispatchEvent(new CustomEvent("moamoa:password-recovery"));}
