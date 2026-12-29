@@ -138,10 +138,19 @@ Deno.serve(async (req: Request) => {
       if (!selected) return reply({ error: "현재 판매 중인 뽑기권 상품이 아닙니다." }, 409);
 
       const { data: existing, error: existingError } = await admin.from("moamoa_gacha_ticket_orders")
-        .select("id,order_number,package_name,ticket_count,total_amount_krw,status,payment_status,reservation_expires_at")
+        .select("id,order_number,package_id,package_name,ticket_count,total_amount_krw,status,payment_status,reservation_expires_at")
         .eq("user_id", user.id).eq("idempotency_key", idempotencyKey).maybeSingle();
       if (existingError) throw existingError;
-      if (existing) return reply({ order: existing });
+      if (existing) {
+        // An idempotency key is bound to its original package. Reusing it for
+        // another package must not silently return a differently priced order.
+        if (existing.package_id !== selected.id ||
+            Number(existing.ticket_count) !== selected.tickets ||
+            Number(existing.total_amount_krw) !== selected.price_krw) {
+          return reply({ error: "이미 다른 상품에 연결된 주문 요청입니다. 다시 시도해 주세요." }, 409);
+        }
+        return reply({ order: existing });
+      }
 
       const orderNumber = "MOAT-" + crypto.randomUUID();
       const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
