@@ -2948,3 +2948,14 @@ main,section,article,aside{min-width:0}
  .ticket-package-grid{grid-template-columns:1fr}
  .ticket-package-card{padding:18px 14px}
 }
+
+/* Private member ticket history */
+.ticket-history-list{display:grid;gap:10px;max-width:820px;margin:18px auto 0;padding:0;list-style:none}
+.ticket-history-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid #f0dfe7;border-radius:14px;background:#fff}
+.ticket-history-symbol{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:#fff0f5;color:#c66b90;font-size:20px;font-weight:900}
+.ticket-history-copy{display:grid;gap:3px;min-width:0;flex:1}
+.ticket-history-copy b{color:#694765;font-size:14px}
+.ticket-history-copy small,.ticket-history-copy time{color:#927b89;font-size:12px;overflow-wrap:anywhere}
+.ticket-history-item>strong{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ticket-history-item>strong.is-plus{color:#c66b90}.ticket-history-item>strong.is-minus{color:#806b7a}
+@media(max-width:600px){.ticket-history-item{padding:12px;gap:9px}.ticket-history-item>strong{font-size:13px}}
