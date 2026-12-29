@@ -2502,3 +2502,231 @@ body.home-page .home-product-item small{display:block!important;margin-top:auto!
  body.home-page .home-product-item b{font-size:clamp(12px,3vw,15px)!important}
  body.home-page .home-product-item small{font-size:10px!important;padding:4px 5px!important}
 }
+
+
+/* MOAMOA homepage lower area: cohesive notice and benefit sections */
+body.home-page .home-announcements,
+body.home-page .home-promotions-below{
+  width:min(calc(100% - 48px),1320px)!important;
+  max-width:1320px!important;
+  margin:28px auto 0!important;
+  padding:clamp(20px,2.1vw,30px)!important;
+  box-sizing:border-box!important;
+  border:1px solid #f0e2eb!important;
+  border-radius:24px!important;
+  background:linear-gradient(145deg,#fff 0%,#fffafd 100%)!important;
+  box-shadow:0 12px 34px rgba(105,69,94,.065)!important;
+}
+body.home-page .home-announcements .heading,
+body.home-page .home-promotions-below .heading{
+  display:flex!important;
+  align-items:flex-end!important;
+  justify-content:space-between!important;
+  gap:14px!important;
+  margin:0 0 20px!important;
+  padding:0 0 16px!important;
+  border-bottom:1px solid #f2e6ed!important;
+}
+body.home-page .home-announcements .heading>div,
+body.home-page .home-promotions-below .heading>div{display:grid!important;gap:5px!important}
+body.home-page .home-announcements .eyebrow,
+body.home-page .home-promotions-below .eyebrow{
+  color:#c17a99!important;
+  font:800 10px/1.2 'Noto Sans KR',sans-serif!important;
+  letter-spacing:.16em!important;
+}
+body.home-page .home-announcements .heading h2,
+body.home-page .home-promotions-below .heading h2{
+  color:#60475f!important;
+  font:800 clamp(20px,2vw,25px)/1.2 'Jua',sans-serif!important;
+  letter-spacing:-.035em!important;
+}
+body.home-page .home-announcements .chip{
+  flex:0 0 auto!important;
+  padding:7px 12px!important;
+  border:1px solid #f0dce7!important;
+  border-radius:999px!important;
+  background:#fff4f8!important;
+  color:#a66d87!important;
+  font-size:11px!important;
+  font-weight:800!important;
+}
+body.home-page .announcement-feed{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;
+}
+body.home-page .announcement-card{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-content:start!important;
+  align-items:center!important;
+  gap:5px 12px!important;
+  min-width:0!important;
+  padding:16px 18px!important;
+  border:1px solid #f1e7ed!important;
+  border-radius:15px!important;
+  background:#fff!important;
+  transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease!important;
+}
+body.home-page .announcement-card:hover{
+  transform:translateY(-2px)!important;
+  border-color:#e8c6d7!important;
+  box-shadow:0 8px 20px rgba(116,77,103,.07)!important;
+}
+body.home-page .announcement-card h3{
+  grid-column:1!important;
+  grid-row:1!important;
+  min-width:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+  color:#654c64!important;
+  font:700 14px/1.45 'Noto Sans KR',sans-serif!important;
+  text-overflow:ellipsis!important;
+  display:-webkit-box!important;
+  -webkit-line-clamp:1!important;
+  -webkit-box-orient:vertical!important;
+}
+body.home-page .announcement-card time{
+  grid-column:2!important;
+  grid-row:1!important;
+  color:#ad91a1!important;
+  font:600 10px/1.3 'Noto Sans KR',sans-serif!important;
+  white-space:nowrap!important;
+}
+body.home-page .announcement-card p{
+  grid-column:1/-1!important;
+  grid-row:2!important;
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  overflow:hidden!important;
+  min-width:0!important;
+  margin:2px 0 0!important;
+  color:#927d8c!important;
+  font:400 12px/1.65 'Noto Sans KR',sans-serif!important;
+  overflow-wrap:anywhere!important;
+}
+body.home-page .home-promotion-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:14px!important;
+}
+body.home-page .home-promotion-card{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:0!important;
+  min-width:0!important;
+  min-height:0!important;
+  padding:0!important;
+  border:1px solid #f0e2ea!important;
+  border-radius:18px!important;
+  background:#fff!important;
+  box-shadow:0 5px 16px rgba(105,69,94,.045)!important;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease!important;
+}
+body.home-page .home-promotion-card:hover{
+  transform:translateY(-3px)!important;
+  border-color:#e7c4d5!important;
+  box-shadow:0 12px 24px rgba(105,69,94,.09)!important;
+}
+body.home-page .home-promotion-art{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  height:clamp(140px,16vw,205px)!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  border-radius:17px 17px 0 0!important;
+  background:#fff5f9!important;
+}
+body.home-page .home-promotion-card.no-image{
+  background:linear-gradient(135deg,#fff4f8,#fffafd 65%,#f9f1f8)!important;
+}
+body.home-page .home-promotion-card.no-image:before{
+  content:"MOAMOA BENEFIT"!important;
+  display:block!important;
+  padding:22px 20px 0!important;
+  color:#c17a99!important;
+  font:800 10px/1.2 'Noto Sans KR',sans-serif!important;
+  letter-spacing:.15em!important;
+}
+body.home-page .home-promotion-copy{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  min-width:0!important;
+  padding:17px 18px 19px!important;
+}
+body.home-page .home-promotion-copy .promotion-subtitle{
+  display:inline-flex!important;
+  max-width:100%!important;
+  margin:0 0 6px!important;
+  color:#c17a99!important;
+  font:800 10px/1.4 'Noto Sans KR',sans-serif!important;
+  letter-spacing:.04em!important;
+}
+body.home-page .home-promotion-copy h3{
+  margin:0 0 7px!important;
+  color:#60475f!important;
+  font:800 17px/1.35 'Jua',sans-serif!important;
+  overflow-wrap:anywhere!important;
+}
+body.home-page .home-promotion-copy p{
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:3!important;
+  overflow:hidden!important;
+  margin:0!important;
+  color:#927d8c!important;
+  font:400 12px/1.65 'Noto Sans KR',sans-serif!important;
+  overflow-wrap:anywhere!important;
+}
+body.home-page .home-promotion-copy a{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  margin-top:auto!important;
+  padding-top:14px!important;
+  color:#b56f8c!important;
+  font:800 12px/1.3 'Noto Sans KR',sans-serif!important;
+  text-decoration:none!important;
+}
+body.home-page .home-promotion-copy a:hover{color:#d45f91!important}
+@media(max-width:900px){
+  body.home-page .home-announcements,
+  body.home-page .home-promotions-below{
+    width:calc(100% - 28px)!important;
+    max-width:calc(100% - 28px)!important;
+    margin:18px auto 0!important;
+    padding:18px!important;
+    border-radius:19px!important;
+  }
+  body.home-page .home-announcements .heading,
+  body.home-page .home-promotions-below .heading{
+    align-items:center!important;
+    margin-bottom:14px!important;
+    padding-bottom:12px!important;
+  }
+  body.home-page .home-announcements .heading h2,
+  body.home-page .home-promotions-below .heading h2{font-size:20px!important}
+  body.home-page .announcement-feed{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+  body.home-page .announcement-card{padding:13px 14px!important;border-radius:13px!important}
+  body.home-page .home-promotion-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  body.home-page .home-promotion-art{height:clamp(105px,30vw,160px)!important}
+  body.home-page .home-promotion-copy{padding:13px!important}
+  body.home-page .home-promotion-copy h3{font-size:15px!important}
+  body.home-page .home-promotion-copy p{font-size:11px!important}
+}
+@media(max-width:480px){
+  body.home-page .home-announcements,
+  body.home-page .home-promotions-below{padding:15px!important}
+  body.home-page .home-promotion-grid{grid-template-columns:minmax(0,1fr)!important}
+  body.home-page .home-promotion-card:not(.no-image){display:grid!important;grid-template-columns:104px minmax(0,1fr)!important;align-items:stretch!important}
+  body.home-page .home-promotion-art{width:104px!important;height:100%!important;min-height:132px!important;grid-column:1!important;grid-row:1!important;border-radius:16px 0 0 16px!important}
+  body.home-page .home-promotion-copy{grid-column:2!important;grid-row:1!important;padding:13px!important}
+  body.home-page .home-promotion-card.no-image{display:block!important}
+}
