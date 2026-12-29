@@ -5,7 +5,7 @@ on:
       version:
         description: "Release version (example: 1.4.0; do not include v)"
         required: true
-        default: "1.4.0"
+        default: "1.5.0"
         type: string
   push:
     branches: [main]
@@ -41,7 +41,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $version = "${{ inputs.version || '1.4.0' }}"
+          $version = "${{ inputs.version || '1.5.0' }}"
           $tag = "v$version"
           $title = "MOAMOA Manager v$version"
           $notes = "MOAMOA Manager Windows build. Download the ZIP, extract it, and run MOAMOA-Manager.exe."
