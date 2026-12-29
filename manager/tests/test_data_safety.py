@@ -32,6 +32,8 @@ class HomepageRankingArtworkTests(unittest.TestCase):
         self.assertNotIn('".rankitems > div:nth-child(1) img"',design)
         self.assertNotIn('".rankitems > div:nth-child(2) img"',design)
         self.assertNotIn('".rankitems > div:nth-child(3) img"',design)
+        self.assertIn("getSettings:()=>activeSiteSettings",design)
+        self.assertIn("window.MOAMOA_SITE_DESIGN?.getSettings?.()",ranking)
         self.assertNotIn('("rank_1","인기 캐릭터 TOP 3',manager)
         self.assertNotIn('("rank_2","인기 캐릭터 TOP 3',manager)
         self.assertNotIn('("rank_3","인기 캐릭터 TOP 3',manager)
