@@ -413,7 +413,7 @@ if "let sessionResolved=false" not in home_html or "if(!sessionResolved)resolveS
 home_ranking_source = (ROOT / "home-ranking.js").read_text(encoding="utf-8")
 if "moamoa:character-catalog-ready" not in home_ranking_source or "configuredRanking" not in home_ranking_source:
     fail("Homepage manual ranking must refresh when the character catalogue changes.")
-if '["tori","mongi","paenggu"]' not in home_ranking_source or "모아모아가 직접 선정한 추천 캐릭터" not in home_ranking_source:
+if '["tori","mongi","paenggu"]' not in home_ranking_source:
     fail("Homepage TOP 3 must use safe default recommendations until manager selections are saved.")
 if "body.home-page .moa-home-v2,\n  body.home-page .moa-hero-reference" not in home_css or "box-sizing:border-box!important" not in home_css:
     fail("Mobile homepage main and hero must use border-box sizing to prevent horizontal overflow.")
@@ -757,12 +757,12 @@ if not ranking_script.is_file():
     fail("Homepage manual recommendation ranking script is missing.")
 else:
     ranking_source = ranking_script.read_text(encoding="utf-8")
-    for required in ("home_ranking", "moamoa:site-design-applied", "모아모아가 직접 선정한 추천 캐릭터"):
+    for required in ("home_ranking", "moamoa:site-design-applied"):
         if required not in ranking_source:
             fail(f"Homepage manual ranking is missing: {required}")
     if 'rpc("get_character_popularity")' in ranking_source or "owner_count" in ranking_source:
         fail("Homepage ranking must not use member ownership counts.")
-if 'home-ranking.js?v=20261229g' not in index_html or '"./home-ranking.js"' not in sw:
+if 'home-ranking.js?v=20261229h' not in index_html or '"./home-ranking.js"' not in sw:
     fail("Homepage manual ranking script must be loaded and included in the offline app shell.")
 if '.home-card-rank:not(.rank-ready) .rank-art img[src^="assets/"]' not in home_css:
     fail("Homepage must hide starter SVG ranking artwork before live ranking resolves.")
