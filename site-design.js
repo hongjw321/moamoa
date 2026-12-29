@@ -14,7 +14,12 @@
   function setManagedIcon(node,id){
     if(!node)return;
     node.querySelectorAll(":scope > .moa-managed-icon").forEach(image=>image.remove());
-    const icon=managedIconsById[String(id||"")];if(!icon)return;
+    const icon=managedIconsById[String(id||"")];
+    node.querySelectorAll(":scope > img:not(.moa-managed-icon)").forEach(image=>{
+      if(!Object.prototype.hasOwnProperty.call(image.dataset,"moaIconOriginalDisplay"))image.dataset.moaIconOriginalDisplay=image.style.display||"";
+      image.style.display=icon?"none":image.dataset.moaIconOriginalDisplay;
+    });
+    if(!icon)return;
     const image=document.createElement("img");image.className="moa-managed-icon";image.src=safeUrl(icon.url);image.alt="";
     image.setAttribute("aria-hidden","true");image.loading="lazy";image.decoding="async";
     image.style.cssText="width:1.15em;height:1.15em;object-fit:contain;vertical-align:-0.2em;margin-right:.38em;display:inline-block";
