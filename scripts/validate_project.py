@@ -425,9 +425,9 @@ if "moamoa_avatar_character_id" not in app_js or "loadLocalData().owned" not in 
     fail("Profile avatars must use manager-uploaded animal artwork and the separately managed default profile image.")
 if "self.design_profile_default_avatar" not in manager_source or "upload_site_profile_default_avatar" not in manager_source or "profile_default_avatar_url" not in manager_source:
     fail("Manager must support a separately uploaded default profile image.")
-if "def add_site_icon(self):" not in manager_source or "def render_site_icons(self):" not in manager_source or '"icons":icons' not in manager_source or '"category_icon_map":category_icon_map' not in manager_source:
+if "def add_site_icon(self):" not in manager_source or "def render_site_icons(self):" not in manager_source or '"icons":icons' not in manager_source or '"home_icon_map":home_icon_map' not in manager_source:
     fail("Manager must provide a reusable icon library and menu/category assignments.")
-if "MOAMOA_ICONS" not in site_design_js or "menu_icon_keys" not in site_design_js or "category_icon_map" not in site_design_js:
+if "MOAMOA_ICONS" not in site_design_js or "menu_icon_keys" not in site_design_js or "home_icon_map" not in site_design_js:
     fail("Homepage must apply managed icons to shared navigation and category tiles.")
 if "profile_character_art" not in manager_source or "upload_site_character_profile_art" not in manager_source or "update_site_character_profile_image_value" not in manager_source:
     fail("Manager must maintain separate per-character profile artwork without replacing catalogue artwork.")
