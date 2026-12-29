@@ -150,8 +150,19 @@
   async function drawPaidCharacter(animal="전체"){
     if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
       throw new Error("로그인과 계정 동기화가 완료되어야 유료 뽑기를 이용할 수 있어요.");
-    const {data,error}=await client.rpc("draw_paid_character",{p_animal:animal&&animal!=="전체"?animal:null});
+    const requestKey="moamoa_paid_draw_pending_request";
+    let requestId="";
+    try{requestId=sessionStorage.getItem(requestKey)||"";}catch{}
+    if(!requestId){
+      requestId=crypto.randomUUID();
+      try{sessionStorage.setItem(requestKey,requestId);}catch{}
+    }
+    const {data,error}=await client.rpc("draw_paid_character",{
+      p_animal:animal&&animal!=="전체"?animal:null,
+      p_request_id:requestId
+    });
     if(error)throw error;
+    try{sessionStorage.removeItem(requestKey);}catch{}
     document.dispatchEvent(new CustomEvent("moamoa:ticket-balance-updated",{detail:{balance:Number(data?.remaining_tickets||0)}}));
     return data||{};
   }
