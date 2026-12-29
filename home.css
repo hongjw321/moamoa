@@ -3101,3 +3101,41 @@ body.home-page .feature-new .home-card-copy .btn{
 @media(max-width:900px){
   body.home-page .feature-new>.home-card-copy{padding:.6cqw 0!important}
 }
+
+/* Anchor the gacha and seasonal CTAs to the bottom edge of their cards. */
+body.home-page .home-card-gacha,
+body.home-page .home-card-season{
+  position:relative!important;
+}
+body.home-page .home-card-gacha>.btn,
+body.home-page .home-card-season>.btn{
+  position:absolute!important;
+  left:1.1cqw!important;
+  bottom:1.05cqw!important;
+  z-index:3!important;
+  margin:0!important;
+}
+/* Keep the chevron optically centered with the button label. */
+body.home-page .home-card-new .btn b,
+body.home-page .home-card-gacha .btn b,
+body.home-page .home-card-season .btn b{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 auto!important;
+  height:1em!important;
+  margin:0!important;
+  padding:0!important;
+  line-height:1!important;
+  vertical-align:middle!important;
+  position:static!important;
+  top:auto!important;
+  transform:none!important;
+}
+@media(max-width:900px){
+  body.home-page .home-card-gacha>.btn,
+  body.home-page .home-card-season>.btn{
+    left:3.5%!important;
+    bottom:5%!important;
+  }
+}
