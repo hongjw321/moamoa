@@ -2,7 +2,7 @@ const CACHE_NAME = "moamoa-shell-v218";
 const OFFLINE_URL = "./offline.html";
 const APP_SHELL = [
   "./","./index.html","./gacha.html","./collection.html","./character.html",
-  "./shop.html","./orders.html","./payment-success.html","./payment-fail.html","./payment-result.js","./gacha-ticket-payment-result.html","./gacha-ticket-payment-fail.html","./gacha-ticket-payment-result.js","./gacha-ticket.js","./event.html","./mypage.html","./auth.html","./terms.html","./privacy.html","./offline.html",
+  "./shop.html","./orders.html","./payment-success.html","./payment-fail.html","./payment-result.js","./gacha-ticket-payment-result.html","./gacha-ticket-payment-fail.html","./gacha-ticket-payment-result.js","./gacha-ticket.js","./gacha-ticket-history.js","./event.html","./mypage.html","./auth.html","./terms.html","./privacy.html","./offline.html",
   "./manifest.webmanifest","./styles.css","./home.css","./app.js","./cloud-sync.js","./promotions.js","./site-design.js",
   "./auth-page.js","./mypage.js","./orders.js","./announcements.js","./home-ranking.js","./supabase-config.js","./pwa.js",
   "./assets/moamoa-app-icon.svg","./assets/nav-home.svg","./assets/nav-gacha.svg",
