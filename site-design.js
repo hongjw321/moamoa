@@ -9,6 +9,7 @@
     return "";
   };
   const hasText=value=>typeof value==="string"&&value.trim().length>0;
+  let activeSiteSettings={};
   // Preserve the editor's empty-art placeholders when uploaded artwork cannot load.
   const setImageSource=(node,url,fallbackUrl="")=>{
     if(!node)return;
@@ -104,6 +105,7 @@
   }
   function apply(settings){
     if(!settings||typeof settings!=="object")return;
+    activeSiteSettings=settings;
     const hero=settings.hero||{},theme=settings.theme||{},sections=settings.sections||{},homeArt=settings.home_art||{},characterArt=settings.character_art||{};
     const header=settings.header||{},footer=settings.footer||{},popup=settings.popup||{};
     const root=document.documentElement;
@@ -321,12 +323,14 @@
     const notice=$(".home-products .notice");
     const rows=Array.isArray(event.detail?.products)?event.detail.products:[];
     const grouped=new Map();
+    const configuredCategories=activeSiteSettings?.home_categories?.visible;
+    const selectedCategories=Array.isArray(configuredCategories)?new Set(configuredCategories.map(value=>String(value||"").trim()).filter(value=>value&&value!=="기타")):null;
     rows.filter(row=>row&&row.is_active!==false&&String(row.name||"").trim()).forEach(product=>{
       // Homepage tiles represent categories explicitly assigned in the manager.
       // Uncategorised products are still available in the shop, but "기타"
       // is an internal fallback and should never appear as a homepage category.
       const category=String(product.category||"").trim();
-      if(!category||category==="기타")return;
+      if(!category||category==="기타"||(selectedCategories&&!selectedCategories.has(category)))return;
       if(!grouped.has(category))grouped.set(category,[]);
       grouped.get(category).push(product);
     });
