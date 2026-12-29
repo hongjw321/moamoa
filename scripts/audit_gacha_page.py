@@ -83,8 +83,10 @@ with sync_playwright() as p:
               f"{label}: draw actions have no visible layout box")
         check(metrics["charge"]["width"]>0 and metrics["history"]["width"]>0,
               f"{label}: ticket sections have no visible layout box")
-        if width<=900:
+        if width<=760:
             check(page.locator(".hamb").is_visible(), f"{label}: mobile navigation toggle missing")
+        else:
+            check(page.locator("#nav").is_visible(), f"{label}: desktop/tablet navigation missing")
         failures.extend(f"{label}: browser runtime error: {error}" for error in errors)
         print(f"GACHA_LAYOUT {label}: {metrics}")
         page.close()
