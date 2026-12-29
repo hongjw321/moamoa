@@ -3018,3 +3018,27 @@ body.home-page.home-signed-out .home-mypage-card #homeProfileCta{
   padding-right:0!important;
   text-align:center!important;
 }
+
+
+/* Event CTA clarity: remove bloom/glow and strengthen text contrast. */
+body.home-page .home-card-gacha .btn,
+body.home-page .home-card-season .btn{
+  background:#d95f88!important;
+  color:#fff!important;
+  border:1px solid #c94f79!important;
+  box-shadow:0 2px 0 #b94770!important;
+  text-shadow:none!important;
+  filter:none!important;
+  -webkit-font-smoothing:antialiased!important;
+}
+body.home-page .home-card-gacha .btn:hover,
+body.home-page .home-card-season .btn:hover{
+  background:#c94f79!important;
+  box-shadow:0 2px 0 #a83d65!important;
+  filter:none!important;
+}
+body.home-page .home-card-gacha .btn:focus-visible,
+body.home-page .home-card-season .btn:focus-visible{
+  outline:3px solid #75465b!important;
+  outline-offset:3px!important;
+}
