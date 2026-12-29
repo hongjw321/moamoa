@@ -105,7 +105,52 @@ Deno.serve(async (req: Request) => {
       .select("id,order_number,status,payment_status,total_amount_krw,payment_transaction_id,reservation_expires_at")
       .eq("order_number", orderNumber).maybeSingle();
     if (orderError) throw orderError;
-    if (!order) return json({ error: "Order not found" }, 404);
+    if (!order) {
+      const { data: ticketOrder, error: ticketOrderError } = await admin.from("moamoa_gacha_ticket_orders")
+        .select("id,order_number,status,payment_status,total_amount_krw,payment_transaction_id,reservation_expires_at")
+        .eq("order_number", orderNumber).maybeSingle();
+      if (ticketOrderError) throw ticketOrderError;
+      if (!ticketOrder) return json({ error: "Order not found" }, 404);
+      if (Number(ticketOrder.total_amount_krw) !== amount || payment.orderId !== ticketOrder.order_number) {
+        return json({ error: "Ticket payment does not match order" }, 409);
+      }
+      if (ticketOrder.status === "paid" && ticketOrder.payment_status === "paid" &&
+          ticketOrder.payment_transaction_id === paymentKey) {
+        const { error: creditError } = await admin.rpc("credit_gacha_tickets", { p_order_id: ticketOrder.id });
+        if (creditError) throw creditError;
+        return json({ received: true, already_confirmed: true, order_number: orderNumber });
+      }
+      if (ticketOrder.status !== "pending_payment" ||
+          !["unverified", "processing"].includes(ticketOrder.payment_status)) {
+        return json({ error: "Ticket order is not payable" }, 409);
+      }
+      if (ticketOrder.payment_status === "processing" && ticketOrder.payment_transaction_id !== paymentKey) {
+        return json({ error: "Another ticket payment is being reconciled" }, 409);
+      }
+      if (ticketOrder.payment_status !== "processing" &&
+          (!ticketOrder.reservation_expires_at || Date.parse(ticketOrder.reservation_expires_at) <= Date.now())) {
+        return json({ error: "Ticket order reservation expired" }, 409);
+      }
+      const { data: ticketChanged, error: ticketUpdateError } = await admin.from("moamoa_gacha_ticket_orders")
+        .update({
+          status: "paid", payment_status: "paid", payment_provider: "tosspayments",
+          payment_transaction_id: paymentKey, updated_at: new Date().toISOString(),
+        })
+        .eq("id", ticketOrder.id).eq("status", "pending_payment")
+        .in("payment_status", ["unverified", "processing"])
+        .select("id").maybeSingle();
+      if (ticketUpdateError) throw ticketUpdateError;
+      if (!ticketChanged) {
+        const { data: latestTicket, error: latestTicketError } = await admin.from("moamoa_gacha_ticket_orders")
+          .select("status,payment_status,payment_transaction_id").eq("id", ticketOrder.id).maybeSingle();
+        if (latestTicketError) throw latestTicketError;
+        if (latestTicket?.status !== "paid" || latestTicket?.payment_status !== "paid" ||
+            latestTicket?.payment_transaction_id !== paymentKey) return json({ error: "Ticket payment state changed" }, 409);
+      }
+      const { error: ticketCreditError } = await admin.rpc("credit_gacha_tickets", { p_order_id: ticketOrder.id });
+      if (ticketCreditError) throw ticketCreditError;
+      return json({ received: true, confirmed: true, ticket_order: true, order_number: orderNumber, amount });
+    }
 
     if (order.status === "paid" && order.payment_status === "paid" &&
         order.payment_transaction_id === paymentKey) {
