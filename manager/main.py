@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog, QDateTimeEdit)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.85.3"
+APP_VERSION = "1.85.4"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3591,7 +3591,7 @@ class Manager(QMainWindow):
         character_art_layout.addLayout(default_avatar_row)
         character_art_layout.addWidget(self.design_profile_default_preview)
         character_art_layout.addWidget(QLabel("회원은 아래에 등록된 동물별 프로필 이미지만 선택할 수 있습니다. 도감용 원화와 프로필용 이미지는 별도로 관리하며, 프로필 이미지가 없는 동물은 선택 목록에 표시하지 않습니다."))
-        character_art_note=QLabel("캐릭터를 추가하고 이미지를 업로드하면 도감과 프로필 선택 목록에 함께 반영됩니다. 회원은 도감에 보유한 친구만 프로필 이미지로 선택할 수 있습니다. 100종 이상이어도 동물 카테고리와 검색으로 관리할 수 있습니다. 이미지 권장 512×512px · JPG/PNG/WebP · 원본 15MB 이하")
+        character_art_note=QLabel("동물마다 도감용 원화와 프로필용 이미지를 각각 따로 업로드합니다. 두 이미지는 서로 덮어쓰지 않습니다. 회원은 도감에 보유한 친구 중 프로필 이미지가 등록된 동물만 선택할 수 있습니다. 100종 이상이어도 동물 카테고리와 검색으로 관리할 수 있습니다. 이미지 권장 512×512px · JPG/PNG/WebP · 원본 15MB 이하")
         character_art_note.setWordWrap(True); character_art_note.setObjectName("muted")
         character_art_layout.addWidget(character_art_note)
         character_toolbar=QHBoxLayout()
@@ -3735,6 +3735,7 @@ class Manager(QMainWindow):
             self.design_profile_default_avatar.setText(str(settings.get("profile_default_avatar_url","")))
             self.set_site_design_image_preview(self.design_profile_default_preview,self.design_profile_default_avatar.text(),"512×512px · 정사각형")
             character_art=settings.get("character_art") or {}
+            profile_character_art=settings.get("profile_character_art") or {}
             saved_characters=settings.get("characters") if isinstance(settings.get("characters"),list) else []
             merged_characters=[dict(item) for item in self._site_character_defaults]
             by_id={item["id"]:item for item in merged_characters}
@@ -3751,6 +3752,7 @@ class Manager(QMainWindow):
                     if value:current[key]=value[:60]
             for character in merged_characters:
                 character["image_url"]=str(character_art.get(character["id"],character.get("image_url","")) or "")
+                character["profile_image_url"]=str(profile_character_art.get(character["id"],"") or "")
             self._site_characters=merged_characters
             self.render_site_character_cards()
             if hasattr(self,"announcement_character"):
@@ -3827,7 +3829,9 @@ class Manager(QMainWindow):
         profile_default_avatar_url=self.design_profile_default_avatar.text().strip()
         if profile_default_avatar_url and not profile_default_avatar_url.startswith("https://"):raise ValueError("기본 프로필 이미지는 HTTPS 주소여야 합니다.")
         character_art={str(character.get("id")):str(character.get("image_url") or "").strip() for character in self._site_characters}
-        if any(value and not value.startswith("https://") for value in character_art.values()):raise ValueError("캐릭터 이미지는 HTTPS 주소여야 합니다.")
+        profile_character_art={str(character.get("id")):str(character.get("profile_image_url") or "").strip() for character in self._site_characters}
+        if any(value and not value.startswith("https://") for value in character_art.values()):raise ValueError("도감용 캐릭터 이미지는 HTTPS 주소여야 합니다.")
+        if any(value and not value.startswith("https://") for value in profile_character_art.values()):raise ValueError("프로필용 캐릭터 이미지는 HTTPS 주소여야 합니다.")
         characters=[]
         for character in self._site_characters:
             character_id=str(character.get("id") or "").strip()
@@ -3847,7 +3851,7 @@ class Manager(QMainWindow):
             if any(len(item[name])>limit for name,limit in (("eyebrow",80),("title",100),("subtitle",180))):raise ValueError("서브페이지 문구가 너무 깁니다.")
             if item["image_url"] and not item["image_url"].startswith("https://"):raise ValueError("서브페이지 이미지는 HTTPS 주소여야 합니다.")
             pages[key]=item
-        return {"version":6,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"home_categories":{"visible":home_categories},"profile_default_avatar_url":profile_default_avatar_url,"character_art":character_art,"characters":characters,"pages":pages}
+        return {"version":7,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"home_categories":{"visible":home_categories},"profile_default_avatar_url":profile_default_avatar_url,"character_art":character_art,"profile_character_art":profile_character_art,"characters":characters,"pages":pages}
 
     def set_site_design_image_preview(self,label,url,recommendation=""):
         url=str(url or "").strip()
@@ -4027,29 +4031,62 @@ class Manager(QMainWindow):
             character_id=str(character["id"]);name=str(character.get("name") or "이름 없음")
             animal=str(character.get("animal") or "기타");rarity=str(character.get("rarity") or "일반")
             card=QGroupBox(f"{name}  ·  {animal}  ·  {rarity}")
-            card_layout=QHBoxLayout(card);card_layout.setContentsMargins(10,8,10,8);card_layout.setSpacing(8)
-            preview=QLabel("미리보기")
-            preview.setAlignment(Qt.AlignCenter);preview.setFixedSize(76,76)
+            card_layout=QVBoxLayout(card);card_layout.setContentsMargins(10,8,10,8);card_layout.setSpacing(7)
+            catalogue_row=QHBoxLayout()
+            preview=QLabel("도감용 원화")
+            preview.setAlignment(Qt.AlignCenter);preview.setFixedSize(68,68)
             preview.setStyleSheet("background:#fff7fb;border:1px dashed #e9bfd0;border-radius:10px;color:#9b7587;padding:3px;")
             field=QLineEdit(str(character.get("image_url") or ""))
-            field.setPlaceholderText("이미지 업로드 후 주소가 자동 입력됩니다.")
+            field.setPlaceholderText("도감에 표시할 캐릭터 원화 이미지 주소")
             field.textChanged.connect(lambda value,k=character_id:self.update_site_character_image_value(k,value))
-            upload=self.button("이미지 업로드",lambda checked=False,k=character_id,f=field,p=preview:self.upload_site_character_art(k,f,p))
-            card_layout.addWidget(preview);card_layout.addWidget(field,1);card_layout.addWidget(upload)
-            card_layout.addWidget(self.button("정보 수정",lambda checked=False,k=character_id:self.edit_site_character(k)))
+            upload=self.button("도감 이미지 업로드",lambda checked=False,k=character_id,f=field,p=preview:self.upload_site_character_art(k,f,p))
+            catalogue_row.addWidget(preview);catalogue_row.addWidget(field,1);catalogue_row.addWidget(upload)
+            card_layout.addLayout(catalogue_row)
+            profile_row=QHBoxLayout()
+            profile_preview=QLabel("프로필용")
+            profile_preview.setAlignment(Qt.AlignCenter);profile_preview.setFixedSize(68,68)
+            profile_preview.setStyleSheet("background:#fff7fb;border:1px dashed #e9bfd0;border-radius:10px;color:#9b7587;padding:3px;")
+            profile_field=QLineEdit(str(character.get("profile_image_url") or ""))
+            profile_field.setPlaceholderText("회원 프로필 선택 팝업에 표시할 전용 이미지 주소")
+            profile_field.textChanged.connect(lambda value,k=character_id:self.update_site_character_profile_image_value(k,value))
+            profile_upload=self.button("프로필 이미지 업로드",lambda checked=False,k=character_id,f=profile_field,p=profile_preview:self.upload_site_character_profile_art(k,f,p))
+            profile_row.addWidget(profile_preview);profile_row.addWidget(profile_field,1);profile_row.addWidget(profile_upload)
+            card_layout.addLayout(profile_row)
+            actions=QHBoxLayout()
+            actions.addWidget(self.button("정보 수정",lambda checked=False,k=character_id:self.edit_site_character(k)))
             if character.get("is_custom"):
-                card_layout.addWidget(self.button("삭제",lambda checked=False,k=character_id:self.remove_site_character(k)))
-            self.design_character_art[character_id]=(field,preview,name,animal,rarity)
+                actions.addWidget(self.button("삭제",lambda checked=False,k=character_id:self.remove_site_character(k)))
+            actions.addStretch();card_layout.addLayout(actions)
+            self.design_character_art[character_id]=(field,preview,name,animal,rarity,profile_field,profile_preview)
             if len(filtered)<=40:
-                self.set_site_design_image_preview(preview,field.text(),"512×512px")
+                self.set_site_design_image_preview(preview,field.text(),"도감용 · 512×512px")
+                self.set_site_design_image_preview(profile_preview,profile_field.text(),"프로필용 · 512×512px")
             else:
                 preview.setText("카테고리 선택 시 미리보기")
+                profile_preview.setText("카테고리 선택 시 미리보기")
             self.design_character_cards_layout.addWidget(card)
         self.design_character_cards_layout.addStretch()
 
     def update_site_character_image_value(self,character_id,value):
         character=next((item for item in self._site_characters if item.get("id")==character_id),None)
         if character:character["image_url"]=str(value or "").strip()
+
+    def update_site_character_profile_image_value(self,character_id,value):
+        character=next((item for item in self._site_characters if item.get("id")==character_id),None)
+        if character:character["profile_image_url"]=str(value or "").strip()
+
+    def upload_site_character_profile_art(self,character_id,field,preview):
+        character=self.design_character_art.get(character_id)
+        character_name=character[2] if character else character_id
+        path,_=QFileDialog.getOpenFileName(self,character_name+" 프로필 이미지 선택","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
+        if not path:return
+        self.site_design_status.setText(character_name+" 전용 프로필 이미지를 업로드하는 중...")
+        def done(url,error):
+            if error:self.site_design_status.setText(character_name+" 프로필 이미지 업로드 실패: "+str(error));return
+            field.setText(url)
+            self.set_site_design_image_preview(preview,url,"프로필용 512×512px")
+            self.site_design_status.setText(character_name+" 프로필 전용 이미지 업로드 완료. 저장하면 도감 원화와 별도로 반영됩니다.")
+        self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
 
     def edit_site_character(self,character_id):
         character=next((item for item in self._site_characters if item.get("id")==character_id),None)
