@@ -2139,8 +2139,8 @@ class Manager(QMainWindow):
             self.log_line(f"대시보드 전체 통계 갱신 완료 · 회원 {len(users)}명 / 데이터 {len(records)}건")
         self.run_async(work,done)
     def members_page(self):
-        w=QWidget(); l=QVBoxLayout(w)
-        l.addWidget(self.title_block("회원 관리","관리자 계정으로 인증한 뒤 실제 Supabase 회원 정보를 조회하고 관리합니다."))
+        w=QWidget(); l=QVBoxLayout(w); l.setSpacing(10)
+        l.addWidget(self.title_block("회원 관리","회원 검색부터 상세 확인, 운영 조치와 뽑기권 지급까지 업무별로 관리합니다."))
         auth=QGroupBox("관리자 로그인"); form=QFormLayout(auth)
         self.admin_email=QLineEdit(); self.admin_email.setPlaceholderText("관리자 이메일")
         self.admin_password=QLineEdit(); self.admin_password.setEchoMode(QLineEdit.Password); self.admin_password.setPlaceholderText("Supabase 로그인 비밀번호")
@@ -2151,48 +2151,25 @@ class Manager(QMainWindow):
         authrow.addWidget(self.button("관리자 로그인",self.admin_login,True))
         authrow.addWidget(self.button("로그아웃",self.admin_logout))
         authrow.addStretch(); form.addRow(authrow); l.addWidget(auth)
-        self.member_status=QLabel("관리자 로그인 후 회원 목록을 불러올 수 있습니다."); self.member_status.setObjectName("muted"); l.addWidget(self.member_status)
+        self.member_status=QLabel("관리자 로그인 후 회원 목록을 불러올 수 있습니다."); self.member_status.setObjectName("muted"); self.member_status.setWordWrap(True); l.addWidget(self.member_status)
         self.admin_role_status=QLabel("권한: 로그인 필요"); self.admin_role_status.setObjectName("muted"); l.addWidget(self.admin_role_status)
-        tools=QHBoxLayout()
-        self.member_search=QLineEdit(); self.member_search.setPlaceholderText("이메일 / 이름 / 닉네임 검색")
-        self.member_search.returnPressed.connect(self.load_members)
-        tools.addWidget(self.member_search,1)
+
         self._permission_controls = {}
-        member_buttons = [("members_read","검색 및 새로고침",self.load_members,True),
-            ("members_read","현재 페이지 CSV",self.export_members_csv,False),
-            ("members_read","전체 회원 CSV",self.export_all_members_csv,False),
-            ("members_edit","회원 정보 수정",self.edit_member,False),
-            ("members_delete","회원 삭제",self.delete_member,False),
-            ("members_ban","회원 차단",self.ban_member,False),
-            ("members_ban","차단 해제",self.unban_member,False)]
-        for capability, label, callback, primary in member_buttons:
-            button = self.button(label, callback, primary)
-            self._permission_controls[label] = (capability, button)
-            tools.addWidget(button)
-        l.addLayout(tools)
-        self.member_activity_button=self.button("선택 회원 활동 이력",self.show_member_activity)
-        self.member_activity_button.setVisible(False)
-        tools.addWidget(self.member_activity_button)
-        member_actions=QHBoxLayout()
-        batch_ban = self.button("선택 회원 일괄 차단",self.batch_ban_members)
-        batch_unban = self.button("선택 회원 일괄 해제",self.batch_unban_members)
-        detail_button = self.button("회원 상세 보기",self.show_member_detail)
-        self._permission_controls["선택 회원 일괄 차단"] = ("members_ban", batch_ban)
-        self._permission_controls["선택 회원 일괄 해제"] = ("members_ban", batch_unban)
-        self._permission_controls["회원 상세 보기"] = ("members_read", detail_button)
-        orders_button = self.button("회원 구매 내역",self.show_member_orders)
-        self._permission_controls["회원 구매 내역"] = ("orders_read", orders_button)
-        tier_button = self.button("회원 등급·구매 실적",self.show_member_tier)
-        self._permission_controls["회원 등급·구매 실적"] = ("members_read", tier_button)
-        member_actions.addWidget(batch_ban)
-        member_actions.addWidget(batch_unban)
-        member_actions.addWidget(detail_button)
-        member_actions.addWidget(orders_button)
-        member_actions.addWidget(tier_button)
-        grant_tickets_button = self.button("뽑기권 무상 지급",self.grant_member_gacha_tickets,True)
-        self._permission_controls["뽑기권 무상 지급"] = ("members_edit", grant_tickets_button)
-        member_actions.addWidget(grant_tickets_button)
-        member_actions.addWidget(QLabel("상태 필터"))
+        search_group=QGroupBox("회원 검색 및 목록")
+        search_grid=QGridLayout(search_group)
+        self.member_search=QLineEdit(); self.member_search.setPlaceholderText("이메일 / 이름 / 닉네임 검색 후 Enter")
+        self.member_search.returnPressed.connect(self.load_members)
+        search_grid.addWidget(self.member_search,0,0,1,3)
+        refresh_button=self.button("검색 및 새로고침",self.load_members,True)
+        self._permission_controls["검색 및 새로고침"]=("members_read",refresh_button)
+        search_grid.addWidget(refresh_button,0,3)
+        current_csv=self.button("현재 페이지 CSV",self.export_members_csv)
+        all_csv=self.button("전체 회원 CSV",self.export_all_members_csv)
+        self._permission_controls["현재 페이지 CSV"]=("members_read",current_csv)
+        self._permission_controls["전체 회원 CSV"]=("members_read",all_csv)
+        search_grid.addWidget(current_csv,1,0)
+        search_grid.addWidget(all_csv,1,1)
+        search_grid.addWidget(QLabel("회원 상태"),1,2)
         self.member_status_filter=QComboBox()
         self.member_status_filter.addItem("전체 상태","all")
         self.member_status_filter.addItem("인증 완료","verified")
@@ -2200,9 +2177,53 @@ class Manager(QMainWindow):
         self.member_status_filter.addItem("차단 중","banned")
         self.member_status_filter.addItem("정상","active")
         self.member_status_filter.currentIndexChanged.connect(self.filter_member_rows)
-        member_actions.addWidget(self.member_status_filter)
-        member_actions.addStretch()
-        l.addLayout(member_actions)
+        search_grid.addWidget(self.member_status_filter,1,3)
+        l.addWidget(search_group)
+
+        action_group=QGroupBox("선택 회원 작업  ·  표에서 한 명 또는 여러 명을 선택하세요")
+        action_grid=QGridLayout(action_group)
+        edit_button=self.button("회원 정보 수정",self.edit_member)
+        delete_button=self.button("회원 삭제",self.delete_member)
+        detail_button=self.button("회원 상세 보기",self.show_member_detail)
+        orders_button=self.button("회원 구매 내역",self.show_member_orders)
+        tier_button=self.button("회원 등급 · 구매 실적",self.show_member_tier)
+        self.member_activity_button=self.button("선택 회원 활동 이력",self.show_member_activity)
+        self.member_activity_button.setVisible(False)
+        batch_ban=self.button("선택 회원 일괄 차단",self.batch_ban_members)
+        batch_unban=self.button("선택 회원 일괄 해제",self.batch_unban_members)
+        ban_button=self.button("회원 차단",self.ban_member)
+        unban_button=self.button("차단 해제",self.unban_member)
+        for label,capability,button in (
+            ("회원 정보 수정","members_edit",edit_button),
+            ("회원 삭제","members_delete",delete_button),
+            ("회원 상세 보기","members_read",detail_button),
+            ("회원 구매 내역","orders_read",orders_button),
+            ("회원 등급·구매 실적","members_read",tier_button),
+            ("선택 회원 일괄 차단","members_ban",batch_ban),
+            ("선택 회원 일괄 해제","members_ban",batch_unban),
+            ("회원 차단","members_ban",ban_button),
+            ("차단 해제","members_ban",unban_button),
+        ):
+            self._permission_controls[label]=(capability,button)
+        action_buttons=[
+            edit_button,detail_button,orders_button,
+            tier_button,self.member_activity_button,delete_button,
+            ban_button,unban_button,batch_ban,batch_unban
+        ]
+        for index,button in enumerate(action_buttons):
+            action_grid.addWidget(button,index//3,index%3)
+        l.addWidget(action_group)
+
+        ticket_group=QGroupBox("뽑기권 관리")
+        ticket_row=QHBoxLayout(ticket_group)
+        ticket_note=QLabel("선택한 회원에게 유료 구매와 별개로 뽑기권을 무상 지급합니다.")
+        ticket_note.setObjectName("muted"); ticket_note.setWordWrap(True)
+        ticket_row.addWidget(ticket_note,1)
+        grant_tickets_button=self.button("선택 회원에게 뽑기권 지급",self.grant_member_gacha_tickets,True)
+        self._permission_controls["뽑기권 무상 지급"]=("members_edit",grant_tickets_button)
+        ticket_row.addWidget(grant_tickets_button)
+        l.addWidget(ticket_group)
+
         page_tools=QHBoxLayout()
         self.member_page=1
         self.member_page_status=QLabel("페이지 정보 대기 중")
@@ -2219,8 +2240,10 @@ class Manager(QMainWindow):
         self.members_table.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.members_table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.members_table.setAlternatingRowColors(True)
+        self.members_table.setMinimumHeight(280)
         l.addWidget(self.members_table,1)
-        l.addWidget(QLabel("보안: 관리자 이메일 허용 목록(MOAMOA_ADMIN_EMAILS)에 등록된 계정만 접근할 수 있습니다. service_role 키는 서버에만 보관됩니다."))
+        security_note=QLabel("보안: 관리자 이메일 허용 목록(MOAMOA_ADMIN_EMAILS)에 등록된 계정만 접근할 수 있습니다. service_role 키는 서버에만 보관됩니다.")
+        security_note.setObjectName("muted"); security_note.setWordWrap(True); l.addWidget(security_note)
         return w
     def admin_login(self):
         email=self.admin_email.text().strip(); password=self.admin_password.text()
