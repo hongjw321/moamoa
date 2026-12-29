@@ -7,15 +7,11 @@
   let configuredCharacters=[];
   const safeImage=value=>typeof value==="string"&&(/^https:\/\//i.test(value)||/^assets\/[a-zA-Z0-9_.-]+$/.test(value))?value:"";
   function render(){
-    const catalogue=typeof window.MOAMOA_CHARACTER_CATALOG==="function"?window.MOAMOA_CHARACTER_CATALOG():[];
-    const byId=new Map((Array.isArray(catalogue)?catalogue:[]).map(item=>[String(item.id),item]));
     const settingsById=new Map(configuredCharacters.map(item=>[String(item.id),item]));
     cards.forEach((card,index)=>{
       const id=String(configuredRanking[index]||"");
-      const baseCharacter=byId.get(id)||{};
-      const savedCharacter=settingsById.get(id)||{};
-      const character=Object.keys(savedCharacter).length?{...baseCharacter,...savedCharacter}:baseCharacter;
-      if(!id||!character){card.hidden=true;return;}
+      const character=settingsById.get(id)||{};
+      if(!id||!Object.keys(character).length){card.hidden=true;return;}
       const name=String(character.name||id);
       const rarity=String(character.rarity||"");
       const image=card.querySelector("img");
@@ -37,14 +33,15 @@
     grid.setAttribute("aria-label","관리자가 직접 지정한 추천 캐릭터 순위");
     grid.classList.add("rank-ready");
   }
-  document.addEventListener("moamoa:site-design-applied",event=>{
-    const settings=event.detail?.settings||{};
+  function applySettings(settings){
+    if(!settings||typeof settings!=="object")return;
     configuredRanking=Array.isArray(settings.home_ranking)?settings.home_ranking.slice(0,3).map(value=>String(value||"")):["tori","mongi","paenggu"];
     const artwork=settings.character_art&&typeof settings.character_art==="object"?settings.character_art:{};
     configuredCharacters=Array.isArray(settings.characters)?settings.characters.map(item=>({...item,image_url:item.image_url||artwork[String(item.id)]||""})):[];
     render();
-  });
-  document.addEventListener("moamoa:character-catalog-ready",render);
-  document.addEventListener("moamoa:character-catalog-error",render);
-  render();
+  }
+  document.addEventListener("moamoa:site-design-applied",event=>applySettings(event.detail?.settings||{}));
+  const initialSettings=window.MOAMOA_SITE_DESIGN?.getSettings?.();
+  if(initialSettings&&Object.keys(initialSettings).length)applySettings(initialSettings);
+  else render();
 })();
