@@ -41,7 +41,7 @@
    if(sequence!==loadSequence||window.MOAMOA_CLOUD?.user?.id!==userId)return;
    render(entries);
   }catch(error){
-   if(sequence!==loadSequence)return;
+   if(sequence!==loadSequence||window.MOAMOA_CLOUD?.user?.id!==userId)return;
    root.replaceChildren();status.textContent=error.message||"내역을 불러오지 못했어요.";
   }
  }
