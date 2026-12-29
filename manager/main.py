@@ -337,7 +337,7 @@ class Manager(QMainWindow):
         ol.addWidget(QLabel("선택 주문 작업"))
         order_actions=QGridLayout(); order_actions.setHorizontalSpacing(8); order_actions.setVerticalSpacing(6)
         self.order_detail_button=self.button("주문 상세 정보",self.view_selected_order)
-        self.order_track_button=self.button("배송 조회",self.track_selected_order)
+        self.order_track_button=self.button("선택 주문 배송 조회",self.track_selected_order)
         self.order_update_button=self.button("배송 상태 변경",self.update_selected_order,True)
         self.order_export_button=self.button("현재 페이지 CSV 내보내기",self.export_orders_page_csv)
         for i,button in enumerate((self.order_detail_button,self.order_track_button,self.order_update_button,self.order_export_button)):
@@ -1518,7 +1518,7 @@ class Manager(QMainWindow):
     def track_selected_order(self):
         if not self.require_ops_login(self.orders_status):
             return
-        row=self.orders_table.currentRow()
+        row=self.order_table.currentRow()
         if row<0 or row>=len(self._orders):
             QMessageBox.information(self,"배송 조회","먼저 배송 조회할 주문을 선택해 주세요.")
             return
