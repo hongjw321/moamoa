@@ -334,8 +334,10 @@ with sync_playwright() as p:
             page.wait_for_timeout(100)
             check(page.locator(".profile-links").is_visible(),
                   f"{label}: signed-in profile links remain hidden")
-            check(page.locator(".profile-collection").is_visible(),
-                  f"{label}: signed-in collection panel remains hidden")
+            check(page.locator(".home-ticket-panel").is_visible(),
+                  f"{label}: gacha ticket wallet panel is missing")
+            check(page.locator("#homeGachaTicketBalance").inner_text() == "0",
+                  f"{label}: default gacha ticket balance should be zero")
             check(page.locator("#homeLogoutButton").is_visible(),
                   f"{label}: signed-in logout action missing")
             check(not page.locator("#homeProfileCta").is_visible(),
