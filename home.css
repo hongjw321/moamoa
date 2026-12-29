@@ -2979,3 +2979,14 @@ body.home-page .home-product-item small{
   body.home-page .home-card-season .btn{position:relative!important;z-index:2!important;display:inline-flex!important;visibility:visible!important;opacity:1!important}
   body.home-page .home-card-season .spring-art-slot{z-index:0!important;pointer-events:none!important}
 }
+
+
+/* Align the first popularity podium card with the second and third cards. */
+@media(min-width:901px){
+  body.home-page .home-card-rank .rankitems>div:nth-child(1){
+    position:relative!important;
+    top:2px!important;
+    transform:none!important;
+    align-self:stretch!important;
+  }
+}
