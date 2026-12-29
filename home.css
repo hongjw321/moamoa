@@ -38,7 +38,7 @@ body.home-page .moa-hero-copy h1 em{display:inline-block!important;color:#fff4d7
 body.home-page .moa-hero-sub{position:absolute!important;left:.8cqw!important;top:9.375cqw!important;margin:0!important;color:#694b6b!important;font:600 1.375cqw/1.5 'Noto Sans KR',sans-serif!important;white-space:nowrap!important}
 body.home-page .moa-main-cta{position:absolute!important;left:.25cqw!important;top:12.625cqw!important;display:flex!important;align-items:center!important;justify-content:center!important;width:16.875cqw!important;height:4.375cqw!important;gap:.7cqw!important;margin:0!important;padding:0!important;transform:none!important;border:0!important;border-radius:999px!important;background:var(--moa-pink)!important;color:#fff!important;box-shadow:0 .35cqw 0 var(--moa-pink-dark),0 .7cqw 1.2cqw #995d7d30!important;font:800 1.25cqw 'Noto Sans KR',sans-serif!important;text-decoration:none!important}
 body.home-page .moa-main-cta>span:not(.gift-icon-slot){display:grid!important;place-items:center!important;width:1.75cqw!important;height:1.75cqw!important;border-radius:50%!important;background:#fff!important;color:var(--moa-pink)!important;font-size:1.05cqw!important}
-body.home-page .home-mypage-card{position:absolute!important;left:82.5625cqw!important;top:9.5cqw!important;right:auto!important;bottom:auto!important;z-index:5!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;box-sizing:border-box!important;width:14.6875cqw!important;height:24.25cqw!important;min-height:0!important;max-height:none!important;gap:1cqw!important;margin:0!important;padding:1.1cqw!important;overflow:hidden!important;border:1px solid #fff!important;border-radius:1.3cqw!important;background:#fffffff0!important;box-shadow:0 .45cqw 1.8cqw #78546d24!important;backdrop-filter:blur(12px)!important}
+body.home-page .home-mypage-card{position:absolute!important;left:82.5625cqw!important;top:9.5cqw!important;right:auto!important;bottom:auto!important;z-index:5!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;box-sizing:border-box!important;width:14.6875cqw!important;height:24.25cqw!important;min-height:0!important;max-height:none!important;gap:.6cqw!important;margin:0!important;padding:1.1cqw!important;overflow:hidden!important;border:1px solid #fff!important;border-radius:1.3cqw!important;background:#fffffff0!important;box-shadow:0 .45cqw 1.8cqw #78546d24!important;backdrop-filter:blur(12px)!important}
 body.home-page .profile-heading{display:none!important}
 body.home-page .home-ticket-panel{box-sizing:border-box!important;margin:0!important;padding:.65cqw!important;border:1px solid #f2dce7!important;border-radius:.9cqw!important;background:linear-gradient(135deg,#fff8fb,#fff)!important;box-shadow:0 .2cqw .7cqw #a7678310!important}
 body.home-page .home-ticket-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;color:#a36c86!important;font:800 .58cqw/1.2 'Noto Sans KR',sans-serif!important;letter-spacing:.08em!important}
@@ -72,10 +72,9 @@ body.home-page .profile-login-hint{display:none!important}
 body.home-page .home-mypage-card #homeLogoutButton{display:none!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:2.5cqw!important;margin:auto 0 0!important;padding:.5cqw!important;border:0!important;border-radius:999px!important;background:var(--moa-pink)!important;color:#fff!important;font:800 .85cqw 'Noto Sans KR',sans-serif!important;cursor:pointer!important}
 body.home-page .home-mypage-card .moa-profile-cta{display:none!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:2.5cqw!important;margin:auto 0 0!important;padding:.5cqw!important;border:0!important;border-radius:999px!important;background:var(--moa-pink)!important;color:#fff!important;font:800 .85cqw 'Noto Sans KR',sans-serif!important;text-decoration:none!important}
 @media(min-width:901px){
-  body.home-page.home-signed-out .home-mypage-card{height:17.5cqw!important;gap:.65cqw!important;justify-content:space-between!important}
+  body.home-page.home-signed-out .home-mypage-card{height:18.5cqw!important;gap:.65cqw!important;justify-content:space-between!important}
 }
 body.home-page.home-signed-out .home-mypage-card .profile-links,
-body.home-page.home-signed-out .home-mypage-card .profile-collection,
 body.home-page.home-signed-out .home-mypage-card #homeLogoutButton{display:none!important}
 body.home-page.home-signed-out .home-mypage-card .moa-profile-cta{margin:.35cqw 0 0!important}
 body.home-page.home-signed-out .home-mypage-card #homeProfileCta{display:flex!important}
@@ -192,10 +191,6 @@ body.home-page .moa-profile-head{gap:10px!important}
 body.home-page .profile-avatar-slot{width:42px!important;height:42px!important;flex-basis:42px!important}
 body.home-page .moa-profile-head small{font-size:9px!important}
 body.home-page .moa-profile-head b{font-size:13px!important}
-body.home-page .profile-count-line{font-size:11px!important}
-body.home-page .profile-count-line b{font-size:12px!important}
-body.home-page .profile-progress{height:6px!important;margin:8px 0 5px!important}
-body.home-page #collectionProgressText{font-size:10px!important}
 body.home-page .profile-links{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
 body.home-page .profile-links a,body.home-page .profile-links button{min-height:38px!important;padding:8px!important;font-size:11px!important}
 body.home-page .home-mypage-card .moa-profile-cta{min-height:42px!important;font-size:13px!important}
@@ -935,15 +930,6 @@ body.home-page .home-lower{scroll-margin-top:84px!important}
   body.home-page .moa-main-cta>span:not(.gift-icon-slot){
     font-size:clamp(13px,.9cqw,17px)!important;
   }
-  body.home-page .home-mypage-card .profile-count-line{
-    font-size:clamp(10px,.62cqw,12px)!important;
-  }
-  body.home-page .home-mypage-card .profile-count-line b{
-    font-size:clamp(11px,.7cqw,13px)!important;
-  }
-  body.home-page .home-mypage-card #collectionProgressText{
-    font-size:clamp(9px,.54cqw,10px)!important;
-  }
   body.home-page .home-mypage-card .profile-links a{
     font-size:clamp(10px,.62cqw,12px)!important;
   }
@@ -1108,9 +1094,6 @@ body.home-page .moa-hero-copy h1 .moa-hero-title-art{display:block!important;wid
  body.home-page .moa-hero-copy h1 em{font-size:min(4.125cqw,66px)!important}
  body.home-page .moa-hero-sub{font-size:min(1.375cqw,22px)!important}
  body.home-page .moa-main-cta{font-size:min(1.25cqw,20px)!important}
- body.home-page .home-mypage-card .profile-count-line{font-size:min(.68cqw,11px)!important}
- body.home-page .home-mypage-card .profile-count-line b{font-size:min(.75cqw,12px)!important}
- body.home-page .home-mypage-card #collectionProgressText{font-size:min(.58cqw,9px)!important}
  body.home-page .home-mypage-card .profile-links a{font-size:min(.67cqw,11px)!important}
  body.home-page .moa-profile-head small{font-size:min(.5cqw,8px)!important}
  body.home-page .moa-profile-head>div>span{font-size:min(.58cqw,9px)!important}
@@ -2001,11 +1984,6 @@ body.home-page.home-auth-pending .home-mypage-card #homeLogoutButton{visibility:
   body.home-page .moa-profile-head b{font-size:clamp(13px,1.18cqw,15px)!important}
   body.home-page .moa-profile-head>div>span{font-size:clamp(9px,.82cqw,10px)!important}
   body.home-page .profile-avatar-slot{width:3cqw!important;height:3cqw!important;flex-basis:3cqw!important}
-  body.home-page .home-mypage-card .profile-collection{padding:.65cqw!important}
-  body.home-page .home-mypage-card .profile-count-line{font-size:clamp(9px,.82cqw,10px)!important}
-  body.home-page .home-mypage-card .profile-count-line b{font-size:clamp(9px,.86cqw,10.5px)!important}
-  body.home-page .home-mypage-card .profile-progress{height:.42cqw!important;margin:.4cqw 0!important}
-  body.home-page .home-mypage-card #collectionProgressText{font-size:clamp(8px,.68cqw,9px)!important}
   body.home-page .home-mypage-card .profile-links{gap:.3cqw!important}
   body.home-page .home-mypage-card .profile-links a{min-height:2cqw!important;padding:.38cqw .5cqw!important;font-size:clamp(9px,.82cqw,10px)!important}
   body.home-page .home-mypage-card #homeLogoutButton,
@@ -3060,12 +3038,10 @@ body.home-page .home-card-season .btn:focus-visible{
 /* Readability pass: strengthen secondary text without changing the pink palette or layout. */
 body.home-page .moamoa-top .main-nav a.active,
 body.home-page .moamoa-top .main-nav a:hover,
-body.home-page .home-mypage-card .profile-count-line b,
 body.home-page .home-mypage-card .profile-links a span,
 body.home-page .home-card-products .section-title-row>a{
   color:#9a4d70!important;
 }
-body.home-page .home-mypage-card #collectionProgressText,
 body.home-page .moa-profile-head small,
 body.home-page .moa-profile-head>div>span,
 body.home-page .home-card-rank .rankitems small,
