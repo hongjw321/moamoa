@@ -3569,6 +3569,19 @@ class Manager(QMainWindow):
             self.design_home_art[art_key]=(field,preview,ratio)
         form.addWidget(home_art)
 
+        ranking_group=QGroupBox("인기 캐릭터 TOP 3 · 직접 순위 지정")
+        ranking_form=QFormLayout(ranking_group)
+        ranking_note=QLabel("회원 보유 수나 실제 이용 데이터와 관계없이, 아래에서 지정한 캐릭터가 1·2·3위로 고정 표시됩니다. 홍보·추천용 순위입니다.")
+        ranking_note.setWordWrap(True);ranking_note.setObjectName("muted")
+        ranking_form.addRow(ranking_note)
+        self.design_home_rank_slots=[]
+        for rank,label in enumerate(("1위 캐릭터","2위 캐릭터","3위 캐릭터"),1):
+            combo=QComboBox()
+            combo.addItem("캐릭터 선택","")
+            ranking_form.addRow(label,combo)
+            self.design_home_rank_slots.append(combo)
+        form.addWidget(ranking_group)
+
         category_group=QGroupBox("메인 굿즈 카테고리 노출 설정")
         category_form=QFormLayout(category_group)
         self.design_home_categories=QLineEdit()
@@ -3804,6 +3817,8 @@ class Manager(QMainWindow):
                 character["image_url"]=str(character_art.get(character["id"],character.get("image_url","")) or "")
                 character["profile_image_url"]=str(profile_character_art.get(character["id"],"") or "")
             self._site_characters=merged_characters
+            saved_home_ranking=settings.get("home_ranking") if isinstance(settings.get("home_ranking"),list) else []
+            self.refresh_home_rank_character_choices(saved_home_ranking)
             self.render_site_character_cards()
             if hasattr(self,"announcement_character"):
                 selected_character=self.announcement_character.currentData()
@@ -3873,6 +3888,9 @@ class Manager(QMainWindow):
         if popup["image_url"] and not popup["image_url"].startswith("https://"):raise ValueError("팝업 이미지 주소는 HTTPS여야 합니다.")
         if popup["button_url"] and not (popup["button_url"].startswith("https://") or re.fullmatch(r"[a-zA-Z0-9_./#?=&%-]{1,300}",popup["button_url"])):raise ValueError("팝업 버튼 링크를 확인해 주세요.")
         home_art={key:field.text().strip() for key,(field,preview,ratio) in self.design_home_art.items()}
+        home_ranking=[str(combo.currentData() or "") for combo in self.design_home_rank_slots]
+        selected_ranks=[value for value in home_ranking if value]
+        if len(selected_ranks)!=len(set(selected_ranks)):raise ValueError("인기 캐릭터 TOP 3에는 서로 다른 캐릭터를 지정해 주세요.")
         home_categories=list(dict.fromkeys(item.strip()[:40] for item in self.design_home_categories.text().split(",") if item.strip() and item.strip()!="기타"))
         icons=[]
         seen_icon_ids=set()
@@ -3917,7 +3935,25 @@ class Manager(QMainWindow):
             if any(len(item[name])>limit for name,limit in (("eyebrow",80),("title",100),("subtitle",180))):raise ValueError("서브페이지 문구가 너무 깁니다.")
             if item["image_url"] and not item["image_url"].startswith("https://"):raise ValueError("서브페이지 이미지는 HTTPS 주소여야 합니다.")
             pages[key]=item
-        return {"version":7,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"home_categories":{"visible":home_categories},"icons":icons,"home_icon_map":home_icon_map,"profile_default_avatar_url":profile_default_avatar_url,"character_art":character_art,"profile_character_art":profile_character_art,"characters":characters,"pages":pages}
+        return {"version":7,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"home_ranking":home_ranking,"home_categories":{"visible":home_categories},"icons":icons,"home_icon_map":home_icon_map,"profile_default_avatar_url":profile_default_avatar_url,"character_art":character_art,"profile_character_art":profile_character_art,"characters":characters,"pages":pages}
+
+    def refresh_home_rank_character_choices(self,selected_ids=None):
+        if not hasattr(self,"design_home_rank_slots"):return
+        selected_ids=list(selected_ids) if isinstance(selected_ids,(list,tuple)) else []
+        for index,combo in enumerate(self.design_home_rank_slots):
+            desired=str(selected_ids[index] if index<len(selected_ids) else "")
+            if not desired and index<len(self._site_characters):
+                desired=str(self._site_characters[index].get("id") or "")
+            combo.blockSignals(True)
+            combo.clear();combo.addItem("캐릭터 선택","")
+            for character in self._site_characters:
+                character_id=str(character.get("id") or "")
+                name=str(character.get("name") or character_id)
+                animal=str(character.get("animal") or "")
+                combo.addItem(f"{name} · {animal}" if animal else name,character_id)
+            selected_index=combo.findData(desired)
+            combo.setCurrentIndex(selected_index if selected_index>=0 else 0)
+            combo.blockSignals(False)
 
     def set_site_design_image_preview(self,label,url,recommendation=""):
         url=str(url or "").strip()
