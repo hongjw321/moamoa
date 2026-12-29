@@ -1097,3 +1097,23 @@ class ManagerMemberWorkflowLayoutTests(unittest.TestCase):
         self.assertIn('("회원 삭제","members_delete",delete_button)',manager)
         self.assertIn('("회원 구매 내역","orders_read",orders_button)',manager)
         self.assertIn('("선택 회원 일괄 차단","members_ban",batch_ban)',manager)
+
+
+class ManagerSalesWorkflowLayoutTests(unittest.TestCase):
+    def test_product_actions_are_grouped_and_easy_to_scan(self):
+        root=Path(__file__).resolve().parents[2]
+        manager=(root/"manager"/"main.py").read_text(encoding="utf-8")
+        self.assertIn('tools=QGridLayout(); tools.setHorizontalSpacing(8)',manager)
+        self.assertIn('catalog_tools=QGridLayout()',manager)
+        for handler in ("self.new_product","self.edit_product","self.duplicate_product",
+                        "self.archive_product","self.activate_product","self.show_product_history",
+                        "self.import_product_catalog_csv","self.export_product_catalog_csv",
+                        "self.export_product_profitability_csv","self.export_inventory_alerts"):
+            self.assertIn(handler,manager)
+    def test_order_actions_use_compact_two_column_layout(self):
+        root=Path(__file__).resolve().parents[2]
+        manager=(root/"manager"/"main.py").read_text(encoding="utf-8")
+        self.assertIn('order_actions=QGridLayout()',manager)
+        for handler in ("self.view_selected_order","self.track_selected_order",
+                        "self.update_selected_order","self.export_orders_page_csv"):
+            self.assertIn(handler,manager)
