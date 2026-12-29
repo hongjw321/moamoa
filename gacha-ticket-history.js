@@ -1,6 +1,7 @@
 (function(){
  const root=document.getElementById("ticketHistoryList"),status=document.getElementById("ticketHistoryStatus");
  if(!root||!status)return;
+ let loadSequence=0;
  const labels={purchase:"뽑기권 충전",draw:"캐릭터 뽑기",admin_adjustment:"관리자 무상 지급",refund:"뽑기권 환불"};
  const money=value=>"₩ "+Number(value||0).toLocaleString("ko-KR");
  const escape=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -19,11 +20,17 @@
   status.textContent="최근 "+entries.length+"건의 뽑기권 변동 내역입니다.";
  }
  async function load(){
-  const cloud=window.MOAMOA_CLOUD;
-  if(!cloud?.user||!cloud.ready){status.textContent="로그인 후 내역을 확인할 수 있어요.";return;}
+  const sequence=++loadSequence,cloud=window.MOAMOA_CLOUD;
+  if(!cloud?.user||!cloud.ready){root.replaceChildren();status.textContent="로그인 후 내역을 확인할 수 있어요.";return;}
   status.textContent="뽑기권 내역을 불러오고 있어요.";
-  try{render(await cloud.getMyGachaTicketHistory(30));}
-  catch(error){status.textContent=error.message||"내역을 불러오지 못했어요.";}
+  try{
+   const entries=await cloud.getMyGachaTicketHistory(30);
+   if(sequence!==loadSequence||!window.MOAMOA_CLOUD?.user)return;
+   render(entries);
+  }catch(error){
+   if(sequence!==loadSequence)return;
+   root.replaceChildren();status.textContent=error.message||"내역을 불러오지 못했어요.";
+  }
  }
  document.addEventListener("moamoa:auth-session",load);
  document.addEventListener("moamoa:cloud-ready",load);
