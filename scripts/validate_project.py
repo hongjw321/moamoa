@@ -648,8 +648,8 @@ else:
 
 
 manager_ui_source = (ROOT / "manager" / "main.py").read_text(encoding="utf-8")
-if 'APP_VERSION = "1.85.6"' not in manager_ui_source:
-    fail("Manager application version must be 1.85.6.")
+if 'APP_VERSION = "1.85.7"' not in manager_ui_source:
+    fail("Manager application version must be 1.85.7.")
 for required in ("self.sidebar=side", "self.compact_nav=QComboBox()", "def resizeEvent(self, event):", "self.width() < 900"):
     if required not in manager_ui_source:
         fail(f"Manager compact navigation is missing: {required}")
@@ -718,7 +718,7 @@ for page in pages:
     found = re.findall(r"site-design[.]js[?]v=([A-Za-z0-9._-]+)", html)
     if found:
         site_design_versions[page.name] = found
-if any(versions != ["20261229l"] for versions in site_design_versions.values()):
+if any(versions != ["20261229n"] for versions in site_design_versions.values()):
     fail(f"Pages must use the current shared site-design.js version: {site_design_versions}")
 
 # Keep the offline fallback on the same shared stylesheet revision as application pages.
@@ -772,7 +772,7 @@ else:
             fail(f"Homepage manual ranking is missing: {required}")
     if 'rpc("get_character_popularity")' in ranking_source or "owner_count" in ranking_source:
         fail("Homepage ranking must not use member ownership counts.")
-if 'home-ranking.js?v=20261229h' not in index_html or '"./home-ranking.js"' not in sw:
+if 'home-ranking.js?v=20261229j' not in index_html or '"./home-ranking.js"' not in sw:
     fail("Homepage manual ranking script must be loaded and included in the offline app shell.")
 if '.home-card-rank:not(.rank-ready) .rank-art img[src^="assets/"]' not in home_css:
     fail("Homepage must hide starter SVG ranking artwork before live ranking resolves.")
