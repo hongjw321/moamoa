@@ -898,6 +898,12 @@ if 'const count=Number(item.tickets),price=Number(item.price_krw);' not in ticke
     fail("Member ticket package cards must display the exact server-returned ticket quantity and price.")
 if "let checkoutInProgress=false;" not in ticket_shop or "button.disabled=checkoutInProgress" not in ticket_shop:
     fail("Ticket package checkout must prevent simultaneous package orders.")
+for required in ('package_id,package_name,ticket_count,total_amount_krw',
+                 'existing.package_id !== selected.id',
+                 'Number(existing.ticket_count) !== selected.tickets',
+                 'Number(existing.total_amount_krw) !== selected.price_krw'):
+    if required not in ticket_edge:
+        fail(f"Ticket order idempotency must be bound to the selected package: {required}")
 
 
 if ERRORS:
