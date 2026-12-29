@@ -3034,3 +3034,24 @@ body.home-page .home-card-season .btn:focus-visible{
   outline:2px solid #75465b!important;
   outline-offset:3px!important;
 }
+
+/* Readability pass: strengthen secondary text without changing the pink palette or layout. */
+body.home-page .moamoa-top .main-nav a.active,
+body.home-page .moamoa-top .main-nav a:hover,
+body.home-page .home-mypage-card .profile-count-line b,
+body.home-page .home-mypage-card .profile-links a span,
+body.home-page .home-card-products .section-title-row>a{
+  color:#9a4d70!important;
+}
+body.home-page .home-mypage-card #collectionProgressText,
+body.home-page .moa-profile-head small,
+body.home-page .moa-profile-head>div>span,
+body.home-page .home-card-rank .rankitems small,
+body.home-page .home-card-new .new-card-caption,
+body.home-page .home-card-gacha p,
+body.home-page .home-card-season p,
+body.home-page .home-card-season h3,
+body.home-page .home-product-item small,
+body.home-page footer>small{
+  color:#87566f!important;
+}
