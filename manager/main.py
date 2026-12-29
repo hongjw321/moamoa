@@ -200,6 +200,8 @@ class Manager(QMainWindow):
             else:
                 widget, capability = entry, "members_read"
             widget.setVisible(capability in caps)
+        if hasattr(self,"dashboard_orders_shortcut"):
+            self.dashboard_orders_shortcut.setVisible(bool(caps.intersection({"orders_read","orders_manage"})))
         if hasattr(self,"marketing_tabs"):
             self.marketing_tabs.setTabVisible(0,"coupons_manage" in caps)
             self.marketing_tabs.setTabVisible(1,"promotions_manage" in caps)
@@ -1586,7 +1588,6 @@ class Manager(QMainWindow):
         quick_actions=[
             ("회원 관리 열기",1,"members_read"),
             ("상품 관리 열기",7,"products_manage"),
-            ("주문 관리 열기",7,"orders_read"),
             ("홈페이지 꾸미기 열기",9,"site_design_manage"),
         ]
         for i,(label,page_index,capability) in enumerate(quick_actions):
@@ -1594,6 +1595,8 @@ class Manager(QMainWindow):
             quick_grid.addWidget(button,i//2,i%2)
             if not hasattr(self,"_permission_controls"): self._permission_controls={}
             self._permission_controls["대시보드 "+label]=(capability,button)
+        self.dashboard_orders_shortcut=self.button("주문 관리 열기",lambda:self.go(7))
+        quick_grid.addWidget(self.dashboard_orders_shortcut,1,0)
         l.addLayout(quick_grid)
         service_grid=QGridLayout(); service_grid.setSpacing(8)
         self.sup_card=Card("SUPABASE 연결"); self.gh_card=Card("GITHUB 저장소"); self.pages_card=Card("최근 배포")
