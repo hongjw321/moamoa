@@ -67,6 +67,8 @@ if "rankArtwork" in home_ranking_js or "safeImage(character.image_url)||safeImag
     fail("home-ranking.js: TOP 3 artwork must come from the selected character record only.")
 if '".rankitems > div:nth-child(1) img"' in site_design_js or '".rankitems > div:nth-child(2) img"' in site_design_js or '".rankitems > div:nth-child(3) img"' in site_design_js:
     fail("site-design.js: legacy per-rank image loader must not override selected character artwork.")
+if "getSettings:()=>activeSiteSettings" not in site_design_js or "window.MOAMOA_SITE_DESIGN?.getSettings?.()" not in home_ranking_js:
+    fail("Homepage ranking must recover settings even when the async settings event arrives before its script loads.")
 
 # Core pages must share one consistent main navigation.
 core_pages = ["index.html", "gacha.html", "collection.html", "character.html", "shop.html", "event.html"]
