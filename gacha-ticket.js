@@ -83,7 +83,5 @@
  document.addEventListener("moamoa:auth-session",updateAuthCopy);
  document.addEventListener("moamoa:cloud-ready",updateAuthCopy);
  document.addEventListener("moamoa:signed-out",updateAuthCopy);
- window.addEventListener("load",load);
- document.addEventListener("DOMContentLoaded",load);
- setTimeout(load,0);
+ load();
 })();
