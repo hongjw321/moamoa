@@ -87,19 +87,22 @@ async function revealDrawResults(characterIds){
  result.hidden=false;
  result.scrollIntoView?.({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
 }
+let paidDrawInProgress=false,ticketBalanceRequest=0;
 async function refreshGachaTicketBalance(){
+ const request=++ticketBalanceRequest;
  const balanceNode=$('paidTicketBalance'),button=$('paidDraw'),button10=$('paidDraw10'),status=$('paidTicketStatus');
  if(!balanceNode||!button)return;
  button.disabled=true;if(button10)button10.disabled=true;
- const cloud=window.MOAMOA_CLOUD;
+ const cloud=window.MOAMOA_CLOUD,userId=cloud?.user?.id||null;
  if(!cloud?.user){balanceNode.textContent='0장';if(status)status.textContent='로그인하면 뽑기권을 충전하고 사용할 수 있어요.';return;}
  if(!cloud.ready||typeof cloud.getMyGachaTicketBalance!=='function'){balanceNode.textContent='확인 중';if(status)status.textContent='계정 동기화를 확인하고 있어요.';return;}
  try{
   const balance=await cloud.getMyGachaTicketBalance();
+  if(request!==ticketBalanceRequest||window.MOAMOA_CLOUD?.user?.id!==userId)return;
   balanceNode.textContent=balance.toLocaleString('ko-KR')+'장';
-  button.disabled=balance<1;if(button10)button10.disabled=balance<10;
+  button.disabled=paidDrawInProgress||balance<1;if(button10)button10.disabled=paidDrawInProgress||balance<10;
   if(status)status.textContent=balance>=10?'1회 또는 10회 연속 뽑기를 선택할 수 있어요.':balance>0?'뽑기권 1장으로 캐릭터 1회를 뽑을 수 있어요. 10회 연속 뽑기는 10장이 필요합니다.':'보유한 뽑기권이 없어요. 아래 충전 상품에서 구매할 수 있어요.';
- }catch(error){balanceNode.textContent='확인 실패';if(status)status.textContent=error.message||'잔액을 불러오지 못했어요.';}
+ }catch(error){if(request!==ticketBalanceRequest||window.MOAMOA_CLOUD?.user?.id!==userId)return;balanceNode.textContent='확인 실패';if(status)status.textContent=error.message||'잔액을 불러오지 못했어요.';}
 }
 document.addEventListener('moamoa:auth-session',()=>refreshGachaTicketBalance());
 document.addEventListener('moamoa:cloud-ready',()=>refreshGachaTicketBalance());
@@ -110,8 +113,9 @@ document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener
 renderGachaAnimalOptions();renderGachaRoster();
 if($('gachaAnimalSelect'))$('gachaAnimalSelect').addEventListener('change',event=>{selectedGachaAnimal=event.target.value;});
 if($('paidDraw'))$('paidDraw').addEventListener('click',async()=>{
- const button=$('paidDraw');if(button.disabled)return;
- button.disabled=true;button.textContent='뽑기 중...';
+ const button=$('paidDraw'),button10=$('paidDraw10');if(button.disabled||paidDrawInProgress)return;
+ paidDrawInProgress=true;button.disabled=true;if(button10)button10.disabled=true;button.textContent='뽑기 중...';
+ if($('result'))$('result').hidden=true;if($('batchResult'))$('batchResult').hidden=true;
  try{
   const cloud=window.MOAMOA_CLOUD;
   if(!cloud?.user||!cloud.ready)throw new Error('유료 뽑기는 로그인 후 이용할 수 있어요.');
@@ -120,12 +124,12 @@ if($('paidDraw'))$('paidDraw').addEventListener('click',async()=>{
  }catch(error){
   console.error('MOAMOA paid draw failed:',error);
   const status=$('paidTicketStatus');if(status)status.textContent=error.message||'뽑기에 실패했어요.';
- }finally{button.textContent='1회 뽑기 · 1장';await refreshGachaTicketBalance();}
+ }finally{paidDrawInProgress=false;button.textContent='1회 뽑기 · 1장';if(button10)button10.textContent='10회 연속 뽑기 · 10장';await refreshGachaTicketBalance();}
 });
 if($('paidDraw10'))$('paidDraw10').addEventListener('click',async()=>{
- const button=$('paidDraw10');if(button.disabled)return;
- button.disabled=true;button.textContent='10회 뽑기 중...';
- const single=$('paidDraw');if(single)single.disabled=true;
+ const button=$('paidDraw10'),single=$('paidDraw');if(button.disabled||paidDrawInProgress)return;
+ paidDrawInProgress=true;button.disabled=true;if(single)single.disabled=true;button.textContent='10회 뽑기 중...';
+ if($('result'))$('result').hidden=true;if($('batchResult'))$('batchResult').hidden=true;
  try{
   const cloud=window.MOAMOA_CLOUD;
   if(!cloud?.user||!cloud.ready)throw new Error('유료 뽑기는 로그인 후 이용할 수 있어요.');
@@ -134,7 +138,7 @@ if($('paidDraw10'))$('paidDraw10').addEventListener('click',async()=>{
  }catch(error){
   console.error('MOAMOA ten draw failed:',error);
   const status=$('paidTicketStatus');if(status)status.textContent=error.message||'10회 뽑기에 실패했어요.';
- }finally{button.textContent='10회 연속 뽑기 · 10장';await refreshGachaTicketBalance();}
+ }finally{paidDrawInProgress=false;button.textContent='10회 연속 뽑기 · 10장';if(single)single.textContent='1회 뽑기 · 1장';await refreshGachaTicketBalance();}
 });
 if($('draw'))$('draw').addEventListener('click',async()=>{
  if(data.used)return;
