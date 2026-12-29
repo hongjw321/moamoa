@@ -866,6 +866,22 @@ for page in pages:
         if not re.search(r"""<nav\b(?=[^>]*\bid=["']nav["'])""", html):
             fail(f"{page.name}: mobile navigation toggle must reference the primary nav element.")
 
+
+# Paid gacha ticket purchases must remain server-priced, authenticated and credited
+# only after a matching payment-provider confirmation.
+ticket_shop = (ROOT / "gacha-ticket.js").read_text(encoding="utf-8")
+ticket_payment = (ROOT / "gacha-ticket-payment-result.js").read_text(encoding="utf-8")
+ticket_edge = (ROOT / "supabase" / "functions" / "gacha-ticket-orders" / "index.ts").read_text(encoding="utf-8")
+if "cloud.createGachaTicketOrder(packageId,crypto.randomUUID())" not in ticket_shop:
+    fail("Ticket shop must create a server-side order before requesting payment.")
+if 'fetch("https://api.tosspayments.com/v1/payments/confirm"' not in ticket_edge:
+    fail("Ticket checkout must verify payment with Toss on the server.")
+if 'admin.rpc("credit_gacha_tickets"' not in ticket_edge or "confirmGachaTicketPayment" not in ticket_payment:
+    fail("Ticket balance may only be credited after server-side payment confirmation.")
+if 'id="paidDraw10"' not in (ROOT / "gacha.html").read_text(encoding="utf-8") or "p_draw_count not in (1,10)" not in (ROOT / "supabase" / "migrations" / "20261229120000_gacha_ticket_packages_bulk_draw.sql").read_text(encoding="utf-8"):
+    fail("Paid gacha must expose only the supported atomic 1-draw and 10-draw options.")
+
+
 if ERRORS:
     print("\n".join(ERRORS))
     sys.exit(1)
