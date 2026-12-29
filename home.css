@@ -2885,3 +2885,8 @@ body.home-page .profile-avatar-slot:focus-visible{outline:3px solid #e66d98!impo
 @media(max-width:370px){.moa-avatar-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 body.home-page .mini-avatar{object-fit:cover!important;overflow:hidden!important}
+
+/* Managed header icons: keep uploaded navigation art clearly legible at every viewport. */
+body.home-page .moamoa-top .main-nav a>img.moa-managed-icon{width:min(1.75cqw,28px)!important;height:min(1.75cqw,28px)!important;min-width:20px!important;min-height:20px!important;object-fit:contain!important;flex:0 0 auto!important;margin-right:.42em!important}
+@media(max-width:900px){body.home-page .moamoa-top .main-nav a>img.moa-managed-icon{width:23px!important;height:23px!important;min-width:23px!important;min-height:23px!important}}
+@media(max-width:650px){body.home-page .moamoa-top .main-nav a>img.moa-managed-icon{width:25px!important;height:25px!important;min-width:25px!important;min-height:25px!important}}
