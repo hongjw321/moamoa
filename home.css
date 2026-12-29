@@ -2943,3 +2943,42 @@ body.home-page .home-product-item small{
     padding:.9cqw 1cqw!important;
   }
 }
+
+
+/* Final lower-row balance: restore CTA clearance and a deliberate gap below the feature row. */
+@media(min-width:1201px){
+  body.home-page .home-lower{
+    top:52.15cqw!important;
+    height:14.1cqw!important;
+  }
+  body.home-page .home-card-products .product-grid{
+    height:10.35cqw!important;
+    gap:.58cqw!important;
+  }
+  body.home-page .home-card-products .product-art-slot{
+    flex:0 0 6.45cqw!important;
+    height:6.45cqw!important;
+    min-height:6.45cqw!important;
+  }
+  body.home-page .home-card-season{padding:.9cqw 1cqw!important}
+  body.home-page .home-card-season h2,
+  body.home-page .home-card-season h3,
+  body.home-page .home-card-season p,
+  body.home-page .home-card-season .btn{
+    position:relative!important;z-index:2!important;
+  }
+  body.home-page .home-card-season .btn{
+    display:inline-flex!important;visibility:visible!important;opacity:1!important;
+    margin-top:.15cqw!important;
+  }
+  body.home-page .home-card-season .spring-art-slot{z-index:0!important;pointer-events:none!important}
+}
+@media(min-width:901px) and (max-width:1200px){
+  body.home-page .home-lower{top:54.5cqw!important;height:14.3cqw!important}
+  body.home-page .home-card-products .product-grid{height:10.4cqw!important}
+  body.home-page .home-card-products .product-art-slot{
+    flex:0 0 6.4cqw!important;height:6.4cqw!important;min-height:6.4cqw!important;
+  }
+  body.home-page .home-card-season .btn{position:relative!important;z-index:2!important;display:inline-flex!important;visibility:visible!important;opacity:1!important}
+  body.home-page .home-card-season .spring-art-slot{z-index:0!important;pointer-events:none!important}
+}
