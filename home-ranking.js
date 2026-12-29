@@ -10,13 +10,13 @@
     return current&&!defaults.includes(current)?current:"";
   });
   let configuredRanking=[];
+  let configuredCharacters=[];
   const safeImage=value=>typeof value==="string"&&(/^https:\/\//i.test(value)||/^assets\/[a-zA-Z0-9_.-]+$/.test(value))?value:"";
   const setStatus=value=>{if(status)status.textContent=value||"";};
   function render(){
     const catalogue=typeof window.MOAMOA_CHARACTER_CATALOG==="function"?window.MOAMOA_CHARACTER_CATALOG():[];
     const byId=new Map((Array.isArray(catalogue)?catalogue:[]).map(item=>[String(item.id),item]));
-    const settingsCharacters=Array.isArray(window.MOAMOA_SITE_DESIGN_SETTINGS?.characters)?window.MOAMOA_SITE_DESIGN_SETTINGS.characters:[];
-    const settingsById=new Map(settingsCharacters.map(item=>[String(item.id),item]));
+    const settingsById=new Map(configuredCharacters.map(item=>[String(item.id),item]));
     cards.forEach((card,index)=>{
       const id=String(configuredRanking[index]||"");
       const character=byId.get(id)||settingsById.get(id)||null;
@@ -48,6 +48,7 @@
     const homeArt=settings.home_art||{};
     rankArtwork=cards.map((_,index)=>safeImage(homeArt["rank_"+(index+1)]));
     configuredRanking=Array.isArray(settings.home_ranking)?settings.home_ranking.slice(0,3).map(value=>String(value||"")):[];
+    configuredCharacters=Array.isArray(settings.characters)?settings.characters:[];
     render();
   });
   document.addEventListener("moamoa:character-catalog-ready",render);
