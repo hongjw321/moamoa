@@ -33,12 +33,12 @@
   status.textContent="최근 "+entries.length+"건의 뽑기권 변동 내역입니다.";
  }
  async function load(){
-  const sequence=++loadSequence,cloud=window.MOAMOA_CLOUD;
-  if(!cloud?.user||!cloud.ready){root.replaceChildren();status.textContent="로그인 후 내역을 확인할 수 있어요.";return;}
+  const sequence=++loadSequence,cloud=window.MOAMOA_CLOUD,userId=cloud?.user?.id;
+  if(!userId||!cloud.ready){root.replaceChildren();status.textContent="로그인 후 내역을 확인할 수 있어요.";return;}
   status.textContent="뽑기권 내역을 불러오고 있어요.";
   try{
    const entries=await cloud.getMyGachaTicketHistory(30);
-   if(sequence!==loadSequence||!window.MOAMOA_CLOUD?.user)return;
+   if(sequence!==loadSequence||window.MOAMOA_CLOUD?.user?.id!==userId)return;
    render(entries);
   }catch(error){
    if(sequence!==loadSequence)return;
