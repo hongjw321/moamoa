@@ -40,14 +40,14 @@ body.home-page .moa-main-cta{position:absolute!important;left:.25cqw!important;t
 body.home-page .moa-main-cta>span:not(.gift-icon-slot){display:grid!important;place-items:center!important;width:1.75cqw!important;height:1.75cqw!important;border-radius:50%!important;background:#fff!important;color:var(--moa-pink)!important;font-size:1.05cqw!important}
 body.home-page .home-mypage-card{position:absolute!important;left:82.5625cqw!important;top:9.5cqw!important;right:auto!important;bottom:auto!important;z-index:5!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;box-sizing:border-box!important;width:14.6875cqw!important;height:24.25cqw!important;min-height:0!important;max-height:none!important;gap:1cqw!important;margin:0!important;padding:1.1cqw!important;overflow:hidden!important;border:1px solid #fff!important;border-radius:1.3cqw!important;background:#fffffff0!important;box-shadow:0 .45cqw 1.8cqw #78546d24!important;backdrop-filter:blur(12px)!important}
 body.home-page .profile-heading{display:none!important}
-body.home-page .home-ticket-panel{box-sizing:border-box!important;margin:0!important;padding:.82cqw!important;border:1px solid #f2dce7!important;border-radius:.9cqw!important;background:linear-gradient(135deg,#fff8fb,#fff)!important;box-shadow:0 .2cqw .7cqw #a7678310!important}
+body.home-page .home-ticket-panel{box-sizing:border-box!important;margin:0!important;padding:.65cqw!important;border:1px solid #f2dce7!important;border-radius:.9cqw!important;background:linear-gradient(135deg,#fff8fb,#fff)!important;box-shadow:0 .2cqw .7cqw #a7678310!important}
 body.home-page .home-ticket-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;color:#a36c86!important;font:800 .58cqw/1.2 'Noto Sans KR',sans-serif!important;letter-spacing:.08em!important}
 body.home-page .home-ticket-heading .home-ticket-icon{font-size:1.25cqw!important}
-body.home-page .home-ticket-balance{display:flex!important;align-items:baseline!important;gap:.28cqw!important;margin:.35cqw 0 .12cqw!important;color:#c66b90!important}
+body.home-page .home-ticket-balance{display:flex!important;align-items:baseline!important;gap:.28cqw!important;margin:.22cqw 0 .1cqw!important;color:#c66b90!important}
 body.home-page .home-ticket-balance strong{font:900 1.8cqw/1 'Noto Sans KR',sans-serif!important;letter-spacing:-.05em!important;font-variant-numeric:tabular-nums!important}
 body.home-page .home-ticket-balance span{font:700 .72cqw/1 'Noto Sans KR',sans-serif!important}
 body.home-page #homeGachaTicketHint{margin:0!important;color:#987d8c!important;font:500 .56cqw/1.45 'Noto Sans KR',sans-serif!important}
-body.home-page .home-ticket-charge{display:flex!important;align-items:center!important;justify-content:center!important;gap:.3cqw!important;min-height:2.05cqw!important;margin-top:.55cqw!important;border-radius:.62cqw!important;background:#f4a3bf!important;color:#fff!important;font:800 .65cqw/1 'Noto Sans KR',sans-serif!important;text-decoration:none!important}
+body.home-page .home-ticket-charge{display:flex!important;align-items:center!important;justify-content:center!important;gap:.3cqw!important;min-height:1.75cqw!important;margin-top:.4cqw!important;border-radius:.62cqw!important;background:#f4a3bf!important;color:#fff!important;font:800 .65cqw/1 'Noto Sans KR',sans-serif!important;text-decoration:none!important}
 body.home-page .home-ticket-charge span{font-size:1.1em!important}
 @media(max-width:900px){
  body.home-page .home-ticket-panel{padding:12px!important;border-radius:12px!important}
@@ -60,7 +60,7 @@ body.home-page .home-ticket-charge span{font-size:1.1em!important}
  body.home-page .home-ticket-charge{min-height:36px!important;margin-top:9px!important;font-size:12px!important}
 }
 body.home-page .home-mypage-card .profile-links{display:grid!important;grid-template-columns:1fr!important;gap:.38cqw!important;margin:0!important;padding:0!important}
-body.home-page .home-mypage-card .profile-links a{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:2.15cqw!important;box-sizing:border-box!important;padding:.45cqw .65cqw!important;border:1px solid #f2e3eb!important;border-radius:.65cqw!important;background:#fff!important;color:#76586f!important;font:700 .67cqw/1.3 'Noto Sans KR',sans-serif!important;text-decoration:none!important}
+body.home-page .home-mypage-card .profile-links a{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:1.75cqw!important;box-sizing:border-box!important;padding:.32cqw .65cqw!important;border:1px solid #f2e3eb!important;border-radius:.65cqw!important;background:#fff!important;color:#76586f!important;font:700 .67cqw/1.3 'Noto Sans KR',sans-serif!important;text-decoration:none!important}
 body.home-page .home-mypage-card .profile-links a span,body.home-page .home-mypage-card .profile-links a i{color:#d28aa6!important;font-style:normal!important;font-size:1.05em!important}
 body.home-page .moa-profile-head{display:flex!important;align-items:center!important;gap:.8cqw!important;min-height:5.1cqw!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
 body.home-page .profile-avatar-slot{flex:0 0 3.2cqw!important;width:3.2cqw!important;height:3.2cqw!important;border:1px dashed #e6c8d8!important;border-radius:50%!important;background:#f8edf3 url("assets/moamoa-app-icon.svg") center/cover no-repeat!important}
@@ -72,7 +72,7 @@ body.home-page .profile-login-hint{display:none!important}
 body.home-page .home-mypage-card #homeLogoutButton{display:none!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:2.5cqw!important;margin:auto 0 0!important;padding:.5cqw!important;border:0!important;border-radius:999px!important;background:var(--moa-pink)!important;color:#fff!important;font:800 .85cqw 'Noto Sans KR',sans-serif!important;cursor:pointer!important}
 body.home-page .home-mypage-card .moa-profile-cta{display:none!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:2.5cqw!important;margin:auto 0 0!important;padding:.5cqw!important;border:0!important;border-radius:999px!important;background:var(--moa-pink)!important;color:#fff!important;font:800 .85cqw 'Noto Sans KR',sans-serif!important;text-decoration:none!important}
 @media(min-width:901px){
-  body.home-page.home-signed-out .home-mypage-card{height:12.5cqw!important;gap:.65cqw!important;justify-content:space-between!important}
+  body.home-page.home-signed-out .home-mypage-card{height:17.5cqw!important;gap:.65cqw!important;justify-content:space-between!important}
 }
 body.home-page.home-signed-out .home-mypage-card .profile-links,
 body.home-page.home-signed-out .home-mypage-card .profile-collection,
