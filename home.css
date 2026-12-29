@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap');
 
 :root{--moa-ink:#694b69;--moa-muted:#8d7183;--moa-pink:#f4709a;--moa-pink-dark:#d65d86;--moa-line:#f2dfe9;--moa-soft:#fff2f6}
 body.home-page{margin:0!important;overflow-x:hidden!important;background:#fff7fa!important;color:var(--moa-ink)!important;font-family:'Noto Sans KR',sans-serif!important}
@@ -33,17 +33,17 @@ body.home-page .moamoa-top .mypage-pill b{font-size:.85cqw!important}
 /* Main hero copy and account panel */
 body.home-page .moa-hero-copy{position:absolute!important;left:5.3125cqw!important;top:8.35cqw!important;z-index:3!important;width:53cqw!important;max-width:none!important;margin:0!important;padding:0!important;text-align:left!important}
 body.home-page .moa-ribbon{display:none!important}
-body.home-page .moa-hero-copy h1{margin:0!important;padding:0!important;transform:rotate(-3deg)!important;transform-origin:left center!important;color:#fff4d7!important;font:900 3.25cqw/1.36 'Jua',sans-serif!important;letter-spacing:-.045em!important;-webkit-text-stroke:.12cqw #69446f!important;text-shadow:.16cqw .2cqw 0 #69446f,-.08cqw -.06cqw 0 #69446f,0 .28cqw .18cqw #5b3d6d66!important}
+body.home-page .moa-hero-copy h1{margin:0!important;padding:0!important;transform:rotate(-3deg)!important;transform-origin:left center!important;color:#fff4d7!important;font:900 3.25cqw/1.36 'Noto Sans KR',sans-serif!important;letter-spacing:-.045em!important;-webkit-text-stroke:.12cqw #69446f!important;text-shadow:.16cqw .2cqw 0 #69446f,-.08cqw -.06cqw 0 #69446f,0 .28cqw .18cqw #5b3d6d66!important}
 body.home-page .moa-hero-copy h1 em{display:inline-block!important;color:#fff4d7!important;font-size:4.125cqw!important;font-style:normal!important;line-height:1.22!important}
 body.home-page .moa-hero-sub{position:absolute!important;left:.8cqw!important;top:9.375cqw!important;margin:0!important;color:#694b6b!important;font:600 1.375cqw/1.5 'Noto Sans KR',sans-serif!important;white-space:nowrap!important}
-body.home-page .moa-main-cta{position:absolute!important;left:.25cqw!important;top:12.625cqw!important;display:flex!important;align-items:center!important;justify-content:center!important;width:16.875cqw!important;height:4.375cqw!important;gap:.7cqw!important;margin:0!important;padding:0!important;transform:none!important;border:0!important;border-radius:999px!important;background:var(--moa-pink)!important;color:#fff!important;box-shadow:0 .35cqw 0 var(--moa-pink-dark),0 .7cqw 1.2cqw #995d7d30!important;font:800 1.25cqw 'Jua',sans-serif!important;text-decoration:none!important}
+body.home-page .moa-main-cta{position:absolute!important;left:.25cqw!important;top:12.625cqw!important;display:flex!important;align-items:center!important;justify-content:center!important;width:16.875cqw!important;height:4.375cqw!important;gap:.7cqw!important;margin:0!important;padding:0!important;transform:none!important;border:0!important;border-radius:999px!important;background:var(--moa-pink)!important;color:#fff!important;box-shadow:0 .35cqw 0 var(--moa-pink-dark),0 .7cqw 1.2cqw #995d7d30!important;font:800 1.25cqw 'Noto Sans KR',sans-serif!important;text-decoration:none!important}
 body.home-page .moa-main-cta>span:not(.gift-icon-slot){display:grid!important;place-items:center!important;width:1.75cqw!important;height:1.75cqw!important;border-radius:50%!important;background:#fff!important;color:var(--moa-pink)!important;font-size:1.05cqw!important}
 body.home-page .home-mypage-card{position:absolute!important;left:82.5625cqw!important;top:9.5cqw!important;right:auto!important;bottom:auto!important;z-index:5!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;box-sizing:border-box!important;width:14.6875cqw!important;height:24.25cqw!important;min-height:0!important;max-height:none!important;gap:1cqw!important;margin:0!important;padding:1.1cqw!important;overflow:hidden!important;border:1px solid #fff!important;border-radius:1.3cqw!important;background:#fffffff0!important;box-shadow:0 .45cqw 1.8cqw #78546d24!important;backdrop-filter:blur(12px)!important}
 body.home-page .profile-heading{display:none!important}
 body.home-page .home-mypage-card .profile-collection[hidden]{display:none!important}
 body.home-page .home-mypage-card .profile-collection{display:block!important;box-sizing:border-box!important;margin:0!important;padding:.72cqw!important;border:1px solid #f3e3eb!important;border-radius:.85cqw!important;background:#fff8fb!important}
 body.home-page .home-mypage-card .profile-count-line{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:.35cqw!important;color:#896b80!important;font:600 .68cqw/1.35 'Noto Sans KR',sans-serif!important}
-body.home-page .home-mypage-card .profile-count-line b{color:#c66b90!important;font:800 .75cqw/1.3 'Jua',sans-serif!important;white-space:nowrap!important}
+body.home-page .home-mypage-card .profile-count-line b{color:#c66b90!important;font:800 .75cqw/1.3 'Noto Sans KR',sans-serif!important;white-space:nowrap!important}
 body.home-page .home-mypage-card .profile-progress{height:.48cqw!important;margin:.52cqw 0 .38cqw!important;overflow:hidden!important;border-radius:999px!important;background:#f1e2ea!important}
 body.home-page .home-mypage-card .profile-progress>span{display:block!important;width:0;height:100%;border-radius:inherit!important;background:linear-gradient(90deg,#f7a6c1,#df6e99)!important;transition:width .25s ease!important}
 body.home-page .home-mypage-card #collectionProgressText{display:block!important;color:#a78699!important;font:500 .58cqw/1.4 'Noto Sans KR',sans-serif!important}
@@ -55,10 +55,10 @@ body.home-page .profile-avatar-slot{flex:0 0 3.2cqw!important;width:3.2cqw!impor
 body.home-page .moa-profile-head>div{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;gap:.25cqw!important}
 body.home-page .moa-profile-head small{display:block!important;color:#c58aa2!important;font:800 .5cqw/1.2 'Noto Sans KR',sans-serif!important;letter-spacing:.08em!important}
 body.home-page .moa-profile-head>div>span{display:block!important;color:#a58b9b!important;font:500 .58cqw/1.35 'Noto Sans KR',sans-serif!important}
-body.home-page .moa-profile-head b{display:block!important;width:auto!important;color:#694765!important;font:800 1.02cqw/1.5 'Jua',sans-serif!important}
+body.home-page .moa-profile-head b{display:block!important;width:auto!important;color:#694765!important;font:800 1.02cqw/1.5 'Noto Sans KR',sans-serif!important}
 body.home-page .profile-login-hint{display:none!important}
-body.home-page .home-mypage-card #homeLogoutButton{display:none!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:2.5cqw!important;margin:auto 0 0!important;padding:.5cqw!important;border:0!important;border-radius:999px!important;background:var(--moa-pink)!important;color:#fff!important;font:800 .85cqw 'Jua',sans-serif!important;cursor:pointer!important}
-body.home-page .home-mypage-card .moa-profile-cta{display:none!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:2.5cqw!important;margin:auto 0 0!important;padding:.5cqw!important;border:0!important;border-radius:999px!important;background:var(--moa-pink)!important;color:#fff!important;font:800 .85cqw 'Jua',sans-serif!important;text-decoration:none!important}
+body.home-page .home-mypage-card #homeLogoutButton{display:none!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:2.5cqw!important;margin:auto 0 0!important;padding:.5cqw!important;border:0!important;border-radius:999px!important;background:var(--moa-pink)!important;color:#fff!important;font:800 .85cqw 'Noto Sans KR',sans-serif!important;cursor:pointer!important}
+body.home-page .home-mypage-card .moa-profile-cta{display:none!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:2.5cqw!important;margin:auto 0 0!important;padding:.5cqw!important;border:0!important;border-radius:999px!important;background:var(--moa-pink)!important;color:#fff!important;font:800 .85cqw 'Noto Sans KR',sans-serif!important;text-decoration:none!important}
 @media(min-width:901px){
   body.home-page.home-signed-out .home-mypage-card{height:12.5cqw!important;gap:.65cqw!important;justify-content:space-between!important}
 }
@@ -77,10 +77,10 @@ body.home-page .showcase-tiles>.tile,body.home-page .home-lower>.tile{position:r
 body.home-page .home-card-new{background:linear-gradient(110deg,#fff 0%,#fff 55%,#fff1f7 100%)!important}
 body.home-page .home-card-copy{position:relative!important;z-index:2!important;width:60%!important}
 body.home-page .home-card-new .eyebrow,body.home-page .home-card-gacha .eyebrow,body.home-page .home-card-season .eyebrow{display:none!important}
-body.home-page .home-card-new h2,body.home-page .home-card-gacha h2,body.home-page .home-card-season h2{margin:0 0 .55cqw!important;color:#684b69!important;font:800 1.35cqw/1.25 'Jua',sans-serif!important}
-body.home-page .home-card-new .new-card-lead{margin:0 0 .35cqw!important;color:#684b69!important;font:800 1.45cqw/1.35 'Jua',sans-serif!important}
+body.home-page .home-card-new h2,body.home-page .home-card-gacha h2,body.home-page .home-card-season h2{margin:0 0 .55cqw!important;color:#684b69!important;font:800 1.35cqw/1.25 'Noto Sans KR',sans-serif!important}
+body.home-page .home-card-new .new-card-lead{margin:0 0 .35cqw!important;color:#684b69!important;font:800 1.45cqw/1.35 'Noto Sans KR',sans-serif!important}
 body.home-page .home-card-new .new-card-caption{margin:0 0 .7cqw!important;color:#8d7183!important;font:500 .78cqw/1.5 'Noto Sans KR',sans-serif!important}
-body.home-page .home-card-new .btn,body.home-page .home-card-gacha .btn,body.home-page .home-card-season .btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:.5cqw!important;min-height:2.25cqw!important;margin:0!important;padding:.5cqw 1.05cqw!important;border:0!important;border-radius:2cqw!important;background:#f1a4bd!important;color:#fff!important;font:800 .72cqw 'Jua',sans-serif!important;text-decoration:none!important;box-shadow:0 .2cqw .4cqw #a767831b!important}
+body.home-page .home-card-new .btn,body.home-page .home-card-gacha .btn,body.home-page .home-card-season .btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:.5cqw!important;min-height:2.25cqw!important;margin:0!important;padding:.5cqw 1.05cqw!important;border:0!important;border-radius:2cqw!important;background:#f1a4bd!important;color:#fff!important;font:800 .72cqw 'Noto Sans KR',sans-serif!important;text-decoration:none!important;box-shadow:0 .2cqw .4cqw #a767831b!important}
 body.home-page .home-card-new .btn b,body.home-page .home-card-gacha .btn b,body.home-page .home-card-season .btn b{font-size:1.1em!important}
 body.home-page .new-character-slot:not([src]){visibility:hidden!important}
 body.home-page .home-card-gacha .gift-art-slot:not([src]){visibility:hidden!important}
@@ -89,14 +89,14 @@ body.home-page .home-art-slot{display:block!important;overflow:hidden!important;
 body.home-page .home-art-slot img{display:none!important;width:100%!important;height:100%!important;object-fit:contain!important}
 body.home-page .home-art-slot img[src]:not([src=""]){display:block!important}
 body.home-page .home-card-rank{padding:1.05cqw!important}
-body.home-page .home-card-rank h2{margin:0 0 .55cqw!important;color:#694d6d!important;text-align:left!important;font:800 1.2cqw 'Jua',sans-serif!important}
+body.home-page .home-card-rank h2{margin:0 0 .55cqw!important;color:#694d6d!important;text-align:left!important;font:800 1.2cqw 'Noto Sans KR',sans-serif!important}
 body.home-page .home-card-rank h2 span{display:inline-block!important;margin-right:.35cqw!important;color:#e5ad45!important}
 body.home-page .home-card-rank .rankitems{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.7cqw!important;height:calc(100% - 2.45cqw)!important;margin:0!important;padding:0!important}
 body.home-page .home-card-rank .rankitems>div{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:.22cqw!important;min-width:0!important;margin:0!important;padding:.2cqw!important;border:0!important;background:transparent!important}
-body.home-page .home-card-rank .rank-medal{position:absolute!important;left:.15cqw!important;top:.1cqw!important;z-index:2!important;display:grid!important;place-items:center!important;width:1.35cqw!important;height:1.35cqw!important;border-radius:50%!important;background:#f5e3b6!important;color:#8d6c3d!important;font:800 .68cqw 'Jua',sans-serif!important}
+body.home-page .home-card-rank .rank-medal{position:absolute!important;left:.15cqw!important;top:.1cqw!important;z-index:2!important;display:grid!important;place-items:center!important;width:1.35cqw!important;height:1.35cqw!important;border-radius:50%!important;background:#f5e3b6!important;color:#8d6c3d!important;font:800 .68cqw 'Noto Sans KR',sans-serif!important}
 body.home-page .rank-art{display:grid!important;place-items:center!important;width:5.45cqw!important;height:5.45cqw!important;margin:0 auto!important;border-radius:1cqw!important;background:#fff8fb!important}
 body.home-page .rank-art img{width:100%!important;height:100%!important;object-fit:contain!important}
-body.home-page .home-card-rank .rankitems b{margin:0!important;color:#72566e!important;font:800 .85cqw 'Jua',sans-serif!important}
+body.home-page .home-card-rank .rankitems b{margin:0!important;color:#72566e!important;font:800 .85cqw 'Noto Sans KR',sans-serif!important}
 body.home-page .home-card-rank .rankitems small{color:#a9899c!important;font-size:.65cqw!important}
 body.home-page .home-card-gacha{padding:1.1cqw!important;background:linear-gradient(130deg,#fff7fa,#fff)!important}
 body.home-page .home-card-gacha h2{max-width:64%!important;margin:0 0 .55cqw!important;font-size:1.3cqw!important;line-height:1.25!important}
@@ -104,7 +104,7 @@ body.home-page .home-card-gacha p{max-width:64%!important;margin:0 0 .55cqw!impo
 body.home-page .home-card-gacha .gift-art-slot{position:absolute!important;right:.9cqw!important;bottom:1.1cqw!important;width:7.2cqw!important;height:auto!important;aspect-ratio:7/5!important;object-fit:contain!important;border:0!important;background:transparent!important}
 body.home-page .home-card-products{padding:.85cqw!important}
 body.home-page .home-card-products .section-title-row{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 0 .4cqw!important}
-body.home-page .home-card-products .section-title-row h2{margin:0!important;color:#684b69!important;font:800 1.25cqw 'Jua',sans-serif!important}
+body.home-page .home-card-products .section-title-row h2{margin:0!important;color:#684b69!important;font:800 1.25cqw 'Noto Sans KR',sans-serif!important}
 body.home-page .home-card-products .section-title-row>a{color:#b66f8c!important;font:700 .68cqw 'Noto Sans KR',sans-serif!important;text-decoration:none!important}
 body.home-page .home-card-products .product-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.55cqw!important;height:10.6cqw!important;margin:0!important}
 body.home-page .home-product-item{display:flex!important;flex-direction:column!important;align-items:stretch!important;box-sizing:border-box!important;min-width:0!important;min-height:0!important;gap:.08cqw!important;padding:.28cqw!important;overflow:hidden!important;border:1px solid #f3e3eb!important;border-radius:.7cqw!important;background:#fff!important;text-decoration:none!important}
@@ -116,14 +116,14 @@ body.home-page .home-product-cart span{font-size:.78cqw!important}
 body.home-page .home-card-products .notice{display:none!important}
 body.home-page .home-card-season{padding:1cqw!important}
 body.home-page .home-card-season h2{margin:0 0 .15cqw!important;font-size:1.25cqw!important}
-body.home-page .home-card-season h3{margin:0 0 .4cqw!important;color:#a76d8a!important;font:800 1.05cqw 'Jua',sans-serif!important}
+body.home-page .home-card-season h3{margin:0 0 .4cqw!important;color:#a76d8a!important;font:800 1.05cqw 'Noto Sans KR',sans-serif!important}
 body.home-page .home-card-season p{margin:0 0 .7cqw!important;color:#8d7183!important;font:500 .68cqw/1.5 'Noto Sans KR',sans-serif!important}
 body.home-page .home-card-season .spring-art-slot{position:absolute!important;top:50%!important;right:.7cqw!important;bottom:auto!important;width:52%!important;height:auto!important;aspect-ratio:12/5!important;transform:translateY(-50%)!important;background-position:center!important;background-size:contain!important;background-repeat:no-repeat!important}
 
 /* Content below the fixed design canvas */
 body.home-page .home-announcements{width:min(96%,1500px)!important;margin:1.4rem auto 0!important;padding:1.2rem!important;border:1px solid #f1e0e9!important;border-radius:18px!important;background:#fff!important;box-shadow:0 8px 25px #79566c12!important}
 body.home-page .home-announcements .heading,body.home-page .home-promotions-below .heading{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 0 12px!important}
-body.home-page .home-announcements .heading h2,body.home-page .home-promotions-below .heading h2{margin:0!important;color:#684b69!important;font:800 22px 'Jua',sans-serif!important}
+body.home-page .home-announcements .heading h2,body.home-page .home-promotions-below .heading h2{margin:0!important;color:#684b69!important;font:800 22px 'Noto Sans KR',sans-serif!important}
 body.home-page .home-announcements .eyebrow,body.home-page .home-promotions-below .eyebrow{color:#c97998!important;font-weight:800!important;letter-spacing:.08em!important}
 body.home-page .announcement-feed{display:grid!important;gap:10px!important}
 body.home-page .announcement-card{padding:14px 16px!important;border:1px solid #f1e1e9!important;border-radius:12px!important;background:#fff9fc!important}
@@ -134,14 +134,14 @@ body.home-page .home-promotions-below{width:min(96%,1500px)!important;margin:1re
 body.home-page .home-promotion-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))!important;gap:12px!important}
 body.home-page .home-promotion-card{position:relative!important;display:flex!important;align-items:center!important;gap:12px!important;padding:14px!important;overflow:hidden!important;border:1px solid #f1e1e9!important;border-radius:14px!important;background:#fff8fb!important}
 body.home-page .home-promotion-art{width:100px!important;height:100px!important;object-fit:cover!important;border-radius:10px!important}
-body.home-page .home-promotion-copy h3{margin:4px 0!important;color:#684b69!important;font:800 17px 'Jua',sans-serif!important}
+body.home-page .home-promotion-copy h3{margin:4px 0!important;color:#684b69!important;font:800 17px 'Noto Sans KR',sans-serif!important}
 body.home-page .home-promotion-copy p{margin:4px 0!important;color:#856c7c!important;font-size:12px!important}
 body.home-page .home-promotion-copy .promotion-subtitle{color:#c97998!important;font-size:11px!important;font-weight:800!important}
 body.home-page footer{max-width:1500px!important;margin:1rem auto 0!important;padding:1.2rem 2rem!important;border-top:1px solid #f0e0e9!important;background:transparent!important}
 body.home-page footer .footer-links{display:flex!important;gap:1rem!important}
 body.home-page .moa-site-popup-backdrop{position:fixed!important;inset:0!important;z-index:99999!important;display:grid!important;place-items:center!important;padding:20px!important;background:#33223988!important}
 body.home-page .moa-site-popup{position:relative!important;width:min(92vw,440px)!important;padding:24px!important;border-radius:20px!important;background:#fff!important;box-shadow:0 20px 70px #2c1d3440!important}
-body.home-page .moa-site-popup h2{margin:0 28px 14px 0!important;color:#654766!important;font:800 24px 'Jua',sans-serif!important}
+body.home-page .moa-site-popup h2{margin:0 28px 14px 0!important;color:#654766!important;font:800 24px 'Noto Sans KR',sans-serif!important}
 body.home-page .moa-site-popup img{display:block!important;width:100%!important;max-height:300px!important;object-fit:contain!important;border-radius:12px!important}
 body.home-page .moa-site-popup p{color:#80677a!important;line-height:1.7!important}
 body.home-page .moa-site-popup-close{position:absolute!important;top:10px!important;right:12px!important;width:34px!important;height:34px!important;border:0!important;border-radius:50%!important;background:#fff1f6!important;color:#77566b!important;font-size:22px!important}
@@ -1043,7 +1043,7 @@ body.home-page .home-lower{scroll-margin-top:84px!important}
 body.home-page .home-card-rank .rank-status{position:absolute!important;right:1.05cqw!important;bottom:.38cqw!important;left:1.05cqw!important;margin:0!important;color:#a9899c!important;font:500 8px/1.3 'Noto Sans KR',sans-serif!important;text-align:center!important;pointer-events:none!important}
 
 /* Character launch state badge; keeps the existing showcase card geometry. */
-body.home-page .home-card-new .new-card-badge{display:inline-flex;align-items:center;vertical-align:middle;margin:0 0 .45cqw .45cqw;padding:.18cqw .55cqw;border-radius:99px;background:#f18eaf;color:#fff;font:800 .62cqw/1.4 'Jua',sans-serif;letter-spacing:.02em}
+body.home-page .home-card-new .new-card-badge{display:inline-flex;align-items:center;vertical-align:middle;margin:0 0 .45cqw .45cqw;padding:.18cqw .55cqw;border-radius:99px;background:#f18eaf;color:#fff;font:800 .62cqw/1.4 'Noto Sans KR',sans-serif;letter-spacing:.02em}
 body.home-page .home-card-new .new-card-badge[hidden]{display:none!important}
 
 
@@ -1510,7 +1510,7 @@ body.home-page .home-card-rank .rank-medal{
   box-sizing:border-box!important;
   border:2px solid rgba(255,255,255,.94)!important;
   border-radius:50%!important;
-  font-family:'Jua','Noto Sans KR',sans-serif!important;
+  font-family:'Noto Sans KR','Noto Sans KR',sans-serif!important;
   font-weight:900!important;
   line-height:1!important;
   box-shadow:0 2px 6px rgba(72,48,61,.22),inset 0 1px 1px rgba(255,255,255,.8)!important;
@@ -2495,7 +2495,7 @@ body.home-page .home-card-products .section-title-row h2{letter-spacing:-.02em!i
 body.home-page .home-product-item{gap:.18cqw!important;padding:.32cqw!important;color:#76586f!important;text-decoration:none!important;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease!important}
 body.home-page .home-product-item:hover{transform:translateY(-2px)!important;border-color:#edc8d9!important;box-shadow:0 .3cqw .8cqw #885d7518!important}
 body.home-page .home-product-item .product-art-slot{display:block!important;flex:0 0 6.4cqw!important;width:100%!important;height:6.4cqw!important;border-radius:.48cqw!important;background-color:#fcf8fb!important;background-position:center!important;background-size:contain!important;background-repeat:no-repeat!important}
-body.home-page .home-product-item b{display:block!important;margin:.16cqw 0 0!important;color:#76586f!important;font:800 .78cqw/1.2 'Jua',sans-serif!important;text-align:center!important}
+body.home-page .home-product-item b{display:block!important;margin:.16cqw 0 0!important;color:#76586f!important;font:800 .78cqw/1.2 'Noto Sans KR',sans-serif!important;text-align:center!important}
 body.home-page .home-product-item small{display:block!important;margin-top:auto!important;padding:.22cqw .3cqw!important;border-radius:999px!important;background:#fff1f6!important;color:#b66f8c!important;font:700 .58cqw/1.2 'Noto Sans KR',sans-serif!important;text-align:center!important}
 @media(max-width:900px){
  body.home-page .home-product-item .product-art-slot{flex-basis:clamp(76px,18vw,112px)!important;height:clamp(76px,18vw,112px)!important}
@@ -2538,7 +2538,7 @@ body.home-page .home-promotions-below .eyebrow{
 body.home-page .home-announcements .heading h2,
 body.home-page .home-promotions-below .heading h2{
   color:#60475f!important;
-  font:800 clamp(20px,2vw,25px)/1.2 'Jua',sans-serif!important;
+  font:800 clamp(20px,2vw,25px)/1.2 'Noto Sans KR',sans-serif!important;
   letter-spacing:-.035em!important;
 }
 body.home-page .home-announcements .chip{
@@ -2672,7 +2672,7 @@ body.home-page .home-promotion-copy .promotion-subtitle{
 body.home-page .home-promotion-copy h3{
   margin:0 0 7px!important;
   color:#60475f!important;
-  font:800 17px/1.35 'Jua',sans-serif!important;
+  font:800 17px/1.35 'Noto Sans KR',sans-serif!important;
   overflow-wrap:anywhere!important;
 }
 body.home-page .home-promotion-copy p{
