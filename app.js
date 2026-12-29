@@ -35,7 +35,7 @@ const animalGroupIcons={'토끼':'🐰','곰':'🐻','펭귄':'🐧','고양이'
 function getAnimalGroups(){const groups=new Map();getAvailablePeople().forEach(person=>{const group=getAnimalGroup(person);if(!groups.has(group))groups.set(group,[]);groups.get(group).push(person);});return groups;}
 function renderGachaAnimalOptions(){const select=$('gachaAnimalSelect');if(!select)return;const groups=getAnimalGroups();const previous=select.value||selectedGachaAnimal;select.innerHTML=[...groups.entries()].map(([group,members])=>'<option value="'+escapeHTML(group)+'">'+(animalGroupIcons[group]||'🐾')+' '+escapeHTML(group)+' ('+members.length+'종)</option>').join('');selectedGachaAnimal=groups.has(previous)?previous:(groups.keys().next().value||'');select.value=selectedGachaAnimal;}
 function renderGachaRoster(){const root=$('gachaFriendRoster');if(!root)return;root.innerHTML=[...getAnimalGroups().entries()].map(([group,members])=>'<section class="gacha-animal-group"><h3><span>'+(animalGroupIcons[group]||'🐾')+'</span>'+escapeHTML(group)+' 도감 <small>'+members.length+'종</small></h3><div>'+members.map(person=>'<a href="character.html?id='+encodeURIComponent(person.id)+'"><img src="'+escapeHTML(person.img)+'" alt="'+escapeHTML(person.name)+'" loading="lazy" decoding="async"><b>'+escapeHTML(person.name)+'</b><small>'+escapeHTML(person.variety||person.animal)+' · '+escapeHTML(person.rarity)+'</small></a>').join('')+'</div></section>').join('');}
-async function revealDrawResult(characterId){
+async function revealDrawResult(characterId,{freeTrial=true}={}){
  selected=getAvailablePeople().find(p=>p.id===characterId);
  if(!selected)throw new Error('서버에서 올바르지 않은 캐릭터 결과를 받았어요.');
  const stage=document.querySelector('.gacha'),stageMessage=$('gachaStageMessage'),machine=document.querySelector('.machine');
@@ -47,7 +47,7 @@ async function revealDrawResult(characterId){
  if(machine){machine.classList.add('is-revealing');}
  if(stageMessage)stageMessage.textContent='톡! 캡슐이 나왔어요. 어떤 친구일까요?';
  await new Promise(resolve=>setTimeout(resolve,650));
- data.used=true;
+ if(freeTrial)data.used=true;
  if(!data.owned.includes(selected.id))data.owned.push(selected.id);
  data.history.push({id:selected.id,name:selected.name,date:new Date().toLocaleDateString('ko-KR')});
  persist();
@@ -59,10 +59,46 @@ async function revealDrawResult(characterId){
  $('result').scrollIntoView?.({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
 }
 
+async function refreshGachaTicketBalance(){
+ const balanceNode=$('paidTicketBalance'),button=$('paidDraw'),status=$('paidTicketStatus');
+ if(!balanceNode||!button)return;
+ button.disabled=true;
+ const cloud=window.MOAMOA_CLOUD;
+ if(!cloud?.user){balanceNode.textContent='0장';if(status)status.textContent='로그인하면 뽑기권을 충전하고 사용할 수 있어요.';return;}
+ if(!cloud.ready||typeof cloud.getMyGachaTicketBalance!=='function'){balanceNode.textContent='확인 중';if(status)status.textContent='계정 동기화를 확인하고 있어요.';return;}
+ try{
+  const balance=await cloud.getMyGachaTicketBalance();
+  balanceNode.textContent=balance.toLocaleString('ko-KR')+'장';
+  button.disabled=balance<1;
+  if(status)status.textContent=balance>0?'뽑기권 1장으로 캐릭터 1회를 뽑을 수 있어요.':'보유한 뽑기권이 없어요. 위의 충전 영역에서 충전할 수 있어요.';
+ }catch(error){balanceNode.textContent='확인 실패';if(status)status.textContent=error.message||'잔액을 불러오지 못했어요.';}
+}
+document.addEventListener('moamoa:auth-session',()=>refreshGachaTicketBalance());
+document.addEventListener('moamoa:cloud-ready',()=>refreshGachaTicketBalance());
+document.addEventListener('moamoa:signed-out',()=>refreshGachaTicketBalance());
+document.addEventListener('moamoa:ticket-balance-updated',()=>refreshGachaTicketBalance());
 let selectedGachaMode='random',selectedGachaAnimal='토끼';
 document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{if(button.disabled)return;selectedGachaMode=button.dataset.mode;document.querySelectorAll('[data-mode]').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));});const select=$('gachaAnimalSelect');if(select)select.disabled=selectedGachaMode!=='animal';const note=$('gachaModeNote');if(note)note.textContent=selectedGachaMode==='animal'?'선택한 동물 도감에 속한 친구만 등장해요.':'모든 동물 도감에서 한 친구가 무작위로 찾아와요.';}));
 renderGachaAnimalOptions();renderGachaRoster();
 if($('gachaAnimalSelect'))$('gachaAnimalSelect').addEventListener('change',event=>{selectedGachaAnimal=event.target.value;});
+if($('paidDraw'))$('paidDraw').addEventListener('click',async()=>{
+ const button=$('paidDraw');if(button.disabled)return;
+ button.disabled=true;button.textContent='뽑기권을 사용하고 있어요...';
+ try{
+  const cloud=window.MOAMOA_CLOUD;
+  if(!cloud?.user||!cloud.ready)throw new Error('유료 뽑기는 로그인 후 이용할 수 있어요.');
+  const result=await cloud.drawPaidCharacter(selectedGachaMode==='animal'?selectedGachaAnimal:'전체');
+  await revealDrawResult(result.character_id,{freeTrial:false});
+  const balanceNode=$('paidTicketBalance');if(balanceNode)balanceNode.textContent=Number(result.remaining_tickets||0).toLocaleString('ko-KR')+'장';
+  const status=$('paidTicketStatus');if(status)status.textContent='뽑기권 1장이 사용됐어요. 남은 뽑기권 '+Number(result.remaining_tickets||0)+'장';
+ }catch(error){
+  console.error('MOAMOA paid draw failed:',error);
+  const status=$('paidTicketStatus');if(status)status.textContent=error.message||'뽑기에 실패했어요.';
+ }finally{
+  button.textContent='뽑기권 1장 사용하기';
+  await refreshGachaTicketBalance();
+ }
+});
 if($('draw'))$('draw').addEventListener('click',async()=>{
  if(data.used)return;
  const button=$('draw');button.disabled=true;button.textContent='행운의 친구를 찾는 중...';
