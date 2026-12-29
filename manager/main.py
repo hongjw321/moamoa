@@ -3577,6 +3577,33 @@ class Manager(QMainWindow):
         category_form.addRow("안내",QLabel("쉼표로 구분해 입력한 카테고리 메뉴만 메인에 표시됩니다. 상품 등록 여부와 관계없이 항상 표시되며, 카테고리 이미지는 위의 굿즈 카테고리 이미지 업로드에서 지정한 이미지만 사용합니다. 상품 대표 이미지는 자동으로 가져오지 않습니다."))
         form.addWidget(category_group)
 
+        icon_group=QGroupBox("공용 아이콘 보관함 · 메뉴·카테고리·홈페이지 곳곳에서 재사용")
+        icon_layout=QVBoxLayout(icon_group)
+        icon_note=QLabel("아이콘을 한 번 등록해 여러 위치에서 재사용할 수 있습니다. 메뉴 아이콘은 아래에서 선택하고, 카테고리 아이콘은 '카테고리=아이콘 이름' 형식으로 한 줄씩 연결합니다. 기존 아이콘은 새로 지정하지 않은 한 유지됩니다.")
+        icon_note.setWordWrap(True);icon_note.setObjectName("muted");icon_layout.addWidget(icon_note)
+        icon_toolbar=QHBoxLayout()
+        icon_toolbar.addWidget(self.button("＋ 아이콘 등록",self.add_site_icon,True))
+        icon_toolbar.addWidget(self.button("선택 아이콘 삭제",self.remove_site_icon))
+        icon_toolbar.addStretch();icon_layout.addLayout(icon_toolbar)
+        self.design_icon_table=QTableWidget(0,3)
+        self.design_icon_table.setHorizontalHeaderLabels(["아이콘 이름","이미지 미리보기","이미지 주소"])
+        self.design_icon_table.horizontalHeader().setSectionResizeMode(0,QHeaderView.ResizeToContents)
+        self.design_icon_table.horizontalHeader().setSectionResizeMode(1,QHeaderView.ResizeToContents)
+        self.design_icon_table.horizontalHeader().setSectionResizeMode(2,QHeaderView.Stretch)
+        self.design_icon_table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.design_icon_table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.design_icon_table.setMaximumHeight(230);icon_layout.addWidget(self.design_icon_table)
+        self.design_menu_icon_keys=[]
+        for menu_label in ["홈 메뉴 아이콘","가챠 메뉴 아이콘","도감 메뉴 아이콘","샵 메뉴 아이콘","이벤트 메뉴 아이콘"]:
+            combo=QComboBox();combo.addItem("기본 아이콘 사용","")
+            self.design_menu_icon_keys.append(combo);icon_layout.addWidget(QLabel(menu_label));icon_layout.addWidget(combo)
+        self.design_category_icon_map=QTextEdit();self.design_category_icon_map.setMaximumHeight(90)
+        self.design_category_icon_map.setPlaceholderText("케이스=케이스아이콘\\n키링=키링아이콘\\n그립톡=그립톡아이콘")
+        icon_layout.addWidget(QLabel("카테고리별 아이콘 연결 · 한 줄에 카테고리=등록한 아이콘 이름"))
+        icon_layout.addWidget(self.design_category_icon_map)
+        form.addWidget(icon_group)
+        self._site_icons=[]
+
         character_art_group=QGroupBox("캐릭터·프로필 이미지 관리 · 무제한 추가 및 동물별 분류")
         character_art_layout=QVBoxLayout(character_art_group)
         default_avatar_row=QHBoxLayout()
@@ -3729,6 +3756,13 @@ class Manager(QMainWindow):
             home_categories=settings.get("home_categories") if isinstance(settings.get("home_categories"),dict) else {}
             selected_categories=home_categories.get("visible") if isinstance(home_categories.get("visible"),list) else ["케이스","키링","그립톡","스티커"]
             self.design_home_categories.setText(", ".join(str(item).strip() for item in selected_categories if str(item).strip() and str(item).strip()!="기타"))
+            self._site_icons=[dict(item) for item in (settings.get("icons") or []) if isinstance(item,dict) and item.get("id") and str(item.get("url") or "").startswith("https://")]
+            self.render_site_icons()
+            menu_icon_keys=header.get("menu_icon_keys") if isinstance(header.get("menu_icon_keys"),list) else []
+            for index,combo in enumerate(self.design_menu_icon_keys):
+                combo.blockSignals(True);combo.setCurrentIndex(max(0,combo.findData(menu_icon_keys[index] if index<len(menu_icon_keys) else "")));combo.blockSignals(False)
+            category_icon_map=settings.get("category_icon_map") if isinstance(settings.get("category_icon_map"),dict) else {}
+            self.design_category_icon_map.setPlainText("\\n".join(f"{category}={next((str(icon.get('name') or icon.get('id')) for icon in self._site_icons if str(icon.get('id'))==str(icon_id)),str(icon_id))}" for category,icon_id in category_icon_map.items()))
             for art_key,(field,preview,ratio) in self.design_home_art.items():
                 field.setText(str(home_art.get(art_key,"")))
                 self.set_site_design_image_preview(preview,field.text(),ratio.split(" · ")[0])
@@ -3824,6 +3858,28 @@ class Manager(QMainWindow):
         if popup["button_url"] and not (popup["button_url"].startswith("https://") or re.fullmatch(r"[a-zA-Z0-9_./#?=&%-]{1,300}",popup["button_url"])):raise ValueError("팝업 버튼 링크를 확인해 주세요.")
         home_art={key:field.text().strip() for key,(field,preview,ratio) in self.design_home_art.items()}
         home_categories=list(dict.fromkeys(item.strip()[:40] for item in self.design_home_categories.text().split(",") if item.strip() and item.strip()!="기타"))
+        icons=[]
+        seen_icon_ids=set()
+        for icon in self._site_icons:
+            icon_id=str(icon.get("id") or "").strip()
+            name=str(icon.get("name") or "").strip()
+            url=str(icon.get("url") or "").strip()
+            if not re.fullmatch(r"[a-zA-Z0-9_-]{1,50}",icon_id):raise ValueError("아이콘 ID 형식이 올바르지 않습니다.")
+            if icon_id in seen_icon_ids:raise ValueError("중복된 아이콘 ID가 있습니다.")
+            if not name or len(name)>40 or not url.startswith("https://"):raise ValueError("아이콘 이름과 HTTPS 이미지 주소를 확인해 주세요.")
+            seen_icon_ids.add(icon_id);icons.append({"id":icon_id,"name":name,"url":url})
+        if len(icons)>100:raise ValueError("공용 아이콘은 최대 100개까지 등록할 수 있습니다.")
+        icon_ids={item["id"] for item in icons}
+        header["menu_icon_keys"]=[str(combo.currentData() or "") for combo in self.design_menu_icon_keys]
+        if any(key and key not in icon_ids for key in header["menu_icon_keys"]):raise ValueError("메뉴에 연결된 아이콘이 보관함에 없습니다.")
+        category_icon_map={}
+        for line in self.design_category_icon_map.toPlainText().splitlines():
+            if not line.strip():continue
+            if "=" not in line:raise ValueError("카테고리 아이콘은 '카테고리=아이콘 이름' 형식으로 입력해 주세요.")
+            category,icon_name=[part.strip() for part in line.split("=",1)]
+            match=next((item for item in icons if item["id"]==icon_name or item["name"]==icon_name),None)
+            if not category or not match:raise ValueError(f"'{category}'에 연결할 아이콘 '{icon_name}'을 찾을 수 없습니다.")
+            category_icon_map[category[:40]]=match["id"]
         if len(home_categories)>30:raise ValueError("메인에 노출할 카테고리는 최대 30개까지 선택할 수 있습니다.")
         if any(value and not value.startswith("https://") for value in home_art.values()):raise ValueError("홈페이지 배너 이미지는 HTTPS 주소여야 합니다.")
         profile_default_avatar_url=self.design_profile_default_avatar.text().strip()
@@ -3851,7 +3907,7 @@ class Manager(QMainWindow):
             if any(len(item[name])>limit for name,limit in (("eyebrow",80),("title",100),("subtitle",180))):raise ValueError("서브페이지 문구가 너무 깁니다.")
             if item["image_url"] and not item["image_url"].startswith("https://"):raise ValueError("서브페이지 이미지는 HTTPS 주소여야 합니다.")
             pages[key]=item
-        return {"version":7,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"home_categories":{"visible":home_categories},"profile_default_avatar_url":profile_default_avatar_url,"character_art":character_art,"profile_character_art":profile_character_art,"characters":characters,"pages":pages}
+        return {"version":7,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"home_categories":{"visible":home_categories},"icons":icons,"category_icon_map":category_icon_map,"profile_default_avatar_url":profile_default_avatar_url,"character_art":character_art,"profile_character_art":profile_character_art,"characters":characters,"pages":pages}
 
     def set_site_design_image_preview(self,label,url,recommendation=""):
         url=str(url or "").strip()
@@ -3981,6 +4037,54 @@ class Manager(QMainWindow):
         mode.currentIndexChanged.connect(change_mode)
         bind_target(0)
         dialog.exec()
+
+    def render_site_icons(self):
+        if not hasattr(self,"design_icon_table"):return
+        self.design_icon_table.setRowCount(0)
+        for icon in self._site_icons:
+            row=self.design_icon_table.rowCount();self.design_icon_table.insertRow(row)
+            self.design_icon_table.setItem(row,0,QTableWidgetItem(str(icon.get("name") or icon.get("id") or "")))
+            preview=QLabel();preview.setFixedSize(42,42);preview.setAlignment(Qt.AlignCenter)
+            preview.setStyleSheet("background:#fff7fb;border:1px solid #f0dce5;border-radius:8px;padding:3px;")
+            self.design_icon_table.setCellWidget(row,1,preview)
+            self.set_site_design_image_preview(preview,str(icon.get("url") or ""),"아이콘 · 정사각형 권장")
+            self.design_icon_table.setItem(row,2,QTableWidgetItem(str(icon.get("url") or "")))
+        for combo in getattr(self,"design_menu_icon_keys",[]):
+            selected=combo.currentData()
+            combo.blockSignals(True);combo.clear();combo.addItem("기본 아이콘 사용","")
+            for icon in self._site_icons:combo.addItem(str(icon.get("name") or icon.get("id")),str(icon.get("id")))
+            combo.setCurrentIndex(max(0,combo.findData(selected or "")));combo.blockSignals(False)
+
+    def add_site_icon(self):
+        name,ok=QInputDialog.getText(self,"공용 아이콘 등록","아이콘 이름")
+        if not ok:return
+        name=name.strip()
+        if not name or len(name)>40:
+            QMessageBox.warning(self,"아이콘 이름 확인","아이콘 이름은 1~40자로 입력해 주세요.");return
+        if any(str(item.get("name") or "").casefold()==name.casefold() for item in self._site_icons):
+            QMessageBox.warning(self,"중복 아이콘","같은 이름의 아이콘이 이미 있습니다.");return
+        path,_=QFileDialog.getOpenFileName(self,"아이콘 이미지 선택","","이미지 파일 (*.png *.webp *.jpg *.jpeg)")
+        if not path:return
+        self.site_design_status.setText("공용 아이콘을 업로드하는 중...")
+        def done(url,error):
+            if error:self.site_design_status.setText("아이콘 업로드 실패: "+str(error));return
+            import re
+            base=re.sub(r"[^a-zA-Z0-9_-]+","-",name.lower()).strip("-")[:36] or "icon"
+            icon_id=base;suffix=2;existing={str(item.get("id") or "") for item in self._site_icons}
+            while icon_id in existing:icon_id=f"{base}-{suffix}";suffix+=1
+            self._site_icons.append({"id":icon_id,"name":name,"url":url})
+            self.render_site_icons()
+            self.site_design_status.setText("아이콘 업로드 완료. 메뉴 또는 카테고리에 연결한 뒤 '저장 및 홈페이지 반영'을 눌러주세요.")
+        self.run_async(lambda:self.admin_users.upload_promotion_image(path),done)
+
+    def remove_site_icon(self):
+        row=self.design_icon_table.currentRow()
+        if row<0 or row>=len(self._site_icons):
+            QMessageBox.information(self,"아이콘 선택","삭제할 아이콘을 목록에서 선택해 주세요.");return
+        icon=self._site_icons[row]
+        if QMessageBox.question(self,"아이콘 삭제",f"'{icon.get('name')}' 아이콘을 보관함에서 삭제할까요? 연결된 메뉴·카테고리 지정도 해제해야 합니다.")!=QMessageBox.Yes:return
+        self._site_icons.pop(row);self.render_site_icons()
+        self.site_design_status.setText("아이콘을 목록에서 제거했습니다. 연결된 메뉴·카테고리도 확인한 뒤 저장해 주세요.")
 
     def upload_site_home_art(self,art_key,field,preview):
         path,_=QFileDialog.getOpenFileName(self,"홈페이지 배너 이미지 선택","","이미지 파일 (*.jpg *.jpeg *.png *.webp)")
