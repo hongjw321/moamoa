@@ -42,7 +42,7 @@ body.home-page .home-mypage-card{position:absolute!important;left:82.5625cqw!imp
 body.home-page .profile-heading{display:none!important}
 body.home-page .home-ticket-panel{box-sizing:border-box!important;margin:0!important;padding:.82cqw!important;border:1px solid #f2dce7!important;border-radius:.9cqw!important;background:linear-gradient(135deg,#fff8fb,#fff)!important;box-shadow:0 .2cqw .7cqw #a7678310!important}
 body.home-page .home-ticket-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;color:#a36c86!important;font:800 .58cqw/1.2 'Noto Sans KR',sans-serif!important;letter-spacing:.08em!important}
-body.home-page .home-ticket-heading icon{font-size:1.25cqw!important}
+body.home-page .home-ticket-heading .home-ticket-icon{font-size:1.25cqw!important}
 body.home-page .home-ticket-balance{display:flex!important;align-items:baseline!important;gap:.28cqw!important;margin:.35cqw 0 .12cqw!important;color:#c66b90!important}
 body.home-page .home-ticket-balance strong{font:900 1.8cqw/1 'Noto Sans KR',sans-serif!important;letter-spacing:-.05em!important;font-variant-numeric:tabular-nums!important}
 body.home-page .home-ticket-balance span{font:700 .72cqw/1 'Noto Sans KR',sans-serif!important}
@@ -52,7 +52,7 @@ body.home-page .home-ticket-charge span{font-size:1.1em!important}
 @media(max-width:900px){
  body.home-page .home-ticket-panel{padding:12px!important;border-radius:12px!important}
  body.home-page .home-ticket-heading{font-size:10px!important}
- body.home-page .home-ticket-heading icon{font-size:19px!important}
+ body.home-page .home-ticket-heading .home-ticket-icon{font-size:19px!important}
  body.home-page .home-ticket-balance{margin:6px 0 3px!important}
  body.home-page .home-ticket-balance strong{font-size:30px!important}
  body.home-page .home-ticket-balance span{font-size:13px!important}
