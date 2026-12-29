@@ -2896,3 +2896,24 @@ body.home-page .mini-avatar{object-fit:cover!important;overflow:hidden!important
 body.home-page .moamoa-top .main-nav a>img.moa-managed-icon{width:min(1.55cqw,25px)!important;height:min(1.55cqw,25px)!important;min-width:19px!important;min-height:19px!important;object-fit:contain!important;flex:0 0 auto!important;margin:0!important}
 @media(max-width:900px){body.home-page .moamoa-top .main-nav a>img.moa-managed-icon{width:23px!important;height:23px!important;min-width:23px!important;min-height:23px!important}}
 @media(max-width:650px){body.home-page .moamoa-top .main-nav a>img.moa-managed-icon{width:25px!important;height:25px!important;min-width:25px!important;min-height:25px!important}}
+
+
+/* Category tiles: keep the browse caption close to its category name.
+   The previous auto margin stretched the gap to the bottom of each tall tile. */
+body.home-page .home-product-item{
+  justify-content:flex-start!important;
+}
+body.home-page .home-product-item b{
+  flex:0 0 auto!important;
+  margin:.14cqw 0 0!important;
+}
+body.home-page .home-product-item small{
+  flex:0 0 auto!important;
+  margin:.24cqw 0 0!important;
+  padding:.18cqw .3cqw!important;
+  line-height:1.15!important;
+}
+@media(max-width:900px){
+  body.home-page .home-product-item b{margin:4px 0 0!important}
+  body.home-page .home-product-item small{margin:4px 0 0!important;padding:4px 5px!important}
+}
