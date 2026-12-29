@@ -71,6 +71,34 @@ Deno.serve(async (req: Request) => {
     const { data: { user }, error: authError } = await userClient.auth.getUser(token);
     if (authError || !user?.id || !user.email) return reply({ error: "로그인이 만료되었습니다." }, 401);
 
+    if (action === "get_balance") {
+      const { data, error } = await admin.rpc("get_my_gacha_ticket_balance", { p_user_id: user.id });
+      if (error) throw error;
+      return reply({ balance: Number(data || 0) });
+    }
+
+    if (action === "draw_characters") {
+      const drawCount = Number(body.draw_count);
+      const animal = body.animal == null || body.animal === "전체" ? null : String(body.animal);
+      const requestId = String(body.request_id || "");
+      if (![1, 10].includes(drawCount) || !/^[0-9a-f-]{36}$/i.test(requestId) ||
+          (animal !== null && (animal.length < 1 || animal.length > 40))) {
+        return reply({ error: "뽑기 요청 정보가 올바르지 않습니다." }, 400);
+      }
+      const { data, error } = await admin.rpc("draw_paid_characters", {
+        p_user_id: user.id,
+        p_animal: animal,
+        p_draw_count: drawCount,
+        p_request_id: requestId,
+      });
+      if (error) {
+        const expected = new Set(["P0001", "22023", "28000", "55000"]);
+        return reply({ error: expected.has(error.code) ? error.message : "뽑기를 처리하지 못했습니다." },
+          expected.has(error.code) ? 409 : 500);
+      }
+      return reply(data || { ok: false });
+    }
+
     if (action === "get_payment_config") {
       const clientKey = Deno.env.get("TOSS_CLIENT_KEY") || "";
       if (!clientKey.startsWith("test_")) {
