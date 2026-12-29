@@ -5,10 +5,12 @@
  const money=value=>"₩ "+Number(value||0).toLocaleString("ko-KR");
  const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function currentCloud(){return window.MOAMOA_CLOUD||{};}
+ let checkoutInProgress=false;
  function updateAuthCopy(){
   const cloud=currentCloud();
   root.querySelectorAll("[data-ticket-buy]").forEach(button=>{
-   button.textContent=cloud.user?"구매하기":"로그인 후 구매";
+   if(!checkoutInProgress)button.textContent=cloud.user?"구매하기":"로그인 후 구매";
+   button.disabled=checkoutInProgress;
   });
  }
  function render(packages){
@@ -48,7 +50,9 @@
    location.href="auth.html?next=gacha.html%23ticket-charge";
    return;
   }
-  button.disabled=true;button.textContent="주문 생성 중...";
+  if(checkoutInProgress)return;
+  checkoutInProgress=true;
+  root.querySelectorAll("[data-ticket-buy]").forEach(item=>{item.disabled=true;item.textContent=item===button?"주문 생성 중...":"결제 진행 중";});
   try{
    const orderResult=await cloud.createGachaTicketOrder(packageId,crypto.randomUUID());
    const order=orderResult.order;
@@ -72,7 +76,8 @@
   }catch(error){
    if(error?.code==="USER_CANCEL")status.textContent="결제가 취소됐어요. 원할 때 다시 구매할 수 있습니다.";
    else status.textContent=error?.message||"주문 또는 결제를 시작하지 못했어요.";
-   button.disabled=false;button.textContent="다시 구매하기";
+   checkoutInProgress=false;
+   root.querySelectorAll("[data-ticket-buy]").forEach(item=>{item.disabled=false;item.textContent=item===button?"다시 구매하기":(currentCloud().user?"구매하기":"로그인 후 구매");});
   }
  }
  root.addEventListener("click",event=>{
