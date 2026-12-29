@@ -58,7 +58,7 @@
    if(typeof window.TossPayments!=="function")throw new Error("결제 모듈을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.");
    const toss=window.TossPayments(config.client_key);
    const payment=toss.payment({customerKey:cloud.user.id});
-   const customerName=cloud.user.user_metadata?.full_name||cloud.user.user_metadata?.name||cloud.user.email.split("@")[0];
+   const customerName=cloud.user.user_metadata?.full_name||cloud.user.user_metadata?.name||String(cloud.user.email||"").split("@")[0]||"모아모아 회원";
    await payment.requestPayment({
     method:"CARD",
     amount:{currency:"KRW",value:Number(order.total_amount_krw)},
