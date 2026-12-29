@@ -398,7 +398,7 @@ if "width:100vw!important" not in home_css or "height:66.6875vw!important" not i
     fail("Homepage desktop hero background must remain full-bleed at the matching 3:2 canvas ratio.")
 if "background-size:100% 100%!important" not in home_css or "background-image:var(--moa-hero-uploaded-bg)!important" not in home_css:
     fail("Homepage uploaded hero artwork must fill the matching-aspect-ratio banner background.")
-if "app.js?v=20261229g" not in home_html:
+if "app.js?v=20261229h" not in home_html:
     fail("Homepage must load the current shared application script version.")
 if "if(homeCollectionPanel)homeCollectionPanel.hidden=!user;" not in app_js or "homeProfileLinks.hidden=!user;" not in app_js or "const productList=$('productList');" not in app_js or "if(!productList)return;" not in app_js or "MOAMOA WELCOME" not in app_js or "로그인하고" not in app_js or "나만의 친구를 모아보세요." not in app_js or '<nav class="profile-links" aria-label="마이페이지 메뉴">' not in home_html:
     fail("Homepage account navigation and collection details must be reserved for signed-in members.")
@@ -417,8 +417,12 @@ if "function showStarterRanking(message)" not in home_ranking_source or "assets/
     fail("Homepage TOP 3 must show safe starter artwork when ranking data is unavailable.")
 if "body.home-page .moa-home-v2,\n  body.home-page .moa-hero-reference" not in home_css or "box-sizing:border-box!important" not in home_css:
     fail("Mobile homepage main and hero must use border-box sizing to prevent horizontal overflow.")
-if "home.css?v=20261229ae" not in home_html:
+if "home.css?v=20261229af" not in home_html:
     fail("Homepage must load the current artwork and product placeholder prevention styles.")
+if 'id="homeProfileAvatarButton"' not in home_html or 'id="homeProfileAvatarImage"' not in home_html:
+    fail("Homepage must expose the collectible profile avatar picker.")
+if "moamoa_avatar_character_id" not in app_js or "loadLocalData().owned" not in app_js or "MOAMOA_CHARACTER_ART" not in app_js:
+    fail("Profile avatars must be saved to the signed-in account and limited to owned catalogue characters.")
 site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
 if "Homepage category tiles are navigation only" not in site_design_source or "dataset.categoryCount" not in site_design_source or "전체 카테고리" not in site_design_source or "activeSiteSettings?.home_art?.[artKeys[index]]" not in site_design_source:
     fail("Homepage must keep configured category navigation visible and use manager-uploaded artwork only.")
