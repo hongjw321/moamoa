@@ -204,7 +204,7 @@ if 'self._permission_controls[label] = (capability, button)' not in manager_sour
     fail("Manager member controls must retain their capability mapping.")
 if 'widget.setVisible(capability in caps)' not in manager_source:
     fail("Manager member controls must be visibility-gated by capability.")
-if 'APP_VERSION = "1.85.3"' not in manager_source:
+if 'APP_VERSION = "1.85.4"' not in manager_source:
     fail("Manager version marker is out of date.")
 for required in ("def add_site_character(self):", "def site_character_animal_group(self,value):",
                  "동물 카테고리 선택", "전체 보기", "def remove_site_character(self,character_id):",
@@ -631,8 +631,8 @@ else:
 
 
 manager_ui_source = (ROOT / "manager" / "main.py").read_text(encoding="utf-8")
-if 'APP_VERSION = "1.85.3"' not in manager_ui_source:
-    fail("Manager application version must be 1.85.3.")
+if 'APP_VERSION = "1.85.4"' not in manager_ui_source:
+    fail("Manager application version must be 1.85.4.")
 for required in ("self.sidebar=side", "self.compact_nav=QComboBox()", "def resizeEvent(self, event):", "self.width() < 900"):
     if required not in manager_ui_source:
         fail(f"Manager compact navigation is missing: {required}")
