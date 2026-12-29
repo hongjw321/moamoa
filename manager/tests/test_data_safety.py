@@ -36,7 +36,7 @@ class HomepageIconEditorTests(unittest.TestCase):
             self.assertIn(f'data-moa-icon-slot="{slot}"',homepage)
         self.assertIn('getattr(self,"design_home_icon_keys",{}).values()',manager)
         self.assertIn('document.querySelectorAll("[data-moa-icon-slot]")',design)
-        self.assertIn('home_icon_map[node.getAttribute("data-moa-icon-slot")]',design)
+        self.assertIn('homeIconMap[node.getAttribute("data-moa-icon-slot")]',design)
 
 
 class UnifiedAuditTimelineTests(unittest.TestCase):
