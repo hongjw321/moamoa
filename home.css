@@ -139,8 +139,6 @@ body.home-page .home-promotion-art{width:100px!important;height:100px!important;
 body.home-page .home-promotion-copy h3{margin:4px 0!important;color:#684b69!important;font:800 17px 'Jua',sans-serif!important}
 body.home-page .home-promotion-copy p{margin:4px 0!important;color:#856c7c!important;font-size:12px!important}
 body.home-page .home-promotion-copy .promotion-subtitle{color:#c97998!important;font-size:11px!important;font-weight:800!important}
-body.home-page .home-install-area{display:flex!important;justify-content:center!important;margin:1rem auto 2rem!important}
-body.home-page #homeInstallArea #moamoaInstallButton{position:static!important;right:auto!important;bottom:auto!important;z-index:1!important}
 body.home-page footer{max-width:1500px!important;margin:1rem auto 0!important;padding:1.2rem 2rem!important;border-top:1px solid #f0e0e9!important;background:transparent!important}
 body.home-page footer .footer-links{display:flex!important;gap:1rem!important}
 body.home-page .moa-site-popup-backdrop{position:fixed!important;inset:0!important;z-index:99999!important;display:grid!important;place-items:center!important;padding:20px!important;background:#33223988!important}
@@ -220,7 +218,6 @@ body.home-page .home-card-products .notice{position:static!important;margin:10px
 body.home-page .home-card-season{min-height:190px!important}
 body.home-page .home-card-season .spring-art-slot{right:10px!important;top:10px!important;bottom:10px!important;width:38%!important}
 body.home-page .home-announcements{width:calc(100% - 28px)!important;margin:14px auto 0!important}
-body.home-page .home-install-area{margin:12px auto 24px!important}
 body.home-page footer{margin:12px 14px 0!important;padding:16px 0!important}
 }
 @media(prefers-reduced-motion: reduce){body.home-page *{scroll-behavior:auto!important;transition:none!important}}
