@@ -3569,6 +3569,14 @@ class Manager(QMainWindow):
             self.design_home_art[art_key]=(field,preview,ratio)
         form.addWidget(home_art)
 
+        category_group=QGroupBox("메인 굿즈 카테고리 노출 설정")
+        category_form=QFormLayout(category_group)
+        self.design_home_categories=QLineEdit()
+        self.design_home_categories.setPlaceholderText("예: 케이스, 키링, 그립톡, 스티커")
+        category_form.addRow("메인에 보여줄 카테고리",self.design_home_categories)
+        category_form.addRow("안내",QLabel("쉼표로 구분해 입력한 카테고리만 메인에 표시됩니다. 기본 카테고리는 처음부터 입력되어 있으며, 기타는 기본 제외됩니다. 실제 상품이 없는 카테고리는 자동으로 숨겨집니다."))
+        form.addWidget(category_group)
+
         character_art_group=QGroupBox("캐릭터 관리 · 무제한 추가 및 동물별 분류")
         character_art_layout=QVBoxLayout(character_art_group)
         character_art_note=QLabel("캐릭터를 추가할 때마다 목록에 등록됩니다. 100종 이상이어도 동물 카테고리와 검색으로 필요한 캐릭터만 확인할 수 있습니다. 이미지 권장 512×512px · JPG/PNG/WebP · 원본 15MB 이하")
@@ -3706,6 +3714,9 @@ class Manager(QMainWindow):
             self.design_popup_enabled.setChecked(popup.get("enabled",False) is True); self.design_popup_title.setText(str(popup.get("title",""))); self.design_popup_body.setPlainText(str(popup.get("body","")))
             self.design_popup_image.setText(str(popup.get("image_url",""))); self.design_popup_url.setText(str(popup.get("button_url",""))); self.design_popup_button.setText(str(popup.get("button_label","")))
             home_art=settings.get("home_art") or {}
+            home_categories=settings.get("home_categories") if isinstance(settings.get("home_categories"),dict) else {}
+            selected_categories=home_categories.get("visible") if isinstance(home_categories.get("visible"),list) else ["케이스","키링","그립톡","스티커"]
+            self.design_home_categories.setText(", ".join(str(item).strip() for item in selected_categories if str(item).strip() and str(item).strip()!="기타"))
             for art_key,(field,preview,ratio) in self.design_home_art.items():
                 field.setText(str(home_art.get(art_key,"")))
                 self.set_site_design_image_preview(preview,field.text(),ratio.split(" · ")[0])
@@ -3796,6 +3807,8 @@ class Manager(QMainWindow):
         if popup["image_url"] and not popup["image_url"].startswith("https://"):raise ValueError("팝업 이미지 주소는 HTTPS여야 합니다.")
         if popup["button_url"] and not (popup["button_url"].startswith("https://") or re.fullmatch(r"[a-zA-Z0-9_./#?=&%-]{1,300}",popup["button_url"])):raise ValueError("팝업 버튼 링크를 확인해 주세요.")
         home_art={key:field.text().strip() for key,(field,preview,ratio) in self.design_home_art.items()}
+        home_categories=list(dict.fromkeys(item.strip()[:40] for item in self.design_home_categories.text().split(",") if item.strip() and item.strip()!="기타"))
+        if len(home_categories)>30:raise ValueError("메인에 노출할 카테고리는 최대 30개까지 선택할 수 있습니다.")
         if any(value and not value.startswith("https://") for value in home_art.values()):raise ValueError("홈페이지 배너 이미지는 HTTPS 주소여야 합니다.")
         character_art={str(character.get("id")):str(character.get("image_url") or "").strip() for character in self._site_characters}
         if any(value and not value.startswith("https://") for value in character_art.values()):raise ValueError("캐릭터 이미지는 HTTPS 주소여야 합니다.")
@@ -3818,7 +3831,7 @@ class Manager(QMainWindow):
             if any(len(item[name])>limit for name,limit in (("eyebrow",80),("title",100),("subtitle",180))):raise ValueError("서브페이지 문구가 너무 깁니다.")
             if item["image_url"] and not item["image_url"].startswith("https://"):raise ValueError("서브페이지 이미지는 HTTPS 주소여야 합니다.")
             pages[key]=item
-        return {"version":5,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"character_art":character_art,"characters":characters,"pages":pages}
+        return {"version":6,"theme":{"background":colors[0],"accent":colors[1],"text":colors[2]},"hero":hero,"sections":sections,"header":header,"footer":footer,"popup":popup,"home_art":home_art,"home_categories":{"visible":home_categories},"character_art":character_art,"characters":characters,"pages":pages}
 
     def set_site_design_image_preview(self,label,url,recommendation=""):
         url=str(url or "").strip()
