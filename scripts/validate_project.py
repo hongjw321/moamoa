@@ -895,7 +895,7 @@ for required in ('{ id: "ticket_1", tickets: 1 }', '{ id: "ticket_5", tickets: 5
         fail(f"Ticket checkout server is missing strict package validation: {required}")
 if 'const count=Number(item.tickets),price=Number(item.price_krw);' not in ticket_shop or 'money(price)' not in ticket_shop:
     fail("Member ticket package cards must display the exact server-returned ticket quantity and price.")
-if "let checkoutInProgress=false;" not in ticket_shop or "item.disabled=checkoutInProgress" not in ticket_shop:
+if "let checkoutInProgress=false;" not in ticket_shop or "button.disabled=checkoutInProgress" not in ticket_shop:
     fail("Ticket package checkout must prevent simultaneous package orders.")
 
 
