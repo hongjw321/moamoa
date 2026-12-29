@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QFormLayout, QGroupBox, QTableWidget, QTableWidgetItem, QHeaderView, QProgressBar, QInputDialog, QFileDialog, QScrollArea, QGridLayout, QSizePolicy, QTabWidget, QCheckBox, QComboBox, QAbstractItemView, QDialog, QDateTimeEdit)
 from services import SettingsStore, SupabaseService, GitHubService, AdminUsersService, ensure_public_supabase_key, analyze_activity_anomalies, merge_operational_logs, summarize_error_logs, compare_restore_records, summarize_error_trend, inspect_backup_integrity, summarize_admin_workload, explain_admin_error, build_operational_alerts, latest_workflow_run, build_order_export_rows, build_order_attention_alerts, build_inventory_alerts, build_inventory_export_rows, build_product_catalog_export_rows, build_product_profitability_rows, parse_product_catalog_import_rows, build_sales_export_rows, build_supplier_settlement_export_rows, build_member_order_export_rows, calculate_member_tier
 
-APP_VERSION = "1.85.9"
+APP_VERSION = "1.86.0"
 PINK = "#E66D98"
 DARK = "#493443"
 MUTED = "#8C7885"
@@ -3637,7 +3637,9 @@ class Manager(QMainWindow):
             ("goods_heading","굿즈 카테고리 · 제목"),
             ("goods_more","굿즈 카테고리 · 더보기 버튼"),
             ("season_heading","시즌 한정 이벤트 · 제목"),
-            ("season_button","시즌 한정 이벤트 · 확인하기 버튼")
+            ("season_button","시즌 한정 이벤트 · 확인하기 버튼"),
+            ("ticket_heading","마이페이지 · 남은 뽑기권 제목"),
+            ("ticket_charge","마이페이지 · 뽑기권 충전 버튼")
         ]
         for slot_key,slot_label in home_icon_slots:
             combo=QComboBox();combo.addItem("아이콘 없음","")
