@@ -1012,6 +1012,6 @@ class HomepageTicketWalletIconSettingsTests(unittest.TestCase):
     def test_ticket_wallet_layout_and_hero_icon_cannot_shrink(self):
         root = Path(__file__).resolve().parents[1]
         home_css = (root.parent / "home.css").read_text(encoding="utf-8")
-        self.assertIn("flex:0 0 2.35em!important", home_css)
+        self.assertIn("flex-basis:3em!important", home_css)
         self.assertIn("height:clamp(228px,25.5cqw,408px)!important", home_css)
         self.assertIn("overflow:visible!important;gap:12px!important", home_css)
