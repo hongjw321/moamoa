@@ -285,8 +285,10 @@ with sync_playwright() as p:
               f"{label}: recommendation count does not match visible product cards")
         check(all(state == "none" for state in product_state["hiddenStates"]),
               f"{label}: hidden recommendation cards are still occupying or showing in the layout")
-        check(product_state["single"] == (product_state["count"] == 1),
-              f"{label}: single-product layout state is inconsistent")
+        check(not product_state["single"],
+              f"{label}: category navigation must not use single-product layout state")
+        check(product_state["declared"] == product_state["count"],
+              f"{label}: category tile count must be independent of inventory count")
         expected_columns = 4 if width > 900 else 2
         print(f"PRODUCT_LAYOUT {label}: {product_state}")
         check(product_state["columns"] == expected_columns,
@@ -298,48 +300,31 @@ with sync_playwright() as p:
 
         page.screenshot(path=str(ARTIFACTS / f"homepage-{label}-guest.png"), full_page=True)
 
-        # Exercise the multi-item catalogue state even when production currently has only one active item.
+        # Homepage tiles are category navigation, not product cards. Inventory events must not replace their manually uploaded artwork.
+        category_state_before=page.evaluate("""() => {
+          const cards=[...document.querySelectorAll('.home-card-products .home-product-item')].filter(card=>!card.hidden);
+          return cards.map(card=>({title:card.querySelector('b')?.textContent||'',
+            href:card.getAttribute('href'),
+            artwork:card.querySelector('.product-art-slot')?.style.backgroundImage||''}));
+        }""")
         page.evaluate("""() => document.dispatchEvent(new CustomEvent('moamoa:products-ready', {
-          detail: { products: [1,2,3,4].map(index=>({id:'audit-'+index,name:'테스트 상품 '+index,category:'테스트 카테고리 '+index,price_krw:1000*index,is_active:true})) }
+          detail:{products:[1,2,3,4].map(index=>({id:'audit-'+index,name:'테스트 상품 '+index,category:'테스트 카테고리 '+index,price_krw:1000*index,is_active:true}))}
         }))""")
-        page.wait_for_function("""() => {
-          const section=document.querySelector('.home-card-products');
-          return section?.dataset.categoryCount==='4'&&[...section.querySelectorAll('.home-product-item')].filter(card=>!card.hidden).length===4;
-        }""", timeout=3000)
-        multi_columns=page.evaluate("""() => {
-          const grid=document.querySelector('.home-card-products .product-grid');
-          return getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length;
+        category_state_after=page.evaluate("""() => {
+          const cards=[...document.querySelectorAll('.home-card-products .home-product-item')].filter(card=>!card.hidden);
+          return cards.map(card=>({title:card.querySelector('b')?.textContent||'',
+            href:card.getAttribute('href'),
+            artwork:card.querySelector('.product-art-slot')?.style.backgroundImage||''}));
         }""")
-        expected_multi_columns=4 if width>900 else 2
-        check(multi_columns==expected_multi_columns,
-              f"{label}: four-item recommendations must use {expected_multi_columns} columns, got {multi_columns}")
-        multi_geometry=page.evaluate("""() => [...document.querySelectorAll('.home-card-products .home-product-item')].filter(card=>!card.hidden).map(card=>{
-          const r=card.getBoundingClientRect();
-          return {x:r.x,y:r.y,width:r.width,height:r.height};
-        })""")
-        if width>900:
-            check(len(multi_geometry)==4 and all(abs(item["y"]-multi_geometry[0]["y"])<=2 for item in multi_geometry),
-                  f"{label}: desktop recommendations must remain in one horizontal row; got {multi_geometry}")
-            check(all(multi_geometry[i]["x"]<multi_geometry[i+1]["x"] for i in range(3)),
-                  f"{label}: desktop recommendation order must run left-to-right; got {multi_geometry}")
-            check(max(item["width"] for item in multi_geometry)-min(item["width"] for item in multi_geometry)<=3,
-                  f"{label}: desktop recommendation cards must have equal widths; got {multi_geometry}")
-        else:
-            check(len(multi_geometry)==4 and
-                  abs(multi_geometry[0]["y"]-multi_geometry[1]["y"])<=2 and
-                  abs(multi_geometry[2]["y"]-multi_geometry[3]["y"])<=2 and
-                  multi_geometry[0]["y"]<multi_geometry[2]["y"],
-                  f"{label}: mobile recommendations must use two columns across two rows; got {multi_geometry}")
-        single_columns=page.evaluate("""() => {
-          document.dispatchEvent(new CustomEvent('moamoa:products-ready', {
-            detail:{products:[{id:'audit-single',name:'테스트 상품',category:'단일 카테고리',price_krw:1000,is_active:true}]}
-          }));
-          const grid=document.querySelector('.home-card-products .product-grid');
-          return {columns:getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length,
-                  visible:[...grid.querySelectorAll('.home-product-item')].filter(card=>!card.hidden).length};
-        }""")
-        check(single_columns.columns==expected_multi_columns and single_columns.visible===1,
-              f"{label}: one-category homepage must show one category tile in the same {expected_multi_columns}-column grid, got {single_columns}")
+        check(category_state_after==category_state_before,
+              f"{label}: inventory updates must not change category labels, destinations or manager-uploaded artwork")
+
+        page.evaluate("""() => document.dispatchEvent(new CustomEvent('moamoa:products-ready', {
+          detail:{products:[{id:'audit-single',name:'테스트 상품',category:'단일 카테고리',price_krw:1000,is_active:true}]}
+        }))""")
+        category_state_single=page.evaluate("""() => [...document.querySelectorAll('.home-card-products .home-product-item')].filter(card=>!card.hidden).length""")
+        check(category_state_single==category_state_before.length,
+              f"{label}: category navigation must remain visible when inventory contains one product")
 
 
         if label in ("desktop-wide", "mobile"):
