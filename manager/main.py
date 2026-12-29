@@ -1581,6 +1581,20 @@ class Manager(QMainWindow):
         scroll=QScrollArea(); scroll.setWidgetResizable(True); scroll.setFrameShape(QFrame.NoFrame)
         w=QWidget(); l=QVBoxLayout(w); l.setContentsMargins(4,4,4,12); l.setSpacing(10)
         l.addWidget(self.title_block("운영 현황","모아모아 홈페이지와 외부 서비스 연결 상태를 확인합니다."))
+        l.addWidget(QLabel("빠른 이동"))
+        quick_grid=QGridLayout(); quick_grid.setHorizontalSpacing(8); quick_grid.setVerticalSpacing(6)
+        quick_actions=[
+            ("회원 관리 열기",1,"members_read"),
+            ("상품 관리 열기",7,"products_manage"),
+            ("주문 관리 열기",7,"orders_read"),
+            ("홈페이지 꾸미기 열기",9,"site_design_manage"),
+        ]
+        for i,(label,page_index,capability) in enumerate(quick_actions):
+            button=self.button(label,lambda checked=False,index=page_index:self.go(index))
+            quick_grid.addWidget(button,i//2,i%2)
+            if not hasattr(self,"_permission_controls"): self._permission_controls={}
+            self._permission_controls["대시보드 "+label]=(capability,button)
+        l.addLayout(quick_grid)
         service_grid=QGridLayout(); service_grid.setSpacing(8)
         self.sup_card=Card("SUPABASE 연결"); self.gh_card=Card("GITHUB 저장소"); self.pages_card=Card("최근 배포")
         self.admin_api_card=Card("관리자 API","로그인 필요","관리자 인증 및 서버 권한 확인")
