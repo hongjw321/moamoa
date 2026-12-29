@@ -901,7 +901,10 @@ if "let checkoutInProgress=false;" not in ticket_shop or "button.disabled=checko
 for required in ('package_id,package_name,ticket_count,total_amount_krw',
                  'existing.package_id !== selected.id',
                  'Number(existing.ticket_count) !== selected.tickets',
-                 'Number(existing.total_amount_krw) !== selected.price_krw'):
+                 'Number(existing.total_amount_krw) !== selected.price_krw',
+                 'insertError?.code === "23505"',
+                 'Number(raced.ticket_count) === selected.tickets',
+                 'Number(raced.total_amount_krw) === selected.price_krw'):
     if required not in ticket_edge:
         fail(f"Ticket order idempotency must be bound to the selected package: {required}")
 
