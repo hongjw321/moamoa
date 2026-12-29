@@ -169,6 +169,20 @@ Deno.serve(async (req: Request) => {
         })
         .select("id,order_number,package_name,ticket_count,total_amount_krw,status,payment_status,reservation_expires_at")
         .single();
+      if (insertError?.code === "23505") {
+        // Concurrent retries can race between the initial lookup and insert.
+        // Resolve the unique-key winner and return it only for the same package.
+        const { data: raced, error: racedError } = await admin.from("moamoa_gacha_ticket_orders")
+          .select("id,order_number,package_id,package_name,ticket_count,total_amount_krw,status,payment_status,reservation_expires_at")
+          .eq("user_id", user.id).eq("idempotency_key", idempotencyKey).maybeSingle();
+        if (racedError) throw racedError;
+        if (raced && raced.package_id === selected.id &&
+            Number(raced.ticket_count) === selected.tickets &&
+            Number(raced.total_amount_krw) === selected.price_krw) {
+          return reply({ order: raced });
+        }
+        if (raced) return reply({ error: "이미 다른 상품에 연결된 주문 요청입니다. 다시 시도해 주세요." }, 409);
+      }
       if (insertError) throw insertError;
       return reply({ order });
     }
