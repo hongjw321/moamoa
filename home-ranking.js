@@ -3,11 +3,6 @@
   const grid=document.querySelector(".home-card-rank .rankitems");
   if(!grid)return;
   const cards=Array.from(grid.querySelectorAll(":scope > div"));
-  let rankArtwork=cards.map((card,index)=>{
-    const current=card.querySelector("img")?.getAttribute("src")||"";
-    const defaults=["assets/tori.svg","assets/mongi.svg","assets/paenggu.svg"];
-    return current&&!defaults.includes(current)?current:"";
-  });
   let configuredRanking=[];
   let configuredCharacters=[];
   const safeImage=value=>typeof value==="string"&&(/^https:\/\//i.test(value)||/^assets\/[a-zA-Z0-9_.-]+$/.test(value))?value:"";
@@ -31,7 +26,7 @@
       if(medal)medal.textContent=String(index+1);
       if(image){
         image.alt=name;
-        const src=safeImage(character.image_url)||safeImage(character.img)||safeImage(rankArtwork[index]);
+        const src=safeImage(character.image_url)||safeImage(character.img);
         if(src){if(image.getAttribute("src")!==src)image.setAttribute("src",src);image.hidden=false;}
         else{image.removeAttribute("src");image.hidden=true;}
       }
@@ -44,8 +39,6 @@
   }
   document.addEventListener("moamoa:site-design-applied",event=>{
     const settings=event.detail?.settings||{};
-    const homeArt=settings.home_art||{};
-    rankArtwork=cards.map((_,index)=>safeImage(homeArt["rank_"+(index+1)]));
     configuredRanking=Array.isArray(settings.home_ranking)?settings.home_ranking.slice(0,3).map(value=>String(value||"")):["tori","mongi","paenggu"];
     const artwork=settings.character_art&&typeof settings.character_art==="object"?settings.character_art:{};
     configuredCharacters=Array.isArray(settings.characters)?settings.characters.map(item=>({...item,image_url:item.image_url||artwork[String(item.id)]||""})):[];
