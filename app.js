@@ -1,5 +1,6 @@
 const people=[{"id":"tori","name":"토리","animal":"토끼","desc":"모아모아 마을의 새로운 장소를 발견하고 반짝이는 것을 모으는 작은 탐험가예요.","personality":"호기심 가득한 모험가","story":"모아모아 마을의 새로운 장소를 발견하고 반짝이는 것을 모으는 작은 탐험가예요.","favorite":"당근 케이크와 별 쿠키","color":"코튼 핑크","rarity":"전설","img":"assets/tori.svg","accessory":"당근과 작은 별","tagline":"오늘은 어디를 모험해 볼까?","variety":"드워프 토끼"},{"id":"mongi","name":"몽이","animal":"곰","desc":"친구가 힘들어 보이면 먼저 다가가 꼭 안아줘요.","personality":"다정하고 포근한 마음","story":"친구가 힘들어 보이면 먼저 다가가 꼭 안아줘요. 꿀 우유와 폭신한 담요를 좋아해요.","favorite":"꿀 우유","color":"밀크 브라운","rarity":"희귀","img":"assets/mongi.svg","accessory":"반짝이는 별","tagline":"꼬옥 안아줄게!","variety":"브라운 베어"},{"id":"paenggu","name":"팽구","animal":"펭귄","desc":"서두르지 않고 자기만의 속도로 해내요.","personality":"차분하고 성실한 노력가","story":"서두르지 않고 자기만의 속도로 해내요. 작은 약속도 소중하게 지키는 믿음직한 친구랍니다.","favorite":"레몬 소다와 작은 물고기","color":"아이스 블루","rarity":"일반","img":"assets/paenggu.svg","accessory":"물고기 인형","tagline":"천천히 가도 괜찮아!","variety":"황제펭귄"},{"id":"nabi","name":"나비","animal":"고양이","desc":"처음에는 새침하지만 친해지면 누구보다 살갑게 다가와요.","personality":"도도한 척하는 애교쟁이","story":"처음에는 새침하지만 친해지면 누구보다 살갑게 다가와요. 햇살 드는 창가에서 낮잠 자는 걸 좋아해요.","favorite":"참치 모양 쿠키","color":"크림 브라운","rarity":"희귀","img":"assets/nabi.svg","accessory":"노란 별","tagline":"흥, 네가 좋아서 그런 건 아니야!","variety":"크림 브라운 고양이"},{"id":"ppiyak","name":"판이","animal":"판다","desc":"대나무를 아삭아삭 먹다가도 친구가 부르면 통통 뛰어와요.","personality":"느긋한 간식 수집가","story":"대나무를 아삭아삭 먹다가도 친구가 부르면 통통 뛰어와요. 배가 부르면 나무 그늘에서 낮잠을 즐겨요.","favorite":"대나무와 꿀 젤리","color":"밀크 화이트와 차콜","rarity":"에픽","img":"assets/ppiyak.svg","accessory":"초록 대나무","tagline":"간식 먹고 같이 놀자!","variety":"자이언트 판다"},{"id":"mochi","name":"코아","animal":"코알라","desc":"포근한 나무 위에서 낮잠 자는 걸 제일 좋아해요.","personality":"느긋하고 다정한 잠꾸러기","story":"포근한 나무 위에서 낮잠 자는 걸 제일 좋아해요. 친구가 외로워하면 조용히 곁에 앉아줘요.","favorite":"유칼립투스 잎 쿠키","color":"애쉬 그레이","rarity":"에픽","img":"assets/mochi.svg","accessory":"초록 잎사귀","tagline":"조금만 더 자고 놀자…","variety":"코알라"},{"id":"dori","name":"도리","animal":"다람쥐","desc":"마을 곳곳에 숨겨진 작은 보물을 찾아요.","personality":"재빠른 보물 수집가","story":"마을 곳곳에 숨겨진 작은 보물을 찾아요. 도토리를 발견하면 친구들과 나누려고 주머니에 챙겨 둬요.","favorite":"도토리 쿠키","color":"시나몬 브라운","rarity":"희귀","img":"assets/moamoa-app-icon.svg","accessory":"도토리와 나뭇가지","tagline":"내 보물 같이 찾아볼래?","variety":"붉은다람쥐"},{"id":"coco","name":"코코","animal":"웰시코기","desc":"친구를 만나면 엉덩이를 씰룩이며 반겨줘요.","personality":"밝고 씩씩한 꼬리 흔들기 대장","story":"친구를 만나면 엉덩이를 씰룩이며 반겨줘요. 산책길의 모든 풍경이 신나는 모험이에요.","favorite":"뼈다귀 모양 비스킷","color":"허니 오렌지","rarity":"일반","img":"assets/moamoa-app-icon.svg","accessory":"작은 뼈다귀","tagline":"같이 산책 가자멍!","variety":"웰시코기"},{"id":"mongsil","name":"몽실","animal":"양","desc":"복슬복슬한 털로 친구들에게 포근함을 나눠줘요.","personality":"상냥하고 평화로운 힐링 친구","story":"복슬복슬한 털로 친구들에게 포근함을 나눠줘요. 꽃밭에서 바람 소리를 듣는 걸 좋아해요.","favorite":"우유 크림 마카롱","color":"바닐라 크림","rarity":"희귀","img":"assets/moamoa-app-icon.svg","accessory":"작은 별","tagline":"오늘도 포근하게 보내자!","variety":"복슬 양"},{"id":"rangi","name":"랑이","animal":"호랑이","desc":"무서운 일이 생기면 제일 먼저 친구들 앞에 서요.","personality":"용감하고 의리 있는 수줍은 대장","story":"무서운 일이 생기면 제일 먼저 친구들 앞에 서요. 칭찬을 들으면 볼이 빨개지는 수줍음쟁이랍니다.","favorite":"망고 젤리","color":"선샤인 오렌지","rarity":"전설","img":"assets/moamoa-app-icon.svg","accessory":"발바닥 배지","tagline":"내가 지켜줄게!","variety":"벵골호랑이"},{"id":"hamji","name":"햄찌","animal":"햄스터","desc":"맛있는 간식을 발견하면 양 볼에 가득 담아 소중히 모아요.","personality":"작고 야무진 간식 박사","story":"맛있는 간식을 발견하면 양 볼에 가득 담아 소중히 모아요. 친구들에게 간식을 나눠주는 것도 좋아해요.","favorite":"해바라기씨와 수박","color":"허니 베이지","rarity":"일반","img":"assets/moamoa-app-icon.svg","accessory":"해바라기씨","tagline":"볼 빵빵! 간식 충전 완료!","variety":"골든 햄스터"},{"id":"kkurung","name":"꾸룽","animal":"회색 고양이","desc":"말수는 적지만 친구들을 세심하게 살펴봐요.","personality":"새침하고 엉뚱한 츤데레","story":"말수는 적지만 친구들을 세심하게 살펴봐요. 작은 물고기를 꼭 끌어안고 장난스러운 윙크를 보내는 회색 고양이예요.","favorite":"작은 물고기 모양 간식","color":"스모키 그레이","rarity":"전설","img":"assets/moamoa-app-icon.svg","accessory":"작은 물고기","tagline":"흥… 그냥 옆에 있어 주는 거야.","variety":"스모키 그레이 고양이"},{"id":"kkungdi","name":"꿍디","animal":"흰 고양이","desc":"새하얀 털과 맑은 파란 눈을 가진 사랑스러운 고양이예요.","personality":"호기심 많고 사랑스러운 애교쟁이","story":"눈처럼 하얀 털과 맑고 푸른 눈이 매력인 고양이예요. 조용히 다가와 곁에 앉아 있다가 마음을 열면 골골송과 애교를 한가득 보여줘요.","favorite":"폭신한 쿠션과 햇살 드는 창가","color":"스노우 화이트와 오션 블루","rarity":"전설","img":"assets/moamoa-app-icon.svg","accessory":"파란 리본","tagline":"나 여기 있어! 같이 놀자!","variety":"화이트 블루아이 고양이"}];
-window.MOAMOA_CHARACTER_CATALOG=()=>people.map(person=>({id:person.id,name:person.name,rarity:person.rarity,img:person.img}));
+window.MOAMOA_CHARACTER_ART=window.MOAMOA_CHARACTER_ART||{};
+window.MOAMOA_CHARACTER_CATALOG=()=>people.map(person=>({id:person.id,name:person.name,rarity:person.rarity,img:window.MOAMOA_CHARACTER_ART?.[person.id]||person.img}));
 window.MOAMOA_AVAILABLE_CHARACTER_IDS=null;
 function getAvailablePeople(){const ids=window.MOAMOA_AVAILABLE_CHARACTER_IDS;return ids instanceof Set?people.filter(person=>ids.has(person.id)):people;}
 window.MOAMOA_IS_CHARACTER_AVAILABLE=id=>{const ids=window.MOAMOA_AVAILABLE_CHARACTER_IDS;return !(ids instanceof Set)||ids.has(id);};
@@ -608,7 +609,110 @@ renderAttendance();
  const homeCollectionPanel=document.querySelector('.home-mypage-card .profile-collection');
  const homeProfileLinks=document.querySelector('.home-mypage-card .profile-links');
  const homeCta=document.getElementById('homeProfileCta');
+ const avatarButton=document.getElementById('homeProfileAvatarButton');
+ let currentUser=null;
+ let selectedAvatarId='';
+ const fallbackAvatar='assets/moamoa-app-icon.svg';
+ const avatarFor=id=>{
+  const person=people.find(item=>item.id===id);
+  if(!person)return fallbackAvatar;
+  const uploaded=window.MOAMOA_CHARACTER_ART&&window.MOAMOA_CHARACTER_ART[id];
+  const value=String(uploaded||person.img||fallbackAvatar).trim();
+  return /^https:\/\//i.test(value)||/^assets\/[a-zA-Z0-9_./-]+$/.test(value)?value:fallbackAvatar;
+ };
+ const applyAvatar=user=>{
+  const id=String(user?.user_metadata?.moamoa_avatar_character_id||'');
+  const person=people.find(item=>item.id===id);
+  const src=person?avatarFor(id):fallbackAvatar;
+  document.querySelectorAll('.mini-avatar').forEach(img=>{img.src=src;img.alt=person?person.name+' 프로필':'모아모아 프로필';});
+  const heroAvatar=document.getElementById('homeProfileAvatarImage');
+  if(heroAvatar){heroAvatar.src=src;heroAvatar.alt=person?person.name+' 프로필':'프로필 이미지 선택';}
+  const myAvatar=document.querySelector('.avatar img');
+  if(myAvatar){myAvatar.src=src;myAvatar.alt=person?person.name+' 프로필':'모아모아 캐릭터';}
+  document.dispatchEvent(new CustomEvent('moamoa:profile-avatar-updated',{detail:{characterId:person?id:'',imageUrl:src}}));
+ };
+ const ensureAvatarDialog=()=>{
+  let dialog=document.getElementById('moaAvatarPicker');
+  if(dialog)return dialog;
+  dialog=document.createElement('dialog');dialog.id='moaAvatarPicker';dialog.className='moa-avatar-dialog';
+  dialog.innerHTML='<div class="moa-avatar-dialog-head"><div><span class="eyebrow">MY LITTLE FRIEND</span><h2>나의 프로필 동물</h2><p>도감에서 만난 친구를 골라 나만의 프로필로 꾸며보세요.</p></div><button type="button" class="moa-avatar-close" aria-label="닫기">×</button></div><div class="moa-avatar-dialog-content"></div><div class="moa-avatar-dialog-actions"><button type="button" class="moa-avatar-reset">기본 이미지</button><span class="moa-avatar-status" role="status"></span><button type="button" class="moa-avatar-save" disabled>프로필로 설정</button></div>';
+  document.body.appendChild(dialog);
+  dialog.querySelector('.moa-avatar-close').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+  dialog.querySelector('.moa-avatar-dialog-content').addEventListener('click',event=>{
+   const choice=event.target.closest('[data-avatar-id]');
+   if(!choice)return;
+   selectedAvatarId=choice.dataset.avatarId||'';
+   dialog.querySelectorAll('.moa-avatar-choice').forEach(item=>item.classList.toggle('selected',item===choice));
+   dialog.querySelector('.moa-avatar-save').disabled=selectedAvatarId===String(currentUser?.user_metadata?.moamoa_avatar_character_id||'');
+   dialog.querySelector('.moa-avatar-status').textContent=selectedAvatarId?'선택한 친구를 프로필로 설정할 수 있어요.':'';
+  });
+  dialog.querySelector('.moa-avatar-save').addEventListener('click',()=>saveAvatarSelection(false));
+  dialog.querySelector('.moa-avatar-reset').addEventListener('click',()=>saveAvatarSelection(true));
+  return dialog;
+ };
+ const renderAvatarChoices=()=>{
+  const dialog=document.getElementById('moaAvatarPicker');if(!dialog)return;
+  const content=dialog.querySelector('.moa-avatar-dialog-content');
+  const save=dialog.querySelector('.moa-avatar-save');
+  const reset=dialog.querySelector('.moa-avatar-reset');
+  const status=dialog.querySelector('.moa-avatar-status');
+  content.replaceChildren();status.textContent='';
+  const user=currentUser;
+  if(!user){
+   const guest=document.createElement('div');guest.className='moa-avatar-empty';
+   const title=document.createElement('b');title.textContent='로그인 후 프로필을 꾸밀 수 있어요.';
+   const link=document.createElement('a');link.className='btn pink';link.href='auth.html';link.textContent='로그인 / 회원가입';
+   guest.append(title,link);content.append(guest);save.hidden=true;reset.hidden=true;return;
+  }
+  save.hidden=false;reset.hidden=false;
+  const owned=Array.isArray(data?.owned)?data.owned:[];
+  const available=window.MOAMOA_AVAILABLE_CHARACTER_IDS;
+  const ownedPeople=people.filter(person=>owned.includes(person.id)&&(!(available instanceof Set)||available.has(person.id)));
+  if(!ownedPeople.length){
+   const empty=document.createElement('div');empty.className='moa-avatar-empty';
+   const title=document.createElement('b');title.textContent='아직 도감에 등록된 친구가 없어요.';
+   const note=document.createElement('p');note.textContent='가챠에서 첫 친구를 만나면 프로필 이미지로 선택할 수 있어요.';
+   const link=document.createElement('a');link.className='btn pink';link.href='gacha.html';link.textContent='친구 만나러 가기';
+   empty.append(title,note,link);content.append(empty);save.disabled=true;return;
+  }
+  const grid=document.createElement('div');grid.className='moa-avatar-choice-grid';
+  const currentId=String(user.user_metadata?.moamoa_avatar_character_id||'');
+  selectedAvatarId=ownedPeople.some(person=>person.id===currentId)?currentId:'';
+  ownedPeople.forEach(person=>{
+   const button=document.createElement('button');button.type='button';button.className='moa-avatar-choice'+(person.id===selectedAvatarId?' selected':'');button.dataset.avatarId=person.id;
+   const img=document.createElement('img');img.src=avatarFor(person.id);img.alt='';img.loading='lazy';
+   const name=document.createElement('b');name.textContent=person.name;
+   const animal=document.createElement('small');animal.textContent=person.animal||person.rarity||'나의 친구';
+   button.append(img,name,animal);grid.append(button);
+  });
+  content.append(grid);
+  save.disabled=!selectedAvatarId||selectedAvatarId===currentId;
+ };
+ async function saveAvatarSelection(reset){
+  const dialog=document.getElementById('moaAvatarPicker');
+  const save=dialog?.querySelector('.moa-avatar-save');
+  const status=dialog?.querySelector('.moa-avatar-status');
+  const api=window.MOAMOA_CLOUD?.client;
+  if(!currentUser||!api){if(status)status.textContent='로그인 상태를 확인해 주세요.';return;}
+  if(!reset&&!selectedAvatarId)return;
+  if(save)save.disabled=true;
+  if(status)status.textContent='프로필을 저장하고 있어요...';
+  try{
+   const {data:result,error}=await api.auth.updateUser({data:{moamoa_avatar_character_id:reset?null:selectedAvatarId}});
+   if(error)throw error;
+   currentUser=result.user||currentUser;
+   applyAvatar(currentUser);
+   updateAccount(currentUser);
+   if(status)status.textContent='프로필 이미지가 저장됐어요!';
+   setTimeout(()=>{if(dialog?.open)dialog.close();},450);
+  }catch(error){
+   if(status)status.textContent=error?.message||'저장하지 못했어요. 다시 시도해 주세요.';
+   if(save)save.disabled=false;
+  }
+ }
  const updateAccount=user=>{
+  currentUser=user||null;
   const meta=user?.user_metadata||{};
   const nickname=String(meta.nickname||meta.name||meta.full_name||'').trim().slice(0,20);
   if(topLabel)topLabel.textContent=user?(nickname||'마이페이지'):'로그인';
@@ -626,10 +730,24 @@ renderAttendance();
    if(links[2])links[2].href=user?'mypage.html':'auth.html';
   }
   if(homeCta){homeCta.href=user?'gacha.html':'auth.html';homeCta.innerHTML=(user?'행운의 친구 뽑기':'로그인하기')+' <i>›</i>';}
+  applyAvatar(user);
+  if(document.getElementById('moaAvatarPicker')?.open)renderAvatarChoices();
  };
+ if(avatarButton){
+  avatarButton.addEventListener('click',()=>{
+   const dialog=ensureAvatarDialog();renderAvatarChoices();
+   if(!dialog.open)dialog.showModal();
+  });
+ }
  document.addEventListener('moamoa:auth-session',event=>updateAccount(event.detail?.user||null));
  document.addEventListener('moamoa:cloud-ready',event=>updateAccount(event.detail?.user));
  document.addEventListener('moamoa:signed-out',()=>updateAccount(null));
+ document.addEventListener('moamoa:site-design-applied',event=>{
+  const settings=event.detail?.settings||{};
+  window.MOAMOA_CHARACTER_ART=settings.character_art&&typeof settings.character_art==='object'?settings.character_art:{};
+  applyAvatar(currentUser);
+  if(document.getElementById('moaAvatarPicker')?.open)renderAvatarChoices();
+ });
  if(window.MOAMOA_CLOUD?.hasSession&&window.MOAMOA_CLOUD?.user)updateAccount(window.MOAMOA_CLOUD.user);
  else updateAccount(null);
-})();
+})();;
