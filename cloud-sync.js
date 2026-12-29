@@ -140,6 +140,12 @@
     if(error)throw error;
     return data||{};
   }
+  async function getMyGachaTicketHistory(limit=20){
+    if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
+      throw new Error("로그인과 계정 동기화가 완료되어야 뽑기권 내역을 확인할 수 있어요.");
+    const data=await invokeGachaTicketOrders({action:"get_history",limit});
+    return Array.isArray(data.entries)?data.entries:[];
+  }
   async function getMyGachaTicketBalance(){
     if(!window.MOAMOA_CLOUD.user||!window.MOAMOA_CLOUD.ready)
       throw new Error("로그인과 계정 동기화가 완료되어야 뽑기권을 확인할 수 있어요.");
@@ -212,6 +218,7 @@
   }
   window.MOAMOA_CLOUD.drawFreeCharacter=drawFreeCharacter;
   window.MOAMOA_CLOUD.getMyGachaTicketBalance=getMyGachaTicketBalance;
+  window.MOAMOA_CLOUD.getMyGachaTicketHistory=getMyGachaTicketHistory;
   window.MOAMOA_CLOUD.drawPaidCharacter=drawPaidCharacter;
   window.MOAMOA_CLOUD.drawPaidCharacters=drawPaidCharacters;
   window.MOAMOA_CLOUD.getGachaTicketPackages=getGachaTicketPackages;
