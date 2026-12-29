@@ -115,6 +115,30 @@ class HomepageRankingArtworkTests(unittest.TestCase):
         self.assertNotIn('("rank_3","인기 캐릭터 TOP 3',manager)
 
 
+class GachaTicketPackageManagerTests(unittest.TestCase):
+    def test_manager_edits_ticket_package_prices_and_sale_states(self):
+        root=Path(__file__).resolve().parents[2]
+        manager=(root/"manager"/"main.py").read_text(encoding="utf-8")
+        edge=(root/"supabase"/"functions"/"admin-users"/"index.ts").read_text(encoding="utf-8")
+        self.assertIn('self.design_gacha_ticket_packages={}',manager)
+        for package_id,ticket_count,price in (("ticket_1",1,1000),("ticket_5",5,4500),("ticket_10",10,8000)):
+            self.assertIn(f'("{package_id}","뽑기권 {ticket_count}장",{ticket_count},{price})',manager)
+        self.assertIn('"gacha_ticket_packages":gacha_ticket_packages',manager)
+        self.assertIn('settings.gacha_ticket_packages',edge)
+        self.assertIn('ticket_10',edge)
+        self.assertIn('price_krw',edge)
+
+    def test_ticket_wallet_supports_atomic_ten_draws_and_payment_credit(self):
+        root=Path(__file__).resolve().parents[2]
+        migration=(root/"supabase"/"migrations"/"20261229120000_gacha_ticket_packages_bulk_draw.sql").read_text(encoding="utf-8")
+        cloud=(root/"cloud-sync.js").read_text(encoding="utf-8")
+        self.assertIn("public.draw_paid_characters",migration)
+        self.assertIn("p_draw_count not in (1,10)",migration)
+        self.assertIn("public.credit_gacha_tickets",migration)
+        self.assertIn("moamoa_gacha_ticket_orders",migration)
+        self.assertIn("drawPaidCharacters",cloud)
+
+
 class HomepageIconEditorTests(unittest.TestCase):
     def test_icon_library_refreshes_menu_and_homepage_slot_selectors(self):
         root=Path(__file__).resolve().parents[2]
