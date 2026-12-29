@@ -2806,3 +2806,45 @@ body.home-page .home-promotions-below .eyebrow{letter-spacing:.13em!important}
   body.home-page .announcement-card,
   body.home-page .home-promotion-card{transition:none!important}
 }
+
+
+/* Final homepage pass: use whitespace, tonal surfaces and depth instead of outlines. */
+body.home-page .tiles>.tile{
+  border:0!important;
+  outline:0!important;
+  box-shadow:0 10px 28px rgba(105,69,94,.065)!important;
+}
+body.home-page .home-card-new,
+body.home-page .home-card-gacha,
+body.home-page .home-card-season,
+body.home-page .home-card-rank,
+body.home-page .home-card-products{border-radius:22px!important}
+body.home-page .home-card-rank .rankitems>div{
+  border:0!important;
+  border-radius:18px!important;
+  background:linear-gradient(180deg,#fff8fb 0%,#fff 100%)!important;
+}
+body.home-page .home-card-products .section-title-row{
+  border:0!important;
+  box-shadow:none!important;
+}
+body.home-page .home-card-products .section-title-row:after{display:none!important}
+body.home-page .home-card-products .product-grid{gap:clamp(9px,1vw,15px)!important}
+body.home-page .home-announcements,
+body.home-page .home-promotions-below{margin-top:34px!important}
+body.home-page .home-announcements .heading,
+body.home-page .home-promotions-below .heading{gap:12px!important}
+body.home-page .announcement-feed{gap:14px!important}
+body.home-page .announcement-card{box-shadow:0 5px 18px rgba(105,69,94,.045)!important}
+body.home-page .home-promotion-grid{gap:18px!important}
+body.home-page .home-promotion-card{box-shadow:0 6px 22px rgba(105,69,94,.055)!important}
+body.home-page .home-promotion-art{background:#fff7fa!important}
+body.home-page footer{border:0!important;box-shadow:none!important}
+@media(max-width:900px){
+  body.home-page .home-announcements,
+  body.home-page .home-promotions-below{margin-top:22px!important}
+  body.home-page .home-promotion-grid{gap:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body.home-page .tiles>.tile{transition:none!important}
+}
