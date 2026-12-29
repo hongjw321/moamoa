@@ -417,10 +417,10 @@ if "function showStarterRanking(message)" not in home_ranking_source or "assets/
     fail("Homepage TOP 3 must show safe starter artwork when ranking data is unavailable.")
 if "body.home-page .moa-home-v2,\n  body.home-page .moa-hero-reference" not in home_css or "box-sizing:border-box!important" not in home_css:
     fail("Mobile homepage main and hero must use border-box sizing to prevent horizontal overflow.")
-if "home.css?v=20261229y" not in home_html:
+if "home.css?v=20261229z" not in home_html:
     fail("Homepage must load the current artwork and product placeholder prevention styles.")
 site_design_source = (ROOT / "site-design.js").read_text(encoding="utf-8")
-if "distinct product categories" not in site_design_source or "dataset.categoryCount" not in site_design_source or "전체 카테고리" not in site_design_source:
+if "distinct product categories" not in site_design_source or "dataset.categoryCount" not in site_design_source or "전체 카테고리" not in site_design_source or 'if(!category||category==="기타")return;' not in site_design_source:
     fail("Homepage must render category tiles from active products and provide an all-categories route.")
 if "requestedShopCategory" not in app_js or "cats.includes(requestedShopCategory)" not in app_js:
     fail("Shop must apply a homepage category link as its initial category filter.")
