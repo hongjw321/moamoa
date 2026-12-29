@@ -3055,3 +3055,24 @@ body.home-page .home-product-item small,
 body.home-page footer>small{
   color:#87566f!important;
 }
+
+/* Display font: Here Eottae Jalnan — homepage section headings only. */
+@font-face{
+  font-family:"MOAMOA Jalnan";
+  src:url("https://cdn.jsdelivr.net/gh/sweetherofonts/fontshero_pack4/yg-jalnan/yg-jalnan-Regular.woff2") format("woff2");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+body.home-page :is(
+  .home-card-new h2,
+  .home-card-rank h2,
+  .home-card-gacha h2,
+  .home-card-products .section-title-row h2,
+  .home-card-season h2
+){
+  font-family:"MOAMOA Jalnan","Noto Sans KR",sans-serif!important;
+  font-weight:400!important;
+  letter-spacing:-.045em!important;
+  line-height:1.22!important;
+}
