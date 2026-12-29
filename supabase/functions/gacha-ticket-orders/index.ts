@@ -17,7 +17,8 @@ const DEFAULT_PACKAGES = [
 ];
 
 function readPackages(settings: any) {
-  if (!Array.isArray(settings?.gacha_ticket_packages)) return DEFAULT_PACKAGES;
+  if (settings?.gacha_ticket_packages === undefined) return DEFAULT_PACKAGES;
+  if (!Array.isArray(settings.gacha_ticket_packages)) return [];
   const source = settings.gacha_ticket_packages;
   const expected = [
     { id: "ticket_1", tickets: 1 },
