@@ -2948,7 +2948,7 @@ body.home-page .home-product-item small{
 /* Final lower-row balance: restore CTA clearance and a deliberate gap below the feature row. */
 @media(min-width:1201px){
   body.home-page .home-lower{
-    top:52.15cqw!important;
+    top:51.4cqw!important;
     height:14.1cqw!important;
   }
   body.home-page .home-card-products .product-grid{
