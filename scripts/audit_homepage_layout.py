@@ -342,6 +342,17 @@ with sync_playwright() as p:
                   f"{label}: signed-in logout action missing")
             check(not page.locator("#homeProfileCta").is_visible(),
                   f"{label}: signed-in login CTA should be hidden")
+            if width > 900:
+                panel=box(page, ".home-mypage-card")
+                logout=box(page, "#homeLogoutButton")
+                links=page.locator(".home-mypage-card .profile-links a")
+                check(links.count()==4, f"{label}: all four member shortcuts must remain visible")
+                check(logout["y"]+logout["height"] <= panel["y"]+panel["height"]+1,
+                      f"{label}: member logout action is clipped by the account panel")
+                for link_index in range(links.count()):
+                    link_box=links.nth(link_index).bounding_box()
+                    check(link_box["y"]+link_box["height"] <= panel["y"]+panel["height"]+1,
+                          f"{label}: member shortcut {link_index+1} is clipped by the account panel")
             page.screenshot(path=str(ARTIFACTS / f"homepage-{label}-member.png"), full_page=True)
 
         failures.extend(f"{label}: browser runtime error: {e}" for e in runtime_errors)
