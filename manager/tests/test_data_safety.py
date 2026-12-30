@@ -1161,3 +1161,14 @@ class ManagerDataToolsLayoutTests(unittest.TestCase):
         self.assertIn("index//2,index%2",data_page)
         self.assertIn('self.button("선택 백업 무결성 검사",self.verify_selected_backup)',data_page)
         self.assertIn("server_export_tools=QGridLayout()",data_page)
+
+class SelectedBackupValidationConsistencyTests(unittest.TestCase):
+    def test_selected_backup_uses_shared_integrity_validator_and_rejects_symlinks(self):
+        root=Path(__file__).resolve().parents[2]
+        manager=(root/"manager"/"main.py").read_text(encoding="utf-8")
+        method=manager.split("    def verify_selected_backup(self):",1)[1].split("\n    def ",1)[0]
+        self.assertIn("inspect_backup_integrity(backup)",method)
+        self.assertIn("backup_path.is_symlink()",method)
+        self.assertIn('if not result["valid"]:',method)
+        self.assertIn('if result["verified"]:',method)
+
