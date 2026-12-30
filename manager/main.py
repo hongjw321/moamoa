@@ -3091,44 +3091,29 @@ class Manager(QMainWindow):
         item=self.backup_history_table.item(row,0)
         path=item.data(Qt.UserRole) if item else ""
         try:
-            if not path or not __import__("pathlib").Path(path).is_file():
-                raise ValueError("백업 파일을 찾을 수 없습니다.")
-            file_size=os.path.getsize(path)
-            if file_size > 100 * 1024 * 1024:
+            backup_path=__import__("pathlib").Path(path) if path else None
+            if not backup_path or backup_path.is_symlink() or not backup_path.is_file():
+                raise ValueError("백업 파일을 찾을 수 없거나 안전한 일반 파일이 아닙니다.")
+            if backup_path.stat().st_size > 100 * 1024 * 1024:
                 raise ValueError("백업 파일은 100MB 이하만 검사할 수 있습니다.")
-            with open(path,"r",encoding="utf-8") as handle:
+            with backup_path.open("r",encoding="utf-8") as handle:
                 backup=json.load(handle)
-            if not isinstance(backup,dict) or backup.get("format")!="MOAMOA_DATA_BACKUP" or backup.get("version")!=1:
-                raise ValueError("MOAMOA 백업 형식 또는 버전이 올바르지 않습니다.")
-            records=backup.get("records")
-            if not isinstance(records,list):
-                raise ValueError("백업 records 항목이 목록 형식이 아닙니다.")
-            seen_ids=set()
-            for record in records:
-                if not isinstance(record,dict) or not isinstance(record.get("user_id"),str) or not record.get("user_id").strip() or not isinstance(record.get("payload"),dict):
-                    raise ValueError("백업 내부의 회원 ID 또는 payload 형식이 올바르지 않습니다.")
-                user_id=record["user_id"].strip()
-                if user_id in seen_ids:
-                    raise ValueError("중복 회원 ID가 포함된 백업 파일입니다.")
-                seen_ids.add(user_id)
-            expected=backup.get("sha256")
-            if expected is not None:
-                canonical=json.dumps(records,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
-                actual=hashlib.sha256(canonical).hexdigest()
-                if not isinstance(expected,str) or not hmac.compare_digest(expected,actual):
-                    raise ValueError("SHA-256 불일치: 파일이 손상되었거나 내용이 변경되었습니다.")
-                self.store.record_backup_event("검증 성공",f"{path} · {len(records)}건 · SHA-256 일치")
+            result=inspect_backup_integrity(backup)
+            if not result["valid"]:
+                raise ValueError(result["reason"])
+            count=result["record_count"]
+            if result["verified"]:
+                self.store.record_backup_event("검증 성공",f"{path} · {count}건 · SHA-256 일치")
                 self.refresh_backup_events()
-                QMessageBox.information(self,"무결성 검사 완료",f"정상 백업 파일입니다.\n회원 데이터: {len(records)}건\nSHA-256 검증: 일치")
+                QMessageBox.information(self,"무결성 검사 완료",f"정상 백업 파일입니다.\\n회원 데이터: {count}건\\nSHA-256 검증: 일치")
             else:
                 self.store.record_backup_event("구버전 확인",f"{path} · 체크섬 없음 · 구조 검사만 통과")
                 self.refresh_backup_events()
-                QMessageBox.warning(self,"구버전 백업",f"파일 구조는 정상입니다. 다만 SHA-256 체크섬이 없어 내용 무결성은 확인할 수 없습니다.\n회원 데이터: {len(records)}건")
+                QMessageBox.warning(self,"구버전 백업",f"파일 구조는 정상입니다. 다만 SHA-256 체크섬이 없어 내용 무결성은 확인할 수 없습니다.\\n회원 데이터: {count}건")
         except Exception as exc:
             self.store.record_backup_event("검증 실패",f"{path}: {exc}")
             self.refresh_backup_events()
             QMessageBox.warning(self,"무결성 검사 실패",str(exc))
-
 
     def verify_all_backups(self):
         root=self.store.backup_dir()
