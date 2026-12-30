@@ -3311,14 +3311,10 @@ class Manager(QMainWindow):
                 raise ValueError("MOAMOA 백업 파일 형식이 올바르지 않습니다.")
             records=backup["records"]
             if not records or len(records)>50000: raise ValueError("복구 가능한 데이터는 1~50,000건입니다.")
-            if "sha256" in backup:
-                expected_digest=backup.get("sha256")
-                canonical=json.dumps(records,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
-                actual_digest=hashlib.sha256(canonical).hexdigest()
-                if not isinstance(expected_digest,str) or not hmac.compare_digest(expected_digest,actual_digest):
-                    raise ValueError("백업 파일 무결성 검사에 실패했습니다. 파일이 손상되었거나 내용이 변경되었을 수 있어 복구를 중단합니다.")
-            else:
-                legacy_backup=True
+            integrity=inspect_backup_integrity(backup)
+            if not integrity["valid"]:
+                raise ValueError("백업 파일 무결성 검사에 실패했습니다. "+integrity["reason"]+" 복구를 중단합니다.")
+            legacy_backup=not integrity["verified"]
             seen_user_ids=set()
             duplicate_user_ids=set()
             total_payload_bytes=0
