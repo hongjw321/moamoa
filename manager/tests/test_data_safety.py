@@ -1137,3 +1137,15 @@ class ManagerDashboardShortcutTests(unittest.TestCase):
         self.assertIn('self.dashboard_orders_shortcut.setVisible(bool(caps.intersection({"orders_read","orders_manage"})))',manager)
         self.assertIn('self._permission_controls["대시보드 "+label]=(capability,button)',manager)
         self.assertIn('if not hasattr(self, "_permission_controls"): self._permission_controls = {}',manager)
+
+
+class ManagerSettingsLayoutTests(unittest.TestCase):
+    def test_settings_are_grouped_and_token_state_is_visible(self):
+        root=Path(__file__).resolve().parents[2]
+        manager=(root/"manager"/"main.py").read_text(encoding="utf-8")
+        self.assertIn('QGroupBox("홈페이지 데이터 연결 · Supabase")',manager)
+        self.assertIn('QGroupBox("소스 코드 및 배포 관리 · GitHub")',manager)
+        self.assertIn('self.github_token_status=QLabel(',manager)
+        self.assertIn('if self.token.text().strip(): self.store.save_github_token(self.token.text().strip())',manager)
+        self.assertIn('self.github_token_status.setText(',manager)
+        self.assertIn('토큰 입력란을 비워두면 기존 토큰을 유지합니다.',manager)
