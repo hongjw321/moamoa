@@ -1172,3 +1172,12 @@ class SelectedBackupValidationConsistencyTests(unittest.TestCase):
         self.assertIn('if not result["valid"]:',method)
         self.assertIn('if result["verified"]:',method)
 
+class RestoreBackupValidationConsistencyTests(unittest.TestCase):
+    def test_restore_uses_same_integrity_validator_as_backup_inspection(self):
+        root=Path(__file__).resolve().parents[2]
+        manager=(root/"manager"/"main.py").read_text(encoding="utf-8")
+        method=manager.split("    def restore_data(self):",1)[1].split("\n    def ",1)[0]
+        self.assertIn("integrity=inspect_backup_integrity(backup)",method)
+        self.assertIn('if not integrity["valid"]:',method)
+        self.assertIn('legacy_backup=not integrity["verified"]',method)
+
