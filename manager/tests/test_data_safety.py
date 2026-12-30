@@ -1149,3 +1149,15 @@ class ManagerSettingsLayoutTests(unittest.TestCase):
         self.assertIn('if self.token.text().strip(): self.store.save_github_token(self.token.text().strip())',manager)
         self.assertIn('self.github_token_status.setText(',manager)
         self.assertIn('토큰 입력란을 비워두면 기존 토큰을 유지합니다.',manager)
+
+
+class ManagerDataToolsLayoutTests(unittest.TestCase):
+    def test_member_data_and_backup_actions_use_compact_grids(self):
+        root=Path(__file__).resolve().parents[2]
+        manager=(root/"manager"/"main.py").read_text(encoding="utf-8")
+        data_page=manager.split("    def data_page(self):",1)[1].split("\n    def ",1)[0]
+        self.assertIn("tools=QGridLayout()",data_page)
+        self.assertIn("backup_tools=QGridLayout()",data_page)
+        self.assertIn("index//2,index%2",data_page)
+        self.assertIn('self.button("선택 백업 무결성 검사",self.verify_selected_backup)',data_page)
+        self.assertIn("server_export_tools=QGridLayout()",data_page)
